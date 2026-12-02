@@ -1,5 +1,6 @@
 'use client';
 
+import BrandLogo from '@/components/common/BrandLogo';
 import { motion } from 'framer-motion';
 
 export default function SplashScreen() {
@@ -29,8 +30,7 @@ export default function SplashScreen() {
           {/* Subtle Outer Glow */}
           <div className="absolute inset-0 bg-[var(--accent)] blur-[60px] opacity-20 rounded-full animate-pulse" />
           
-          <img 
-            src="/icon-512.png" 
+          <BrandLogo 
             alt="Auradime" 
             className="size-full object-contain relative z-10"
           />

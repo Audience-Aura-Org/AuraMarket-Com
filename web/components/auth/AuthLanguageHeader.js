@@ -1,5 +1,6 @@
 "use client";
 
+import BrandLogo from '@/components/common/BrandLogo';
 import { useLanguage } from '@/context/LanguageContext';
 
 export default function AuthLanguageHeader() {
@@ -10,7 +11,7 @@ export default function AuthLanguageHeader() {
       <div className="mx-auto flex w-full max-w-[1180px] items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="size-10 shrink-0 overflow-hidden rounded-full bg-black p-1.5 shadow-lg ring-1 ring-white/10">
-            <img src="/icon-512.png" alt="Aura Dime" className="size-full rounded-full object-cover" />
+            <BrandLogo alt="Aura Dime" className="size-full rounded-full object-cover" />
           </div>
           <div className="min-w-0">
             <p className="truncate text-[15px] font-bold leading-tight tracking-tight text-[var(--text-primary)]">

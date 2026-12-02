@@ -1,4 +1,5 @@
 "use client";
+import BrandLogo from '@/components/common/BrandLogo';
 import React, { useState, useEffect } from 'react';
 import { Menu, X, ShoppingCart, MessageCircle, Wallet } from 'lucide-react';
 import Link from 'next/link';
@@ -52,7 +53,7 @@ export default function MobileHeader({ isOpen, toggleSidebar }) {
             href={user ? "/shop" : "/"}
             className="flex items-center gap-2 transition-transform active:scale-[0.98] group"
           >
-            <img src="/icon-512.png" alt="Auradime" className="h-6 w-auto shrink-0 object-contain transition-transform group-hover:scale-105" />
+            <BrandLogo alt="Auradime" className="h-6 w-auto shrink-0 object-contain transition-transform group-hover:scale-105" />
           </Link>
         </div>
 

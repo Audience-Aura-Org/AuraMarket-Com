@@ -1,5 +1,6 @@
 "use client";
 
+import BrandLogo from '@/components/common/BrandLogo';
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -109,8 +110,7 @@ export default function TopNav() {
         {/* Logo Section */}
         <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-3 lg:gap-12">
           <Link href={user ? "/shop" : "/"} className="flex items-center gap-2 md:gap-3 group">
-            <img
-              src="/icon-512.png"
+            <BrandLogo
               alt="Auradime"
               className="h-6 w-auto object-contain transition-transform group-hover:scale-105 md:h-7"
             />

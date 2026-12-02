@@ -1,5 +1,6 @@
 "use client";
 
+import BrandLogo from '@/components/common/BrandLogo';
 import { groupSidebarItems } from '@/lib/sidebarGroups';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -211,8 +212,7 @@ export default function RoleSidebar({ role: roleProp, isOpen, onClose }) {
         <div className="p-5 flex items-center justify-between border-b border-[var(--glass-border)] opacity-90">
           <div className="flex items-center gap-3 min-w-0">
             <div className="h-6 w-auto flex items-center justify-center shrink-0">
-               <img 
-                 src="/icon-512.png" 
+               <BrandLogo 
                  alt="Aura Dime" 
                  className="h-4 w-auto object-contain"
                />

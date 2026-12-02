@@ -1,5 +1,6 @@
 'use client';
 
+import BrandLogo from '@/components/common/BrandLogo';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
@@ -53,8 +54,7 @@ export default function Footer() {
               aria-label="Auradime home"
             >
               <div className="size-7 rounded-lg bg-black p-1.5 ring-1 ring-white/10">
-                <img
-                  src="/icon-512.png"
+                <BrandLogo
                   alt="Aura Dime"
                   className="h-full w-full object-contain"
                 />

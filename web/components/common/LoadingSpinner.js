@@ -1,5 +1,6 @@
 'use client';
 
+import BrandLogo from '@/components/common/BrandLogo';
 import { motion } from 'framer-motion';
 
 export default function LoadingSpinner({ fullScreen = false, text = '' }) {
@@ -31,10 +32,9 @@ export default function LoadingSpinner({ fullScreen = false, text = '' }) {
           className="absolute inset-0 border border-[var(--accent)]/20 border-t-[var(--accent)] rounded-full"
         />
 
-        <motion.img
+        <BrandLogo as={motion.img}
           initial={{ opacity: 0.5 }}
           animate={{ opacity: 1 }}
-          src="/icon-512.png"
           alt="Aura Logo"
           className="size-12 object-contain relative z-10"
         />

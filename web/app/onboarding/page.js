@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import BrandLogo from '@/components/common/BrandLogo';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Users, Heart, MapPin, CheckCircle2,
@@ -475,7 +476,7 @@ export default function OnboardingFlow() {
           {/* Logo / Brand */}
           <div className="flex items-center gap-3">
             <div className="size-9 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] flex items-center justify-center p-1.5 shrink-0">
-              <img src="/icon-512.png" className="w-full h-auto" alt="" />
+              <BrandLogo className="w-full h-auto" alt="" />
             </div>
             <div className="flex min-w-0 flex-col">
               <span className="text-[13px] font-black text-[var(--text-primary)] tracking-tight">Auradime</span>
