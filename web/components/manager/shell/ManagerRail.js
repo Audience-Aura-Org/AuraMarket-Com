@@ -46,7 +46,7 @@ export default function ManagerRail() {
     <aside className="hidden md:flex fixed inset-y-0 left-0 z-40 w-16 lg:w-[272px] flex-col border-r border-[var(--m-border)] bg-[var(--m-surface-solid)]/80 backdrop-blur-2xl">
       <div className="px-3 pt-5 pb-4 lg:px-4">
         <Link href="/manager" className="flex items-center gap-2.5 md:justify-center lg:justify-start" aria-label="Manager home">
-          <span className="size-9 shrink-0 rounded-xl bg-gradient-to-br from-[color-mix(in_srgb,var(--accent)_20%,transparent)] to-indigo-600/10 border border-[color-mix(in_srgb,var(--accent)_20%,transparent)] flex items-center justify-center">
+          <span className="size-9 shrink-0 rounded-xl bg-gradient-to-br from-[color-mix(in_srgb,var(--accent)_20%,transparent)] to-green-800/10 border border-[color-mix(in_srgb,var(--accent)_20%,transparent)] flex items-center justify-center">
             <img src="/icon-192.png" alt="" className="size-5 object-contain" />
           </span>
           <span className="md:hidden lg:block leading-tight">

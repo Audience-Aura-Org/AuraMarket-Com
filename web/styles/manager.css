@@ -2,7 +2,7 @@
  * Manager workspace design tokens.
  * Scoped to .manager-ui so nothing outside /manager changes.
  * Look: the vendor dashboard's — the app's own theme colours, Poppins,
- * 2rem glass cards, the pink accent, tinted icon tiles and pill controls.
+ * 2rem glass cards, the green accent, tinted icon tiles and pill controls.
  * Light/dark follow the app theme (--bg-*, --text-*, --glass-border, --accent).
  */
 
@@ -33,10 +33,10 @@
   --m-font-ui: "Poppins", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --m-font-head: var(--m-font-ui);
 
-  /* The vendor dashboard's soft accent + indigo glows */
+  /* The vendor dashboard's soft accent glows */
   background:
     radial-gradient(520px 420px at 100% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
-    radial-gradient(480px 380px at 20% 100%, rgba(99, 102, 241, 0.06), transparent 70%),
+    radial-gradient(480px 380px at 20% 100%, rgba(22, 101, 52, 0.06), transparent 70%),
     var(--m-bg);
   background-attachment: fixed;
   color: var(--m-text);

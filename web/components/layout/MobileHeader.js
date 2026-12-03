@@ -64,7 +64,7 @@ export default function MobileHeader({ isOpen, toggleSidebar }) {
               href={user.role === 'vendor' ? '/vendor/wallet' : user.role === 'logistics' ? '/logistics/wallet' : '/wallet'}
               className="relative inline-flex h-10 max-w-[112px] items-center gap-1.5 rounded-full border border-[var(--nav-btn-border)] bg-[var(--nav-btn-bg)] px-2.5 text-[10px] font-semibold text-[var(--nav-btn-text)] shadow-sm transition-all hover:bg-[var(--accent)]/15 hover:border-[var(--accent)]/30 hover:text-[var(--accent)] active:scale-95 sm:max-w-none sm:gap-2 sm:px-3 sm:text-[11px]"
             >
-              <Wallet className="size-3 shrink-0 text-[var(--accent)] sm:size-3.5" />
+              <Wallet className="size-3 shrink-0 text-[var(--nav-accent)] sm:size-3.5" />
               <span className="min-w-0 truncate tabular-nums">{walletBalance === null ? '...' : walletBalance.toLocaleString()}</span>
               <span className="text-[9px] opacity-55">XAF</span>
             </Link>

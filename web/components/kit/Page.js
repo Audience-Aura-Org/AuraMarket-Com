@@ -19,7 +19,7 @@ export function PageHeader({ icon: Icon, eyebrow, title, subtitle, actions }) {
     <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-3 md:gap-4">
         {Icon && (
-          <span className="flex size-10 md:size-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--accent)]/20 bg-gradient-to-br from-[var(--accent)]/20 to-indigo-600/10 text-[var(--accent)]">
+          <span className="flex size-10 md:size-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--accent)]/20 bg-gradient-to-br from-[var(--accent)]/20 to-green-800/10 text-[var(--accent)]">
             <Icon className="size-5" aria-hidden="true" />
           </span>
         )}

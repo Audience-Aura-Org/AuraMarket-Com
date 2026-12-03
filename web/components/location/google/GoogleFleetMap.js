@@ -60,7 +60,7 @@ export default function GoogleFleetMap({ riders = [], deliveries = [], className
     const bounds = new LatLngBounds();
     for (const d of deliveries) {
       const label = `<strong>${esc(d.tracking_code)}</strong><br>${esc(d.status.replace(/_/g, ' '))}${d.agency ? ` · ${esc(d.agency)}` : ''}<br>${d.has_rider ? 'Rider assigned' : 'Waiting for a rider'}`;
-      for (const [pt, color, size, name] of [[d.pickup, '#111827', 12, 'Pickup'], [d.dropoff, '#ff00ff', 14, 'Drop-off']]) {
+      for (const [pt, color, size, name] of [[d.pickup, '#111827', 12, 'Pickup'], [d.dropoff, '#15803d', 14, 'Drop-off']]) {
         if (!pt) continue;
         const mk = new AdvancedMarkerElement({ map: m, position: { lat: pt.lat, lng: pt.lng }, content: dot(color, size, pt.approx), title: name });
         open(mk, `${name}${pt.quartier ? ` · ${esc(pt.quartier)}` : ''}<br>${label}`);

@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #ffabf3;
-  --color-primary-container: #ff00ff;
-  --color-primary-fixed: #ffd7f5;
-  --color-primary-fixed-dim: #ffabf3;
-  --color-on-primary: #5b005b;
-  --color-on-primary-container: #510051;
-  --color-on-primary-fixed: #380038;
-  --color-on-primary-fixed-variant: #810081;
-  --color-inverse-primary: #a900a9;
+  --color-primary: #4ade80;
+  --color-primary-container: #166534;
+  --color-primary-fixed: #bbf7d0;
+  --color-primary-fixed-dim: #4ade80;
+  --color-on-primary: #052e16;
+  --color-on-primary-container: #dcfce7;
+  --color-on-primary-fixed: #052e16;
+  --color-on-primary-fixed-variant: #166534;
+  --color-inverse-primary: #166534;
   
   --color-secondary: #d3fbff;
   --color-secondary-container: #00eefc;
@@ -40,17 +40,17 @@
   --color-surface-container-high: #2a2a2c;
   --color-surface-container-highest: #353437;
   --color-surface-variant: #353437;
-  --color-surface-tint: #ffabf3;
+  --color-surface-tint: #4ade80;
   
   --color-background: #131315;
   --color-on-background: #e5e1e4;
   --color-on-surface: #e5e1e4;
-  --color-on-surface-variant: #dcbed4;
+  --color-on-surface-variant: #c2d3c8;
   --color-inverse-surface: #e5e1e4;
   --color-inverse-on-surface: #313032;
   
-  --color-outline: #a4899d;
-  --color-outline-variant: #564052;
+  --color-outline: #89a093;
+  --color-outline-variant: #3f5247;
   
   --color-error: #ffb4ab;
   --color-error-container: #93000a;
@@ -62,8 +62,8 @@
   --color-required-red: #FF4D4D;
   --color-optional-gray: #8E8E93;
   
-  --color-accent: #ff00ff;
-  --color-accent-light: #ffabf3;
+  --color-accent: #166534;
+  --color-accent-light: #4ade80;
   
   --font-display: "Poppins", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Poppins", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -83,21 +83,22 @@
   --font-order: "Poppins", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --bg-primary: #ffffff;
   --bg-secondary: #f8fafc;
-  --nav-bg: rgba(10, 5, 15, 0.95);
+  --nav-bg: rgba(4, 14, 9, 0.95);
   --nav-text: #f8fafc;
   --nav-border: rgba(255, 255, 255, 0.08);
   --nav-btn-bg: rgba(255, 255, 255, 0.12);
   --nav-btn-text: #f8fafc;
   --nav-btn-border: rgba(255, 255, 255, 0.18);
+  --nav-accent: #4ade80; /* nav bar is dark in light mode */
   --component-bg: rgba(15, 23, 42, 0.04);
   --text-primary: #0f172a;
   --text-secondary: #64748b;
-  --accent: #ff00ff;
-  --accent-light: #ffabf3;
-  --accent-glow: rgba(255, 0, 255, 0.15);
+  --accent: #166534;
+  --accent-light: #4ade80;
+  --accent-glow: rgba(22, 101, 52, 0.15);
   --glass-bg: rgba(255, 255, 255, 0.75);
   --glass-border: rgba(15, 23, 42, 0.08);
-  --accent-rgb: 255, 0, 255;
+  --accent-rgb: 22, 101, 52;
   --card-bg: #ffffff;
   --aura-text-scale: 1;
   --aura-font-family: var(--font-display);
@@ -245,15 +246,16 @@ html[data-font-size] [class*="text-[15px]"] { font-size: calc(17px * var(--aura-
   --nav-btn-bg: rgba(15, 23, 42, 0.07);
   --nav-btn-text: #1e293b;
   --nav-btn-border: rgba(15, 23, 42, 0.10);
+  --nav-accent: #166534; /* nav bar is light in dark mode */
   --component-bg: rgba(255, 255, 255, 0.04);
   --text-primary: #e5e1e4;
-  --text-secondary: #dcbed4;
-  --accent: #ff00ff;
-  --accent-light: #ffabf3;
-  --accent-glow: rgba(255, 0, 255, 0.15);
+  --text-secondary: #c2d3c8;
+  --accent: #15803d;
+  --accent-light: #4ade80;
+  --accent-glow: rgba(21, 128, 61, 0.18);
   --glass-bg: rgba(255, 255, 255, 0.04);
   --glass-border: rgba(255, 255, 255, 0.12);
-  --accent-rgb: 255, 0, 255;
+  --accent-rgb: 21, 128, 61;
   --card-bg: rgba(255, 255, 255, 0.03);
   --aura-font-family: var(--font-display);
 }
@@ -515,7 +517,7 @@ body:has(.checkout-page) select {
 }
 
 .magenta-glow {
-  box-shadow: 0 0 15px rgba(255, 0, 255, 0.3);
+  box-shadow: 0 0 15px rgba(22, 101, 52, 0.3);
 }
 
 .hide-scrollbar::-webkit-scrollbar {
@@ -529,9 +531,9 @@ body:has(.checkout-page) select {
 .timeline-handle {
   width: 4px;
   height: 24px;
-  background: #ff00ff;
+  background: #15803d;
   border-radius: 2px;
-  box-shadow: 0 0 8px #ff00ff;
+  box-shadow: 0 0 8px #15803d;
   cursor: ew-resize;
 }
 

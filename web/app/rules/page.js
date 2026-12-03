@@ -25,7 +25,7 @@ export default function MarketRulesPage() {
                 <span className="text-[11px] lg:text-[12px]  font-semibold  tracking-[0.4em]">Administrative Hub</span>
              </div>
              <h1 className="text-6xl  font-bold text-[var(--text-primary)] tracking-tighter  leading-[0.85]">
-                Market <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--accent)] to-indigo-600">Rules</span>
+                Market <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--accent)] to-green-800">Rules</span>
              </h1>
              <p className="text-[var(--text-secondary)] max-w-xl font-medium text-lg opacity-60 leading-relaxed">
                 The definitive framework for global commerce. Our rules ensure absolute parity, security, and professional conduct across every participant.

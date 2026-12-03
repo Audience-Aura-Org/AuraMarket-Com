@@ -21,7 +21,7 @@ function Route({ from, to }) {
   return (
     <div className="space-y-1 text-[12px]">
       <p className="flex items-start gap-2"><span className="mt-1.5 size-2 shrink-0 rounded-full bg-[#111827]" /><span className="min-w-0"><span className="block truncate font-semibold">{stop(from)}</span>{note(from) && <span className="block truncate text-[11px] italic text-[var(--text-secondary)]">“{note(from)}”</span>}</span></p>
-      <p className="flex items-start gap-2"><MapPin className="mt-0.5 size-3.5 shrink-0 text-[#ff00ff]" /><span className="min-w-0"><span className="block truncate font-semibold">{stop(to)}</span>{note(to) && <span className="block truncate text-[11px] italic text-[var(--text-secondary)]">“{note(to)}”</span>}</span></p>
+      <p className="flex items-start gap-2"><MapPin className="mt-0.5 size-3.5 shrink-0 text-[#15803d]" /><span className="min-w-0"><span className="block truncate font-semibold">{stop(to)}</span>{note(to) && <span className="block truncate text-[11px] italic text-[var(--text-secondary)]">“{note(to)}”</span>}</span></p>
     </div>
   );
 }

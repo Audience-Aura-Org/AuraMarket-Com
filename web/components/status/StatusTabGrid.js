@@ -118,7 +118,7 @@ const PremiumCard = memo(function PremiumCard({ status, statusesCount = 1, unvie
                 {logo ? (
                   <BlurUpImage src={logo} alt={name} priority="low" className="size-full" objectFit="cover" />
                 ) : (
-                  <div className="size-full flex items-center justify-center text-xs font-semibold text-white bg-gradient-to-br from-[var(--accent)] to-purple-600">
+                  <div className="size-full flex items-center justify-center text-xs font-semibold text-white bg-gradient-to-br from-[var(--accent)] to-green-800">
                     {name[0]}
                   </div>
                 )}
@@ -404,7 +404,7 @@ export default function StatusTabGrid({ onSelectStatus, viewedStoryIds = [], onA
         <div className="w-full px-4 pt-5 sm:px-6 lg:px-8">
           <button
             onClick={onAdd}
-            className="w-full flex items-center gap-4 p-4 rounded-3xl bg-gradient-to-r from-[var(--accent)]/10 to-indigo-500/10 border border-[var(--accent)]/20 hover:border-[var(--accent)]/40 hover:bg-[var(--accent)]/15 transition-all group active:scale-[0.99]"
+            className="w-full flex items-center gap-4 p-4 rounded-3xl bg-gradient-to-r from-[var(--accent)]/10 to-green-800/10 border border-[var(--accent)]/20 hover:border-[var(--accent)]/40 hover:bg-[var(--accent)]/15 transition-all group active:scale-[0.99]"
           >
             <div className="size-12 rounded-2xl bg-[var(--accent)] flex items-center justify-center shrink-0 shadow-lg shadow-[var(--accent)]/25 group-hover:scale-105 transition-transform">
               <Plus className="size-6 text-white" />

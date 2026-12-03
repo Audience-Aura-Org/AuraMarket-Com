@@ -9,8 +9,8 @@ import { useFollow } from '@/hooks/useFollow';
 
 const FALLBACK_THEMES = [
   { from: '#ea580c', to: '#fbbf24' },
-  { from: '#be185d', to: '#fb7185' },
-  { from: '#7c3aed', to: '#c084fc' },
+  { from: '#14532d', to: '#22c55e' },
+  { from: '#064e3b', to: '#34d399' },
   { from: '#0f766e', to: '#2dd4bf' },
   { from: '#166534', to: '#86efac' },
   { from: '#1e40af', to: '#818cf8' },

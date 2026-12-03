@@ -80,7 +80,7 @@ export default function SignatureDropsPage() {
               <span className="text-[11px] lg:text-[12px]  font-semibold  tracking-[0.6em]">High Velocity Drops</span>
            </div>
            <h1 className="text-7xl lg:text-9xl  font-bold text-white tracking-tight  leading-[0.8] mb-4">
-              Signature <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--accent)] via-white/80 to-indigo-600">Drops</span>
+              Signature <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--accent)] via-white/80 to-green-800">Drops</span>
            </h1>
            <p className="text-white font-medium text-lg lg:text-3xl opacity-40 max-w-4xl tracking-tighter leading-snug">
               Elite inventory. Precise allocation. The definitive standard for global commerce launches.

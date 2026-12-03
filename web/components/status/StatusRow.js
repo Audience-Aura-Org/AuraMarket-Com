@@ -43,7 +43,7 @@ export default function StatusRow({ statuses = [], onSelect, onAdd, isVendor }) 
           className="flex flex-col items-center gap-2 shrink-0 group active:scale-95 transition-transform duration-100"
         >
           <div className="relative">
-            <div className="size-[78px] md:size-[86px] rounded-full p-[2.5px] bg-gradient-to-tr from-[var(--accent)] via-purple-500 to-pink-500 shadow-lg">
+            <div className="size-[78px] md:size-[86px] rounded-full p-[2.5px] bg-gradient-to-tr from-[var(--accent)] via-green-600 to-green-400 shadow-lg">
               <div className="w-full h-full rounded-full bg-[var(--bg-primary)] flex items-center justify-center">
                 <Plus className="size-7 text-[var(--accent)] group-hover:rotate-90 transition-transform duration-200" />
               </div>
@@ -107,7 +107,7 @@ function StoryBubble({ logoUrl, previewUrl, storeName, displayName, hasUnviewed,
             hasReply
               ? 'bg-gradient-to-tr from-emerald-400 via-emerald-500 to-teal-400 shadow-[0_0_20px_rgba(16,185,129,0.5)] animate-pulse'
               : hasUnviewed
-                ? 'bg-gradient-to-tr from-[var(--accent)] via-purple-500 to-pink-400 shadow-[0_0_16px_rgba(139,92,246,0.4)]'
+                ? 'bg-gradient-to-tr from-[var(--accent)] via-green-600 to-green-400 shadow-[0_0_16px_rgba(22,101,52,0.4)]'
                 : 'bg-[var(--glass-border)] opacity-50 group-hover:opacity-70'
           }`}
         >
@@ -140,7 +140,7 @@ function StoryBubble({ logoUrl, previewUrl, storeName, displayName, hasUnviewed,
                     objectFit="cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-sm  font-bold text-white bg-gradient-to-br from-[var(--accent)] to-purple-700">
+                  <div className="w-full h-full flex items-center justify-center text-sm  font-bold text-white bg-gradient-to-br from-[var(--accent)] to-green-800">
                     {storeName[0]?.toUpperCase()}
                   </div>
                 )}

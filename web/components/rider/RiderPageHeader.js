@@ -9,7 +9,7 @@ export const RIDER_PAGE = "w-full space-y-4 px-3 pb-28 pt-3 text-[var(--text-pri
 
 export default function RiderPageHeader({ title, subtitle, initial, icon: Icon, action = null }) {
   return (
-    <header className="flex items-center gap-3 rounded-[24px] bg-gradient-to-br from-[var(--accent)] to-[color-mix(in_srgb,var(--accent)_70%,#6d28d9)] p-4 text-white shadow-sm">
+    <header className="flex items-center gap-3 rounded-[24px] bg-gradient-to-br from-[var(--accent)] to-[color-mix(in_srgb,var(--accent)_70%,#052e16)] p-4 text-white shadow-sm">
       <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/20 text-[18px] font-bold">
         {Icon ? <Icon className="size-6" aria-hidden="true" /> : (initial || "R").toUpperCase()}
       </span>

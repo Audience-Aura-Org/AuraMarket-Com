@@ -606,7 +606,7 @@ export default function LogisticsPricingPage() {
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="flex w-full items-center justify-center gap-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-700 px-8 py-4 font-semibold tracking-[0.2em] text-white shadow-2xl transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-40 lg:w-auto lg:rounded-[24px] lg:px-12 lg:py-5 lg:text-xs"
+                  className="flex w-full items-center justify-center gap-4 rounded-2xl bg-gradient-to-r from-green-700 to-green-800 px-8 py-4 font-semibold tracking-[0.2em] text-white shadow-2xl transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-40 lg:w-auto lg:rounded-[24px] lg:px-12 lg:py-5 lg:text-xs"
                 >
                   {saving ? (
                     <Loader2 className="size-4 animate-spin" />

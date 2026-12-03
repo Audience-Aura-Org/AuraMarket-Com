@@ -44,11 +44,11 @@ export default function FloatingUploadBadge() {
           width: `${SIZE}px`,
           height: `${SIZE}px`,
           borderRadius: '50%',
-          background: 'rgba(10, 5, 20, 0.92)',
+          background: 'rgba(4, 14, 9, 0.92)',
           backdropFilter: 'blur(14px)',
           WebkitBackdropFilter: 'blur(14px)',
-          border: '1px solid rgba(168, 85, 247, 0.25)',
-          boxShadow: '0 4px 24px rgba(168, 85, 247, 0.25)',
+          border: '1px solid rgba(21, 128, 61, 0.25)',
+          boxShadow: '0 4px 24px rgba(21, 128, 61, 0.25)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -88,8 +88,8 @@ export default function FloatingUploadBadge() {
           />
           <defs>
             <linearGradient id="uploadGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#a855f7" />
-              <stop offset="100%" stopColor="#ec4899" />
+              <stop offset="0%" stopColor="#15803d" />
+              <stop offset="100%" stopColor="#4ade80" />
             </linearGradient>
           </defs>
         </svg>
@@ -98,7 +98,7 @@ export default function FloatingUploadBadge() {
         <span
           className="material-symbols-outlined"
           style={{
-            color: '#c084fc',
+            color: '#86efac',
             fontSize: '20px',
             lineHeight: 1,
             userSelect: 'none',
@@ -115,8 +115,8 @@ export default function FloatingUploadBadge() {
             fontSize: '9px',
             fontWeight: 600,
             letterSpacing: '0.03em',
-            color: 'rgba(192, 132, 252, 0.9)',
-            background: 'rgba(10, 5, 20, 0.85)',
+            color: 'rgba(134, 239, 172, 0.9)',
+            background: 'rgba(4, 14, 9, 0.85)',
             backdropFilter: 'blur(8px)',
             WebkitBackdropFilter: 'blur(8px)',
             padding: '2px 7px',

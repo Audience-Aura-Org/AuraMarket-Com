@@ -70,8 +70,8 @@ export default function RiderMap({ me, vehicle = 'motorcycle', job = null, recen
     const goingToPickup = job.status === 'assigned';
     if (goingToPickup && job.pickup) stops.current.push(new maplibregl.Marker({ element: dot('#111827', 18, job.pickup.approx) }).setLngLat([job.pickup.lng, job.pickup.lat]).addTo(m));
     if (job.dropoff) stops.current.push(job.dropoff.approx
-      ? new maplibregl.Marker({ element: dot('#ff00ff', 20, true) }).setLngLat([job.dropoff.lng, job.dropoff.lat]).addTo(m)
-      : new maplibregl.Marker({ color: '#ff00ff' }).setLngLat([job.dropoff.lng, job.dropoff.lat]).addTo(m));
+      ? new maplibregl.Marker({ element: dot('#15803d', 20, true) }).setLngLat([job.dropoff.lng, job.dropoff.lat]).addTo(m)
+      : new maplibregl.Marker({ color: '#15803d' }).setLngLat([job.dropoff.lng, job.dropoff.lat]).addTo(m));
     if (framedJob.current !== jobKey) {
       framedJob.current = jobKey;
       const b = new maplibregl.LngLatBounds();

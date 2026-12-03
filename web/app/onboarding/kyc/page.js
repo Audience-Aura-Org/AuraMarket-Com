@@ -161,7 +161,7 @@ export default function KYCPage() {
 
                         <button
                            onClick={() => { setLoading(true); setTimeout(() => router.push('/profile'), 2000); }}
-                           className="w-full py-8 rounded-[32px] bg-[var(--accent)] text-white  font-semibold  tracking-[.4em] text-[11px] lg:text-[12px] flex items-center justify-center gap-4 hover:scale-[1.02] shadow-[0_20px_60px_rgba(242,13,242,0.3)] transition-all disabled:opacity-50"
+                           className="w-full py-8 rounded-[32px] bg-[var(--accent)] text-white  font-semibold  tracking-[.4em] text-[11px] lg:text-[12px] flex items-center justify-center gap-4 hover:scale-[1.02] shadow-[0_20px_60px_rgba(22,101,52,0.3)] transition-all disabled:opacity-50"
                         >
                            {loading ? <Clock className="size-5 animate-spin" /> : <ShieldCheck className="size-5" />}
                            {loading ? 'Transmitting Matrix Data...' : 'Finalize Initiation'}

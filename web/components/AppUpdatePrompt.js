@@ -53,7 +53,7 @@ export default function AppUpdatePrompt() {
         <div className="flex size-16 items-center justify-center rounded-2xl bg-white/10"><Download className="size-8" /></div>
         <h2 id="app-update-title" className="text-[20px] font-bold">Update Auradime</h2>
         <p className="max-w-xs text-[13px] text-white/70">This version ({info.installed}) is no longer supported. Install version {info.latest} to keep shopping, chatting and delivering. Your account and data stay.</p>
-        <button type="button" onClick={update} className="min-h-12 w-full max-w-xs rounded-2xl bg-[#ff00ff] text-[14px] font-semibold">Download update</button>
+        <button type="button" onClick={update} className="min-h-12 w-full max-w-xs rounded-2xl bg-[#15803d] text-[14px] font-semibold">Download update</button>
       </div>
     );
   }
@@ -64,7 +64,7 @@ export default function AppUpdatePrompt() {
         <p className="text-[13px] font-semibold">Update available</p>
         <p className="text-[11px] text-white/70">Version {info.latest} is ready (you have {info.installed}).</p>
       </div>
-      <button type="button" onClick={update} className="min-h-10 shrink-0 rounded-xl bg-[#ff00ff] px-4 text-[12px] font-semibold">Update</button>
+      <button type="button" onClick={update} className="min-h-10 shrink-0 rounded-xl bg-[#15803d] px-4 text-[12px] font-semibold">Update</button>
       <button type="button" onClick={dismiss} aria-label="Later" className="flex size-9 shrink-0 items-center justify-center rounded-full text-white/60"><X className="size-4" /></button>
     </div>
   );

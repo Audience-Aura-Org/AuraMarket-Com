@@ -64,7 +64,7 @@ const showNativeNotification = async ({ id, title, body, route, type, senderId, 
         body: body || '',
         schedule: { at: new Date(Date.now() + 250) },
         smallIcon: 'ic_launcher',
-        iconColor: '#f20df2',
+        iconColor: '#15803d',
         extra: {
           route,
           type,

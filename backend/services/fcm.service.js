@@ -81,7 +81,7 @@ const sendAndroidPush = async (tokens, payload) => {
       notification: {
         channelId: 'auradime_default',
         tag: payload.notification_id ? `alert-${payload.notification_id}` : undefined,
-        color: '#f20df2',
+        color: '#166534',
         clickAction: 'FCM_PLUGIN_ACTIVITY',
       },
     },

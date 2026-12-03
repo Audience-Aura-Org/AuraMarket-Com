@@ -1064,7 +1064,7 @@ export default function OnboardingFlow() {
 
               {/* Brand Identity Hero Card */}
               <div className="relative overflow-hidden rounded-3xl border border-amber-500/20 bg-gradient-to-br from-amber-500/5 to-[var(--bg-primary)]/80 backdrop-blur-2xl shadow-2xl p-6">
-                <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-500/60 via-[var(--accent)]/80 to-indigo-500/60 rounded-t-3xl" />
+                <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-500/60 via-[var(--accent)]/80 to-green-800/60 rounded-t-3xl" />
                 <div className="absolute -top-10 -right-10 size-40 rounded-full bg-amber-500/5 blur-2xl pointer-events-none" />
 
                 {/* Avatar + header row */}
@@ -1209,7 +1209,7 @@ export default function OnboardingFlow() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-3xl mx-auto w-full">
               <div className="space-y-5">
                 <div className="group relative">
-                  <div className="absolute -inset-0.5 bg-gradient-to-r from-[var(--accent)] to-indigo-500 rounded-2xl blur opacity-0 group-focus-within:opacity-20 transition duration-500" />
+                  <div className="absolute -inset-0.5 bg-gradient-to-r from-[var(--accent)] to-green-800 rounded-2xl blur opacity-0 group-focus-within:opacity-20 transition duration-500" />
                   <div className="relative p-4 rounded-2xl bg-[var(--bg-primary)]/40 backdrop-blur-xl border border-white/10 shadow-2xl transition-all group-focus-within:border-[var(--accent)]/40">
                     <label className="text-[12px] font-semibold text-[var(--text-secondary)] group-focus-within:text-[var(--accent)] mb-2 block transition-colors duration-200 opacity-80 font-[Poppins]">Company Name</label>
                     <div className="relative flex items-center">
@@ -1226,7 +1226,7 @@ export default function OnboardingFlow() {
                 </div>
 
                 <div className="group relative">
-                  <div className="absolute -inset-0.5 bg-gradient-to-r from-[var(--accent)] to-indigo-500 rounded-2xl blur opacity-0 group-focus-within:opacity-20 transition duration-500" />
+                  <div className="absolute -inset-0.5 bg-gradient-to-r from-[var(--accent)] to-green-800 rounded-2xl blur opacity-0 group-focus-within:opacity-20 transition duration-500" />
                   <div className="relative p-4 rounded-2xl bg-[var(--bg-primary)]/40 backdrop-blur-xl border border-white/10 shadow-2xl transition-all group-focus-within:border-[var(--accent)]/40">
                     <label className="text-[12px] font-semibold text-[var(--text-secondary)] group-focus-within:text-[var(--accent)] mb-2 block transition-colors duration-200 opacity-80 font-[Poppins]">Dispatch Phone</label>
                     <div className="relative flex items-center">

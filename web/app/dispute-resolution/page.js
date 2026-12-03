@@ -18,7 +18,7 @@ export default function DisputeResolution() {
       title: "Aura Escrow Intervention",
       icon: <RefreshCcw className="size-6 text-[var(--text-primary)]" />,
       text: "If no agreement is reached after 48 hours, Auradime's Dispute Arbitration team steps in. Funds remain locked in the buyer's Escrow state until the investigation concludes, ensuring maximum safety.",
-      color: "from-purple-500 to-pink-500"
+      color: "from-green-700 to-green-900"
     },
     {
       title: "Final Verdict & Resolution",

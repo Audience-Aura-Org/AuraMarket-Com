@@ -37,7 +37,7 @@ export default function LiveMap({ rider, destination, route = null, className = 
     // The rider's vehicle, turning to face the road and gliding between GPS fixes.
     marker.current = createVehicleMarker(maplibregl, { vehicle: rider.vehicle_type, label: 'Rider' }).moveTo(rider).addTo(m);
     if (destination?.lat != null) {
-      new maplibregl.Marker({ color: '#ff00ff' }).setLngLat([destination.lng, destination.lat]).addTo(m);
+      new maplibregl.Marker({ color: '#15803d' }).setLngLat([destination.lng, destination.lat]).addTo(m);
       // Show rider and destination together the first time.
       m.fitBounds([[Math.min(rider.lng, destination.lng), Math.min(rider.lat, destination.lat)], [Math.max(rider.lng, destination.lng), Math.max(rider.lat, destination.lat)]], { padding: 50, maxZoom: 16, duration: 0 });
     }

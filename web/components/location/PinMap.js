@@ -30,7 +30,7 @@ export default function PinMap({ pin, center, zoom = 15, onPinChange, className 
     });
     m.touchZoomRotate.disableRotation();
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-    const mk = new maplibregl.Marker({ color: '#ff00ff', draggable: true }).setLngLat([start.lng, start.lat]).addTo(m);
+    const mk = new maplibregl.Marker({ color: '#15803d', draggable: true }).setLngLat([start.lng, start.lat]).addTo(m);
     mk.on('dragend', () => { const { lng, lat } = mk.getLngLat(); onChange.current?.({ lat, lng }); });
     // Tapping the map moves the pin there: easier than dragging on a phone.
     m.on('click', (e) => { mk.setLngLat(e.lngLat); onChange.current?.({ lat: e.lngLat.lat, lng: e.lngLat.lng }); });

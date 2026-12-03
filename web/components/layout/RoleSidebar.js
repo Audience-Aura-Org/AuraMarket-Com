@@ -115,7 +115,7 @@ const ROLE_CONFIG = {
   vendor: {
     nav: VENDOR_NAV,
     label: 'Vendor Premium',
-    accent: '#f20df2',
+    accent: '#15803d',
     plan: 'Pro Vendor',
     icon: 'auto_awesome',
   },
@@ -136,7 +136,7 @@ const ROLE_CONFIG = {
   logistics: {
     nav: LOGISTICS_NAV,
     label: 'Fulfillment Node',
-    accent: '#a855f7',
+    accent: '#15803d',
     plan: 'Logistics Ops',
     icon: 'local_shipping',
   },

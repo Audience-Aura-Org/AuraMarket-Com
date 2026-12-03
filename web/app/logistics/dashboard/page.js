@@ -131,7 +131,7 @@ export default function LogisticsDashboard() {
         <div className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--accent)]/40 to-transparent" />
         <div className="flex min-w-0 flex-col gap-3 px-4 py-3 sm:px-5 sm:py-4 md:flex-row md:items-center md:justify-between md:px-8 md:py-4">
           <div className="flex min-w-0 items-center gap-3 md:gap-4">
-            <div className="flex size-10 md:size-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--accent)]/25 bg-gradient-to-br from-[var(--accent)]/20 to-indigo-600/10 shadow-lg shadow-[var(--accent)]/5 md:size-12">
+            <div className="flex size-10 md:size-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--accent)]/25 bg-gradient-to-br from-[var(--accent)]/20 to-green-800/10 shadow-lg shadow-[var(--accent)]/5 md:size-12">
               <Truck className="size-5 text-[var(--accent)] md:size-6" />
             </div>
             <div className="min-w-0">

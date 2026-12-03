@@ -34,7 +34,7 @@ export default function AccountHeader({
         {bannerSrc ? (
           <img src={bannerSrc} className="w-full h-full object-cover brightness-[0.8]" alt="" />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[var(--accent)] via-indigo-600 to-purple-700" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[var(--accent)] via-green-600 to-green-800" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-secondary)] via-[var(--bg-secondary)]/20 to-transparent pointer-events-none" />
 

@@ -1045,7 +1045,7 @@ export default function StatusViewer({ initialStatuses, initialStoryId, onClose,
                 ) : (
                   <div
                     className="absolute inset-0 flex items-center justify-center p-12 text-center"
-                    style={{ background: 'linear-gradient(165deg,#050505 0%,#150824 100%)' }}
+                    style={{ background: 'linear-gradient(165deg,#050505 0%,#06180d 100%)' }}
                   >
                     <div className="absolute inset-0 overflow-hidden pointer-events-none">
                       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-[350px] rounded-full bg-[var(--accent)]/12 blur-[100px]" />
@@ -1129,11 +1129,11 @@ export default function StatusViewer({ initialStatuses, initialStoryId, onClose,
             }}
             className="flex items-center gap-3 pointer-events-auto cursor-pointer group"
           >
-            <div className="size-11 rounded-full p-[2px] bg-gradient-to-tr from-[var(--accent)] via-purple-500 to-pink-500 shadow-lg shrink-0 transition-transform group-hover:scale-105">
+            <div className="size-11 rounded-full p-[2px] bg-gradient-to-tr from-[var(--accent)] via-green-600 to-green-400 shadow-lg shrink-0 transition-transform group-hover:scale-105">
               <div className="size-full rounded-full overflow-hidden border-2 border-black bg-black">
                 {vendorLogo
                   ? <img src={vendorLogo} alt={storeName} className="size-full object-cover" />
-                  : <div className="size-full flex items-center justify-center text-xs  font-bold text-white bg-gradient-to-br from-[var(--accent)] to-purple-700">{storeName[0]}</div>
+                  : <div className="size-full flex items-center justify-center text-xs  font-bold text-white bg-gradient-to-br from-[var(--accent)] to-green-800">{storeName[0]}</div>
                 }
               </div>
             </div>

@@ -19,7 +19,7 @@ const LEGEND = [
   { color: "#2563eb", label: "Free rider" },
   { color: "#d97706", label: "Rider on a delivery" },
   { color: "#111827", label: "Pickup" },
-  { color: "#ff00ff", label: "Drop-off" },
+  { color: "#15803d", label: "Drop-off" },
 ];
 
 export default function AdminLiveMapPage() {

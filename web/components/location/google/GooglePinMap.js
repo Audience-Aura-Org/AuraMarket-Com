@@ -10,7 +10,7 @@ const DOUALA = { lat: 4.0511, lng: 9.7043 };
 
 const pinElement = () => {
   const el = document.createElement('div');
-  el.innerHTML = '<svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 0C7.6 0 0 7.5 0 16.8 0 29.3 17 44 17 44s17-14.7 17-27.2C34 7.5 26.4 0 17 0z" fill="#ff00ff"/><circle cx="17" cy="16.5" r="6.5" fill="#fff"/></svg>';
+  el.innerHTML = '<svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 0C7.6 0 0 7.5 0 16.8 0 29.3 17 44 17 44s17-14.7 17-27.2C34 7.5 26.4 0 17 0z" fill="#15803d"/><circle cx="17" cy="16.5" r="6.5" fill="#fff"/></svg>';
   el.style.cssText = 'transform:translateY(4px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));cursor:grab';
   return el;
 };

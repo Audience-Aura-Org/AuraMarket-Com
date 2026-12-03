@@ -15,8 +15,8 @@ const CUISINE_THEMES = {
   'breakfast':            { from: '#ca8a04', to: '#fde68a' },
   'seafood':              { from: '#0369a1', to: '#22d3ee' },
   'vegetarian':           { from: '#166534', to: '#4ade80' },
-  'desserts-and-drinks':  { from: '#be185d', to: '#e879f9' },
-  'desserts-pastries':    { from: '#9d174d', to: '#a78bfa' },
+  'desserts-and-drinks':  { from: '#14532d', to: '#22c55e' },
+  'desserts-pastries':    { from: '#14532d', to: '#22c55e' },
   'rice-fufu':            { from: '#92400e', to: '#fcd34d' },
   'grilled-roasted':      { from: '#7f1d1d', to: '#fb923c' },
   'sandwiches-wraps':     { from: '#14532d', to: '#86efac' },
@@ -27,8 +27,8 @@ const CUISINE_THEMES = {
 
 const FALLBACK_THEMES = [
   { from: '#ea580c', to: '#fbbf24' },
-  { from: '#be185d', to: '#fb7185' },
-  { from: '#7c3aed', to: '#c084fc' },
+  { from: '#14532d', to: '#22c55e' },
+  { from: '#064e3b', to: '#34d399' },
   { from: '#0f766e', to: '#2dd4bf' },
   { from: '#166534', to: '#86efac' },
   { from: '#1e40af', to: '#818cf8' },

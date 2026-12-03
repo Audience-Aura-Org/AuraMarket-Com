@@ -53,7 +53,7 @@ function permsToLevel(perms) {
 }
 
 const ROLE_CHIP = {
-  vendor:    "text-pink-500 bg-pink-500/10",
+  vendor:    "text-green-600 bg-green-600/10",
   logistics: "text-purple-500 bg-purple-500/10",
   customer:  "text-blue-500 bg-blue-500/10",
 };

@@ -101,7 +101,7 @@ export default function RewardsPage() {
           {/* Referral Card */}
           <section className="bg-[var(--bg-primary)]/40 border border-dashed border-[var(--accent)]/30 rounded-[56px] p-12 hover:bg-[var(--bg-primary)]/60 transition-all duration-500">
             <div className="flex flex-col items-center justify-center text-center gap-8">
-              <div className="size-24 rounded-[32px] bg-gradient-to-tr from-[var(--accent)] to-indigo-600 flex items-center justify-center shadow-2xl rotate-3">
+              <div className="size-24 rounded-[32px] bg-gradient-to-tr from-[var(--accent)] to-green-800 flex items-center justify-center shadow-2xl rotate-3">
                 <Users className="w-10 h-10 text-white" />
               </div>
               <div className="space-y-4">

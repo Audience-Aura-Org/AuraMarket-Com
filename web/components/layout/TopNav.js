@@ -150,7 +150,7 @@ export default function TopNav() {
               className="inline-flex h-10 max-w-[70px] min-[380px]:max-w-[112px] items-center gap-1 rounded-full border border-[var(--nav-btn-border)] bg-[var(--nav-btn-bg)] px-2 text-[10px] min-[380px]:px-2.5 font-semibold text-[var(--nav-btn-text)] shadow-sm transition-all hover:bg-[var(--accent)]/15 hover:border-[var(--accent)]/30 hover:text-[var(--accent)] active:scale-95 sm:max-w-none sm:gap-2 sm:px-3 sm:text-[11px]"
               title="Wallet balance"
             >
-              <Wallet className="size-3 shrink-0 text-[var(--accent)] sm:size-3.5" />
+              <Wallet className="size-3 shrink-0 text-[var(--nav-accent)] sm:size-3.5" />
               {walletBalance === null
                 ? <span className="inline-block w-10 h-2.5 rounded bg-[var(--glass-border)] animate-pulse" />
                 : <span className="min-w-0 truncate tabular-nums">{walletBalance.toLocaleString()}</span>

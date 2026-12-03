@@ -55,11 +55,11 @@ const colorMap = {
     gradient: '#6366f1',
   },
   fuchsia: {
-    bg: 'bg-fuchsia-500/10', text: 'text-fuchsia-600',
-    border: 'border-fuchsia-500/20',
-    bar: 'bg-fuchsia-500',
-    footerText: 'text-fuchsia-600/80 dark:text-fuchsia-400/90',
-    gradient: '#d946ef',
+    bg: 'bg-green-500/10', text: 'text-green-600',
+    border: 'border-green-500/20',
+    bar: 'bg-green-500',
+    footerText: 'text-green-600/80 dark:text-green-400/90',
+    gradient: '#16a34a',
   },
 };
 

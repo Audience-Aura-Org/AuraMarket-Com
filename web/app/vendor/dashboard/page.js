@@ -264,7 +264,7 @@ export default function VendorDashboard() {
             {/* Row 1: Logo + Title + Status + Actions */}
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 md:gap-4 min-w-0">
-                <div className="size-10 md:size-11 rounded-2xl bg-gradient-to-br from-[var(--accent)]/20 to-indigo-600/10 flex items-center justify-center text-[var(--accent)] border border-[var(--accent)]/20 shrink-0 shadow-lg shadow-[var(--accent)]/5">
+                <div className="size-10 md:size-11 rounded-2xl bg-gradient-to-br from-[var(--accent)]/20 to-green-800/10 flex items-center justify-center text-[var(--accent)] border border-[var(--accent)]/20 shrink-0 shadow-lg shadow-[var(--accent)]/5">
                    <img src="/icon-192.png" alt="Auradime" className="size-6 md:size-7 object-contain" />
                 </div>
                 <div className="min-w-0">
@@ -296,7 +296,7 @@ export default function VendorDashboard() {
                      <p className="text-xs lg:text-sm font-bold text-[var(--text-primary)] tracking-tight font-[Poppins]">{user?.name || 'Vendor'}</p>
                      <p className="text-[10px] lg:text-xs font-semibold text-[var(--accent)]/60 tracking-tight font-[Poppins]">Store Info</p>
                    </div>
-                   <div className="size-9 rounded-full bg-gradient-to-tr from-[var(--accent)] to-indigo-600 p-0.5 shadow-lg shadow-[var(--accent)]/10 hover:scale-105 transition-all">
+                   <div className="size-9 rounded-full bg-gradient-to-tr from-[var(--accent)] to-green-800 p-0.5 shadow-lg shadow-[var(--accent)]/10 hover:scale-105 transition-all">
                      <div className="size-full rounded-full bg-[var(--bg-primary)] flex items-center justify-center overflow-hidden">
                        {user?.avatar ? (
                          <img src={user.avatar} className="size-full object-cover" alt={user.name} />

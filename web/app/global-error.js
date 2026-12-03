@@ -36,7 +36,7 @@ export default function GlobalError({ error, reset }) {
               onClick={() => reset()}
               style={{
                 padding: '10px 24px', borderRadius: 12, border: 'none', cursor: 'pointer',
-                background: '#7c3aed', color: 'white', fontSize: 13, fontWeight: 600,
+                background: '#166534', color: 'white', fontSize: 13, fontWeight: 600,
                 transition: 'opacity 0.2s',
               }}
               onMouseOver={e => e.currentTarget.style.opacity = '0.9'}

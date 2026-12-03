@@ -31,7 +31,7 @@ export default function RiderInviteBanner() {
         <p className="truncate text-[13px] font-semibold">{rider.agency?.name || 'A delivery agency'} invited you to deliver</p>
         <p className="text-[11px] text-white/70">Accept to start receiving deliveries.</p>
       </div>
-      <Link href="/rider" onClick={hide} className="flex min-h-10 shrink-0 items-center rounded-xl bg-[#ff00ff] px-4 text-[12px] font-semibold">View</Link>
+      <Link href="/rider" onClick={hide} className="flex min-h-10 shrink-0 items-center rounded-xl bg-[#15803d] px-4 text-[12px] font-semibold">View</Link>
       <button type="button" onClick={hide} aria-label="Later" className="flex size-9 shrink-0 items-center justify-center rounded-full text-white/60"><X className="size-4" /></button>
     </div>
   );

@@ -580,7 +580,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                 )}
               </>
             ) : type === 'text' ? (
-              <div className="size-full flex flex-col p-4 bg-gradient-to-br from-[#060606] to-[#180920]">
+              <div className="size-full flex flex-col p-4 bg-gradient-to-br from-[#060606] to-[#06180d]">
                 <textarea
                   value={textContent}
                   onChange={e => setTextContent(e.target.value)}
@@ -867,7 +867,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                     </button>
                   </>
                 ) : type === 'text' ? (
-                  <div className="size-full flex flex-col p-6 bg-gradient-to-br from-[#060606] to-[#180920]">
+                  <div className="size-full flex flex-col p-6 bg-gradient-to-br from-[#060606] to-[#06180d]">
                     <textarea
                       value={textContent}
                       onChange={e => setTextContent(e.target.value)}

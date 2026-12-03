@@ -68,7 +68,7 @@ export default function FleetMap({ riders = [], deliveries = [], className = '',
     for (const d of deliveries) {
       const label = `<strong>${esc(d.tracking_code)}</strong><br>${esc(d.status.replace(/_/g, ' '))}${d.agency ? ` · ${esc(d.agency)}` : ''}<br>${d.has_rider ? 'Rider assigned' : 'Waiting for a rider'}`;
       if (d.pickup) { add(dot('#111827', 12, d.pickup.approx), d.pickup.lng, d.pickup.lat, `Pickup${d.pickup.quartier ? ` · ${esc(d.pickup.quartier)}` : ''}<br>${label}`); bounds.extend([d.pickup.lng, d.pickup.lat]); }
-      if (d.dropoff) { add(dot('#ff00ff', 14, d.dropoff.approx), d.dropoff.lng, d.dropoff.lat, `Drop-off${d.dropoff.quartier ? ` · ${esc(d.dropoff.quartier)}` : ''}<br>${label}`); bounds.extend([d.dropoff.lng, d.dropoff.lat]); }
+      if (d.dropoff) { add(dot('#15803d', 14, d.dropoff.approx), d.dropoff.lng, d.dropoff.lat, `Drop-off${d.dropoff.quartier ? ` · ${esc(d.dropoff.quartier)}` : ''}<br>${label}`); bounds.extend([d.dropoff.lng, d.dropoff.lat]); }
     }
     if (styleReady.current) m.getSource(ROUTES)?.setData(routeLines(riders));
     const seen = new Set();
