@@ -247,7 +247,7 @@ export default function LogisticsPricingPage() {
 
         {(pricingMode !== "distance" || showOldPrices) && <section className="space-y-4 lg:space-y-6">
           <div className="flex items-center gap-3 lg:gap-4">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-purple-500/20 bg-purple-500/10 text-purple-600 shadow-sm lg:size-12 lg:rounded-2xl">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-green-500/20 bg-green-500/10 text-green-600 shadow-sm lg:size-12 lg:rounded-2xl">
               <MapPinIcon className="size-5 lg:size-6" />
             </div>
             <h2 className="text-sm font-bold tracking-tight md:text-base lg:text-lg">

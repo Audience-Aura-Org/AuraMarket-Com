@@ -369,7 +369,7 @@ const settleGatewayTransaction = async (transaction, gatewayData, app, webUrl, p
             await sendEmail({
               to: shipment.other_party.email,
               subject: `Delivery ${trackingCode} — ${dir === 'send' ? 'Package on the way' : 'Pickup requested'}`,
-              html: `<p>A delivery has been booked for you on Auradime.</p><p>Tracking code: <strong>${trackingCode}</strong></p><p>Track your delivery at: <a href="https://auradime.com/delivery/track?code=${trackingCode}">auradime.com/delivery/track</a></p><hr style="margin:24px 0;border:none;border-top:1px solid #e5e7eb"/><p style="color:#4b5563">Create a free <a href="https://auradime.com/register" style="color:#5B21B6;font-weight:600">Auradime account</a> to easily track all your deliveries, receive instant notifications, and manage future shipments.</p>`,
+              html: `<p>A delivery has been booked for you on Auradime.</p><p>Tracking code: <strong>${trackingCode}</strong></p><p>Track your delivery at: <a href="https://auradime.com/delivery/track?code=${trackingCode}">auradime.com/delivery/track</a></p><hr style="margin:24px 0;border:none;border-top:1px solid #e5e7eb"/><p style="color:#4b5563">Create a free <a href="https://auradime.com/register" style="color:#166534;font-weight:600">Auradime account</a> to easily track all your deliveries, receive instant notifications, and manage future shipments.</p>`,
             });
           }
         } catch (err) { console.error('[P2P payment notification]', err.message); }

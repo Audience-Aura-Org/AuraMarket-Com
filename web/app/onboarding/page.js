@@ -897,7 +897,7 @@ export default function OnboardingFlow() {
                     transition={{ duration: 0.2, ease: 'easeOut' }}
                     className="rounded-2xl bg-[var(--bg-primary)] border border-[var(--glass-border)] shadow-sm overflow-hidden"
                   >
-                    <div className="bg-purple-500 px-4 py-3.5 flex items-center justify-between">
+                    <div className="bg-green-700 px-4 py-3.5 flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <div className="size-7 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
                           <MapPin className="size-3.5 text-white" />
@@ -923,7 +923,7 @@ export default function OnboardingFlow() {
                           placeholder="Search quartiers..."
                           value={quartierSearch}
                           onChange={e => setQuartierSearch(e.target.value)}
-                          className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-9 pr-3 py-2.5 text-[12px] font-semibold outline-none focus:border-purple-500 transition-all placeholder:text-[var(--text-secondary)]/40"
+                          className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-9 pr-3 py-2.5 text-[12px] font-semibold outline-none focus:border-green-700 transition-all placeholder:text-[var(--text-secondary)]/40"
                         />
                       </div>
                       {(() => {
@@ -941,8 +941,8 @@ export default function OnboardingFlow() {
                                   onClick={() => { setLocation(p => ({ ...p, quartier: z.name })); setQuartierSearch(''); }}
                                   className={`flex items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-left transition-all active:scale-[0.96] ${
                                     active
-                                      ? 'bg-purple-500 border-purple-500 text-white shadow-md shadow-purple-500/25'
-                                      : 'bg-[var(--bg-secondary)] border-[var(--glass-border)] text-[var(--text-primary)] hover:border-purple-400 hover:bg-[var(--bg-primary)]'
+                                      ? 'bg-green-700 border-green-700 text-white shadow-md shadow-green-700/25'
+                                      : 'bg-[var(--bg-secondary)] border-[var(--glass-border)] text-[var(--text-primary)] hover:border-green-600 hover:bg-[var(--bg-primary)]'
                                   }`}
                                 >
                                   <MapPin className={`size-3.5 shrink-0 ${active ? 'text-white' : 'text-[var(--text-secondary)]'}`} />

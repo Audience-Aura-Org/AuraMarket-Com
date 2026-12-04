@@ -9,7 +9,7 @@ import { useChat } from '@/context/ChatContext';
 const ACTIONS = {
   vendor: [
     { label: 'Add Product', icon: ShoppingBag, href: '/vendor/products/add', color: 'bg-emerald-500' },
-    { label: 'Post Story', icon: Activity, href: '/vendor/stories', color: 'bg-purple-500' },
+    { label: 'Post Story', icon: Activity, href: '/vendor/stories', color: 'bg-green-700' },
     { label: 'Messages', icon: MessageCircle, href: '/chat', color: 'bg-blue-500', chatOverlay: true },
   ],
   admin: [

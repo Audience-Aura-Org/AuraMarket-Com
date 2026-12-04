@@ -32,8 +32,8 @@ const WEB_PUSH_OPTIONS = {
 // App brand colors for notifier fallback
 const COLORS = {
   accent: '#166534',
-  accentLight: '#f472b6',
-  accentGlow: 'rgba(242, 13, 242, 0.12)',
+  accentLight: '#4ade80',
+  accentGlow: 'rgba(22, 101, 52, 0.12)',
   bgPrimary: '#ffffff',
   bgSecondary: '#f8f5f8',
   textPrimary: '#0f172a',

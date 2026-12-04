@@ -45,7 +45,7 @@ const colorMap = {
     border: 'border-rose-500/20',
     bar: 'bg-rose-500',
     footerText: 'text-rose-600/80 dark:text-rose-400/90',
-    gradient: '#f43f5e',
+    gradient: '#ef4444',
   },
   indigo: {
     bg: 'bg-indigo-500/10', text: 'text-indigo-600',

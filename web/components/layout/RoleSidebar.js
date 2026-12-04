@@ -108,7 +108,7 @@ const ROLE_CONFIG = {
   customer: {
     nav: CUSTOMER_NAV,
     label: 'Aura Member',
-    accent: '#2dd4bf',
+    accent: '#15803d',
     plan: 'Standard Tier',
     icon: 'star',
   },
@@ -122,7 +122,7 @@ const ROLE_CONFIG = {
   admin: {
     nav: ADMIN_NAV,
     label: 'Governance Mode',
-    accent: '#bf34bf',
+    accent: '#15803d',
     plan: 'Admin Access',
     icon: 'shield_with_heart',
   },

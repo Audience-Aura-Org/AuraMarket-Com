@@ -2,7 +2,7 @@
 /**
  * Google Maps version of FleetMap (admin live map): riders as vehicle icons that
  * turn and glide between refreshes, and deliveries under way (dark dot = pickup,
- * pink dot = drop-off, hollow when only the quartier centre is known).
+ * green dot = drop-off, hollow when only the quartier centre is known).
  * Same props as components/location/FleetMap.js.
  */
 import { useEffect, useRef, useState } from 'react';

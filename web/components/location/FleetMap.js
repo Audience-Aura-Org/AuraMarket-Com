@@ -3,7 +3,7 @@
  * Admin live map: riders as vehicle icons (blue = free, amber = on a delivery) that
  * turn and glide between refreshes, each busy rider's road route to their pickup or
  * drop-off, and deliveries under
- * way (dark dot = pickup, pink pin = drop-off; hollow when the point is only the
+ * way (dark dot = pickup, green pin = drop-off; hollow when the point is only the
  * quartier centre). Import through next/dynamic: MapLibre loads only here.
  */
 import { useEffect, useRef } from 'react';

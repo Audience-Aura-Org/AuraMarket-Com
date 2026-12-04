@@ -52,7 +52,7 @@
 .entry:last-child { border-bottom: 0; }
 .entry[data-tone="success"] { --entry-accent: #10b981; }
 .entry[data-tone="pending"] { --entry-accent: #f59e0b; }
-.entry[data-tone="danger"] { --entry-accent: #f43f5e; }
+.entry[data-tone="danger"] { --entry-accent: #ef4444; }
 .entry[data-tone="info"] { --entry-accent: #6366f1; }
 .entrySummary { display: grid; grid-template-columns: 32px minmax(0,1fr) auto auto; align-items: center; gap: 12px; }
 .entryIcon { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid color-mix(in srgb, var(--entry-accent) 18%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--entry-accent) 7%, transparent); color: var(--entry-accent); overflow: hidden; }

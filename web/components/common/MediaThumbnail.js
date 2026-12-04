@@ -60,7 +60,7 @@ const VideoThumb = memo(({ src, poster, className }) => {
         ) : (
           <div
             className="absolute inset-0"
-            style={{ background: 'linear-gradient(160deg,#0a0a0a 0%,#1a1220 52%,#321434 100%)' }}
+            style={{ background: 'linear-gradient(160deg,#0a0a0a 0%,#0b1a11 52%,#14351f 100%)' }}
           />
         )
       )}

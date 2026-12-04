@@ -17,7 +17,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 const CUISINE_THEMES = {
   'cameroonian':         { from: '#ea580c', to: '#fbbf24' },
   'fast-food':           { from: '#dc2626', to: '#fb923c' },
-  'chinese':             { from: '#b91c1c', to: '#f43f5e' },
+  'chinese':             { from: '#b91c1c', to: '#ef4444' },
   'pizza':               { from: '#c2410c', to: '#facc15' },
   'burgers':             { from: '#b45309', to: '#fb923c' },
   'shawarma':            { from: '#a16207', to: '#fcd34d' },

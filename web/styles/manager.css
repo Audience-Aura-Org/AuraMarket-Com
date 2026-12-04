@@ -21,11 +21,11 @@
   /* Tailwind emerald/amber/rose-500, as on the vendor dashboard */
   --m-good: #10b981;
   --m-warn: #f59e0b;
-  --m-bad: #f43f5e;
+  --m-bad: #ef4444;
   --m-indigo: #6366f1;
   --m-good-soft: rgba(16, 185, 129, 0.1);
   --m-warn-soft: rgba(245, 158, 11, 0.12);
-  --m-bad-soft: rgba(244, 63, 94, 0.1);
+  --m-bad-soft: rgba(239, 68, 68, 0.1);
   --m-brand: var(--accent);
   --m-radius-card: 2rem;
   --m-radius-panel: 1.5rem;
@@ -53,11 +53,11 @@
 .dark .manager-ui {
   --m-good: #34d399;
   --m-warn: #fbbf24;
-  --m-bad: #fb7185;
+  --m-bad: #f87171;
   --m-indigo: #818cf8;
   --m-good-soft: rgba(52, 211, 153, 0.12);
   --m-warn-soft: rgba(251, 191, 36, 0.12);
-  --m-bad-soft: rgba(251, 113, 133, 0.12);
+  --m-bad-soft: rgba(248, 113, 113, 0.12);
 }
 
 /* Embedded account pages (vendor/logistics/customer) keep the app's own

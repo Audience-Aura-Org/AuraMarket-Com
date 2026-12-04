@@ -1,7 +1,7 @@
 'use client';
 /**
  * The rider's own full-screen map: their vehicle (following the phone's GPS), the
- * pickup (dark dot) and drop-off (pink pin) of the delivery they are on, and the
+ * pickup (dark dot) and drop-off (green pin) of the delivery they are on, and the
  * road route to the next stop. Hollow stops are only the quartier centre.
  * `recenterKey` changing re-frames the map on the rider. Import through next/dynamic.
  */

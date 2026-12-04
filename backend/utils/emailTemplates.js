@@ -30,12 +30,12 @@ const COLORS = {
   textPrimary:  '#111827',
   textSecondary: '#4b5563',
   textMuted:    '#6b7280',
-  accent:       '#5B21B6', // dark purple primary accent
-  accentDark:   '#4C1D95', // deeper purple
-  accentSoft:   '#F3E8FF', // light purple background
-  gradient:     '#5B21B6', // use primary accent for gradient
+  accent:       '#166534', // dark green primary accent
+  accentDark:   '#14532d', // deeper green
+  accentSoft:   '#dcfce7', // light green background
+  gradient:     '#166534', // use primary accent for gradient
   footerBg:     '#f8fafc',
-  stripe:       '#5B21B6',
+  stripe:       '#166534',
 };
 /* Detail rows are written as <div class="card-row"><span class="card-label">…</span><span class="card-value">…</span></div>.
  * Outlook ignores flexbox and phones stacked them, so render each one as a two-column table row. */
@@ -86,14 +86,14 @@ const wrap = (title, heading, body) => `
     .content-td p  { font-size: 13px; color: ${COLORS.textSecondary}; margin: 0 0 14px; line-height: 1.6; }
     .content-td strong { color: ${COLORS.textPrimary}; font-weight: 600; }
 
-    .card { background: ${COLORS.accentSoft}; border: 1px solid #e9d5ff; border-radius: 14px; padding: 4px 16px; margin: 18px 0; }
-    .card-row-t td { padding: 10px 0; border-top: 1px solid #ead9fb; vertical-align: top; font-size: 12px; line-height: 1.45; }
+    .card { background: ${COLORS.accentSoft}; border: 1px solid #bbf7d0; border-radius: 14px; padding: 4px 16px; margin: 18px 0; }
+    .card-row-t td { padding: 10px 0; border-top: 1px solid #bbf7d0; vertical-align: top; font-size: 12px; line-height: 1.45; }
     .card .card-row-t:first-child td { border-top: 0; }
     td.card-label { color: ${COLORS.textSecondary}; font-weight: 500; width: 38%; padding-right: 12px !important; }
     td.card-value { color: ${COLORS.textPrimary}; font-weight: 600; text-align: right; word-break: break-word; }
     .card-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; }
-    .card-row:not(:last-child) { border-bottom: 1px solid #f3e8ff; }
-    .card-divider { height: 1px; background: #f3e8ff; margin: 0; }
+    .card-row:not(:last-child) { border-bottom: 1px solid #dcfce7; }
+    .card-divider { height: 1px; background: #dcfce7; margin: 0; }
     .card-label { color: ${COLORS.textSecondary}; font-weight: 500; font-size: 12px; }
     .card-value { color: ${COLORS.textPrimary}; font-weight: 600; font-size: 12px; text-align: right; }
 
@@ -109,7 +109,7 @@ const wrap = (title, heading, body) => `
     .badge-refunded  { background: #f3e8ff; color: #7e22ce; }
     .badge-failed    { background: #fee2e2; color: #991b1b; }
 
-    .btn { display: inline-block; background: ${COLORS.accent}; color: #ffffff !important; text-decoration: none; padding: 13px 28px; border-radius: 12px; font-weight: 600; font-size: 13px; margin: 16px 0; border: none; text-align: center; box-shadow: 0 6px 20px rgba(91, 33, 182, 0.22); font-family: 'Poppins', Arial, Helvetica, sans-serif !important; }
+    .btn { display: inline-block; background: ${COLORS.accent}; color: #ffffff !important; text-decoration: none; padding: 13px 28px; border-radius: 12px; font-weight: 600; font-size: 13px; margin: 16px 0; border: none; text-align: center; box-shadow: 0 6px 20px rgba(22, 101, 52, 0.22); font-family: 'Poppins', Arial, Helvetica, sans-serif !important; }
 
     .table-products { width: 100% !important; max-width: 100%; margin: 18px 0; border-collapse: collapse; font-size: 13px; border: 1px solid ${COLORS.border}; border-radius: 12px; overflow: hidden; }
     .table-products thead { background: #fafafa; }
@@ -127,7 +127,7 @@ const wrap = (title, heading, body) => `
     .highlight { background: ${COLORS.accentSoft}; border-left: 4px solid ${COLORS.accent}; padding: 13px 16px; margin: 18px 0; border-radius: 0 12px 12px 0; }
     .highlight p { margin: 0; font-size: 12px; color: ${COLORS.textPrimary}; font-weight: 500; }
 
-    .qr-container { text-align: center; margin: 20px 0; padding: 18px; border: 1.5px dashed #e9d5ff; border-radius: 14px; background: ${COLORS.bgSecondary}; }
+    .qr-container { text-align: center; margin: 20px 0; padding: 18px; border: 1.5px dashed #bbf7d0; border-radius: 14px; background: ${COLORS.bgSecondary}; }
     .qr-image { width: 100px; height: 100px; margin: 0 auto 8px; border-radius: 8px; }
     .qr-text { font-size: 10px; color: ${COLORS.textSecondary}; font-weight: 500; max-width: 200px; margin: 0 auto; }
 
@@ -298,7 +298,7 @@ const otpEmail = ({ otp, email, expiresMinutes = 10 }) => {
   const body = `
     <p>Use this code to verify <strong>${email}</strong> and continue into Auradime.</p>
 
-    <div style="background:${COLORS.accentSoft};border:1px solid #e9d5ff;border-radius:14px;margin:20px 0;padding:22px;text-align:center;">
+    <div style="background:${COLORS.accentSoft};border:1px solid #bbf7d0;border-radius:14px;margin:20px 0;padding:22px;text-align:center;">
       <div style="font-size:30px;font-weight:800;letter-spacing:7px;color:${COLORS.accentDark};font-family:'Poppins',Arial,sans-serif;">${otp}</div>
       <p style="font-size:12px;color:${COLORS.textMuted};margin:9px 0 0;">Expires in ${expiresMinutes} minutes</p>
     </div>

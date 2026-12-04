@@ -62,9 +62,9 @@
 }
 .input::placeholder { color: var(--text-secondary); opacity: .55; }
 .input:focus { border-color: var(--accent); }
-.input[aria-invalid="true"] { border-color: #f43f5e; }
+.input[aria-invalid="true"] { border-color: #ef4444; }
 .fieldLabel { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 500; color: var(--text-primary); }
-.error { margin-top: 6px; color: #e11d48; font-size: 11px; line-height: 1.5; }
+.error { margin-top: 6px; color: #dc2626; font-size: 11px; line-height: 1.5; }
 .card { overflow: hidden; min-width: 0; border: 1px solid var(--glass-border); border-radius: 1.5rem; background: var(--bg-primary); transition: border-color 150ms ease, box-shadow 150ms ease; }
 .card:hover { border-color: color-mix(in srgb, var(--accent) 30%, transparent); box-shadow: 0 10px 24px rgb(15 23 42 / 5%); }
 .image { aspect-ratio: 4 / 3; width: 100%; object-fit: cover; background: var(--bg-secondary); }

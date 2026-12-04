@@ -36,7 +36,7 @@
 .empty svg { margin: 0 auto 14px; color: var(--accent); }
 .empty h2 { font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
 .empty p { font-size: 12px; line-height: 1.8; }
-.error { margin: 12px 0; padding: 14px 18px; border: 1px solid #f43f5e33; border-radius: 14px; background: #f43f5e08; color: #e11d48; font-size: 12px; }
+.error { margin: 12px 0; padding: 14px 18px; border: 1px solid #ef444433; border-radius: 14px; background: #ef444408; color: #dc2626; font-size: 12px; }
 .brandGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; margin-top: 24px; }
 .brand { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--glass-border); border-radius: 28px; padding: 24px; background: var(--bg-primary); transition: border-color 150ms, transform 150ms; }
 .brand:hover { border-color: color-mix(in srgb, var(--accent) 35%, transparent); transform: translateY(-2px); }
