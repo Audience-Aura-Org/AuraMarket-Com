@@ -100,15 +100,23 @@ const siteNavJsonLd = {
   ],
 };
 
+// The only viewport tag on the page. A hand-written <meta> was overridden by the
+// default one Next.js adds after it, so phones zoomed in when the keyboard opened.
+// maximum-scale=1 stops focus zoom (iOS honours it; it ignores user-scalable).
+// interactive-widget resizes the page, not the zoom, when the keyboard opens.
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
+};
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en" data-scroll-behavior="smooth" data-font-size="md" data-font="default" suppressHydrationWarning>
       <head>
-        {/* Viewport: resizes chat content when the virtual keyboard opens in PWA/WebView */}
-        <meta
-          name="viewport"
-          content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content"
-        />
         <meta name="theme-color" content="#0a050a" />
         {/* Inside the Android app, mark the page before first paint so website-only
             parts and browser behaviours are off from the first frame (see globals.css). */}
