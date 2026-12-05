@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import {
   ArrowLeft, Heart, MessageCircle, Share2, Star,
-  ShoppingBag, Zap, Plus, Minus, Loader2, CheckCircle2,
+  Banknote, ShoppingBag, Plus, Minus, Loader2, CheckCircle2,
   ChevronRight, Truck, Shield, RefreshCw, Package,
   AlertCircle, Award, Store, UserPlus, UserCheck
 } from 'lucide-react';
@@ -535,7 +535,7 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
                       disabled={buyingNow || !inStock}
                       className="w-full h-14 bg-[var(--text-primary)] border-2 border-[var(--text-primary)] text-[var(--bg-primary)] hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)] text-sm  font-bold tracking-tight rounded-full transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      {buyingNow && <Loader2 className="size-4 shrink-0 animate-spin" />}
+                      {buyingNow ? <Loader2 className="size-4 shrink-0 animate-spin" /> : <Banknote className="size-[18px] shrink-0" aria-hidden="true" />}
                       <span className="min-w-0 truncate">{t('common.buyNow')}</span>
                     </button>
                     <button
@@ -733,7 +733,7 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
                 disabled={buyingNow || !inStock}
                 className="flex-1 h-14 bg-[var(--text-primary)] border-2 border-[var(--text-primary)] text-[var(--bg-primary)] hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)] text-fs-11 lg:text-fs-12  font-semibold tracking-tight rounded-full transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
               >
-                {buyingNow && <Loader2 className="size-4 shrink-0 animate-spin" />}
+                {buyingNow ? <Loader2 className="size-4 shrink-0 animate-spin" /> : <Banknote className="size-[18px] shrink-0" aria-hidden="true" />}
                 <span className="min-w-0 truncate">{t('common.buyNow')}</span>
               </button>
             </div>

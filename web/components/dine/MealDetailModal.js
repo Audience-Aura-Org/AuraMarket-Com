@@ -3,7 +3,7 @@
 import PreorderDateSelect, { eligiblePreorderDates } from './PreorderDateSelect';
 import { useState, useEffect } from 'react';
 import { restaurantHref } from '@/lib/restaurantRoutes';
-import { X, Star, Clock, Plus, Minus, ChevronRight, Zap, ShoppingBag, Check, Package, Utensils, CalendarClock } from 'lucide-react';
+import { X, Star, Clock, Plus, Minus, ChevronRight, Banknote, ShoppingBag, Check, Package, Utensils, CalendarClock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -583,7 +583,7 @@ export default function MealDetailModal({ meal, onClose }) {
               disabled={adding || !canOrder}
               className="flex h-12 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] text-white text-fs-12 font-semibold tabular-nums shadow-sm shadow-[var(--accent)]/25 hover:brightness-110 transition-[filter] duration-150 disabled:opacity-50"
             >
-              <Zap className="size-4 shrink-0 fill-white" />
+              <Banknote className="size-4 shrink-0" aria-hidden="true" />
               {totalDelta > 0 || quantity > 1
                 ? `${totalPrice.toLocaleString()} XAF`
                 : 'Buy Now'}

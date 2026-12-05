@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { 
-  ShoppingCart, Star, Plus, ShieldCheck, 
+  Banknote, ShoppingCart, Star, Plus, ShieldCheck, 
   MessageSquare, Eye, Heart, 
   UserPlus, UserCheck, Compass, Check, Clock
 } from 'lucide-react';
@@ -309,7 +309,7 @@ export default function ProductCard({ product, layout = "grid", onOpenChat = nul
                 disabled={!product.has_variants && product.stock <= 0}
                 className="h-9 rounded-xl sm:rounded-2xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-[var(--text-primary)] flex items-center justify-center hover:border-[var(--accent)]/40 hover:text-[var(--accent)] transition-[color,background-color,border-color,box-shadow] duration-150 disabled:opacity-30 disabled:cursor-not-allowed px-2"
               >
-                <ShoppingCart className="size-3.5 sm:size-4 shrink-0" />
+                <Banknote className="size-4 sm:size-[18px] shrink-0" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -445,7 +445,7 @@ export default function ProductCard({ product, layout = "grid", onOpenChat = nul
               disabled={!purchasable}
               className="h-9 rounded-lg md:rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-[var(--text-primary)] flex items-center justify-center hover:border-[var(--accent)]/40 hover:text-[var(--accent)] transition-[color,background-color,border-color,box-shadow] duration-150 disabled:opacity-30 disabled:cursor-not-allowed px-2"
             >
-              <ShoppingCart className="size-3 md:size-3.5 shrink-0" />
+              <Banknote className="size-3.5 md:size-4 shrink-0" aria-hidden="true" />
             </button>
           </div>
         </div>

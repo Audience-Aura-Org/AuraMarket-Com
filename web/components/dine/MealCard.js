@@ -1,6 +1,6 @@
 "use client";
 
-import { Star, Clock, Plus, MessageSquare, ShoppingCart } from 'lucide-react';
+import { Star, Clock, Plus, MessageSquare, Banknote } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useChat } from '@/context/ChatContext';
 import { useAuthStore } from '@/hooks/useAuth';
@@ -212,7 +212,7 @@ export default function MealCard({
             aria-label="Buy now"
             className={`${secondaryButton} text-[var(--text-primary)]`}
           >
-            <ShoppingCart className="size-3.5 shrink-0" />
+            <Banknote className="size-4 shrink-0" aria-hidden="true" />
           </button>
         </div>
       </div>

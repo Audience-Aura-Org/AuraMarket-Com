@@ -6,7 +6,7 @@ import {
   Trash2, Plus, Minus, ArrowRight,
   ShoppingBag, ShieldCheck, Truck, Tag,
   X, Loader2, CheckCircle2, ChevronLeft,
-  AlertTriangle, Store, MessageSquare, Zap
+  AlertTriangle, Store, MessageSquare, Banknote
 } from 'lucide-react';
 import api from '@/services/api';
 import { useRouter } from 'next/navigation';
@@ -290,9 +290,9 @@ export default function CartPage() {
                     {/* Buy Now (secondary) */}
                     <Link
                       href="/checkout"
-                      className="h-8 md:h-9 rounded-lg md:rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-[var(--text-primary)] flex items-center justify-center text-fs-9 md:text-fs-10 font-bold hover:border-[var(--accent)]/40 hover:text-[var(--accent)] active:scale-95 transition-all px-1"
+                      className="h-8 md:h-9 rounded-lg md:rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-[var(--text-primary)] flex items-center justify-center gap-1 text-fs-9 md:text-fs-10 font-bold hover:border-[var(--accent)]/40 hover:text-[var(--accent)] active:scale-95 transition-all px-1"
                     >
-                      <span className="truncate">Buy Now</span>
+                      <Banknote className="size-3.5 md:size-4 shrink-0" aria-hidden="true" /><span className="truncate">Buy Now</span>
                     </Link>
                   </div>
                 </div>
