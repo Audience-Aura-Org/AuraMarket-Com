@@ -14,16 +14,16 @@ export default function AuthLanguageHeader() {
             <BrandLogo alt="Aura Dime" className="size-full rounded-full object-cover" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-[15px] font-bold leading-tight tracking-tight text-[var(--text-primary)]">
+            <p className="truncate text-fs-15 font-bold leading-tight tracking-tight text-[var(--text-primary)]">
               Aura<span className="text-[var(--accent)]">Dime</span>
             </p>
-            <p className="truncate text-[10px] font-semibold leading-tight text-[var(--text-secondary)] opacity-60">
+            <p className="truncate text-fs-10 font-semibold leading-tight text-[var(--text-secondary)] opacity-60">
               {t('login.tagline')}
             </p>
           </div>
         </div>
 
-        <div className="inline-flex shrink-0 rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] p-1 text-[10px] font-bold shadow-lg ring-1 ring-black/5 sm:text-[11px]">
+        <div className="inline-flex shrink-0 rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] p-1 text-fs-10 font-bold shadow-lg ring-1 ring-black/5 sm:text-fs-11">
           {[
             { code: 'en', short: 'EN', full: 'English' },
             { code: 'fr', short: 'FR', full: 'French' },

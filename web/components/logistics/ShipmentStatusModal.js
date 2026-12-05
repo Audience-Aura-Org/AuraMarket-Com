@@ -270,7 +270,7 @@ export default function ShipmentStatusModal({
               <button
                 type="button"
                 onClick={onBack}
-                className="group inline-flex w-fit min-h-[44px] shrink-0 items-center gap-2 rounded-xl py-2 text-[11px] font-semibold text-[var(--text-secondary)] transition active:opacity-80 sm:min-h-0 sm:py-1.5 sm:hover:text-[var(--text-primary)]"
+                className="group inline-flex w-fit min-h-[44px] shrink-0 items-center gap-2 rounded-xl py-2 text-fs-11 font-semibold text-[var(--text-secondary)] transition active:opacity-80 sm:min-h-0 sm:py-1.5 sm:hover:text-[var(--text-primary)]"
               >
                 <span className="flex size-10 items-center justify-center rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/80 transition group-active:border-[var(--accent)]/40 group-active:text-[var(--accent)] sm:size-9 sm:group-hover:border-[var(--accent)]/40 sm:group-hover:text-[var(--accent)]">
                   <ChevronLeft className="size-4" />
@@ -279,32 +279,32 @@ export default function ShipmentStatusModal({
               </button>
               <div className="min-w-0 flex-1 space-y-2 sm:text-right sm:space-y-1">
                 <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                  <div className="flex h-6 items-center rounded-full bg-[var(--accent)]/10 px-2.5 text-[10px] font-bold uppercase tracking-wider text-[var(--accent)] border border-[var(--accent)]/20">
+                  <div className="flex h-6 items-center rounded-full bg-[var(--accent)]/10 px-2.5 text-fs-10 font-bold uppercase tracking-wider text-[var(--accent)] border border-[var(--accent)]/20">
                     {String(shipment.status || "pending").replace(/_/g, " ")}
                   </div>
                   {isP2P && (
-                    <div className="flex h-6 items-center rounded-full bg-violet-500/10 px-2.5 text-[10px] font-bold uppercase tracking-wider text-violet-600 border border-violet-500/20">
+                    <div className="flex h-6 items-center rounded-full bg-violet-500/10 px-2.5 text-fs-10 font-bold uppercase tracking-wider text-violet-600 border border-violet-500/20">
                       P2P
                     </div>
                   )}
                   {!isP2P && (
-                    <span className="font-mono text-[11px] font-bold tracking-tight text-[var(--text-secondary)] opacity-70">
+                    <span className="font-mono text-fs-11 font-bold tracking-tight text-[var(--text-secondary)] opacity-70">
                       #{orderRef(order)}
                     </span>
                   )}
                 </div>
-                <h3 className="text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl md:text-[2rem] md:leading-tight">
+                <h3 className="text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl md:text-fs-28 md:leading-tight">
                   {shipment.tracking_code}
                 </h3>
                 <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-                  <p className="text-[11px] font-medium text-[var(--text-secondary)] opacity-60">
+                  <p className="text-fs-11 font-medium text-[var(--text-secondary)] opacity-60">
                     Created{" "}
                     {new Date(shipment.createdAt || order?.createdAt).toLocaleString(undefined, {
                       dateStyle: "medium",
                       timeStyle: "short",
                     })}
                   </p>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/20 px-2.5 py-0.5 text-[10px] font-bold text-[var(--accent)]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/20 px-2.5 py-0.5 text-fs-10 font-bold text-[var(--accent)]">
                     <Timer className="size-3" />
                     {elapsedStr(shipment.createdAt || order?.createdAt)} elapsed
                   </span>
@@ -316,17 +316,17 @@ export default function ShipmentStatusModal({
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-6 items-center rounded-full bg-[var(--accent)]/10 px-2.5 text-[10px] font-bold uppercase tracking-wider text-[var(--accent)] border border-[var(--accent)]/20">
+                    <div className="flex h-6 items-center rounded-full bg-[var(--accent)]/10 px-2.5 text-fs-10 font-bold uppercase tracking-wider text-[var(--accent)] border border-[var(--accent)]/20">
                       {String(shipment.status || "pending").replace(/_/g, " ")}
                     </div>
                     {isP2P ? (
-                      <div className="flex h-6 items-center rounded-full bg-violet-500/10 px-2.5 text-[10px] font-bold uppercase tracking-wider text-violet-600 border border-violet-500/20">
+                      <div className="flex h-6 items-center rounded-full bg-violet-500/10 px-2.5 text-fs-10 font-bold uppercase tracking-wider text-violet-600 border border-violet-500/20">
                         P2P
                       </div>
                     ) : (
                       <>
-                        <span className="text-[11px] font-medium text-[var(--text-secondary)] opacity-40">·</span>
-                        <span className="font-mono text-[11px] font-bold tracking-tight text-[var(--text-secondary)]">
+                        <span className="text-fs-11 font-medium text-[var(--text-secondary)] opacity-40">·</span>
+                        <span className="font-mono text-fs-11 font-bold tracking-tight text-[var(--text-secondary)]">
                           #{orderRef(order)}
                         </span>
                       </>
@@ -336,14 +336,14 @@ export default function ShipmentStatusModal({
                     {shipment.tracking_code}
                   </h3>
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-[11px] font-medium text-[var(--text-secondary)] opacity-60">
+                    <p className="text-fs-11 font-medium text-[var(--text-secondary)] opacity-60">
                       Created{" "}
                       {new Date(shipment.createdAt || order?.createdAt).toLocaleString(undefined, {
                         dateStyle: "medium",
                         timeStyle: "short",
                       })}
                     </p>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/20 px-2 py-0.5 text-[9px] font-bold text-[var(--accent)]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/20 px-2 py-0.5 text-fs-9 font-bold text-[var(--accent)]">
                       <Timer className="size-2.5" />
                       {elapsedStr(shipment.createdAt || order?.createdAt)}
                     </span>
@@ -372,30 +372,30 @@ export default function ShipmentStatusModal({
               <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                 <div className="group relative overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/30 p-4 transition-all hover:border-[var(--accent)]/20 hover:bg-[var(--bg-secondary)]/50 md:p-5">
                   <Banknote className="absolute -right-2 -top-2 size-12 rotate-12 opacity-[0.04] transition-transform group-hover:scale-110" />
-                  <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--text-secondary)] opacity-60">Your earnings</p>
+                  <p className="text-fs-9 font-bold uppercase tracking-[0.1em] text-[var(--text-secondary)] opacity-60">Your earnings</p>
                   <div className="mt-1 flex items-baseline gap-1">
                     <span className="text-xl font-black tracking-tight text-[var(--text-primary)] md:text-2xl tabular-nums">{(shipment.price ?? 0).toLocaleString()}</span>
-                    <span className="text-[10px] font-bold text-[var(--text-secondary)] opacity-40">XAF</span>
+                    <span className="text-fs-10 font-bold text-[var(--text-secondary)] opacity-40">XAF</span>
                   </div>
                 </div>
                 <div className="group relative overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/30 p-4 transition-all hover:border-[var(--accent)]/20 hover:bg-[var(--bg-secondary)]/50 md:p-5">
                   <Store className="absolute -right-2 -top-2 size-12 rotate-12 opacity-[0.04] transition-transform group-hover:scale-110" />
-                  <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--text-secondary)] opacity-60">{isP2P ? 'Type' : 'Vendor'}</p>
-                  <p className="mt-1 line-clamp-2 text-[13px] font-bold leading-snug text-[var(--text-primary)] md:text-sm">
+                  <p className="text-fs-9 font-bold uppercase tracking-[0.1em] text-[var(--text-secondary)] opacity-60">{isP2P ? 'Type' : 'Vendor'}</p>
+                  <p className="mt-1 line-clamp-2 text-fs-13 font-bold leading-snug text-[var(--text-primary)] md:text-sm">
                     {isP2P ? (shipment.p2p_type === 'request_pickup' ? 'Pickup Request' : 'Send Package') : (vendor?.store_name || "Merchant")}
                   </p>
                 </div>
                 <div className="group relative overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/30 p-4 transition-all hover:border-[var(--accent)]/20 hover:bg-[var(--bg-secondary)]/50 md:p-5">
                   <Package className="absolute -right-2 -top-2 size-12 rotate-12 opacity-[0.04] transition-transform group-hover:scale-110" />
-                  <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--accent)] opacity-80">Pickup</p>
-                  <p className="mt-1 line-clamp-2 text-[13px] font-bold leading-snug text-[var(--text-primary)] md:text-sm">
+                  <p className="text-fs-9 font-bold uppercase tracking-[0.1em] text-[var(--accent)] opacity-80">Pickup</p>
+                  <p className="mt-1 line-clamp-2 text-fs-13 font-bold leading-snug text-[var(--text-primary)] md:text-sm">
                     {shipment.pickup_address?.quartier || pickup.lines[0] || "—"}
                   </p>
                 </div>
                 <div className="group relative overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/30 p-4 transition-all hover:border-[var(--accent)]/20 hover:bg-[var(--bg-secondary)]/50 md:p-5">
                   <MapPin className="absolute -right-2 -top-2 size-12 rotate-12 opacity-[0.04] transition-transform group-hover:scale-110" />
-                  <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--text-secondary)] opacity-60">Drop-off</p>
-                  <p className="mt-1 line-clamp-2 text-[13px] font-bold leading-snug text-[var(--text-primary)] md:text-sm">
+                  <p className="text-fs-9 font-bold uppercase tracking-[0.1em] text-[var(--text-secondary)] opacity-60">Drop-off</p>
+                  <p className="mt-1 line-clamp-2 text-fs-13 font-bold leading-snug text-[var(--text-primary)] md:text-sm">
                     {shipment.delivery_address?.quartier || drop.lines[0] || "—"}
                   </p>
                 </div>
@@ -404,16 +404,16 @@ export default function ShipmentStatusModal({
             <div className="grid grid-cols-2 gap-3">
               <div className="group relative overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/30 p-4 transition-all hover:bg-[var(--bg-secondary)]/50">
                 <Banknote className="absolute -right-2 -top-2 size-12 rotate-12 opacity-[0.03] transition-transform group-hover:scale-110" />
-                <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--text-secondary)] opacity-60">Your Earnings</p>
+                <p className="text-fs-9 font-bold uppercase tracking-[0.1em] text-[var(--text-secondary)] opacity-60">Your Earnings</p>
                 <div className="mt-1 flex items-baseline gap-1">
                   <span className="text-lg font-bold text-[var(--text-primary)] tabular-nums">{(shipment.price ?? 0).toLocaleString()}</span>
-                  <span className="text-[10px] font-bold text-[var(--text-secondary)] opacity-40">XAF</span>
+                  <span className="text-fs-10 font-bold text-[var(--text-secondary)] opacity-40">XAF</span>
                 </div>
               </div>
               <div className="group relative overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/30 p-4 transition-all hover:bg-[var(--bg-secondary)]/50">
                 <Store className="absolute -right-2 -top-2 size-12 rotate-12 opacity-[0.03] transition-transform group-hover:scale-110" />
-                <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--text-secondary)] opacity-60">{isP2P ? 'Type' : 'Vendor'}</p>
-                <p className="mt-1 truncate text-[13px] font-bold text-[var(--text-primary)]">
+                <p className="text-fs-9 font-bold uppercase tracking-[0.1em] text-[var(--text-secondary)] opacity-60">{isP2P ? 'Type' : 'Vendor'}</p>
+                <p className="mt-1 truncate text-fs-13 font-bold text-[var(--text-primary)]">
                   {isP2P ? (shipment.p2p_type === 'request_pickup' ? 'Pickup Request' : 'Send Package') : (vendor?.store_name || "Merchant")}
                 </p>
               </div>
@@ -428,12 +428,12 @@ export default function ShipmentStatusModal({
                   <div className="size-1.5 rounded-full bg-[var(--accent)]" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">Pickup Location</p>
-                  <div className="text-[13px] font-medium leading-relaxed text-[var(--text-primary)]">
+                  <p className="text-fs-10 font-bold uppercase tracking-wider text-[var(--accent)]">Pickup Location</p>
+                  <div className="text-fs-13 font-medium leading-relaxed text-[var(--text-primary)]">
                     {pickup.lines.map((l, i) => <span key={i}>{l}{i < pickup.lines.length - 1 ? ", " : ""}</span>)}
                   </div>
                   {pickup.phone && (
-                    <a href={`tel:${pickup.phone}`} className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors">
+                    <a href={`tel:${pickup.phone}`} className="inline-flex items-center gap-1.5 text-fs-11 font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors">
                       <Phone className="size-3 opacity-60" />
                       {pickup.phone}
                     </a>
@@ -447,19 +447,19 @@ export default function ShipmentStatusModal({
                   <MapPin className="size-3 text-[var(--text-secondary)] opacity-60" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] opacity-60">Delivery Destination</p>
-                  <div className="text-[13px] font-medium leading-relaxed text-[var(--text-primary)]">
+                  <p className="text-fs-10 font-bold uppercase tracking-wider text-[var(--text-secondary)] opacity-60">Delivery Destination</p>
+                  <div className="text-fs-13 font-medium leading-relaxed text-[var(--text-primary)]">
                     {drop.lines.map((l, i) => <span key={i}>{l}{i < drop.lines.length - 1 ? ", " : ""}</span>)}
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-4">
                     {drop.phone && (
-                      <a href={`tel:${drop.phone}`} className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--accent)]">
+                      <a href={`tel:${drop.phone}`} className="inline-flex items-center gap-1.5 text-fs-11 font-semibold text-[var(--accent)]">
                         <Phone className="size-3" />
                         {drop.phone}
                       </a>
                     )}
                     {!isP2P && shipAddr?.email && (
-                      <span className="text-[11px] font-medium text-[var(--text-secondary)] opacity-50">{shipAddr.email}</span>
+                      <span className="text-fs-11 font-medium text-[var(--text-secondary)] opacity-50">{shipAddr.email}</span>
                     )}
                   </div>
                 </div>
@@ -473,22 +473,22 @@ export default function ShipmentStatusModal({
                 <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.03] p-5 space-y-3">
                   <div className="flex items-center gap-2 text-emerald-600">
                     <Send className="size-3.5" />
-                    <span className="text-[10px] font-bold uppercase tracking-wider">Sender</span>
+                    <span className="text-fs-10 font-bold uppercase tracking-wider">Sender</span>
                   </div>
                   <div>
                     <p className="text-sm font-bold text-[var(--text-primary)]">{senderName}</p>
                     {senderPhone && (
-                      <a href={`tel:${senderPhone}`} className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)] opacity-70 mt-1.5 hover:text-[var(--accent)] transition-colors">
+                      <a href={`tel:${senderPhone}`} className="flex items-center gap-1.5 text-fs-11 text-[var(--text-secondary)] opacity-70 mt-1.5 hover:text-[var(--accent)] transition-colors">
                         <Phone className="size-3" />
                         {senderPhone}
                       </a>
                     )}
                     {senderEmail && (
-                      <p className="text-[11px] text-[var(--text-secondary)] opacity-50 mt-1">{senderEmail}</p>
+                      <p className="text-fs-11 text-[var(--text-secondary)] opacity-50 mt-1">{senderEmail}</p>
                     )}
                   </div>
                   {shipment.pickup_address && (
-                    <div className="text-[11px] leading-relaxed text-[var(--text-secondary)] opacity-70 pt-2 border-t border-emerald-500/10">
+                    <div className="text-fs-11 leading-relaxed text-[var(--text-secondary)] opacity-70 pt-2 border-t border-emerald-500/10">
                       {pickup.lines.join(", ")}
                     </div>
                   )}
@@ -498,22 +498,22 @@ export default function ShipmentStatusModal({
                 <div className="rounded-2xl border border-rose-500/20 bg-rose-500/[0.03] p-5 space-y-3">
                   <div className="flex items-center gap-2 text-rose-600">
                     <ArrowDownToLine className="size-3.5" />
-                    <span className="text-[10px] font-bold uppercase tracking-wider">Recipient</span>
+                    <span className="text-fs-10 font-bold uppercase tracking-wider">Recipient</span>
                   </div>
                   <div>
                     <p className="text-sm font-bold text-[var(--text-primary)]">{recipientNameP2P}</p>
                     {recipientPhoneP2P && (
-                      <a href={`tel:${recipientPhoneP2P}`} className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)] opacity-70 mt-1.5 hover:text-[var(--accent)] transition-colors">
+                      <a href={`tel:${recipientPhoneP2P}`} className="flex items-center gap-1.5 text-fs-11 text-[var(--text-secondary)] opacity-70 mt-1.5 hover:text-[var(--accent)] transition-colors">
                         <Phone className="size-3" />
                         {recipientPhoneP2P}
                       </a>
                     )}
                     {recipientEmailP2P && (
-                      <p className="text-[11px] text-[var(--text-secondary)] opacity-50 mt-1">{recipientEmailP2P}</p>
+                      <p className="text-fs-11 text-[var(--text-secondary)] opacity-50 mt-1">{recipientEmailP2P}</p>
                     )}
                   </div>
                   {shipment.delivery_address && (
-                    <div className="text-[11px] leading-relaxed text-[var(--text-secondary)] opacity-70 pt-2 border-t border-rose-500/10">
+                    <div className="text-fs-11 leading-relaxed text-[var(--text-secondary)] opacity-70 pt-2 border-t border-rose-500/10">
                       {drop.lines.join(", ")}
                     </div>
                   )}
@@ -525,22 +525,22 @@ export default function ShipmentStatusModal({
                 <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/10 p-5 space-y-3">
                   <div className="flex items-center gap-2 opacity-50">
                     <User className="size-3.5" />
-                    <span className="text-[10px] font-bold uppercase tracking-wider">Recipient</span>
+                    <span className="text-fs-10 font-bold uppercase tracking-wider">Recipient</span>
                   </div>
                   <div>
                     <p className="text-sm font-bold text-[var(--text-primary)]">{recipientLabel}</p>
                     {customer?.name && customer.name !== recipientLabel && (
-                      <p className="text-[11px] text-[var(--text-secondary)] opacity-60 mt-1">({customer.name})</p>
+                      <p className="text-fs-11 text-[var(--text-secondary)] opacity-60 mt-1">({customer.name})</p>
                     )}
                     {customer?.phone && (
-                      <a href={`tel:${customer.phone}`} className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)] opacity-60 mt-1 hover:text-[var(--accent)] transition-colors">
+                      <a href={`tel:${customer.phone}`} className="flex items-center gap-1.5 text-fs-11 text-[var(--text-secondary)] opacity-60 mt-1 hover:text-[var(--accent)] transition-colors">
                         <Phone className="size-3" />
                         {customer.phone}
                       </a>
                     )}
                   </div>
                   {recipientLines.length > 0 && (
-                    <div className="text-[11px] leading-relaxed text-[var(--text-secondary)] opacity-70 pt-2 border-t border-[var(--glass-border)]">
+                    <div className="text-fs-11 leading-relaxed text-[var(--text-secondary)] opacity-70 pt-2 border-t border-[var(--glass-border)]">
                       {recipientLines.join(", ")}
                     </div>
                   )}
@@ -551,7 +551,7 @@ export default function ShipmentStatusModal({
                         <button
                           type="button"
                           onClick={openCustomerChat}
-                          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/8 px-3 py-2.5 text-[11px] font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/15 sm:min-h-0 sm:hover:bg-[var(--accent)] sm:hover:text-white"
+                          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/8 px-3 py-2.5 text-fs-11 font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/15 sm:min-h-0 sm:hover:bg-[var(--accent)] sm:hover:text-white"
                         >
                           <MessageCircle className="size-4" />
                           Message Customer
@@ -561,7 +561,7 @@ export default function ShipmentStatusModal({
                         <button
                           type="button"
                           onClick={openVendorChat}
-                          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/8 px-3 py-2.5 text-[11px] font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/15 sm:min-h-0 sm:hover:bg-[var(--accent)] sm:hover:text-white"
+                          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/8 px-3 py-2.5 text-fs-11 font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/15 sm:min-h-0 sm:hover:bg-[var(--accent)] sm:hover:text-white"
                         >
                           <MessageCircle className="size-4" />
                           Message Vendor
@@ -574,9 +574,9 @@ export default function ShipmentStatusModal({
                 <div className="rounded-2xl border border-[var(--accent)]/10 bg-[var(--accent)]/[0.03] p-5 space-y-3">
                   <div className="flex items-center gap-2 text-[var(--accent)]/60">
                     <ClipboardList className="size-3.5" />
-                    <span className="text-[10px] font-bold uppercase tracking-wider">Delivery Notes</span>
+                    <span className="text-fs-10 font-bold uppercase tracking-wider">Delivery Notes</span>
                   </div>
-                  <p className="text-[12px] leading-relaxed text-[var(--text-primary)] italic">
+                  <p className="text-fs-12 leading-relaxed text-[var(--text-primary)] italic">
                     {noteBlock || "No specific instructions provided."}
                   </p>
                 </div>
@@ -588,9 +588,9 @@ export default function ShipmentStatusModal({
               <div className="rounded-2xl border border-[var(--accent)]/10 bg-[var(--accent)]/[0.03] p-5 space-y-3">
                 <div className="flex items-center gap-2 text-[var(--accent)]/60">
                   <ClipboardList className="size-3.5" />
-                  <span className="text-[10px] font-bold uppercase tracking-wider">Delivery Notes</span>
+                  <span className="text-fs-10 font-bold uppercase tracking-wider">Delivery Notes</span>
                 </div>
-                <p className="text-[12px] leading-relaxed text-[var(--text-primary)] italic">{noteBlock}</p>
+                <p className="text-fs-12 leading-relaxed text-[var(--text-primary)] italic">{noteBlock}</p>
               </div>
             )}
 
@@ -600,28 +600,28 @@ export default function ShipmentStatusModal({
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 opacity-60">
                     <Package className="size-4" />
-                    <span className="text-[10px] font-bold uppercase tracking-wider">Package Details</span>
+                    <span className="text-fs-10 font-bold uppercase tracking-wider">Package Details</span>
                   </div>
                   <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/20 p-4 space-y-3">
                     <div className="flex flex-wrap gap-2">
                       {pkgDetails.category && (
-                        <span className="rounded-lg border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-1.5 text-[11px] font-bold capitalize text-[var(--text-primary)]">
+                        <span className="rounded-lg border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-1.5 text-fs-11 font-bold capitalize text-[var(--text-primary)]">
                           {pkgDetails.category}
                         </span>
                       )}
                       {pkgDetails.weight_tier && (
-                        <span className="rounded-lg border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-1.5 text-[11px] font-bold capitalize text-[var(--text-primary)]">
+                        <span className="rounded-lg border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-1.5 text-fs-11 font-bold capitalize text-[var(--text-primary)]">
                           {pkgDetails.weight_tier.replace('_', ' ')}
                         </span>
                       )}
                       {pkgDetails.declared_value > 0 && (
-                        <span className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-1.5 text-[11px] font-bold text-amber-600 tabular-nums">
+                        <span className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-1.5 text-fs-11 font-bold text-amber-600 tabular-nums">
                           Value: {pkgDetails.declared_value.toLocaleString()} XAF
                         </span>
                       )}
                     </div>
                     {pkgDetails.description && (
-                      <p className="text-[12px] leading-relaxed text-[var(--text-secondary)] pt-2 border-t border-[var(--glass-border)]/50">
+                      <p className="text-fs-12 leading-relaxed text-[var(--text-secondary)] pt-2 border-t border-[var(--glass-border)]/50">
                         {pkgDetails.description}
                       </p>
                     )}
@@ -633,7 +633,7 @@ export default function ShipmentStatusModal({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 opacity-60">
                     <Package className="size-4" />
-                    <span className="text-[10px] font-bold uppercase tracking-wider">Order Manifest ({products.length})</span>
+                    <span className="text-fs-10 font-bold uppercase tracking-wider">Order Manifest ({products.length})</span>
                   </div>
                 </div>
                 <div className="divide-y divide-[var(--glass-border)]/50 overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/20">
@@ -643,14 +643,14 @@ export default function ShipmentStatusModal({
                     return (
                       <div key={idx} className="flex items-center justify-between p-4 hover:bg-[var(--bg-secondary)]/40 transition-colors">
                         <div className="min-w-0">
-                          <p className="text-[13px] font-bold text-[var(--text-primary)] truncate">{pname}</p>
+                          <p className="text-fs-13 font-bold text-[var(--text-primary)] truncate">{pname}</p>
                           {variantLabel && (
-                            <p className="mt-0.5 truncate text-[10px] font-semibold text-[var(--accent)]/80">{variantLabel}</p>
+                            <p className="mt-0.5 truncate text-fs-10 font-semibold text-[var(--accent)]/80">{variantLabel}</p>
                           )}
-                          <p className="text-[10px] font-medium text-[var(--text-secondary)] opacity-60 tabular-nums">Unit price: {(item.price || 0).toLocaleString()} XAF</p>
+                          <p className="text-fs-10 font-medium text-[var(--text-secondary)] opacity-60 tabular-nums">Unit price: {(item.price || 0).toLocaleString()} XAF</p>
                         </div>
                         <div className="flex items-center gap-2 rounded-lg bg-[var(--bg-primary)] px-3 py-1.5 border border-[var(--glass-border)]">
-                          <span className="text-[10px] font-bold text-[var(--text-secondary)]">Qty</span>
+                          <span className="text-fs-10 font-bold text-[var(--text-secondary)]">Qty</span>
                           <span className="text-xs font-bold text-[var(--accent)] tabular-nums">{item.quantity ?? 1}</span>
                         </div>
                       </div>
@@ -664,7 +664,7 @@ export default function ShipmentStatusModal({
             <div className="space-y-3">
               <div className="flex items-center gap-2 opacity-60">
                 <MessageCircle className="size-4" />
-                <span className="text-[10px] font-bold uppercase tracking-wider">
+                <span className="text-fs-10 font-bold uppercase tracking-wider">
                   Shipment Messages {messages.length > 0 && `(${messages.length})`}
                 </span>
               </div>
@@ -677,7 +677,7 @@ export default function ShipmentStatusModal({
                     </div>
                   )}
                   {!loadingMsgs && messages.length === 0 && (
-                    <p className="text-center text-[11px] text-[var(--text-secondary)] opacity-40 py-6">
+                    <p className="text-center text-fs-11 text-[var(--text-secondary)] opacity-40 py-6">
                       No messages yet. Start the conversation below.
                     </p>
                   )}
@@ -691,14 +691,14 @@ export default function ShipmentStatusModal({
                             : 'bg-[var(--bg-secondary)] border border-[var(--glass-border)]/50 text-[var(--text-primary)] rounded-bl-md'
                         }`}>
                           <div className="flex items-center gap-2 mb-1">
-                            <span className={`text-[9px] font-bold uppercase ${isLogistics ? 'text-white/70' : 'text-[var(--text-secondary)] opacity-50'}`}>
+                            <span className={`text-fs-9 font-bold uppercase ${isLogistics ? 'text-white/70' : 'text-[var(--text-secondary)] opacity-50'}`}>
                               {msg.sender_name || msg.sender_role}
                             </span>
-                            <span className={`text-[9px] ${isLogistics ? 'text-white/40' : 'text-[var(--text-secondary)] opacity-30'}`}>
+                            <span className={`text-fs-9 ${isLogistics ? 'text-white/40' : 'text-[var(--text-secondary)] opacity-30'}`}>
                               {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </span>
                           </div>
-                          <p className="text-[12px] leading-relaxed">{msg.text}</p>
+                          <p className="text-fs-12 leading-relaxed">{msg.text}</p>
                         </div>
                       </div>
                     );
@@ -713,7 +713,7 @@ export default function ShipmentStatusModal({
                       value={msgText}
                       onChange={(e) => setMsgText(e.target.value)}
                       placeholder="Type a message..."
-                      className="flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3.5 py-2.5 text-[12px] font-medium outline-none focus:border-[var(--accent)]/30 transition-colors placeholder:text-[var(--text-secondary)] placeholder:opacity-30"
+                      className="flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3.5 py-2.5 text-fs-12 font-medium outline-none focus:border-[var(--accent)]/30 transition-colors placeholder:text-[var(--text-secondary)] placeholder:opacity-30"
                     />
                     <button
                       type="submit"
@@ -732,7 +732,7 @@ export default function ShipmentStatusModal({
               <div className="space-y-3">
                 <div className="flex items-center gap-2 opacity-60">
                   <MessageCircle className="size-4" />
-                  <span className="text-[10px] font-bold uppercase tracking-wider">
+                  <span className="text-fs-10 font-bold uppercase tracking-wider">
                     Order Messages {orderMessages.length > 0 && `(${orderMessages.length})`}
                   </span>
                 </div>
@@ -744,7 +744,7 @@ export default function ShipmentStatusModal({
                       </div>
                     )}
                     {!loadingOrderMsgs && orderMessages.length === 0 && (
-                      <p className="text-center text-[11px] text-[var(--text-secondary)] opacity-40 py-6">
+                      <p className="text-center text-fs-11 text-[var(--text-secondary)] opacity-40 py-6">
                         No order messages yet. Message buyer or vendor about this order.
                       </p>
                     )}
@@ -765,19 +765,19 @@ export default function ShipmentStatusModal({
                               : 'bg-[var(--bg-secondary)] border border-[var(--glass-border)]/50 text-[var(--text-primary)] rounded-bl-md'
                           }`}>
                             <div className="flex items-center gap-2 mb-1">
-                              <span className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[8px] font-bold uppercase ${
+                              <span className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-fs-8 font-bold uppercase ${
                                 isLogisticsMsg ? 'bg-white/15 text-white/80 border-white/20' : roleBadge
                               }`}>
                                 {msg.sender_role}
                               </span>
-                              <span className={`text-[9px] ${isLogisticsMsg ? 'text-white/60' : 'text-[var(--text-secondary)] opacity-40'}`}>
+                              <span className={`text-fs-9 ${isLogisticsMsg ? 'text-white/60' : 'text-[var(--text-secondary)] opacity-40'}`}>
                                 {msg.sender_name}
                               </span>
-                              <span className={`text-[9px] ${isLogisticsMsg ? 'text-white/40' : 'text-[var(--text-secondary)] opacity-30'}`}>
+                              <span className={`text-fs-9 ${isLogisticsMsg ? 'text-white/40' : 'text-[var(--text-secondary)] opacity-30'}`}>
                                 {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                               </span>
                             </div>
-                            <p className="text-[12px] leading-relaxed">{msg.text}</p>
+                            <p className="text-fs-12 leading-relaxed">{msg.text}</p>
                           </div>
                         </div>
                       );
@@ -790,7 +790,7 @@ export default function ShipmentStatusModal({
                         value={orderMsgText}
                         onChange={(e) => setOrderMsgText(e.target.value)}
                         placeholder="Message about this order..."
-                        className="flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3.5 py-2.5 text-[12px] font-medium outline-none focus:border-[var(--accent)]/30 transition-colors placeholder:text-[var(--text-secondary)] placeholder:opacity-30"
+                        className="flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3.5 py-2.5 text-fs-12 font-medium outline-none focus:border-[var(--accent)]/30 transition-colors placeholder:text-[var(--text-secondary)] placeholder:opacity-30"
                       />
                       <button
                         type="submit"
@@ -850,20 +850,20 @@ export default function ShipmentStatusModal({
                       {currentMeta.icon}
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-40 uppercase tracking-wider">Current Status</p>
+                      <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-40 uppercase tracking-wider">Current Status</p>
                       <p className={`text-sm font-bold ${currentMeta.color}`}>{currentMeta.label}</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-40">Updated</p>
-                    <p className="text-[11px] font-bold text-[var(--text-primary)]">{timeAgoStr(lastTs)}</p>
+                    <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-40">Updated</p>
+                    <p className="text-fs-11 font-bold text-[var(--text-primary)]">{timeAgoStr(lastTs)}</p>
                   </div>
                 </div>
 
                 {/* Next status buttons */}
                 {allowed.length > 0 && (
                   <div className="space-y-1.5">
-                    <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] opacity-50 ml-1">
+                    <label className="flex items-center gap-1.5 text-fs-10 font-bold uppercase tracking-wider text-[var(--text-secondary)] opacity-50 ml-1">
                       <Truck className="size-3" /> Move To
                     </label>
                     <div className="flex flex-wrap gap-2">
@@ -877,7 +877,7 @@ export default function ShipmentStatusModal({
                             key={val}
                             type="button"
                             onClick={() => setUpdateData({ ...updateData, status: val })}
-                            className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-[12px] font-bold transition-all active:scale-95 ${
+                            className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-fs-12 font-bold transition-all active:scale-95 ${
                               isSelected
                                 ? isFail
                                   ? 'border-red-500/40 bg-red-500/10 text-red-600 shadow-sm'
@@ -896,14 +896,14 @@ export default function ShipmentStatusModal({
 
                 {/* Note field */}
                 <div className="space-y-1.5">
-                  <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] opacity-50 ml-1">
+                  <label className="flex items-center gap-1.5 text-fs-10 font-bold uppercase tracking-wider text-[var(--text-secondary)] opacity-50 ml-1">
                     <ClipboardList className="size-3" /> Note
                   </label>
                   <input
                     placeholder="Traffic delay, ready for pickup..."
                     value={updateData.note}
                     onChange={(e) => setUpdateData({ ...updateData, note: e.target.value })}
-                    className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-4 py-3 text-[13px] font-medium outline-none ring-[var(--accent)]/20 focus:ring-4 focus:border-[var(--accent)]/30 transition-all placeholder:text-[11px] placeholder:font-normal placeholder:opacity-30"
+                    className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-4 py-3 text-fs-13 font-medium outline-none ring-[var(--accent)]/20 focus:ring-4 focus:border-[var(--accent)]/30 transition-all placeholder:text-fs-11 placeholder:font-normal placeholder:opacity-30"
                   />
                 </div>
 
@@ -911,21 +911,21 @@ export default function ShipmentStatusModal({
                 {updateData.status === "delivered" && (
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.03] p-4">
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 ml-1">Receiver Name</label>
+                      <label className="text-fs-10 font-bold uppercase tracking-wider text-emerald-600 ml-1">Receiver Name</label>
                       <input
                         placeholder="Person who received"
                         value={updateData.receiver_name}
                         onChange={(e) => setUpdateData({ ...updateData, receiver_name: e.target.value })}
-                        className="w-full rounded-xl border border-emerald-500/20 bg-[var(--bg-primary)] px-4 py-3 text-[13px] font-bold outline-none focus:ring-4 ring-emerald-500/10"
+                        className="w-full rounded-xl border border-emerald-500/20 bg-[var(--bg-primary)] px-4 py-3 text-fs-13 font-bold outline-none focus:ring-4 ring-emerald-500/10"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 ml-1">Proof Image URL</label>
+                      <label className="text-fs-10 font-bold uppercase tracking-wider text-emerald-600 ml-1">Proof Image URL</label>
                       <input
                         placeholder="Optional photo proof"
                         value={updateData.proof_image}
                         onChange={(e) => setUpdateData({ ...updateData, proof_image: e.target.value })}
-                        className="w-full rounded-xl border border-emerald-500/20 bg-[var(--bg-primary)] px-4 py-3 text-[13px] font-bold outline-none focus:ring-4 ring-emerald-500/10"
+                        className="w-full rounded-xl border border-emerald-500/20 bg-[var(--bg-primary)] px-4 py-3 text-fs-13 font-bold outline-none focus:ring-4 ring-emerald-500/10"
                       />
                     </div>
                   </div>
@@ -934,11 +934,11 @@ export default function ShipmentStatusModal({
                 {/* Conditional: Failed fields */}
                 {updateData.status === "failed" && (
                   <div className="rounded-2xl border border-red-500/20 bg-red-500/[0.03] p-4 space-y-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-red-500 ml-1">Failure Reason</label>
+                    <label className="text-fs-10 font-bold uppercase tracking-wider text-red-500 ml-1">Failure Reason</label>
                     <select
                       value={updateData.failure_reason}
                       onChange={(e) => setUpdateData({ ...updateData, failure_reason: e.target.value })}
-                      className="w-full appearance-none rounded-xl border border-red-500/20 bg-[var(--bg-primary)] px-4 py-3 text-[13px] font-bold outline-none focus:ring-4 ring-red-500/10"
+                      className="w-full appearance-none rounded-xl border border-red-500/20 bg-[var(--bg-primary)] px-4 py-3 text-fs-13 font-bold outline-none focus:ring-4 ring-red-500/10"
                     >
                       <option value="">Select reason...</option>
                       {FAILURE_OPTIONS.map((opt) => (
@@ -960,7 +960,7 @@ export default function ShipmentStatusModal({
                   ) : (
                     <>
                       <Truck className="size-4 text-white" />
-                      <span className="text-[12px] font-black uppercase tracking-[0.15em] text-white">Update Shipment</span>
+                      <span className="text-fs-12 font-black uppercase tracking-[0.15em] text-white">Update Shipment</span>
                     </>
                   )}
                 </button>

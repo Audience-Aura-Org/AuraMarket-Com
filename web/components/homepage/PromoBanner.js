@@ -26,7 +26,7 @@ export default function PromoBanner({ data }) {
 
         {/* Content */}
         <div className="relative z-20 px-6 sm:px-10 md:px-16 py-8 md:py-16 w-full md:max-w-xl md:ml-4 transition-transform duration-700 group-hover:translate-y-[-4px] md:group-hover:translate-x-2 md:group-hover:translate-y-0">
-          <span className="inline-block px-3.5 py-1 rounded-full bg-[var(--accent)] text-white text-[10px] font-bold tracking-tight uppercase mb-4">
+          <span className="inline-block px-3.5 py-1 rounded-full bg-[var(--accent)] text-white text-fs-10 font-bold tracking-tight uppercase mb-4">
             Limited Offer
           </span>
           {banner.headline && (

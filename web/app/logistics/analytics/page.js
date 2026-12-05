@@ -118,7 +118,7 @@ export default function LogisticsAnalyticsPage() {
                 key={t}
                 type="button"
                 onClick={() => setRange(t)}
-                className={`touch-manipulation rounded-full px-3 py-2 text-[10px] font-semibold tracking-tight transition-all ${
+                className={`touch-manipulation rounded-full px-3 py-2 text-fs-10 font-semibold tracking-tight transition-all ${
                   range === t
                     ? 'bg-[var(--accent)] text-white shadow-md shadow-[var(--accent)]/20'
                     : 'border border-[var(--glass-border)] text-[var(--text-secondary)] active:bg-white/5'
@@ -147,11 +147,11 @@ export default function LogisticsAnalyticsPage() {
           <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-sm font-bold tracking-tight md:text-base">Shipment Flux</h3>
-              <p className="mt-1 text-[11px] font-bold tracking-tight text-[var(--text-secondary)] opacity-60 sm:text-xs">Daily Volume Trends</p>
+              <p className="mt-1 text-fs-11 font-bold tracking-tight text-[var(--text-secondary)] opacity-60 sm:text-xs">Daily Volume Trends</p>
             </div>
             <div className="flex gap-4">
                <div className="flex flex-col items-start sm:items-end">
-                  <span className="text-[10px] font-semibold opacity-30 sm:text-[11px]">Peak Pulse</span>
+                  <span className="text-fs-10 font-semibold opacity-30 sm:text-fs-11">Peak Pulse</span>
                   <span className="text-xs font-bold text-emerald-500 sm:text-sm">Normal Range</span>
                </div>
             </div>
@@ -182,10 +182,10 @@ export default function LogisticsAnalyticsPage() {
                       initial={{ opacity: 0, scale: 0.9, y: 10 }}
                       animate={{ opacity: 1, scale: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.9, y: 10 }}
-                      className="absolute bottom-full left-1/2 -translate-x-1/2 mb-6 px-4 py-2 rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)] text-[11px] lg:text-[12px]  font-semibold whitespace-nowrap z-50 shadow-2xl border border-[var(--glass-border)]"
+                      className="absolute bottom-full left-1/2 -translate-x-1/2 mb-6 px-4 py-2 rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)] text-fs-11 lg:text-fs-12  font-semibold whitespace-nowrap z-50 shadow-2xl border border-[var(--glass-border)]"
                     >
                       {d.count} SHIPMENTS
-                      <span className="block text-[11px] lg:text-[12px]  font-semibold opacity-60 ">{d.label}</span>
+                      <span className="block text-fs-11 lg:text-fs-12  font-semibold opacity-60 ">{d.label}</span>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -194,8 +194,8 @@ export default function LogisticsAnalyticsPage() {
           </div>
 
           <div className="flex justify-between mt-6 px-2">
-            <span className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] opacity-30 tracking-tight">{histogramData[0]?.label}</span>
-            <span className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] opacity-30 tracking-tight">{histogramData[29]?.label}</span>
+            <span className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-secondary)] opacity-30 tracking-tight">{histogramData[0]?.label}</span>
+            <span className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-secondary)] opacity-30 tracking-tight">{histogramData[29]?.label}</span>
           </div>
         </section>
 
@@ -215,9 +215,9 @@ export default function LogisticsAnalyticsPage() {
               <div className={`p-3 rounded-2xl ${stat.bg} w-fit mb-4 group-hover:scale-110 transition-transform shadow-inner`}>
                 <stat.icon className={`w-5 h-5 ${stat.color}`} />
               </div>
-              <p className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] tracking-tight mb-1">{stat.label}</p>
+              <p className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-secondary)] tracking-tight mb-1">{stat.label}</p>
               <h4 className="mb-1 text-2xl font-bold tracking-tight sm:text-3xl tabular-nums">{stat.value}</h4>
-              <p className="text-[11px] lg:text-[12px]  font-semibold opacity-40 ">{stat.sub}</p>
+              <p className="text-fs-11 lg:text-fs-12  font-semibold opacity-40 ">{stat.sub}</p>
             </motion.div>
           ))}
         </div>
@@ -236,7 +236,7 @@ export default function LogisticsAnalyticsPage() {
             <div className="space-y-6">
               {regionStats.length > 0 ? regionStats.map((reg, i) => (
                 <div key={i} className="space-y-2">
-                  <div className="flex justify-between text-[11px] lg:text-[12px]  font-semibold tracking-tight">
+                  <div className="flex justify-between text-fs-11 lg:text-fs-12  font-semibold tracking-tight">
                     <span>{reg.name}</span>
                     <span>{reg.pct}%</span>
                   </div>
@@ -249,7 +249,7 @@ export default function LogisticsAnalyticsPage() {
                   </div>
                 </div>
               )) : (
-                <p className="text-[11px] text-[var(--text-secondary)] opacity-60">No shipment data yet.</p>
+                <p className="text-fs-11 text-[var(--text-secondary)] opacity-60">No shipment data yet.</p>
               )}
             </div>
           </section>
@@ -266,7 +266,7 @@ export default function LogisticsAnalyticsPage() {
               type="button"
               onClick={handleRebalance}
               disabled={rebalancing}
-              className="min-h-11 touch-manipulation rounded-full bg-[var(--text-primary)] px-6 py-3 text-[11px] font-semibold tracking-[0.15em] text-[var(--bg-primary)] shadow-xl shadow-[var(--accent)]/10 transition-all hover:bg-[var(--accent)] hover:text-white active:scale-95 sm:px-8 sm:tracking-[0.2em] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="min-h-11 touch-manipulation rounded-full bg-[var(--text-primary)] px-6 py-3 text-fs-11 font-semibold tracking-[0.15em] text-[var(--bg-primary)] shadow-xl shadow-[var(--accent)]/10 transition-all hover:bg-[var(--accent)] hover:text-white active:scale-95 sm:px-8 sm:tracking-[0.2em] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {rebalancing && <RefreshCw className="size-3.5 animate-spin" />}
               Execute Rebalance

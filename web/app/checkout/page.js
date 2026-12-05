@@ -1018,17 +1018,17 @@ function CheckoutContent() {
           <div className="size-10 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] flex items-center justify-center group-hover:bg-[var(--accent)] group-hover:text-white transition-all">
             <ArrowLeft className="size-5" />
           </div>
-          <span className="text-[11px] lg:text-[12px]  font-semibold tracking-tight ">Terminate checkout</span>
+          <span className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight ">Terminate checkout</span>
         </button>
         <div className="flex items-center gap-8">
            <div className="hidden md:flex items-center gap-3">
               <ShieldCheck className="size-4 text-emerald-500" />
-              <p className="text-[11px] lg:text-[12px]  font-semibold tracking-tight opacity-40">Encryption protocol v3.1 active</p>
+              <p className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight opacity-40">Encryption protocol v3.1 active</p>
            </div>
            <div className="h-8 w-px bg-[var(--glass-border)] md:block hidden" />
            <div className="flex items-center gap-4">
               <div className="text-right">
-                 <p className="text-[11px] lg:text-[12px]  font-semibold tracking-tight text-[var(--text-secondary)]">Your balance</p>
+                 <p className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight text-[var(--text-secondary)]">Your balance</p>
                  <p className="text-sm  font-bold font-mono">{displayedWalletBalance.toLocaleString()} XAF</p>
               </div>
            </div>
@@ -1061,11 +1061,11 @@ function CheckoutContent() {
                 </div>
                 <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">Approve Payment</h2>
                 {eversendCheckout.gateway && (
-                  <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-[var(--accent)] opacity-80">
+                  <p className="mt-1 text-fs-10 font-bold uppercase tracking-widest text-[var(--accent)] opacity-80">
                     Mobile Money
                   </p>
                 )}
-                <p className="mt-2 text-[12px] font-semibold leading-relaxed tracking-tight text-[var(--text-secondary)] opacity-70">
+                <p className="mt-2 text-fs-12 font-semibold leading-relaxed tracking-tight text-[var(--text-secondary)] opacity-70">
                   {paymentMessage(eversendCheckout.message) || 'Waiting for mobile money confirmation...'}
                 </p>
                 <div className="mt-6 space-y-2 text-left">
@@ -1084,9 +1084,9 @@ function CheckoutContent() {
                       <div className={`flex size-5 shrink-0 items-center justify-center rounded-full ${
                         index === 0 ? 'bg-emerald-500' : index === 1 ? 'bg-[var(--accent)]' : 'bg-[var(--glass-border)]'
                       }`}>
-                        {index === 0 ? <CheckCircle2 className="size-3 text-white" /> : index === 1 ? <Loader2 className="size-3 animate-spin text-white" /> : <span className="text-[8px] font-bold text-white">{index + 1}</span>}
+                        {index === 0 ? <CheckCircle2 className="size-3 text-white" /> : index === 1 ? <Loader2 className="size-3 animate-spin text-white" /> : <span className="text-fs-8 font-bold text-white">{index + 1}</span>}
                       </div>
-                      <p className="text-[11px] font-semibold tracking-tight">{label}</p>
+                      <p className="text-fs-11 font-semibold tracking-tight">{label}</p>
                     </div>
                   ))}
                 </div>
@@ -1097,7 +1097,7 @@ function CheckoutContent() {
                     href={eversendCheckout.checkoutUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-orange-500 px-4 py-3 text-[11px] font-semibold tracking-tight text-white transition hover:bg-orange-600 active:scale-95 shadow-lg shadow-orange-500/20"
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-orange-500 px-4 py-3 text-fs-11 font-semibold tracking-tight text-white transition hover:bg-orange-600 active:scale-95 shadow-lg shadow-orange-500/20"
                   >
                     <ExternalLink className="size-4" />
                     Open Orange Payment Page
@@ -1108,7 +1108,7 @@ function CheckoutContent() {
                   <button
                     type="button"
                     onClick={() => router.push(`/wallet/verify?gateway=${eversendCheckout.gateway}&type=checkout&ref=${eversendCheckout.reference}`)}
-                    className="mt-6 w-full rounded-2xl border border-[var(--glass-border)] px-4 py-3 text-[11px] font-semibold tracking-tight text-[var(--text-primary)] transition hover:border-[var(--accent)]/40"
+                    className="mt-6 w-full rounded-2xl border border-[var(--glass-border)] px-4 py-3 text-fs-11 font-semibold tracking-tight text-[var(--text-primary)] transition hover:border-[var(--accent)]/40"
                   >
                     Open verification page
                   </button>
@@ -1139,7 +1139,7 @@ function CheckoutContent() {
                       ? 'Purchase Could Not Be Completed'
                       : 'Payment Collection Failed'}
                   </h2>
-                  <p className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] opacity-70 tracking-tight leading-relaxed">
+                  <p className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-secondary)] opacity-70 tracking-tight leading-relaxed">
                     {blockReason === 'collection_failed_no_wallet'
                       ? 'Your wallet has insufficient funds and the payment collection failed. Please top up your wallet or use a different payment method.'
                       : error}
@@ -1149,7 +1149,7 @@ function CheckoutContent() {
                   {blockReason !== 'insufficient_wallet' && (
                     <button
                       onClick={() => { setBlockReason(null); setError(null); }}
-                      className="w-full h-12 rounded-2xl bg-[var(--accent)] text-white  font-semibold text-[11px] lg:text-[12px] tracking-tight flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-[var(--accent)]/20"
+                      className="w-full h-12 rounded-2xl bg-[var(--accent)] text-white  font-semibold text-fs-11 lg:text-fs-12 tracking-tight flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-[var(--accent)]/20"
                     >
                       <RotateCcw className="size-4" />
                       Retry Payment
@@ -1157,20 +1157,20 @@ function CheckoutContent() {
                   )}
                   <button
                     onClick={() => router.push('/wallet')}
-                    className="w-full h-12 rounded-2xl border border-[var(--glass-border)] text-[var(--text-primary)]  font-semibold text-[11px] lg:text-[12px] tracking-tight flex items-center justify-center gap-2 hover:border-[var(--accent)]/40 transition-all"
+                    className="w-full h-12 rounded-2xl border border-[var(--glass-border)] text-[var(--text-primary)]  font-semibold text-fs-11 lg:text-fs-12 tracking-tight flex items-center justify-center gap-2 hover:border-[var(--accent)]/40 transition-all"
                   >
                     <Wallet className="size-4" />
                     Top Up Wallet
                   </button>
                   <button
                     onClick={() => { setBlockReason(null); setError(null); }}
-                    className="w-full h-12 rounded-2xl border border-[var(--glass-border)] text-[var(--text-secondary)]  font-semibold text-[11px] lg:text-[12px] tracking-tight flex items-center justify-center gap-2 hover:border-[var(--accent)]/40 transition-all"
+                    className="w-full h-12 rounded-2xl border border-[var(--glass-border)] text-[var(--text-secondary)]  font-semibold text-fs-11 lg:text-fs-12 tracking-tight flex items-center justify-center gap-2 hover:border-[var(--accent)]/40 transition-all"
                   >
                     Use Different Method
                   </button>
                   <button
                     onClick={handleTerminateCheckout}
-                    className="w-full h-12 rounded-2xl border border-red-500/20 text-red-400  font-semibold text-[11px] lg:text-[12px] tracking-tight flex items-center justify-center gap-2 hover:bg-red-500/5 transition-all"
+                    className="w-full h-12 rounded-2xl border border-red-500/20 text-red-400  font-semibold text-fs-11 lg:text-fs-12 tracking-tight flex items-center justify-center gap-2 hover:bg-red-500/5 transition-all"
                   >
                     Cancel Order
                   </button>
@@ -1194,7 +1194,7 @@ function CheckoutContent() {
                    className={`flex-1 h-2 rounded-full transition-all duration-700 relative group overflow-hidden ${step >= s.id ? 'bg-[var(--accent)]' : 'bg-[var(--glass-border)]'}`}
                   >
                      {step === s.id && <div className="absolute inset-x-0 h-full bg-white/30 animate-pulse" />}
-                     <span className={`absolute top-4 left-0 text-[11px] lg:text-[12px]  font-semibold tracking-tight transition-opacity duration-300 ${step === s.id ? 'opacity-100' : 'opacity-20 group-hover:opacity-100'}`}>
+                     <span className={`absolute top-4 left-0 text-fs-11 lg:text-fs-12  font-semibold tracking-tight transition-opacity duration-300 ${step === s.id ? 'opacity-100' : 'opacity-20 group-hover:opacity-100'}`}>
                        {s.label}
                      </span>
                   </button>
@@ -1220,7 +1220,7 @@ function CheckoutContent() {
                             : fulfilmentType === 'pre_order'? 'Pre-Order Details'
                             : 'Delivery Details'}
                           </h2>
-                          <p className="mt-1 text-[11px] font-medium text-[var(--text-secondary)] sm:text-[12px]">
+                          <p className="mt-1 text-fs-11 font-medium text-[var(--text-secondary)] sm:text-fs-12">
                             {fulfilmentType === 'pickup'    ? 'Confirm contact details and payment. Pick up at the restaurant.'
                             : fulfilmentType === 'dine_in'  ? 'Confirm contact details and payment. Enjoy at the restaurant.'
                             : fulfilmentType === 'pre_order'? 'Schedule your order and confirm payment details.'
@@ -1235,7 +1235,7 @@ function CheckoutContent() {
                         {fulfilmentType === 'dine_in'   && <Utensils   className="size-3.5 text-[var(--accent)] shrink-0" />}
                         {fulfilmentType === 'pre_order' && <CalendarClock className="size-3.5 text-[var(--accent)] shrink-0" />}
                         {fulfilmentType === 'delivery'  && <ShoppingBag className="size-3.5 text-[var(--accent)] shrink-0" />}
-                        <span className="text-[11px] font-bold text-[var(--accent)] capitalize">
+                        <span className="text-fs-11 font-bold text-[var(--accent)] capitalize">
                           {fulfilmentType.replace('_', ' ')} order
                         </span>
                       </div>
@@ -1246,7 +1246,7 @@ function CheckoutContent() {
                        {/* Saved address quick-select — shown when user has addresses on file */}
                        {savedAddresses.length > 0 && !isPickupOrDineIn && !(exactSpotOn && !orderId) && (
                          <div className="space-y-2">
-                           <p className="text-[11px] font-semibold text-[var(--text-secondary)] tracking-tight ml-1">Saved Addresses</p>
+                           <p className="text-fs-11 font-semibold text-[var(--text-secondary)] tracking-tight ml-1">Saved Addresses</p>
                            <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x">
                              {savedAddresses.map((addr) => {
                                const isActive =
@@ -1265,15 +1265,15 @@ function CheckoutContent() {
                                  >
                                    <div className="flex items-center gap-1.5">
                                      <MapPin className={`size-3 shrink-0 ${isActive ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`} />
-                                     <span className={`text-[11px] font-bold truncate ${isActive ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'}`}>
+                                     <span className={`text-fs-11 font-bold truncate ${isActive ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'}`}>
                                        {addr.label || 'Address'}
                                      </span>
                                      {addr.isDefault && (
-                                       <span className="ml-auto text-[9px] font-bold text-[var(--accent)] bg-[var(--accent)]/10 rounded px-1">Default</span>
+                                       <span className="ml-auto text-fs-9 font-bold text-[var(--accent)] bg-[var(--accent)]/10 rounded px-1">Default</span>
                                      )}
                                    </div>
-                                   <p className="text-[10px] text-[var(--text-secondary)] truncate">{addr.city}{addr.region ? `, ${addr.region}` : ''}</p>
-                                   {addr.street && <p className="text-[10px] text-[var(--text-secondary)] truncate opacity-70">{addr.street}</p>}
+                                   <p className="text-fs-10 text-[var(--text-secondary)] truncate">{addr.city}{addr.region ? `, ${addr.region}` : ''}</p>
+                                   {addr.street && <p className="text-fs-10 text-[var(--text-secondary)] truncate opacity-70">{addr.street}</p>}
                                  </button>
                                );
                              })}
@@ -1328,7 +1328,7 @@ function CheckoutContent() {
                               {fulfilmentType === 'dine_in'
                                 ? <Utensils className="size-4 text-[var(--accent)] shrink-0 mt-0.5" />
                                 : <Package  className="size-4 text-[var(--accent)] shrink-0 mt-0.5" />}
-                              <p className="text-[11px] font-semibold text-[var(--accent)] leading-relaxed">
+                              <p className="text-fs-11 font-semibold text-[var(--accent)] leading-relaxed">
                                 {fulfilmentType === 'dine_in'
                                   ? 'No delivery address needed — you will dine at the restaurant. Show your order confirmation on arrival.'
                                   : 'No delivery address needed — you will collect your order at the restaurant. Show your order confirmation to the staff.'}
@@ -1342,7 +1342,7 @@ function CheckoutContent() {
                             <div id="delivery-spot" className="md:col-span-2 space-y-2">
                               <AddressField label="Delivery address" value={deliverySpot} onChange={applySpot} />
                               {needsDeliverySpot && (
-                                <p className="text-[11px] font-semibold text-amber-600">Search a nearby place or street, or drop the pin, so the rider finds you.</p>
+                                <p className="text-fs-11 font-semibold text-amber-600">Search a nearby place or street, or drop the pin, so the rider finds you.</p>
                               )}
                             </div>
                           )}
@@ -1400,17 +1400,17 @@ function CheckoutContent() {
                                    <div className="text-left min-w-0">
                                       {formData.logistics_company_id && selectedLogistics ? (
                                         <>
-                                          <p className="text-[11px] lg:text-[12px]  font-semibold tracking-tight truncate">
+                                          <p className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight truncate">
                                              {selectedLogistics.company_name}
                                           </p>
-                                          <p className="text-[11px] lg:text-[12px]  font-semibold  text-[var(--text-secondary)] opacity-60 truncate">
+                                          <p className="text-fs-11 lg:text-fs-12  font-semibold  text-[var(--text-secondary)] opacity-60 truncate">
                                              {selectedLogistics.isDefaultVendorManaged
                                                 ? 'No logistics agency fee'
                                                 : deliveryQuartier ? `Serves ${deliveryQuartier}` : 'Verified partner'}
                                           </p>
                                         </>
                                       ) : (
-                                        <span className="text-[11px] lg:text-[12px]  font-semibold tracking-tight opacity-30">
+                                        <span className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight opacity-30">
                                           {deliveryQuartier ? 'Select delivery option' : 'Select zone or preview partners'}
                                         </span>
                                       )}
@@ -1446,12 +1446,12 @@ function CheckoutContent() {
                                   </div>
                                   <div className="min-w-0">
                                     <div className="flex min-w-0 items-center gap-2">
-                                      <p className="truncate text-[12px] font-semibold tracking-tight text-[var(--text-primary)]">{selectedPayment.label}</p>
-                                      <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-500">
+                                      <p className="truncate text-fs-12 font-semibold tracking-tight text-[var(--text-primary)]">{selectedPayment.label}</p>
+                                      <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-fs-9 font-bold uppercase tracking-wider text-emerald-500">
                                         {selectedPayment.badge}
                                       </span>
                                     </div>
-                                    <p className="mt-1 line-clamp-1 text-[10px] font-medium text-[var(--text-secondary)] sm:text-[11px]">{selectedPayment.description}</p>
+                                    <p className="mt-1 line-clamp-1 text-fs-10 font-medium text-[var(--text-secondary)] sm:text-fs-11">{selectedPayment.description}</p>
                                   </div>
                                 </div>
                                 <ChevronDown className={`size-4 shrink-0 opacity-45 transition-transform ${paymentOpen ? 'rotate-180' : ''}`} />
@@ -1482,12 +1482,12 @@ function CheckoutContent() {
                                           </div>
                                           <div className="min-w-0 flex-1">
                                             <div className="flex items-center gap-2">
-                                              <p className="truncate text-[11px] font-semibold text-[var(--text-primary)] sm:text-[12px]">{option.label}</p>
-                                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${active ? 'bg-[var(--accent)]/15 text-[var(--accent)]' : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)]'}`}>
+                                              <p className="truncate text-fs-11 font-semibold text-[var(--text-primary)] sm:text-fs-12">{option.label}</p>
+                                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-fs-9 font-bold uppercase tracking-wider ${active ? 'bg-[var(--accent)]/15 text-[var(--accent)]' : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)]'}`}>
                                                 {active ? 'Selected' : option.badge}
                                               </span>
                                             </div>
-                                            <p className="mt-0.5 line-clamp-1 text-[10px] font-medium text-[var(--text-secondary)]">{option.description}</p>
+                                            <p className="mt-0.5 line-clamp-1 text-fs-10 font-medium text-[var(--text-secondary)]">{option.description}</p>
                                           </div>
                                           {active && <CheckCircle2 className="size-4 shrink-0 text-[var(--accent)]" />}
                                         </button>
@@ -1506,8 +1506,8 @@ function CheckoutContent() {
                                        <ShieldCheck className="size-6" />
                                     </div>
                                     <div>
-                                       <p className={`text-[11px] lg:text-[12px]  font-semibold tracking-tight ${formData.escrowEnabled ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] opacity-60'}`}>Aura Escrow Protection</p>
-                                       <p className="text-[10px] lg:text-[12px] text-[var(--text-secondary)] font-medium opacity-60 mt-1  tracking-tighter">Secure funds until delivery confirmation, including mobile money checkout</p>
+                                       <p className={`text-fs-11 lg:text-fs-12  font-semibold tracking-tight ${formData.escrowEnabled ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] opacity-60'}`}>Aura Escrow Protection</p>
+                                       <p className="text-fs-10 lg:text-fs-12 text-[var(--text-secondary)] font-medium opacity-60 mt-1  tracking-tighter">Secure funds until delivery confirmation, including mobile money checkout</p>
                                     </div>
                                  </div>
                                  <div className={`w-12 h-6 rounded-full flex items-center p-1 transition-all ${formData.escrowEnabled ? 'bg-[var(--accent)]' : 'bg-[var(--text-secondary)]/20'}`}>
@@ -1540,7 +1540,7 @@ function CheckoutContent() {
                           setStep(2);
                         }}
                         disabled={loading || checkoutBlocked}
-                        className="mt-6 flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-[var(--text-primary)] text-[10px] font-semibold tracking-[0.18em] text-[var(--bg-primary)] shadow-lg transition-all hover:bg-[var(--accent)] hover:text-white active:scale-95 disabled:opacity-20 lg:text-[12px]"
+                        className="mt-6 flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-[var(--text-primary)] text-fs-10 font-semibold tracking-[0.18em] text-[var(--bg-primary)] shadow-lg transition-all hover:bg-[var(--accent)] hover:text-white active:scale-95 disabled:opacity-20 lg:text-fs-12"
                       >
                         <>
                           REVIEW & CONFIRM
@@ -1557,13 +1557,13 @@ function CheckoutContent() {
                         <div className="flex size-11 items-center justify-center rounded-2xl bg-[var(--text-primary)] text-[var(--bg-primary)] shadow-sm sm:size-12"><CheckCircle2 className="size-6" /></div>
                         <div>
                           <h2 className="text-xl font-bold tracking-tight leading-tight sm:text-2xl">Review Order</h2>
-                          <p className="mt-1 text-[11px] font-medium text-[var(--text-secondary)] sm:text-[12px]">Check delivery, payment, and totals before placing the order.</p>
+                          <p className="mt-1 text-fs-11 font-medium text-[var(--text-secondary)] sm:text-fs-12">Check delivery, payment, and totals before placing the order.</p>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                          <div className="space-y-2 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/70 p-4">
-                            <p className="text-[11px] lg:text-[12px]  font-semibold  text-[var(--text-secondary)] tracking-tight mb-6 opacity-40">Authorized Consignee</p>
+                            <p className="text-fs-11 lg:text-fs-12  font-semibold  text-[var(--text-secondary)] tracking-tight mb-6 opacity-40">Authorized Consignee</p>
                             <p className="text-xl  font-bold text-[var(--text-primary)]">{formData.name}</p>
                             <p className="text-xs text-[var(--text-secondary)]  font-bold mb-2">{formData.email}</p>
                             <p className="text-sm  font-bold text-[var(--text-secondary)] flex items-start gap-2">
@@ -1593,11 +1593,11 @@ function CheckoutContent() {
                                       }
                                    </div>
                                    <div className="flex-1">
-                                      <p className="text-[11px] lg:text-[12px]  font-semibold tracking-tight text-[var(--text-secondary)] mb-1 opacity-60">Delivery Assigned</p>
+                                      <p className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight text-[var(--text-secondary)] mb-1 opacity-60">Delivery Assigned</p>
                                       <p className="text-sm  font-bold text-[var(--text-primary)] tracking-tight truncate leading-none">
                                          {selectedLogistics.company_name}
                                       </p>
-                                      <p className="text-[11px] lg:text-[12px]  font-semibold text-[var(--accent)] tracking-tight mt-1 opacity-80">
+                                      <p className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--accent)] tracking-tight mt-1 opacity-80">
                                         {selectedLogistics.isDefaultVendorManaged ? 'No agency fee' : 'Verified AURA Node'}
                                       </p>
                                    </div>
@@ -1611,7 +1611,7 @@ function CheckoutContent() {
                          <div className={`absolute inset-y-0 left-0 w-1.5 ${effectiveEscrowEnabled && formData.paymentMethod !== 'pay_on_delivery' ? 'bg-amber-500/40' : 'bg-emerald-500/40'}`} />
                          {effectiveEscrowEnabled && formData.paymentMethod !== 'pay_on_delivery' ? <ShieldAlert className="size-8 text-amber-500 shrink-0" /> : <Info className="size-8 text-emerald-500 shrink-0" />}
                          <div className="space-y-2">
-                            <h5 className={`text-[11px] lg:text-[12px]  font-semibold  tracking-[0.2em] ${effectiveEscrowEnabled && formData.paymentMethod !== 'pay_on_delivery' ? 'text-amber-600' : 'text-emerald-600'}`}>{effectiveEscrowEnabled && formData.paymentMethod !== 'pay_on_delivery' ? 'Smart Contract Disclosure' : 'Direct Payout Disclosure'}</h5>
+                            <h5 className={`text-fs-11 lg:text-fs-12  font-semibold  tracking-[0.2em] ${effectiveEscrowEnabled && formData.paymentMethod !== 'pay_on_delivery' ? 'text-amber-600' : 'text-emerald-600'}`}>{effectiveEscrowEnabled && formData.paymentMethod !== 'pay_on_delivery' ? 'Smart Contract Disclosure' : 'Direct Payout Disclosure'}</h5>
                             <p className="text-xs font-medium text-[var(--text-secondary)]">
                                {formData.paymentMethod === 'pay_on_delivery'
                                  ? <>By executing this order, payment stays pending and is completed on delivery confirmation for test logistics flow.</>
@@ -1643,13 +1643,13 @@ function CheckoutContent() {
                     <div className="flex flex-col sm:flex-row items-center gap-4">
                       <Link 
                         href="/orders"
-                        className="w-full h-16 rounded-3xl bg-[var(--text-primary)] text-[var(--bg-primary)] font-semibold text-[10px] lg:text-[12px] tracking-tight flex items-center justify-center gap-3 shadow-xl hover:scale-[1.02] transition-all"
+                        className="w-full h-16 rounded-3xl bg-[var(--text-primary)] text-[var(--bg-primary)] font-semibold text-fs-10 lg:text-fs-12 tracking-tight flex items-center justify-center gap-3 shadow-xl hover:scale-[1.02] transition-all"
                       >
                          <Package className="size-4" /> Go to My Orders
                       </Link>
                       <Link 
                         href="/shop"
-                        className="w-full h-16 rounded-3xl glass-panel border border-[var(--glass-border)] text-[var(--text-primary)] font-semibold text-[10px] lg:text-[12px] tracking-tight flex items-center justify-center gap-3 hover:bg-[var(--text-primary)] hover:text-[var(--bg-primary)] transition-all"
+                        className="w-full h-16 rounded-3xl glass-panel border border-[var(--glass-border)] text-[var(--text-primary)] font-semibold text-fs-10 lg:text-fs-12 tracking-tight flex items-center justify-center gap-3 hover:bg-[var(--text-primary)] hover:text-[var(--bg-primary)] transition-all"
                       >
                          Continue Exploring <ArrowRight className="size-4" />
                       </Link>
@@ -1665,10 +1665,10 @@ function CheckoutContent() {
                <div className="mb-4 flex items-center justify-between gap-3">
                  <div>
                    <h3 className="text-base font-bold tracking-tight leading-none text-[var(--text-primary)] lg:text-lg">Order Summary</h3>
-                   <p className="mt-1 text-[10px] font-semibold text-[var(--text-secondary)] opacity-55">{matrixItems.length} item{matrixItems.length === 1 ? '' : 's'}</p>
+                   <p className="mt-1 text-fs-10 font-semibold text-[var(--text-secondary)] opacity-55">{matrixItems.length} item{matrixItems.length === 1 ? '' : 's'}</p>
                  </div>
                  {!orderId && matrixItems.length > 0 && (
-                   <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-1 text-[10px] font-bold text-[var(--text-secondary)]">
+                   <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-1 text-fs-10 font-bold text-[var(--text-secondary)]">
                      Editable
                    </span>
                  )}
@@ -1676,7 +1676,7 @@ function CheckoutContent() {
                <div className="mb-5 max-h-[260px] space-y-3 overflow-y-auto pr-2 no-scrollbar">
                   {matrixItems.length === 0 ? (
                     <div className="rounded-2xl border border-dashed border-[var(--glass-border)] bg-[var(--bg-secondary)] p-5 text-center">
-                      <p className="text-[12px] font-semibold text-[var(--text-secondary)]">No items in checkout</p>
+                      <p className="text-fs-12 font-semibold text-[var(--text-secondary)]">No items in checkout</p>
                     </div>
                   ) : matrixItems.map((item, idx) => {
                     const itemKey = item.cart_item_id || item.id || cartLineKey(item) || idx;
@@ -1692,25 +1692,25 @@ function CheckoutContent() {
                       <div key={itemKey} className="group flex items-start gap-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/55 p-2.5">
                          <img src={itemImage} className="size-12 rounded-2xl object-cover border border-[var(--glass-border)]" alt="" />
                          <div className="min-w-0 flex-1">
-                            <p className="line-clamp-2 text-[12px] font-bold leading-snug text-[var(--text-primary)]">{itemName}</p>
+                            <p className="line-clamp-2 text-fs-12 font-bold leading-snug text-[var(--text-primary)]">{itemName}</p>
                             {variantLabel && (
-                              <p className="mt-1 line-clamp-2 text-[10px] font-semibold leading-snug text-[var(--accent)]/85">
+                              <p className="mt-1 line-clamp-2 text-fs-10 font-semibold leading-snug text-[var(--accent)]/85">
                                 {variantLabel}
                               </p>
                             )}
                             {itemOptions.length > 0 && (
-                              <p className="mt-0.5 text-[10px] font-medium text-[var(--text-secondary)] leading-snug">
+                              <p className="mt-0.5 text-fs-10 font-medium text-[var(--text-secondary)] leading-snug">
                                 {itemOptions.map(o => o.option_label).join(' · ')}
                               </p>
                             )}
-                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-semibold text-[var(--text-secondary)]">
+                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-fs-10 font-semibold text-[var(--text-secondary)]">
                                <span className={hasSale ? 'text-[var(--accent)] font-bold' : ''}>
                                  {effectivePrice.toLocaleString()} XAF
                                </span>
                                {hasSale && (
                                  <>
                                    <span className="line-through opacity-55">{Number(item.compare_at_price).toLocaleString()} XAF</span>
-                                   <span className="rounded-full bg-rose-500/10 px-1.5 py-0.5 text-[9px] font-bold text-rose-500">SALE</span>
+                                   <span className="rounded-full bg-rose-500/10 px-1.5 py-0.5 text-fs-9 font-bold text-rose-500">SALE</span>
                                  </>
                                )}
                                <span className="opacity-35">x</span>
@@ -1740,7 +1740,7 @@ function CheckoutContent() {
                       <AlertCircle className="mt-0.5 size-4 shrink-0" />
                       <div className="min-w-0 flex-1 space-y-2">
                         {vendorMinimumErrors.map((entry) => (
-                          <p key={entry.id} className="text-[11px] font-semibold leading-snug">
+                          <p key={entry.id} className="text-fs-11 font-semibold leading-snug">
                             Your order from {entry.name} must be at least {entry.minimum.toLocaleString()} XAF. Please add more items from this store or remove their products to continue.
                           </p>
                         ))}
@@ -1757,25 +1757,25 @@ function CheckoutContent() {
                   </div>
                 )}
                <div className="space-y-4 py-5 border-t border-[var(--glass-border)]">
-                   <div className="flex justify-between items-center text-[11px] font-semibold text-[var(--text-secondary)] lg:text-[12px]">
+                   <div className="flex justify-between items-center text-fs-11 font-semibold text-[var(--text-secondary)] lg:text-fs-12">
                       <span className="opacity-55">Cart Subtotal</span>
-                      <span className="font-mono text-[12px] text-[var(--text-primary)]">{subtotal.toLocaleString()} XAF</span>
+                      <span className="font-mono text-fs-12 text-[var(--text-primary)]">{subtotal.toLocaleString()} XAF</span>
                    </div>
                    
                    {(finalDeliveryFee > 0 || (!isVendorManagedDelivery && deliveryQuartier && vendorList.length > 0)) && (
                       <div className="space-y-3 pt-3 border-t border-[var(--glass-border)]/20 animate-in fade-in duration-500">
                          <div className="flex items-center justify-between mb-2">
-                           <p className="text-[11px] lg:text-[12px]  font-semibold  text-[var(--accent)] tracking-tight flex items-center gap-2">
+                           <p className="text-fs-11 lg:text-fs-12  font-semibold  text-[var(--accent)] tracking-tight flex items-center gap-2">
                              <Truck className="size-3" /> Delivery Fees
                            </p>
-                           <p className="text-[11px] lg:text-[12px] font-mono  font-semibold text-[var(--accent)]">{finalDeliveryFee.toLocaleString()} XAF</p>
+                           <p className="text-fs-11 lg:text-fs-12 font-mono  font-semibold text-[var(--accent)]">{finalDeliveryFee.toLocaleString()} XAF</p>
                          </div>
                          {!orderId && vendorList.map((v, i) => (
                              <div key={i} className="flex justify-between items-center opacity-70">
-                               <p className="text-[11px] lg:text-[12px]  font-semibold  text-[var(--text-secondary)]">
+                               <p className="text-fs-11 lg:text-fs-12  font-semibold  text-[var(--text-secondary)]">
                                  From {v.name}
                                </p>
-                               <p className="text-[10px] lg:text-[12px] font-mono">+{v.fee.toLocaleString()} XAF</p>
+                               <p className="text-fs-10 lg:text-fs-12 font-mono">+{v.fee.toLocaleString()} XAF</p>
                              </div>
                            ))}
                       </div>
@@ -1784,20 +1784,20 @@ function CheckoutContent() {
                    {collectionFee > 0 && (
                       <div className="space-y-2 pt-3 border-t border-[var(--glass-border)]/20">
                          <div className="flex items-center justify-between">
-                           <p className="text-[11px] lg:text-[12px]  font-semibold  text-[var(--text-secondary)] opacity-55 tracking-tight flex items-center gap-2">
+                           <p className="text-fs-11 lg:text-fs-12  font-semibold  text-[var(--text-secondary)] opacity-55 tracking-tight flex items-center gap-2">
                              Mobile Money Fee
                            </p>
-                           <p className="text-[11px] lg:text-[12px] font-mono  font-semibold text-[var(--text-secondary)]">{collectionFee.toLocaleString()} XAF</p>
+                           <p className="text-fs-11 lg:text-fs-12 font-mono  font-semibold text-[var(--text-secondary)]">{collectionFee.toLocaleString()} XAF</p>
                          </div>
                       </div>
                    )}
 
                    <div className="flex justify-between items-end pt-4 border-t border-[var(--glass-border)]/50">
                       <div>
-                         <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)] lg:text-[11px]">Final Total</p>
+                         <p className="mb-1 text-fs-10 font-semibold uppercase tracking-[0.14em] text-[var(--accent)] lg:text-fs-11">Final Total</p>
                          <p className="font-mono text-2xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums sm:text-3xl">{totalAmount.toLocaleString()}</p>
                       </div>
-                      <p className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] opacity-40  pb-2">XAF</p>
+                      <p className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-secondary)] opacity-40  pb-2">XAF</p>
                    </div>
                 </div>
 
@@ -1806,7 +1806,7 @@ function CheckoutContent() {
                    <button 
                      onClick={handlePlaceOrder}
                      disabled={loading || checkoutBlocked}
-                     className={`flex h-14 w-full items-center justify-center gap-3 rounded-2xl text-[11px] font-semibold tracking-[0.18em] shadow-lg transition-all duration-500 group lg:text-[12px] ${
+                     className={`flex h-14 w-full items-center justify-center gap-3 rounded-2xl text-fs-11 font-semibold tracking-[0.18em] shadow-lg transition-all duration-500 group lg:text-fs-12 ${
                         checkoutBlocked 
                           ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed grayscale' 
                           : 'bg-[var(--text-primary)] text-[var(--bg-primary)] hover:bg-[var(--accent)] hover:text-white'
@@ -1981,7 +1981,7 @@ function SearchableZoneDropdown({ open, selected, onSelect, onClose, zones }) {
     >
       <div className="border-b border-[var(--glass-border)] bg-[var(--bg-secondary)]/30 p-2.5">
          {selected ? (
-           <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] opacity-60">
+           <p className="mb-2 px-1 text-fs-10 font-semibold uppercase tracking-wider text-[var(--text-secondary)] opacity-60">
              Switch from <span className="text-[var(--accent)]">{selected}</span>
            </p>
          ) : null}
@@ -1992,14 +1992,14 @@ function SearchableZoneDropdown({ open, selected, onSelect, onClose, zones }) {
                placeholder={selected ? 'Search another zone...' : 'Search Quartier...'}
                value={query}
                onChange={e => setQuery(e.target.value)}
-               className="w-full bg-transparent pl-10 pr-4 py-2 text-[14px] font-normal outline-none placeholder:text-[13px]"
+               className="w-full bg-transparent pl-10 pr-4 py-2 text-fs-14 font-normal outline-none placeholder:text-fs-13"
             />
          </div>
       </div>
       <div className="max-h-56 overflow-y-auto no-scrollbar">
          {filtered.length === 0 ? (
             <div className="p-8 text-center opacity-30">
-               <p className="text-[11px] lg:text-[12px]  font-semibold tracking-tight">No zones found</p>
+               <p className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight">No zones found</p>
             </div>
          ) : (
             filtered.map((z) => {
@@ -2024,9 +2024,9 @@ function SearchableZoneDropdown({ open, selected, onSelect, onClose, zones }) {
                >
                   <MapPin className="size-4 opacity-20 text-[var(--accent)]" />
                   <div className="min-w-0 flex-1">
-                     <p className="text-[11px] lg:text-[12px]  font-semibold tracking-tight truncate">{zoneName}</p>
+                     <p className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight truncate">{zoneName}</p>
                      {isSelected ? (
-                       <p className="mt-0.5 text-[10px] font-medium text-[var(--accent)]">Current zone</p>
+                       <p className="mt-0.5 text-fs-10 font-medium text-[var(--accent)]">Current zone</p>
                      ) : null}
                   </div>
                   {isSelected ? <CheckCircle2 className="size-4 text-[var(--accent)]" /> : null}
@@ -2060,14 +2060,14 @@ function SearchableLogisticsDropdown({ firms, selectedId, onSelect, loading, ope
                placeholder="Search Logistics Node..."
                value={query}
                onChange={e => setQuery(e.target.value)}
-               className="w-full bg-transparent pl-10 pr-4 py-2 text-[14px] font-normal outline-none placeholder:text-[13px]"
+               className="w-full bg-transparent pl-10 pr-4 py-2 text-fs-14 font-normal outline-none placeholder:text-fs-13"
             />
          </div>
       </div>
       <div className="max-h-60 overflow-y-auto no-scrollbar">
          {filtered.length === 0 ? (
             <div className="p-8 text-center opacity-30">
-               <p className="text-[11px] lg:text-[12px]  font-semibold tracking-tight">
+               <p className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight">
                   {loading ? 'Finding logistics nodes...' : 'No nodes found'}
                </p>
             </div>
@@ -2089,8 +2089,8 @@ function SearchableLogisticsDropdown({ firms, selectedId, onSelect, loading, ope
                      )}
                   </div>
                   <div className="min-w-0 flex-1">
-                     <p className="text-[11px] lg:text-[12px]  font-semibold tracking-tight truncate">{f.company_name}</p>
-                     <p className="text-[11px] lg:text-[12px]  font-semibold  text-[var(--text-secondary)] opacity-60 truncate">
+                     <p className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight truncate">{f.company_name}</p>
+                     <p className="text-fs-11 lg:text-fs-12  font-semibold  text-[var(--text-secondary)] opacity-60 truncate">
                         {f.description || f.user_id?.name || 'Authorized Lead'}
                      </p>
                   </div>

@@ -224,7 +224,7 @@ export default function AdminVendorsPage() {
               <h2 className="text-lg md:text-xl font-bold text-[var(--text-primary)] tracking-tight">Merchant <span className="text-[var(--accent)]">Registry</span></h2>
               <div className="flex items-center gap-2 mt-0.5">
                  <div className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                 <p className="text-[10px] md:text-[11px] lg:text-[12px] font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">Items Active // Matrix</p>
+                 <p className="text-fs-10 md:text-fs-11 lg:text-fs-12 font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">Items Active // Matrix</p>
               </div>
             </div>
           </div>
@@ -239,7 +239,7 @@ export default function AdminVendorsPage() {
               <input
                 type="text"
                 placeholder="FIND MERCHANT NODE..."
-                className="w-full h-11 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl pl-11 pr-4 text-[11px] lg:text-[12px] font-semibold tracking-tight text-[var(--text-primary)] outline-none focus:border-[var(--accent)]/50 transition-all shadow-inner"
+                className="w-full h-11 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl pl-11 pr-4 text-fs-11 lg:text-fs-12 font-semibold tracking-tight text-[var(--text-primary)] outline-none focus:border-[var(--accent)]/50 transition-all shadow-inner"
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
               />
@@ -250,7 +250,7 @@ export default function AdminVendorsPage() {
                  {['all', 'verified', 'unverified', 'deactivated'].map(s => (
                    <button
                      key={s} onClick={() => setStatusFilter(s)}
-                     className={`flex-1 md:flex-none px-4 py-1.5 rounded-xl text-[10px] md:text-[11px] font-bold tracking-tight transition-all uppercase ${statusFilter === s ? 'bg-[var(--accent)] text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                     className={`flex-1 md:flex-none px-4 py-1.5 rounded-xl text-fs-10 md:text-fs-11 font-bold tracking-tight transition-all uppercase ${statusFilter === s ? 'bg-[var(--accent)] text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
                    >
                      {s}
                    </button>
@@ -289,14 +289,14 @@ export default function AdminVendorsPage() {
                <h3 className="text-xs font-bold text-[var(--text-primary)] tracking-[0.2em] flex items-center gap-3 uppercase">
                   <Database className="size-4 text-[var(--accent)]" /> Global Merchant Ledger
                </h3>
-               <p className="hidden md:block text-[10px] font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-[0.3em]">Active Verification Matrix</p>
+               <p className="hidden md:block text-fs-10 font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-[0.3em]">Active Verification Matrix</p>
             </div>
 
             <div className="p-4 md:p-8 space-y-4">
               {loading ? (
                  <div className="py-20 flex flex-col items-center justify-center gap-4 opacity-20">
                     <Loader2 className="animate-spin size-10" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.3em]">Synchronizing Registry...</p>
+                    <p className="text-fs-10 font-bold uppercase tracking-[0.3em]">Synchronizing Registry...</p>
                  </div>
               ) : currentVendors.length === 0 ? (
                  <div className="py-40 flex flex-col items-center justify-center opacity-10 px-10 text-center gap-6">
@@ -314,35 +314,35 @@ export default function AdminVendorsPage() {
                              
                              <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 mb-1">
-                                   <h4 className="text-[13px] font-bold text-[var(--text-primary)] tracking-tight truncate group-hover:text-[var(--accent)] transition-colors">{v.store_name}</h4>
+                                   <h4 className="text-fs-13 font-bold text-[var(--text-primary)] tracking-tight truncate group-hover:text-[var(--accent)] transition-colors">{v.store_name}</h4>
                                    {v.verified && <ShieldCheck className="size-3.5 text-emerald-500 shrink-0" />}
                                 </div>
-                                <p className="text-[10px] font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest truncate">Owner: {v.user_id?.name || 'GENERIC_USER'}</p>
+                                <p className="text-fs-10 font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest truncate">Owner: {v.user_id?.name || 'GENERIC_USER'}</p>
                              </div>
                           </div>
 
                           <div className="grid grid-cols-3 gap-4 md:gap-12 md:px-12 md:border-x border-[var(--glass-border)]/50 py-4 md:py-0 border-y md:border-y-0">
                              <div className="text-center">
                                 <p className="text-base md:text-lg font-bold tabular-nums tracking-tighter text-[var(--text-primary)]">{v.total_sales || 0}</p>
-                                <p className="text-[9px] font-bold text-[var(--text-secondary)] opacity-20 uppercase tracking-[0.2em] mt-0.5">Sales</p>
+                                <p className="text-fs-9 font-bold text-[var(--text-secondary)] opacity-20 uppercase tracking-[0.2em] mt-0.5">Sales</p>
                              </div>
                              <div className="text-center">
                                 <p className="text-base md:text-lg font-bold tabular-nums tracking-tighter text-[var(--text-primary)]">{fmt(v.total_revenue)}</p>
-                                <p className="text-[9px] font-bold text-[var(--text-secondary)] opacity-20 uppercase tracking-[0.2em] mt-0.5">Revenue</p>
+                                <p className="text-fs-9 font-bold text-[var(--text-secondary)] opacity-20 uppercase tracking-[0.2em] mt-0.5">Revenue</p>
                              </div>
                              <div className="text-center">
                                 <div className="flex items-center gap-1 justify-center">
                                    <Star className="size-3 text-amber-500 fill-amber-500" />
                                    <p className="text-base md:text-lg font-bold tabular-nums tracking-tighter text-[var(--text-primary)]">{v.rating?.toFixed(1) || '0.0'}</p>
                                 </div>
-                                <p className="text-[9px] font-bold text-[var(--text-secondary)] opacity-20 uppercase tracking-[0.2em] mt-0.5">Rating</p>
+                                <p className="text-fs-9 font-bold text-[var(--text-secondary)] opacity-20 uppercase tracking-[0.2em] mt-0.5">Rating</p>
                              </div>
                           </div>
 
                           <div className="flex items-center justify-between md:justify-end gap-6 shrink-0">
                              <div className="flex items-center gap-2">
                                 <div className={`size-1.5 rounded-full ${v.is_onboarded === false ? 'bg-red-500 shadow-[0_0_8px_#ef4444]' : v.verified ? 'bg-emerald-500 shadow-[0_0_8px_#10b981]' : 'bg-amber-500 shadow-[0_0_8px_#f59e0b]'}`} />
-                                <span className="text-[10px] font-bold tracking-widest uppercase opacity-60">{v.is_onboarded === false ? 'Deactivated' : v.verified ? 'Verified' : 'Pending'}</span>
+                                <span className="text-fs-10 font-bold tracking-widest uppercase opacity-60">{v.is_onboarded === false ? 'Deactivated' : v.verified ? 'Verified' : 'Pending'}</span>
                              </div>
                              
                              <div className="flex items-center gap-2">
@@ -393,7 +393,7 @@ export default function AdminVendorsPage() {
           <div className="flex h-[100dvh] w-full flex-col bg-[var(--bg-primary)]">
             <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[var(--glass-border)] px-4 py-4 md:px-8">
               <div className="min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Vendor settings</p>
+                <p className="text-fs-11 font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Vendor settings</p>
                 <h3 className="truncate text-xl font-bold text-[var(--text-primary)]">{editingVendor.store_name}</h3>
                 <p className="text-xs font-semibold text-[var(--text-secondary)]">Update store media, commission override, delivery time, and minimum order rules.</p>
               </div>
@@ -428,8 +428,8 @@ export default function AdminVendorsPage() {
                 <div className="space-y-4 rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-4 shadow-sm md:p-6">
                   {/* Vendor type */}
                   <div className="rounded-2xl border border-orange-500/20 bg-orange-500/5 p-4">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-orange-600">Vendor Type</label>
-                    <p className="text-[10px] text-[var(--text-secondary)] opacity-60 mt-0.5 mb-3">Changes what tools the vendor sees in their dashboard.</p>
+                    <label className="text-fs-11 font-bold uppercase tracking-wider text-orange-600">Vendor Type</label>
+                    <p className="text-fs-10 text-[var(--text-secondary)] opacity-60 mt-0.5 mb-3">Changes what tools the vendor sees in their dashboard.</p>
                     <div className="flex gap-2 flex-wrap">
                       {[
                         { value: 'retail',     label: 'Retail',      icon: '🛒' },
@@ -440,7 +440,7 @@ export default function AdminVendorsPage() {
                           key={opt.value}
                           type="button"
                           onClick={() => setMediaForm(prev => ({ ...prev, vendor_type: opt.value }))}
-                          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl border text-[12px] font-bold transition-all ${
+                          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl border text-fs-12 font-bold transition-all ${
                             mediaForm.vendor_type === opt.value
                               ? 'border-orange-500 bg-orange-500 text-white'
                               : 'border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:border-orange-500/40'
@@ -461,16 +461,16 @@ export default function AdminVendorsPage() {
                     ].map((item) => (
                       <div key={item.field} className="flex flex-col justify-between rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/40 p-4 transition-all duration-300 hover:border-[var(--accent)]/30">
                         <div>
-                          <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">{item.label}</label>
+                          <label className="text-fs-11 font-bold uppercase tracking-wider text-[var(--text-secondary)]">{item.label}</label>
                           <input
                             type={item.type}
                             value={mediaForm[item.field]}
                             onChange={(event) => setMediaForm((prev) => ({ ...prev, [item.field]: event.target.value }))}
                             placeholder={item.placeholder}
-                            className="mt-2 h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-[13px] font-semibold text-[var(--text-primary)] placeholder:text-[11px] placeholder:font-normal placeholder:opacity-40 outline-none focus:border-[var(--accent)]"
+                            className="mt-2 h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-fs-13 font-semibold text-[var(--text-primary)] placeholder:text-fs-11 placeholder:font-normal placeholder:opacity-40 outline-none focus:border-[var(--accent)]"
                           />
                         </div>
-                        <p className="mt-2 text-[10px] font-semibold text-[var(--text-secondary)] opacity-60 leading-normal">{item.hint}</p>
+                        <p className="mt-2 text-fs-10 font-semibold text-[var(--text-secondary)] opacity-60 leading-normal">{item.hint}</p>
                       </div>
                     ))}
                   </div>
@@ -483,9 +483,9 @@ export default function AdminVendorsPage() {
                       <div className="flex items-center justify-between gap-3">
                         <div>
                           <label className="text-xs font-bold text-[var(--text-primary)]">{item.label}</label>
-                          <p className="text-[11px] font-semibold text-[var(--text-secondary)]">{item.hint}</p>
+                          <p className="text-fs-11 font-semibold text-[var(--text-secondary)]">{item.hint}</p>
                         </div>
-                        <label className="flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-[var(--accent)]/20 bg-[var(--accent)]/10 px-3 text-[11px] font-bold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white">
+                        <label className="flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-[var(--accent)]/20 bg-[var(--accent)]/10 px-3 text-fs-11 font-bold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white">
                           {mediaUploading === item.field ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
                           Upload
                           <input
@@ -501,7 +501,7 @@ export default function AdminVendorsPage() {
                         value={mediaForm[item.field]}
                         onChange={(event) => setMediaForm((prev) => ({ ...prev, [item.field]: event.target.value }))}
                         placeholder={`${item.label} URL`}
-                        className="h-12 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-[13px] font-semibold text-[var(--text-primary)] placeholder:text-[11px] placeholder:font-normal outline-none focus:border-[var(--accent)]"
+                        className="h-12 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-fs-13 font-semibold text-[var(--text-primary)] placeholder:text-fs-11 placeholder:font-normal outline-none focus:border-[var(--accent)]"
                       />
                     </div>
                   ))}

@@ -22,13 +22,13 @@ function Tab({ href, icon: Icon, label, active, count, onClick }) {
       >
         <Icon className="size-5 shrink-0 stroke-2 transition-colors" />
         {count > 0 && (
-          <span className="absolute -top-1 -right-1.5 min-w-4 h-4 px-1 rounded-full bg-[var(--accent)] text-white text-[10px] leading-4 text-center font-bold tabular-nums">
+          <span className="absolute -top-1 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-[var(--accent)] text-white text-fs-10 leading-5 text-center font-bold tabular-nums">
             {count > 99 ? '99+' : count}
           </span>
         )}
       </div>
       <span
-        className={`max-w-full truncate px-0.5 text-[12px] font-medium leading-none tracking-tight transition-colors min-[380px]:text-[13px] font-[Poppins] ${
+        className={`max-w-full truncate px-0.5 text-fs-10 font-medium leading-none tracking-tight transition-colors min-[380px]:text-fs-11 font-[Poppins] ${
           active ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)] opacity-90'
         }`}
       >

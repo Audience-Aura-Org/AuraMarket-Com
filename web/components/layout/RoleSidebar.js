@@ -218,8 +218,8 @@ export default function RoleSidebar({ role: roleProp, isOpen, onClose }) {
                />
             </div>
             <div className="flex flex-col min-w-0">
-               <h1 className="text-[12px]  font-semibold tracking-tighter text-[var(--text-primary)] leading-none">Aura<span className="text-[var(--accent)]">Dime</span></h1>
-               <p className="text-[10px] lg:text-[12px] font-medium tracking-tight opacity-80 mt-1" style={{ color: config.accent }}>{t(`roleSidebar.${role}.label`, config.label)}</p>
+               <h1 className="text-fs-12  font-semibold tracking-tighter text-[var(--text-primary)] leading-none">Aura<span className="text-[var(--accent)]">Dime</span></h1>
+               <p className="text-fs-10 lg:text-fs-12 font-medium tracking-tight opacity-80 mt-1" style={{ color: config.accent }}>{t(`roleSidebar.${role}.label`, config.label)}</p>
             </div>
           </div>
           <button onClick={onClose} className="lg:hidden p-2 text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors shrink-0">
@@ -235,10 +235,10 @@ export default function RoleSidebar({ role: roleProp, isOpen, onClose }) {
             className="flex-1 flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[var(--accent)]/5 transition-all group"
           >
             <span className="material-symbols-outlined text-xl text-[var(--text-secondary)] group-hover:text-[var(--accent)] transition-colors">notifications</span>
-            <span className="text-[11px] lg:text-[12px]  font-semibold tracking-tight text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">{t('nav.signals', 'Signals')}</span>
+            <span className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">{t('nav.signals', 'Signals')}</span>
             {unreadCount > 0 && (
               <span
-                className="ml-auto min-w-[20px] h-5 px-1.5 text-white text-[11px] lg:text-[12px]  font-semibold rounded-full flex items-center justify-center animate-pulse"
+                className="ml-auto min-w-[20px] h-5 px-1.5 text-white text-fs-11 lg:text-fs-12  font-semibold rounded-full flex items-center justify-center animate-pulse"
                 style={{ background: config.accent }}
               >
                 {unreadCount > 99 ? '99+' : unreadCount}
@@ -253,7 +253,7 @@ export default function RoleSidebar({ role: roleProp, isOpen, onClose }) {
           {role === 'vendor' && isRestaurantVendor && (
             <>
               <div className="pb-2 px-4">
-                <p className="text-[10px] font-bold tracking-widest text-orange-500 opacity-70 uppercase">Restaurant</p>
+                <p className="text-fs-10 font-bold tracking-widest text-orange-500 opacity-70 uppercase">Restaurant</p>
               </div>
               {RESTAURANT_NAV.map(item => {
                 const isActive = item.exact
@@ -272,14 +272,14 @@ export default function RoleSidebar({ role: roleProp, isOpen, onClose }) {
                     <span className="material-symbols-outlined text-xl transition-colors" style={{ color: isActive ? '#f97316' : 'var(--text-secondary)' }}>
                       {item.icon}
                     </span>
-                    <span className={`text-[11px] lg:text-[12px] font-semibold tracking-tight transition-colors truncate flex-1 ${isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]'}`}>
+                    <span className={`text-fs-11 lg:text-fs-12 font-semibold tracking-tight transition-colors truncate flex-1 ${isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]'}`}>
                       {item.label}
                     </span>
                   </Link>
                 );
               })}
               <div className="pt-4 pb-2 px-4">
-                <p className="text-[11px] lg:text-[12px] font-semibold tracking-tight text-[var(--text-secondary)] opacity-40">General</p>
+                <p className="text-fs-11 lg:text-fs-12 font-semibold tracking-tight text-[var(--text-secondary)] opacity-40">General</p>
               </div>
             </>
           )}
@@ -318,7 +318,7 @@ export default function RoleSidebar({ role: roleProp, isOpen, onClose }) {
 
             return (
               <div key={item.href + item.label}>
-                {item.groupStart && <div className="pt-5 first:pt-0 pb-2 px-4"><p className="text-[11px] font-medium text-[var(--text-secondary)] opacity-60">{t('nav.sections.' + item.groupStart.toLowerCase().replace(/[^a-z]+/g, '_'), item.groupStart)}</p></div>}
+                {item.groupStart && <div className="pt-5 first:pt-0 pb-2 px-4"><p className="text-fs-11 font-medium text-[var(--text-secondary)] opacity-60">{t('nav.sections.' + item.groupStart.toLowerCase().replace(/[^a-z]+/g, '_'), item.groupStart)}</p></div>}
 
                 <Comp
                   type={isChatTrigger ? 'button' : undefined}
@@ -354,12 +354,12 @@ export default function RoleSidebar({ role: roleProp, isOpen, onClose }) {
                   >
                     {item.icon}
                   </span>
-                  <span className={`text-[11px] lg:text-[12px]  font-semibold tracking-tight transition-colors truncate flex-1 ${active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]'}`}>
+                  <span className={`text-fs-11 lg:text-fs-12  font-semibold tracking-tight transition-colors truncate flex-1 ${active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]'}`}>
                     {t(`nav.${item.label.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '.')}`, item.label)}
                   </span>
                   {badge > 0 && (
                     <span
-                      className="min-w-[20px] h-5 px-1.5 text-white text-[11px] lg:text-[12px]  font-semibold rounded-full flex items-center justify-center shadow-sm flex-shrink-0"
+                      className="min-w-[20px] h-5 px-1.5 text-white text-fs-11 lg:text-fs-12  font-semibold rounded-full flex items-center justify-center shadow-sm flex-shrink-0"
                       style={{ background: item.badge === 'messages' ? '#ef4444' : config.accent }}
                     >
                       {badge > 99 ? '99+' : badge}
@@ -380,7 +380,7 @@ export default function RoleSidebar({ role: roleProp, isOpen, onClose }) {
             <p className="text-sm  font-bold text-[var(--text-primary)] flex items-center justify-between">
               {t(`roleSidebar.${role}.plan`, config.plan)}
               <span
-                className="text-[10px] lg:text-[12px] text-white px-2 py-0.5 rounded-full"
+                className="text-fs-10 lg:text-fs-12 text-white px-2 py-0.5 rounded-full"
                 style={{ background: config.accent }}
               >
                 {t('common.active', 'Active')}

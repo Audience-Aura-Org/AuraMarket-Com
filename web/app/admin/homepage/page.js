@@ -97,7 +97,7 @@ function PreviewCard({ section, item }) {
         ) : item.category_name ? (
           <div className="flex size-full flex-col items-center justify-center gap-2 text-[var(--text-secondary)]">
             <Tag className="size-5 text-[var(--accent)]" />
-            <span className="max-w-[90%] truncate text-[10px] font-semibold">{item.category_name}</span>
+            <span className="max-w-[90%] truncate text-fs-10 font-semibold">{item.category_name}</span>
           </div>
         ) : (
           <div className="flex size-full items-center justify-center text-[var(--text-secondary)]">
@@ -106,8 +106,8 @@ function PreviewCard({ section, item }) {
         )}
       </div>
       <div className="mt-2 min-w-0">
-        <p className="truncate text-[12px] font-semibold text-[var(--text-primary)]">{title}</p>
-        <p className="mt-0.5 truncate text-[10px] font-medium text-[var(--text-secondary)]">{getItemSubtitle(section, item)}</p>
+        <p className="truncate text-fs-12 font-semibold text-[var(--text-primary)]">{title}</p>
+        <p className="mt-0.5 truncate text-fs-10 font-medium text-[var(--text-secondary)]">{getItemSubtitle(section, item)}</p>
       </div>
     </div>
   );
@@ -127,17 +127,17 @@ function SectionRow({ section, index, total, onMove, onToggle, onEdit, onDelete 
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="rounded-full bg-[var(--bg-secondary)] px-2 py-1 text-[10px] font-semibold text-[var(--text-secondary)]">
+                <span className="rounded-full bg-[var(--bg-secondary)] px-2 py-1 text-fs-10 font-semibold text-[var(--text-secondary)]">
                   #{index + 1}
                 </span>
-                <span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${active ? 'bg-emerald-500/10 text-emerald-600' : 'bg-rose-500/10 text-rose-500'}`}>
+                <span className={`rounded-full px-2 py-1 text-fs-10 font-semibold ${active ? 'bg-emerald-500/10 text-emerald-600' : 'bg-rose-500/10 text-rose-500'}`}>
                   {active ? 'Live' : 'Hidden'}
                 </span>
               </div>
               <h2 className="mt-2 truncate text-base font-semibold tracking-tight text-[var(--text-primary)]">
                 {section.title || formatType(section.type)}
               </h2>
-              <p className="mt-1 text-[11px] font-medium text-[var(--text-secondary)]">
+              <p className="mt-1 text-fs-11 font-medium text-[var(--text-secondary)]">
                 {formatType(section.type)} · {itemCount} item{itemCount === 1 ? '' : 's'}
               </p>
             </div>
@@ -167,7 +167,7 @@ function SectionRow({ section, index, total, onMove, onToggle, onEdit, onDelete 
             <button
               type="button"
               onClick={() => onEdit(section)}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 text-[11px] font-semibold text-[var(--bg-primary)] transition active:scale-[0.98]"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 text-fs-11 font-semibold text-[var(--bg-primary)] transition active:scale-[0.98]"
             >
               <Settings2 className="size-4" />
               Edit
@@ -178,7 +178,7 @@ function SectionRow({ section, index, total, onMove, onToggle, onEdit, onDelete 
             <button
               type="button"
               onClick={() => onToggle(section._id, active)}
-              className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-3 text-[11px] font-semibold transition ${active ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600' : 'border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]'}`}
+              className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-3 text-fs-11 font-semibold transition ${active ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600' : 'border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]'}`}
             >
               {active ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
               {active ? 'Visible' : 'Hidden'}
@@ -186,7 +186,7 @@ function SectionRow({ section, index, total, onMove, onToggle, onEdit, onDelete 
             <button
               type="button"
               onClick={() => onDelete(section._id)}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 text-[11px] font-semibold text-rose-500 transition hover:bg-rose-500 hover:text-white"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 text-fs-11 font-semibold text-rose-500 transition hover:bg-rose-500 hover:text-white"
             >
               <Trash2 className="size-4" />
               Delete
@@ -196,9 +196,9 @@ function SectionRow({ section, index, total, onMove, onToggle, onEdit, onDelete 
 
         <div className="min-w-0 p-4">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <p className="text-[11px] font-semibold text-[var(--text-secondary)]">Preview</p>
+            <p className="text-fs-11 font-semibold text-[var(--text-secondary)]">Preview</p>
             {section.scheduled_start && (
-              <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2 py-1 text-[10px] font-semibold text-blue-500">
+              <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2 py-1 text-fs-10 font-semibold text-blue-500">
                 Scheduled
               </span>
             )}
@@ -214,7 +214,7 @@ function SectionRow({ section, index, total, onMove, onToggle, onEdit, onDelete 
             <div className="flex min-h-[132px] items-center justify-center rounded-2xl border border-dashed border-[var(--glass-border)] bg-[var(--bg-secondary)]/40 p-6 text-center">
               <div>
                 <Grid3X3 className="mx-auto mb-2 size-6 text-[var(--text-secondary)] opacity-50" />
-                <p className="text-[12px] font-semibold text-[var(--text-secondary)]">No items added yet</p>
+                <p className="text-fs-12 font-semibold text-[var(--text-secondary)]">No items added yet</p>
               </div>
             </div>
           )}
@@ -337,14 +337,14 @@ export default function AdminHomepagePage() {
                 <MonitorPlay className="size-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">Admin homepage</p>
+                <p className="text-fs-11 font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">Admin homepage</p>
                 <h1 className="truncate text-xl font-semibold tracking-tight sm:text-2xl">Storefront sections</h1>
               </div>
             </div>
             <button
               type="button"
               onClick={() => { setEditingSection(null); setIsFormOpen(true); }}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 text-[12px] font-semibold text-[var(--bg-primary)] shadow-sm transition active:scale-[0.98]"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 text-fs-12 font-semibold text-[var(--bg-primary)] shadow-sm transition active:scale-[0.98]"
             >
               <Plus className="size-4" />
               New section
@@ -375,7 +375,7 @@ export default function AdminHomepagePage() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search sections, products, categories, vendors"
-                className="min-w-0 flex-1 bg-transparent text-[13px] placeholder:text-[11px] placeholder:font-normal font-medium outline-none placeholder:text-[var(--text-secondary)]"
+                className="min-w-0 flex-1 bg-transparent text-fs-13 placeholder:text-fs-11 placeholder:font-normal font-medium outline-none placeholder:text-[var(--text-secondary)]"
               />
             </label>
             <div className="flex gap-2 overflow-x-auto no-scrollbar">
@@ -384,7 +384,7 @@ export default function AdminHomepagePage() {
                   key={type.value}
                   type="button"
                   onClick={() => setTypeFilter(type.value)}
-                  className={`shrink-0 rounded-xl border px-3 py-2 text-[11px] font-semibold transition ${typeFilter === type.value ? 'border-[var(--accent)] bg-[var(--accent)] text-white' : 'border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]'}`}
+                  className={`shrink-0 rounded-xl border px-3 py-2 text-fs-11 font-semibold transition ${typeFilter === type.value ? 'border-[var(--accent)] bg-[var(--accent)] text-white' : 'border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]'}`}
                 >
                   {type.label}
                 </button>
@@ -402,7 +402,7 @@ export default function AdminHomepagePage() {
             <div className="rounded-2xl border border-dashed border-[var(--glass-border)] bg-[var(--bg-primary)] p-10 text-center shadow-sm">
               <MonitorPlay className="mx-auto mb-3 size-9 text-[var(--text-secondary)] opacity-50" />
               <h2 className="text-base font-semibold">No sections found</h2>
-              <p className="mt-1 text-[12px] font-medium text-[var(--text-secondary)]">Create a section or adjust your filters.</p>
+              <p className="mt-1 text-fs-12 font-medium text-[var(--text-secondary)]">Create a section or adjust your filters.</p>
             </div>
           ) : (
             filteredSections.map((section) => {

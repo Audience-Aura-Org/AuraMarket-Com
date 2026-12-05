@@ -78,14 +78,14 @@ export default function AccountHeader({
 
             {/* Name + stat chips */}
             <div className="flex-1 min-w-0 text-center sm:text-left">
-              <h1 className="text-[18px] sm:text-xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
+              <h1 className="text-fs-18 sm:text-xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
                 {headingName}
               </h1>
 
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-2.5">
                 {/* Followers — vendors only; regular users cannot be followed */}
                 {user?.role === 'vendor' && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-[11px] font-semibold text-[var(--text-secondary)]">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-fs-11 font-semibold text-[var(--text-secondary)]">
                     <Users className="size-3 text-[var(--accent)]" />
                     {followerCount >= 1000
                       ? `${(followerCount / 1000).toFixed(1)}k`
@@ -95,7 +95,7 @@ export default function AccountHeader({
 
                 {/* Rating (vendors only) */}
                 {Number(rating) > 0 && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent)]/8 border border-[var(--accent)]/15 text-[11px] font-semibold text-[var(--text-primary)]">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent)]/8 border border-[var(--accent)]/15 text-fs-11 font-semibold text-[var(--text-primary)]">
                     <Star className="size-3 text-[var(--accent)] fill-[var(--accent)]" />
                     {Number(rating).toFixed(1)}
                   </span>
@@ -103,7 +103,7 @@ export default function AccountHeader({
 
                 {/* Verified */}
                 {isVerified && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/8 border border-emerald-500/20 text-[11px] font-semibold text-emerald-600">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/8 border border-emerald-500/20 text-fs-11 font-semibold text-emerald-600">
                     <ShieldCheck className="size-3" />
                     Verified
                   </span>
@@ -112,7 +112,7 @@ export default function AccountHeader({
 
               {/* Store description / bio */}
               {storeDescription && (
-                <p className="mt-2 text-[12px] text-[var(--text-secondary)]/75 leading-relaxed line-clamp-2 text-center sm:text-left">
+                <p className="mt-2 text-fs-12 text-[var(--text-secondary)]/75 leading-relaxed line-clamp-2 text-center sm:text-left">
                   {storeDescription}
                 </p>
               )}
@@ -122,7 +122,7 @@ export default function AccountHeader({
             <div className="flex flex-row sm:flex-col items-stretch gap-2 w-full sm:w-auto shrink-0 sm:min-w-[120px]">
               <button
                 onClick={onShare}
-                className="h-10 px-4 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)]/40 transition-all flex items-center justify-center gap-1.5 text-[11px] font-semibold flex-1 sm:flex-none"
+                className="h-10 px-4 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)]/40 transition-all flex items-center justify-center gap-1.5 text-fs-11 font-semibold flex-1 sm:flex-none"
               >
                 Share
                 <Share2 className="size-3.5" />

@@ -188,7 +188,7 @@ export default function LogisticsNodesPage() {
         {/* Company card */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/50 p-5 lg:col-span-2 lg:p-6">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)] opacity-50">
+            <p className="text-fs-10 font-semibold uppercase tracking-wide text-[var(--text-secondary)] opacity-50">
               Logistics company
             </p>
             <p className="mt-2 text-lg font-bold">
@@ -200,7 +200,7 @@ export default function LogisticsNodesPage() {
             <p className="text-xs font-semibold opacity-70">
               {firm?.contact_phone || "—"}
             </p>
-            <p className="mt-3 text-[11px] font-semibold">
+            <p className="mt-3 text-fs-11 font-semibold">
               Verification:{" "}
               <span className={firm?.is_verified ? "text-emerald-600" : "text-amber-600"}>
                 {firm?.is_verified ? "Verified" : "Pending"}
@@ -208,16 +208,16 @@ export default function LogisticsNodesPage() {
             </p>
           </div>
           <div className="rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/50 p-5 lg:p-6">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)] opacity-50">
+            <p className="text-fs-10 font-semibold uppercase tracking-wide text-[var(--text-secondary)] opacity-50">
               Pricing link
             </p>
             <p className="mt-2 text-2xl font-bold">{pricedCount}</p>
-            <p className="text-[11px] font-semibold opacity-60">
+            <p className="text-fs-11 font-semibold opacity-60">
               Quartiers with your fee
             </p>
             <Link
               href="/logistics/pricing"
-              className="mt-5 inline-flex min-h-10 items-center justify-center rounded-xl bg-[var(--text-primary)] px-4 py-2 text-[11px] font-semibold text-[var(--bg-primary)] transition hover:opacity-90"
+              className="mt-5 inline-flex min-h-10 items-center justify-center rounded-xl bg-[var(--text-primary)] px-4 py-2 text-fs-11 font-semibold text-[var(--bg-primary)] transition hover:opacity-90"
             >
               Manage pricing
             </Link>
@@ -232,10 +232,10 @@ export default function LogisticsNodesPage() {
                 <Truck className="size-4" />
               </div>
               <div>
-                <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">
+                <h2 className="text-fs-11 font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">
                   Manage Shipments
                 </h2>
-                <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-50">
+                <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-50">
                   {activeCount} active · {deliveredCount} delivered
                 </p>
               </div>
@@ -250,7 +250,7 @@ export default function LogisticsNodesPage() {
                 <button
                   key={f.id}
                   onClick={() => { setShipmentFilter(f.id); setShipmentPage(1); }}
-                  className={`px-3 py-1.5 rounded-lg text-[10px] font-semibold transition-all ${
+                  className={`px-3 py-1.5 rounded-lg text-fs-10 font-semibold transition-all ${
                     shipmentFilter === f.id
                       ? 'bg-[var(--accent)] text-white shadow-sm'
                       : 'text-[var(--text-secondary)] opacity-50 hover:opacity-100'
@@ -262,7 +262,7 @@ export default function LogisticsNodesPage() {
             </div>
             <Link
               href="/logistics/tracking"
-              className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[var(--accent)] opacity-80 hover:opacity-100 transition"
+              className="inline-flex items-center gap-1.5 text-fs-10 font-semibold text-[var(--accent)] opacity-80 hover:opacity-100 transition"
             >
               Full view <ChevronRight className="size-3" />
             </Link>
@@ -276,7 +276,7 @@ export default function LogisticsNodesPage() {
             ) : currentShipments.length === 0 ? (
               <div className="py-12 text-center">
                 <Truck className="mx-auto size-8 opacity-20 mb-2" />
-                <p className="text-[11px] font-semibold opacity-30">
+                <p className="text-fs-11 font-semibold opacity-30">
                   {shipmentFilter === 'active' ? 'No active shipments' : 'No shipments found'}
                 </p>
               </div>
@@ -300,14 +300,14 @@ export default function LogisticsNodesPage() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <p className="text-[11px] font-bold truncate text-[var(--text-primary)]">
+                          <p className="text-fs-11 font-bold truncate text-[var(--text-primary)]">
                             #{typeof orderId === 'string' ? orderId.slice(-6).toUpperCase() : '—'}
                           </p>
-                          <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${cfg.bg} ${cfg.color}`}>
+                          <span className={`text-fs-9 font-bold px-1.5 py-0.5 rounded-md ${cfg.bg} ${cfg.color}`}>
                             {cfg.label}
                           </span>
                         </div>
-                        <p className="text-[10px] font-semibold opacity-50 truncate">
+                        <p className="text-fs-10 font-semibold opacity-50 truncate">
                           {vendorName} · {quartier}
                         </p>
                       </div>
@@ -333,10 +333,10 @@ export default function LogisticsNodesPage() {
         {/* ── Zone Registry ── */}
         <section className="overflow-hidden rounded-[2rem] border border-[var(--glass-border)] bg-[var(--bg-primary)]/70 shadow-sm md:backdrop-blur-xl">
           <div className="flex flex-col gap-1 border-b border-[var(--glass-border)] px-4 py-4 md:flex-row md:items-center md:justify-between md:px-8">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">
+            <h2 className="text-fs-11 font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">
               Towns & quartiers
             </h2>
-            <p className="font-mono text-[10px] font-semibold text-[var(--text-secondary)] opacity-50">
+            <p className="font-mono text-fs-10 font-semibold text-[var(--text-secondary)] opacity-50">
               {zones.length} signals
             </p>
           </div>
@@ -349,13 +349,13 @@ export default function LogisticsNodesPage() {
                   className="rounded-xl border border-[var(--glass-border)] px-3 py-2.5 transition-colors hover:bg-[var(--accent)]/5"
                 >
                   <p className="text-xs font-bold">{z.name}</p>
-                  <p className="text-[11px] font-semibold capitalize opacity-60">
+                  <p className="text-fs-11 font-semibold capitalize opacity-60">
                     {z.type}
                   </p>
                 </div>
               ))}
               {!zones.length && (
-                <p className="col-span-full py-12 text-center text-[11px] font-semibold opacity-40">
+                <p className="col-span-full py-12 text-center text-fs-11 font-semibold opacity-40">
                   No zones found
                 </p>
               )}

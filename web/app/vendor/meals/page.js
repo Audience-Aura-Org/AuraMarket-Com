@@ -84,7 +84,7 @@ export default function MealsListPage() {
           </div>
           <div>
             <h1 className="text-base font-bold tracking-tight font-[Poppins]">My Meals</h1>
-            <p className="text-[10px] text-[var(--text-secondary)] hidden sm:block">
+            <p className="text-fs-10 text-[var(--text-secondary)] hidden sm:block">
               {meals.length} menu item{meals.length !== 1 ? 's' : ''}
             </p>
           </div>
@@ -92,13 +92,13 @@ export default function MealsListPage() {
         {subscriptionActive ? (
           <Link
             href="/vendor/meals/add"
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-500 text-white text-[11px] font-bold shadow-md shadow-orange-500/25 hover:opacity-90 transition-all"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-500 text-white text-fs-11 font-bold shadow-md shadow-orange-500/25 hover:opacity-90 transition-all"
           >
             <Plus className="size-3.5" />
             Add Meal
           </Link>
         ) : (
-          <span className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-500/30 text-[var(--text-secondary)] text-[11px] font-bold cursor-not-allowed">
+          <span className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-500/30 text-[var(--text-secondary)] text-fs-11 font-bold cursor-not-allowed">
             <Plus className="size-3.5" />
             Add Meal
           </span>
@@ -112,16 +112,16 @@ export default function MealsListPage() {
           <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5">
             <AlertTriangle className="size-4 text-amber-500 shrink-0 mt-0.5" />
             <div className="flex-1 min-w-0">
-              <p className="text-[12px] font-semibold text-[var(--text-primary)]">
+              <p className="text-fs-12 font-semibold text-[var(--text-primary)]">
                 Your subscription has expired
               </p>
-              <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+              <p className="text-fs-11 text-[var(--text-secondary)] mt-0.5">
                 You can view your meals but cannot add or edit them until you renew.
               </p>
             </div>
             <Link
               href="/subscribe?role=vendor"
-              className="shrink-0 px-3.5 py-1.5 rounded-lg bg-orange-500 text-white text-[11px] font-bold hover:opacity-90 transition-all"
+              className="shrink-0 px-3.5 py-1.5 rounded-lg bg-orange-500 text-white text-fs-11 font-bold hover:opacity-90 transition-all"
             >
               Renew
             </Link>
@@ -136,7 +136,7 @@ export default function MealsListPage() {
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search meals..."
-            className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] pl-9 pr-4 py-2.5 text-[12px] outline-none focus:border-orange-500/50 transition-colors"
+            className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] pl-9 pr-4 py-2.5 text-fs-12 outline-none focus:border-orange-500/50 transition-colors"
           />
         </div>
 
@@ -150,16 +150,16 @@ export default function MealsListPage() {
             <div className="size-16 rounded-2xl bg-orange-500/10 flex items-center justify-center mb-4">
               <Utensils className="size-8 text-orange-500 opacity-50" />
             </div>
-            <h3 className="text-[15px] font-bold font-[Poppins] mb-1">
+            <h3 className="text-fs-15 font-bold font-[Poppins] mb-1">
               {search ? 'No meals found' : 'No meals yet'}
             </h3>
-            <p className="text-[12px] text-[var(--text-secondary)] mb-5">
+            <p className="text-fs-12 text-[var(--text-secondary)] mb-5">
               {search ? 'Try a different search term.' : 'Add your first menu item to get started.'}
             </p>
             {!search && subscriptionActive && (
               <Link
                 href="/vendor/meals/add"
-                className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-orange-500 text-white text-[12px] font-bold shadow-md shadow-orange-500/25 hover:opacity-90 transition-all"
+                className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-orange-500 text-white text-fs-12 font-bold shadow-md shadow-orange-500/25 hover:opacity-90 transition-all"
               >
                 <Plus className="size-4" />
                 Add First Meal
@@ -192,14 +192,14 @@ export default function MealsListPage() {
 
                   {/* Info */}
                   <div className="flex-1 min-w-0">
-                    <p className="text-[13px] font-bold text-[var(--text-primary)] truncate font-[Poppins]">
+                    <p className="text-fs-13 font-bold text-[var(--text-primary)] truncate font-[Poppins]">
                       {meal.name}
                     </p>
-                    <p className="text-[11px] text-orange-500 font-semibold mt-0.5">
+                    <p className="text-fs-11 text-orange-500 font-semibold mt-0.5">
                       {Number(meal.price).toLocaleString()} XAF
                     </p>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                      <span className={`text-fs-10 font-semibold px-2 py-0.5 rounded-full ${
                         isAvailable
                           ? 'bg-emerald-500/10 text-emerald-600'
                           : 'bg-slate-500/10 text-[var(--text-secondary)]'
@@ -207,7 +207,7 @@ export default function MealsListPage() {
                         {isAvailable ? 'Available today' : 'Unavailable'}
                       </span>
                       {meal.meal?.spice_level && meal.meal.spice_level !== 'none' && (
-                        <span className="text-[10px] text-[var(--text-secondary)] capitalize opacity-60">
+                        <span className="text-fs-10 text-[var(--text-secondary)] capitalize opacity-60">
                           🌶 {meal.meal.spice_level}
                         </span>
                       )}

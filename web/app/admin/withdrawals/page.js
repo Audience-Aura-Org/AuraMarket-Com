@@ -253,10 +253,10 @@ export default function AdminWithdrawalsPage() {
               onClick={() => setFilter('pending')}
               className="w-full flex items-center justify-between gap-3 rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-2.5 text-left transition hover:bg-amber-500/15"
             >
-              <span className="text-[11px] font-medium text-amber-900 dark:text-amber-100">
+              <span className="text-fs-11 font-medium text-amber-900 dark:text-amber-100">
                 {pendingCount} withdrawal{pendingCount === 1 ? '' : 's'} waiting for review
               </span>
-              <span className="shrink-0 rounded-lg bg-[var(--bg-primary)] px-3 py-1.5 text-[10px] font-semibold shadow-sm">
+              <span className="shrink-0 rounded-lg bg-[var(--bg-primary)] px-3 py-1.5 text-fs-10 font-semibold shadow-sm">
                 Show pending
               </span>
             </button>
@@ -269,7 +269,7 @@ export default function AdminWithdrawalsPage() {
               {/* Title bar */}
               <div className={financeStyles.panelHeader}>
                 <h2 className="text-sm font-semibold">Requests</h2>
-                <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-0.5 text-fs-10 font-medium text-[var(--text-secondary)]">
                   {displayed.length} shown
                 </span>
               </div>
@@ -285,14 +285,14 @@ export default function AdminWithdrawalsPage() {
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Search name, contact, or ID..."
-                      className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/90 pl-9 pr-3 text-[16px] outline-none focus:border-emerald-500/45 sm:h-10 sm:text-[12px]"
+                      className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/90 pl-9 pr-3 text-fs-16 outline-none focus:border-emerald-500/45 sm:h-10 sm:text-fs-12"
                     />
                   </div>
                   <select
                     aria-label="Requester role"
                     value={roleFilter}
                     onChange={(e) => setRoleFilter(e.target.value)}
-                    className="h-11 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/90 px-3 text-[16px] outline-none sm:h-10 sm:text-[12px]"
+                    className="h-11 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/90 px-3 text-fs-16 outline-none sm:h-10 sm:text-fs-12"
                   >
                     <option value="all">All roles</option>
                     <option value="vendor">Vendor</option>
@@ -310,7 +310,7 @@ export default function AdminWithdrawalsPage() {
                         key={tab}
                         type="button"
                         onClick={() => setFilter(tab)}
-                        className={`min-h-[40px] shrink-0 snap-start rounded-full px-3.5 py-2 text-[11px] font-medium capitalize transition ${
+                        className={`min-h-[40px] shrink-0 snap-start rounded-full px-3.5 py-2 text-fs-11 font-medium capitalize transition ${
                           isActive
                             ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/20'
                             : 'border border-[var(--glass-border)] bg-[var(--bg-primary)]/80 text-[var(--text-secondary)]'
@@ -327,7 +327,7 @@ export default function AdminWithdrawalsPage() {
               {loading ? (
                 <div className="flex flex-col items-center justify-center gap-3 py-20">
                   <Loader2 className="size-8 animate-spin text-emerald-600" />
-                  <p className="text-[11px] text-[var(--text-secondary)]">Loading payout queue...</p>
+                  <p className="text-fs-11 text-[var(--text-secondary)]">Loading payout queue...</p>
                 </div>
               ) : pageItems.length === 0 ? (
                 <div className="px-6 py-20 text-center">
@@ -337,7 +337,7 @@ export default function AdminWithdrawalsPage() {
                     <button
                       type="button"
                       onClick={() => setFilter('all')}
-                      className="mt-3 text-[11px] font-semibold text-emerald-600"
+                      className="mt-3 text-fs-11 font-semibold text-emerald-600"
                     >
                       Clear filters
                     </button>
@@ -405,7 +405,7 @@ export default function AdminWithdrawalsPage() {
               <div className="flex shrink-0 items-start justify-between border-b border-[var(--glass-border)] p-3 sm:p-4">
                 <div>
                   <h2 id="payout-review-title" className="text-base font-semibold">Review payout</h2>
-                  <p className="text-[11px] text-[var(--text-secondary)]">
+                  <p className="text-fs-11 text-[var(--text-secondary)]">
                     #{selected._id.slice(-8).toUpperCase()}
                   </p>
                 </div>
@@ -438,50 +438,50 @@ export default function AdminWithdrawalsPage() {
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-semibold">{selectedRequester?.name}</p>
-                    <p className="truncate text-[11px] text-[var(--text-secondary)]">
+                    <p className="truncate text-fs-13 font-semibold">{selectedRequester?.name}</p>
+                    <p className="truncate text-fs-11 text-[var(--text-secondary)]">
                       {selectedRequester?.contact}
                     </p>
-                    <span className="mt-1 inline-block rounded-full bg-[var(--accent)]/10 px-2 py-0.5 text-[10px] font-medium text-[var(--accent)] capitalize">
+                    <span className="mt-1 inline-block rounded-full bg-[var(--accent)]/10 px-2 py-0.5 text-fs-10 font-medium text-[var(--accent)] capitalize">
                       {selectedRequester?.role || selected.role}
                     </span>
                   </div>
                   <div className="text-left sm:text-right">
                     <p className="text-lg font-semibold tabular-nums">
                       {Number(selected.amount || 0).toLocaleString('fr-CM')}{' '}
-                      <span className="text-[11px] font-medium text-[var(--text-secondary)]">{selected.currency}</span>
+                      <span className="text-fs-11 font-medium text-[var(--text-secondary)]">{selected.currency}</span>
                     </p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div className="rounded-lg border border-[var(--glass-border)] p-3">
-                    <p className="text-[10px] text-[var(--text-secondary)]">Method</p>
-                    <p className="mt-1 text-[12px] font-semibold capitalize">{selected.withdrawal_method}</p>
+                    <p className="text-fs-10 text-[var(--text-secondary)]">Method</p>
+                    <p className="mt-1 text-fs-12 font-semibold capitalize">{selected.withdrawal_method}</p>
                   </div>
                   <div className="rounded-lg border border-[var(--glass-border)] p-3">
-                    <p className="text-[10px] text-[var(--text-secondary)]">Status</p>
-                    <p className="mt-1 text-[12px] font-semibold capitalize">{selected.status}</p>
+                    <p className="text-fs-10 text-[var(--text-secondary)]">Status</p>
+                    <p className="mt-1 text-fs-12 font-semibold capitalize">{selected.status}</p>
                   </div>
                 </div>
 
                 <div className="rounded-xl border border-[var(--glass-border)] p-3 space-y-2">
-                  <p className="text-[11px] font-semibold text-[var(--text-secondary)]">Recipient</p>
-                  <div className="flex justify-between text-[12px]">
+                  <p className="text-fs-11 font-semibold text-[var(--text-secondary)]">Recipient</p>
+                  <div className="flex justify-between text-fs-12">
                     <span className="text-[var(--text-secondary)]">Name</span>
                     <span>
                       {(selected.recipient_details || {}).first_name}{' '}
                       {(selected.recipient_details || {}).last_name}
                     </span>
                   </div>
-                  <div className="flex justify-between text-[12px]">
+                  <div className="flex justify-between text-fs-12">
                     <span className="text-[var(--text-secondary)]">Country</span>
                     <span>{(selected.recipient_details || {}).country || '—'}</span>
                   </div>
-                  <div className="flex items-center justify-between gap-2 text-[12px]">
+                  <div className="flex items-center justify-between gap-2 text-fs-12">
                     <span className="text-[var(--text-secondary)]">Endpoint</span>
                     <div className="flex items-center gap-1">
-                      <span className="font-mono text-[11px] text-[var(--accent)]">
+                      <span className="font-mono text-fs-11 text-[var(--accent)]">
                         {(selected.recipient_details || {}).phone_number ||
                           (selected.recipient_details || {}).account_number ||
                           (selected.recipient_details || {}).eversend_tag ||
@@ -507,10 +507,10 @@ export default function AdminWithdrawalsPage() {
 
                 {(selected.rejection_reason || selected.failure_reason) && (
                   <div className="rounded-lg border border-rose-500/20 bg-rose-500/5 p-3">
-                    <p className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-rose-500">
+                    <p className="mb-1 flex items-center gap-1 text-fs-11 font-semibold text-rose-500">
                       <AlertCircle className="size-3.5" /> Note
                     </p>
-                    <p className="text-[11px] text-[var(--text-secondary)]">
+                    <p className="text-fs-11 text-[var(--text-secondary)]">
                       {selected.rejection_reason || selected.failure_reason}
                     </p>
                   </div>
@@ -520,7 +520,7 @@ export default function AdminWithdrawalsPage() {
               <div className="shrink-0 space-y-2 border-t border-[var(--glass-border)] p-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-4">
                 {selected.status === 'pending' && (
                   <>
-                    <p className="text-[10px] font-medium text-[var(--text-secondary)]">Payout gateway</p>
+                    <p className="text-fs-10 font-medium text-[var(--text-secondary)]">Payout gateway</p>
                     <div className="grid grid-cols-3 gap-2">
                       {[
                         { id: 'pawapay',  label: 'PawaPay',  min: '100 XAF min'   },
@@ -537,8 +537,8 @@ export default function AdminWithdrawalsPage() {
                               : 'border-[var(--glass-border)]'
                           }`}
                         >
-                          <p className="text-[11px] font-semibold">{g.label}</p>
-                          <p className="text-[9px] opacity-60 mt-0.5">{g.min}</p>
+                          <p className="text-fs-11 font-semibold">{g.label}</p>
+                          <p className="text-fs-9 opacity-60 mt-0.5">{g.min}</p>
                         </button>
                       ))}
                     </div>
@@ -546,7 +546,7 @@ export default function AdminWithdrawalsPage() {
                       type="button"
                       onClick={() => handleApprove(selected._id)}
                       disabled={!!processing}
-                      className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 text-[12px] font-semibold text-white disabled:opacity-50"
+                      className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 text-fs-12 font-semibold text-white disabled:opacity-50"
                     >
                       {processing === 'approve' ? (
                         <Loader2 className="size-4 animate-spin" />
@@ -561,7 +561,7 @@ export default function AdminWithdrawalsPage() {
                         handleReject(selected._id, prompt('Rejection reason (required):') || '')
                       }
                       disabled={!!processing}
-                      className="h-10 w-full rounded-lg border border-rose-500/30 bg-rose-500/10 text-[12px] font-semibold text-rose-600"
+                      className="h-10 w-full rounded-lg border border-rose-500/30 bg-rose-500/10 text-fs-12 font-semibold text-rose-600"
                     >
                       Reject
                     </button>
@@ -573,7 +573,7 @@ export default function AdminWithdrawalsPage() {
                       type="button"
                       onClick={() => handleRecheck(selected._id)}
                       disabled={!!processing}
-                      className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 text-[12px] font-semibold text-white disabled:opacity-50"
+                      className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 text-fs-12 font-semibold text-white disabled:opacity-50"
                     >
                       {processing === 'recheck' ? (
                         <Loader2 className="size-4 animate-spin" />

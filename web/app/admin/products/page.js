@@ -138,7 +138,7 @@ export default function AdminProductsPage() {
             <h2 className="text-lg md:text-xl font-bold text-[var(--text-primary)] tracking-tight">Global <span className="text-[var(--accent)]">Assets</span></h2>
             <div className="flex items-center gap-2 mt-0.5 hidden md:flex">
               <div className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <p className="text-[10px] md:text-[11px] lg:text-[12px] font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">Inventory Node</p>
+              <p className="text-fs-10 md:text-fs-11 lg:text-fs-12 font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">Inventory Node</p>
             </div>
           </div>
           <button onClick={fetchProducts} className="md:hidden size-10 rounded-xl border border-[var(--glass-border)] text-[var(--text-secondary)] flex items-center justify-center active:scale-95">
@@ -152,7 +152,7 @@ export default function AdminProductsPage() {
               <button
                 key={s}
                 onClick={() => { setStatusFilter(s); setCurrentPage(1); }}
-                className={`px-3 md:px-4 py-1.5 rounded-xl text-[10px] lg:text-[12px] font-semibold tracking-tight transition-all uppercase ${statusFilter === s ? 'bg-[var(--accent)] text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] opacity-40'}`}
+                className={`px-3 md:px-4 py-1.5 rounded-xl text-fs-10 lg:text-fs-12 font-semibold tracking-tight transition-all uppercase ${statusFilter === s ? 'bg-[var(--accent)] text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] opacity-40'}`}
               >
                 {s}
               </button>
@@ -185,7 +185,7 @@ export default function AdminProductsPage() {
                 placeholder="Search by name, vendor or category…"
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-                className="w-full h-11 pl-10 pr-10 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[12px] font-semibold text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] placeholder:opacity-40 placeholder:font-normal outline-none focus:border-[var(--accent)]/50 focus:ring-2 focus:ring-[var(--accent)]/10 transition-all"
+                className="w-full h-11 pl-10 pr-10 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-fs-12 font-semibold text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] placeholder:opacity-40 placeholder:font-normal outline-none focus:border-[var(--accent)]/50 focus:ring-2 focus:ring-[var(--accent)]/10 transition-all"
               />
               {search && (
                 <button
@@ -203,7 +203,7 @@ export default function AdminProductsPage() {
               <select
                 value={sortBy}
                 onChange={(e) => { setSortBy(e.target.value); setCurrentPage(1); }}
-                className="h-11 pl-9 pr-4 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[12px] font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--accent)]/50 focus:ring-2 focus:ring-[var(--accent)]/10 transition-all appearance-none cursor-pointer w-full sm:w-auto"
+                className="h-11 pl-9 pr-4 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-fs-12 font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--accent)]/50 focus:ring-2 focus:ring-[var(--accent)]/10 transition-all appearance-none cursor-pointer w-full sm:w-auto"
               >
                 {SORT_OPTIONS.map(o => (
                   <option key={o.value} value={o.value}>{o.label}</option>
@@ -213,7 +213,7 @@ export default function AdminProductsPage() {
 
             {/* Result count */}
             <div className="hidden sm:flex items-center px-4 h-11 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] shrink-0">
-              <span className="text-[11px] font-semibold text-[var(--text-secondary)] opacity-60 tabular-nums whitespace-nowrap">
+              <span className="text-fs-11 font-semibold text-[var(--text-secondary)] opacity-60 tabular-nums whitespace-nowrap">
                 {filteredProducts.length} <span className="opacity-60">of</span> {total}
               </span>
             </div>
@@ -228,7 +228,7 @@ export default function AdminProductsPage() {
               <div className="glass-panel overflow-x-auto rounded-[2rem] border border-[var(--glass-border)] bg-[var(--bg-primary)]/45 shadow-2xl">
                 <table className="w-full min-w-[1160px] table-fixed text-left">
                   <thead className="bg-[var(--bg-secondary)]/60">
-                    <tr className="border-b border-[var(--glass-border)] text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)]/60">
+                    <tr className="border-b border-[var(--glass-border)] text-fs-10 font-bold uppercase tracking-widest text-[var(--text-secondary)]/60">
                       <th className="w-20 whitespace-nowrap px-5 py-4">Select</th>
                       <th className="w-[320px] whitespace-nowrap px-5 py-4">Product</th>
                       <th className="w-[220px] whitespace-nowrap px-5 py-4">Vendor</th>
@@ -266,7 +266,7 @@ export default function AdminProductsPage() {
                               </div>
                               <div className="min-w-0">
                                 <p className="max-w-[260px] truncate text-sm font-bold text-[var(--text-primary)]">{p.name}</p>
-                                <p className="text-[10px] font-semibold text-[var(--text-secondary)]/45">{p.category || 'Uncategorized'}</p>
+                                <p className="text-fs-10 font-semibold text-[var(--text-secondary)]/45">{p.category || 'Uncategorized'}</p>
                               </div>
                             </div>
                           </td>
@@ -277,9 +277,9 @@ export default function AdminProductsPage() {
                             </div>
                           </td>
                           <td className="px-5 py-4 text-right text-sm font-bold">
-                            <div>{(p.sale_price && Number(p.sale_price) < Number(p.price) ? p.sale_price : p.price)?.toLocaleString()} <span className="text-[10px] text-[var(--text-secondary)]/45">XAF</span></div>
+                            <div>{(p.sale_price && Number(p.sale_price) < Number(p.price) ? p.sale_price : p.price)?.toLocaleString()} <span className="text-fs-10 text-[var(--text-secondary)]/45">XAF</span></div>
                             {p.sale_price && Number(p.sale_price) < Number(p.price) && (
-                              <div className="text-[10px] font-semibold text-[var(--text-secondary)]/45 line-through">{p.price?.toLocaleString()} XAF</div>
+                              <div className="text-fs-10 font-semibold text-[var(--text-secondary)]/45 line-through">{p.price?.toLocaleString()} XAF</div>
                             )}
                           </td>
                           <td className="px-5 py-4">
@@ -289,7 +289,7 @@ export default function AdminProductsPage() {
                             </div>
                           </td>
                           <td className="px-5 py-4 text-center">
-                            <span className={`inline-flex rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${statusClass}`}>
+                            <span className={`inline-flex rounded-full border px-3 py-1 text-fs-10 font-bold uppercase tracking-wider ${statusClass}`}>
                               {p.status}
                             </span>
                           </td>
@@ -302,7 +302,7 @@ export default function AdminProductsPage() {
                                 <Pencil className="size-4" />
                               </Link>
                               {p.status !== 'active' && (
-                                <button onClick={() => handleStatusUpdate(p._id, 'active')} className="h-9 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 text-[10px] font-bold text-emerald-400 hover:bg-emerald-500 hover:text-white transition-all">
+                                <button onClick={() => handleStatusUpdate(p._id, 'active')} className="h-9 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 text-fs-10 font-bold text-emerald-400 hover:bg-emerald-500 hover:text-white transition-all">
                                   Approve
                                 </button>
                               )}
@@ -334,7 +334,7 @@ export default function AdminProductsPage() {
               {filteredProducts.length === 0 && (
                 <div className="col-span-full py-32 lg:py-40 text-center opacity-30">
                   <Package className="size-16 lg:size-20 mx-auto mb-6 opacity-10" />
-                  <p className="text-[10px] lg:text-[12px] font-semibold tracking-[0.5em]">
+                  <p className="text-fs-10 lg:text-fs-12 font-semibold tracking-[0.5em]">
                     {search ? `No products matching "${search}"` : 'No products found'}
                   </p>
                 </div>
@@ -354,21 +354,21 @@ export default function AdminProductsPage() {
             className="fixed bottom-36 md:bottom-28 left-1/2 -translate-x-1/2 z-50 flex items-center gap-8 px-10 py-5 bg-[var(--bg-primary)]/80 backdrop-blur-2xl border border-[var(--accent)]/30 rounded-full shadow-[0_25px_60px_rgba(0,0,0,0.4)] min-w-[360px] justify-between"
           >
             <div className="flex flex-col">
-              <span className="text-[11px] lg:text-[12px] font-semibold tracking-tight text-[var(--accent)]">Batch Selection</span>
+              <span className="text-fs-11 lg:text-fs-12 font-semibold tracking-tight text-[var(--accent)]">Batch Selection</span>
               <span className="text-sm font-bold">{selectedIds.length} Asset Items</span>
             </div>
 
             <div className="flex items-center gap-4">
               <button
                 onClick={() => setSelectedIds([])}
-                className="px-4 py-2 rounded-xl text-[11px] lg:text-[12px] font-semibold tracking-tight hover:bg-[var(--bg-secondary)] transition-all"
+                className="px-4 py-2 rounded-xl text-fs-11 lg:text-fs-12 font-semibold tracking-tight hover:bg-[var(--bg-secondary)] transition-all"
               >
                 Cancel
               </button>
               <button
                 onClick={handleBulkDelete}
                 disabled={bulkDeleting}
-                className="px-8 py-4 rounded-full bg-rose-500 text-white text-[11px] lg:text-[12px] font-semibold tracking-tight hover:bg-rose-600 transition-all flex items-center gap-2 shadow-lg shadow-rose-500/30 disabled:opacity-50"
+                className="px-8 py-4 rounded-full bg-rose-500 text-white text-fs-11 lg:text-fs-12 font-semibold tracking-tight hover:bg-rose-600 transition-all flex items-center gap-2 shadow-lg shadow-rose-500/30 disabled:opacity-50"
               >
                 {bulkDeleting ? <Loader2 className="size-3 animate-spin" /> : <Trash2 className="size-3" />}
                 Purge Assets

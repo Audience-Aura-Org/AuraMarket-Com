@@ -103,7 +103,7 @@ export default function DineMealCard({ meal, onSelect = null }) {
     <img src={thumbnail_url} alt={name} className="h-full w-full object-cover" loading="lazy" decoding="async" onError={imageFallback} />
   ) : (
     <div className="absolute inset-0 flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${theme.from} 0%, ${theme.to} 100%)` }}>
-      <span className="select-none text-[40px] font-bold leading-none text-white/70">{mealInitial}</span>
+      <span className="select-none text-fs-40 font-bold leading-none text-white/70">{mealInitial}</span>
     </div>
   );
   const secondaryButton = 'h-9 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] flex items-center justify-center hover:border-[var(--accent)]/40 hover:text-[var(--accent)] transition-[color,background-color,border-color,box-shadow] duration-150 disabled:opacity-30 disabled:cursor-not-allowed';
@@ -122,11 +122,11 @@ export default function DineMealCard({ meal, onSelect = null }) {
             {restaurant_logo_url ? (
               <img src={restaurant_logo_url} alt={restaurant_name} className="size-full object-cover" loading="lazy" />
             ) : (
-              <span className="text-[10px] font-semibold text-[var(--text-secondary)]">{initial}</span>
+              <span className="text-fs-10 font-semibold text-[var(--text-secondary)]">{initial}</span>
             )}
           </div>
           <span
-            className="block min-w-0 truncate text-[10px] font-semibold text-[var(--text-primary)] leading-none"
+            className="block min-w-0 truncate text-fs-10 font-semibold text-[var(--text-primary)] leading-none"
             title={restaurant_name}
           >
             {restaurant_name}
@@ -136,7 +136,7 @@ export default function DineMealCard({ meal, onSelect = null }) {
         <button
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleFollow(); }}
           disabled={followLoading}
-          className={`shrink-0 max-w-[72px] overflow-hidden text-ellipsis whitespace-nowrap px-2 md:px-3 py-1 md:py-1.5 rounded-full text-[10px] font-semibold tracking-tight transition-[color,background-color,border-color,box-shadow] duration-150 shadow-sm border ${
+          className={`shrink-0 whitespace-nowrap px-2 md:px-3 py-1 md:py-1.5 rounded-full text-fs-10 font-semibold tracking-tight transition-[color,background-color,border-color,box-shadow] duration-150 shadow-sm border ${
             isFollowing
               ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20'
               : 'bg-[var(--accent)] text-white border-[var(--accent)] hover:brightness-110'
@@ -159,13 +159,13 @@ export default function DineMealCard({ meal, onSelect = null }) {
         )}
 
         {isPopular && (
-          <span className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1 rounded-full bg-orange-500 px-2.5 py-1 text-[10px] font-semibold text-white shadow-sm">
+          <span className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1 rounded-full bg-orange-500 px-2.5 py-1 text-fs-10 font-semibold text-white shadow-sm">
             <Star className="size-2.5 fill-white text-white" /> Popular
           </span>
         )}
 
         {restaurantClosed && (
-          <span className="absolute top-2.5 right-2.5 z-10 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-semibold text-white shadow-sm">
+          <span className="absolute top-2.5 right-2.5 z-10 rounded-full bg-black/70 px-2.5 py-1 text-fs-10 font-semibold text-white shadow-sm">
             Closed — Pre-order
           </span>
         )}
@@ -176,29 +176,29 @@ export default function DineMealCard({ meal, onSelect = null }) {
 
         <div className="space-y-0.5 md:space-y-1">
           <h4
-            className={`line-clamp-2 text-[12px] font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors tracking-tight${onSelect ? ' cursor-pointer' : ''}`}
+            className={`line-clamp-2 text-fs-12 font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors tracking-tight${onSelect ? ' cursor-pointer' : ''}`}
             onClick={onSelect ? () => onSelect(meal) : undefined}
           >
             {name}
           </h4>
           <div className="flex items-baseline justify-between gap-1">
-            <span className="min-w-0 text-[13px] font-bold tabular-nums text-[var(--text-primary)] [overflow-wrap:anywhere]">
+            <span className="min-w-0 text-fs-13 font-bold tabular-nums text-[var(--text-primary)] [overflow-wrap:anywhere]">
               {price.toLocaleString()}{' '}
-              <span className="text-[10px] font-medium text-[var(--text-secondary)]">XAF</span>
+              <span className="text-fs-10 font-medium text-[var(--text-secondary)]">XAF</span>
             </span>
             {rating > 0 && (
-              <span className="flex shrink-0 items-center gap-1 text-[10px] font-semibold text-[var(--text-secondary)]">
+              <span className="flex shrink-0 items-center gap-1 text-fs-10 font-semibold text-[var(--text-secondary)]">
                 <Star className="size-2.5 fill-amber-500 text-amber-500" />
-                <span className="text-[10px]">{rating.toFixed(1)}</span>
+                <span className="text-fs-10">{rating.toFixed(1)}</span>
               </span>
             )}
           </div>
         </div>
 
         {!!prep_time_minutes && (
-          <span className="flex items-center gap-1 text-[9px] font-normal text-[var(--text-secondary)] opacity-70">
+          <span className="flex items-center gap-1 text-fs-9 font-normal text-[var(--text-secondary)] opacity-70">
             <Clock className="size-2.5 shrink-0" />
-            <span className="truncate text-[9px]">Ready in {formatPrepTime(prep_time_minutes)}</span>
+            <span className="truncate text-fs-9">Ready in {formatPrepTime(prep_time_minutes)}</span>
           </span>
         )}
 

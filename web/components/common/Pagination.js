@@ -27,7 +27,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange, comp
         />
 
         <div className="flex items-center px-3 sm:px-6">
-          <span className="font-mono text-[11px] font-semibold text-[var(--text-primary)] sm:text-[12px]">
+          <span className="font-mono text-fs-11 font-semibold text-[var(--text-primary)] sm:text-fs-12">
             {safePage}
           </span>
         </div>

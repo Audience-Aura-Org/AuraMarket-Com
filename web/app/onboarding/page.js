@@ -479,8 +479,8 @@ export default function OnboardingFlow() {
               <BrandLogo className="w-full h-auto" alt="" />
             </div>
             <div className="flex min-w-0 flex-col">
-              <span className="text-[13px] font-black text-[var(--text-primary)] tracking-tight">Auradime</span>
-              <span className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-40 tracking-wide">Setup</span>
+              <span className="text-fs-13 font-black text-[var(--text-primary)] tracking-tight">Auradime</span>
+              <span className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-40 tracking-wide">Setup</span>
             </div>
           </div>
 
@@ -491,7 +491,7 @@ export default function OnboardingFlow() {
               const active = i === step;
               return (
                 <div key={i} className="flex items-center gap-0.5">
-                  <div className={`size-6 rounded-full flex items-center justify-center text-[10px] font-black transition-all duration-500 shrink-0 ${
+                  <div className={`size-6 rounded-full flex items-center justify-center text-fs-10 font-black transition-all duration-500 shrink-0 ${
                     active ? 'bg-[var(--accent)] text-white shadow-md shadow-[var(--accent)]/40 scale-110'
                     : done ? 'bg-emerald-500 text-white'
                     : 'bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-[var(--text-secondary)] opacity-40'
@@ -499,7 +499,7 @@ export default function OnboardingFlow() {
                     {done ? <Check className="size-3" /> : <span>{i + 1}</span>}
                   </div>
                   {active && (
-                    <span className="text-[10px] font-bold text-[var(--accent)] pl-1 pr-1 whitespace-nowrap">{s.title}</span>
+                    <span className="text-fs-10 font-bold text-[var(--accent)] pl-1 pr-1 whitespace-nowrap">{s.title}</span>
                   )}
                   {i < STEPS_ACTIVE.length - 1 && (
                     <div className={`w-5 h-px mx-0.5 rounded-full transition-all duration-500 ${done ? 'bg-emerald-500' : 'bg-[var(--glass-border)]'}`} />
@@ -525,7 +525,7 @@ export default function OnboardingFlow() {
             {!isLastStep && !isVendor && !isLogistics && (
               <button
                 onClick={skip}
-                className="flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[10px] font-semibold text-[var(--text-secondary)] opacity-50 hover:opacity-100 hover:text-[var(--accent)] transition-all"
+                className="flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-fs-10 font-semibold text-[var(--text-secondary)] opacity-50 hover:opacity-100 hover:text-[var(--accent)] transition-all"
               >
                 Skip <SkipForward className="size-3" />
               </button>
@@ -544,7 +544,7 @@ export default function OnboardingFlow() {
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-bold text-[var(--text-primary)]">{subscriptionGuide.title}</p>
-                <p className="mt-1 max-w-3xl text-[12px] font-medium leading-relaxed text-[var(--text-secondary)]">
+                <p className="mt-1 max-w-3xl text-fs-12 font-medium leading-relaxed text-[var(--text-secondary)]">
                   {subscriptionGuide.detail}
                 </p>
               </div>
@@ -552,7 +552,7 @@ export default function OnboardingFlow() {
             <button
               type="button"
               onClick={() => router.push(`/subscribe?role=${user?.role || 'vendor'}`)}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-[var(--accent)]/20 bg-[var(--accent)]/10 px-4 py-2.5 text-[12px] font-bold text-[var(--accent)] transition-all hover:bg-[var(--accent)] hover:text-white"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-[var(--accent)]/20 bg-[var(--accent)]/10 px-4 py-2.5 text-fs-12 font-bold text-[var(--accent)] transition-all hover:bg-[var(--accent)] hover:text-white"
             >
               {subscriptionGuide.cta}
               <ArrowRight className="size-3.5" />
@@ -577,7 +577,7 @@ export default function OnboardingFlow() {
                     onChange={e => { setCategorySearch(e.target.value); setCategoryDropdownOpen(true); setSearch(e.target.value); }}
                     onFocus={() => setCategoryDropdownOpen(true)}
                     onBlur={() => setTimeout(() => setCategoryDropdownOpen(false), 150)}
-                    className="w-full bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-2xl pl-11 pr-4 py-3.5 text-[13px] font-semibold outline-none focus:border-[var(--accent)]/60 transition-all shadow-inner placeholder:text-[11px] placeholder:font-normal placeholder:opacity-30"
+                    className="w-full bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-2xl pl-11 pr-4 py-3.5 text-fs-13 font-semibold outline-none focus:border-[var(--accent)]/60 transition-all shadow-inner placeholder:text-fs-11 placeholder:font-normal placeholder:opacity-30"
                   />
                   {/* Dropdown results — one per line full width */}
                   <AnimatePresence>
@@ -603,7 +603,7 @@ export default function OnboardingFlow() {
                                   setSearch('');
                                   setCategoryDropdownOpen(false);
                                 }}
-                                className={`w-full flex items-center gap-3 px-4 py-3.5 text-left text-[13px] font-semibold transition-colors ${
+                                className={`w-full flex items-center gap-3 px-4 py-3.5 text-left text-fs-13 font-semibold transition-colors ${
                                   sel
                                     ? 'bg-[var(--accent)]/8 text-[var(--accent)]'
                                     : 'hover:bg-[var(--bg-secondary)] text-[var(--text-primary)]'
@@ -618,7 +618,7 @@ export default function OnboardingFlow() {
                                 </div>
                                 <span className="flex-1">{cat.name}</span>
                                 {sel && (
-                                  <span className="text-[10px] font-bold text-[var(--accent)] opacity-70 shrink-0">✓ Selected</span>
+                                  <span className="text-fs-10 font-bold text-[var(--accent)] opacity-70 shrink-0">✓ Selected</span>
                                 )}
                               </button>
                             </div>
@@ -630,7 +630,7 @@ export default function OnboardingFlow() {
                 </div>
 
                 {/* Selected count badge */}
-                <div className="shrink-0 flex items-center gap-2 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-3.5 py-3 text-[12px] font-bold text-rose-400">
+                <div className="shrink-0 flex items-center gap-2 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-3.5 py-3 text-fs-12 font-bold text-rose-400">
                   <Heart className="size-3.5" />
                   {selectedCategories.length}/2+
                 </div>
@@ -641,7 +641,7 @@ export default function OnboardingFlow() {
                 <div className="flex-1 h-1.5 bg-[var(--bg-primary)] rounded-full overflow-hidden">
                   <div className="h-full bg-rose-500 rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (selectedCategories.length / 2) * 100)}%` }} />
                 </div>
-                <span className="text-[11px] font-semibold text-rose-400 shrink-0">{selectedCategories.length} selected</span>
+                <span className="text-fs-11 font-semibold text-rose-400 shrink-0">{selectedCategories.length} selected</span>
               </div>
 
               {/* Category grid — 3 columns on all screen sizes */}
@@ -666,7 +666,7 @@ export default function OnboardingFlow() {
                         <LayoutGrid className="size-3.5 sm:size-4" />
                       </div>
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
-                        <span className={`line-clamp-2 text-[11px] sm:text-xs md:text-[13px] font-bold leading-snug tracking-tight transition-colors ${
+                        <span className={`line-clamp-2 text-fs-11 sm:text-xs md:text-fs-13 font-bold leading-snug tracking-tight transition-colors ${
                           sel ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'
                         }`}>{cat.name}</span>
                       </div>
@@ -685,7 +685,7 @@ export default function OnboardingFlow() {
                 <div className="pt-4 flex justify-center">
                   <button
                     onClick={() => setVisibleCategoriesCount(p => p + 20)}
-                    className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-[var(--bg-primary)] border border-[var(--glass-border)] text-[11px] font-semibold tracking-tight text-[var(--text-primary)] hover:border-[var(--accent)]/40 transition-all shadow-sm"
+                    className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-[var(--bg-primary)] border border-[var(--glass-border)] text-fs-11 font-semibold tracking-tight text-[var(--text-primary)] hover:border-[var(--accent)]/40 transition-all shadow-sm"
                   >
                     Show more <ChevronRight className="size-3 text-[var(--accent)]" />
                   </button>
@@ -709,7 +709,7 @@ export default function OnboardingFlow() {
                     <div className="size-7 rounded-lg bg-[var(--accent)] flex items-center justify-center shrink-0">
                       <Phone className="size-3.5 text-white" />
                     </div>
-                    <span className="text-[12px] font-semibold text-[var(--text-secondary)] font-[Poppins]">Contact Number</span>
+                    <span className="text-fs-12 font-semibold text-[var(--text-secondary)] font-[Poppins]">Contact Number</span>
                   </div>
                   <div className="relative flex items-center px-1">
                     <input
@@ -717,7 +717,7 @@ export default function OnboardingFlow() {
                       placeholder="+237 6XX XXX XXX"
                       value={phone}
                       onChange={e => setPhone(e.target.value)}
-                      className="w-full bg-transparent px-4 py-3.5 text-[15px] font-bold outline-none placeholder:text-[var(--text-secondary)]/30 text-[var(--text-primary)]"
+                      className="w-full bg-transparent px-4 py-3.5 text-fs-15 font-bold outline-none placeholder:text-[var(--text-secondary)]/30 text-[var(--text-primary)]"
                     />
                   </div>
                 </div>
@@ -732,10 +732,10 @@ export default function OnboardingFlow() {
                       <MapPin className="size-3.5 text-white" />
                     </div>
                     <div>
-                      <p className="text-[11px] font-semibold text-white/70 font-[Poppins]">
+                      <p className="text-fs-11 font-semibold text-white/70 font-[Poppins]">
                         {isVendor ? 'Store Pickup City' : 'Your City'}
                       </p>
-                      <p className="text-[14px] font-bold text-white leading-none font-[Poppins]">
+                      <p className="text-fs-14 font-bold text-white leading-none font-[Poppins]">
                         {location.city || 'Choose a city'}
                       </p>
                     </div>
@@ -752,10 +752,10 @@ export default function OnboardingFlow() {
                   {zonesLoading ? (
                     <div className="flex items-center gap-2 py-3 text-[var(--text-secondary)]">
                       <Loader2 className="size-4 animate-spin" />
-                      <span className="text-[12px] font-semibold">Loading cities...</span>
+                      <span className="text-fs-12 font-semibold">Loading cities...</span>
                     </div>
                   ) : cities.length === 0 ? (
-                    <p className="text-[12px] font-semibold text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">No cities available yet.</p>
+                    <p className="text-fs-12 font-semibold text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">No cities available yet.</p>
                   ) : (
                     <div className="space-y-3">
                       <div className="relative">
@@ -765,13 +765,13 @@ export default function OnboardingFlow() {
                           placeholder="Search cities..."
                           value={citySearch}
                           onChange={e => setCitySearch(e.target.value)}
-                          className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-9 pr-3 py-2.5 text-[12px] font-semibold outline-none focus:border-emerald-500 transition-all placeholder:text-[var(--text-secondary)]/40"
+                          className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-9 pr-3 py-2.5 text-fs-12 font-semibold outline-none focus:border-emerald-500 transition-all placeholder:text-[var(--text-secondary)]/40"
                         />
                       </div>
                       {(() => {
                         const filtered = cities.filter(z => !citySearch || z.name.toLowerCase().includes(citySearch.toLowerCase()));
                         return filtered.length === 0 ? (
-                          <p className="text-[11px] text-[var(--text-secondary)] font-medium py-1">No cities match "{citySearch}"</p>
+                          <p className="text-fs-11 text-[var(--text-secondary)] font-medium py-1">No cities match "{citySearch}"</p>
                         ) : (
                           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                             {filtered.map((z) => {
@@ -788,7 +788,7 @@ export default function OnboardingFlow() {
                                   }`}
                                 >
                                   <MapPin className={`size-3.5 shrink-0 ${active ? 'text-white' : 'text-[var(--text-secondary)]'}`} />
-                                  <span className="flex-1 text-[12px] font-semibold font-[Poppins] truncate">{z.name}</span>
+                                  <span className="flex-1 text-fs-12 font-semibold font-[Poppins] truncate">{z.name}</span>
                                   {active && <Check className="size-3.5 text-white shrink-0" />}
                                 </button>
                               );
@@ -818,8 +818,8 @@ export default function OnboardingFlow() {
                           <Globe className="size-3.5 text-white" />
                         </div>
                         <div>
-                          <p className="text-[11px] font-semibold text-white/70 font-[Poppins]">District / Zone <span className="text-white/40">(optional)</span></p>
-                          <p className="text-[14px] font-bold text-white leading-none font-[Poppins]">
+                          <p className="text-fs-11 font-semibold text-white/70 font-[Poppins]">District / Zone <span className="text-white/40">(optional)</span></p>
+                          <p className="text-fs-14 font-bold text-white leading-none font-[Poppins]">
                             {location.zone || `Districts in ${location.city}`}
                           </p>
                         </div>
@@ -834,10 +834,10 @@ export default function OnboardingFlow() {
                       {zonesLoading ? (
                         <div className="flex items-center gap-2 py-3 text-[var(--text-secondary)]">
                           <Loader2 className="size-4 animate-spin" />
-                          <span className="text-[12px] font-semibold">Loading zones...</span>
+                          <span className="text-fs-12 font-semibold">Loading zones...</span>
                         </div>
                       ) : quartiers.length === 0 ? (
-                        <p className="text-[12px] font-semibold text-amber-600">No zones found for {location.city}.</p>
+                        <p className="text-fs-12 font-semibold text-amber-600">No zones found for {location.city}.</p>
                       ) : (
                         <div className="space-y-3">
                           <div className="relative">
@@ -847,13 +847,13 @@ export default function OnboardingFlow() {
                               placeholder="Search zones..."
                               value={zoneSearch}
                               onChange={e => setZoneSearch(e.target.value)}
-                              className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-9 pr-3 py-2.5 text-[12px] font-semibold outline-none focus:border-indigo-500 transition-all placeholder:text-[var(--text-secondary)]/40"
+                              className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-9 pr-3 py-2.5 text-fs-12 font-semibold outline-none focus:border-indigo-500 transition-all placeholder:text-[var(--text-secondary)]/40"
                             />
                           </div>
                           {(() => {
                             const filtered = quartiers.filter(z => !zoneSearch || z.name.toLowerCase().includes(zoneSearch.toLowerCase()));
                             return filtered.length === 0 ? (
-                              <p className="text-[11px] text-[var(--text-secondary)] font-medium py-1">No zones match "{zoneSearch}"</p>
+                              <p className="text-fs-11 text-[var(--text-secondary)] font-medium py-1">No zones match "{zoneSearch}"</p>
                             ) : (
                               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                 {filtered.map((z) => {
@@ -871,7 +871,7 @@ export default function OnboardingFlow() {
                                       }`}
                                     >
                                       <Globe className={`size-3.5 shrink-0 ${active ? 'text-white' : 'text-[var(--text-secondary)]'}`} />
-                                      <span className="flex-1 text-[12px] font-semibold font-[Poppins] truncate">{z.name}</span>
+                                      <span className="flex-1 text-fs-12 font-semibold font-[Poppins] truncate">{z.name}</span>
                                       {active && <Check className="size-3.5 text-white shrink-0" />}
                                     </button>
                                   );
@@ -903,8 +903,8 @@ export default function OnboardingFlow() {
                           <MapPin className="size-3.5 text-white" />
                         </div>
                         <div>
-                          <p className="text-[11px] font-semibold text-white/70 font-[Poppins]">Quartier <span className="text-white/40">(optional)</span></p>
-                          <p className="text-[14px] font-bold text-white leading-none font-[Poppins]">
+                          <p className="text-fs-11 font-semibold text-white/70 font-[Poppins]">Quartier <span className="text-white/40">(optional)</span></p>
+                          <p className="text-fs-14 font-bold text-white leading-none font-[Poppins]">
                             {location.quartier || `Quartiers in ${location.zone}`}
                           </p>
                         </div>
@@ -923,13 +923,13 @@ export default function OnboardingFlow() {
                           placeholder="Search quartiers..."
                           value={quartierSearch}
                           onChange={e => setQuartierSearch(e.target.value)}
-                          className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-9 pr-3 py-2.5 text-[12px] font-semibold outline-none focus:border-green-700 transition-all placeholder:text-[var(--text-secondary)]/40"
+                          className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-9 pr-3 py-2.5 text-fs-12 font-semibold outline-none focus:border-green-700 transition-all placeholder:text-[var(--text-secondary)]/40"
                         />
                       </div>
                       {(() => {
                         const filtered = subQuartiers.filter(z => !quartierSearch || z.name.toLowerCase().includes(quartierSearch.toLowerCase()));
                         return filtered.length === 0 ? (
-                          <p className="text-[11px] text-[var(--text-secondary)] font-medium py-1">No quartiers match "{quartierSearch}"</p>
+                          <p className="text-fs-11 text-[var(--text-secondary)] font-medium py-1">No quartiers match "{quartierSearch}"</p>
                         ) : (
                           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                             {filtered.map((z) => {
@@ -946,7 +946,7 @@ export default function OnboardingFlow() {
                                   }`}
                                 >
                                   <MapPin className={`size-3.5 shrink-0 ${active ? 'text-white' : 'text-[var(--text-secondary)]'}`} />
-                                  <span className="flex-1 text-[12px] font-semibold font-[Poppins] truncate">{z.name}</span>
+                                  <span className="flex-1 text-fs-12 font-semibold font-[Poppins] truncate">{z.name}</span>
                                   {active && <Check className="size-3.5 text-white shrink-0" />}
                                 </button>
                               );
@@ -975,10 +975,10 @@ export default function OnboardingFlow() {
                         <MapPin className="size-3.5 text-white" />
                       </div>
                       <div>
-                        <p className="text-[12px] font-semibold text-[var(--text-secondary)] font-[Poppins]">
+                        <p className="text-fs-12 font-semibold text-[var(--text-secondary)] font-[Poppins]">
                           {isVendor ? 'Pickup address notes' : 'Address notes'}
                         </p>
-                        <p className="text-[11px] text-[var(--text-secondary)] opacity-50 font-medium">Landmarks, floor, gate...</p>
+                        <p className="text-fs-11 text-[var(--text-secondary)] opacity-50 font-medium">Landmarks, floor, gate...</p>
                       </div>
                     </div>
                     <textarea
@@ -986,7 +986,7 @@ export default function OnboardingFlow() {
                       value={location.address_description}
                       onChange={e => setLocation(p => ({ ...p, address_description: e.target.value }))}
                       rows={3}
-                      className="w-full bg-transparent px-4 py-3.5 text-[13px] font-medium outline-none resize-none placeholder:text-[var(--text-secondary)]/30 text-[var(--text-primary)] leading-relaxed"
+                      className="w-full bg-transparent px-4 py-3.5 text-fs-13 font-medium outline-none resize-none placeholder:text-[var(--text-secondary)]/30 text-[var(--text-primary)] leading-relaxed"
                     />
                   </motion.div>
                 )}
@@ -1005,7 +1005,7 @@ export default function OnboardingFlow() {
                    placeholder="Search vendors..."
                    value={search}
                    onChange={e => setSearch(e.target.value)}
-                   className="w-full bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-xl pl-10 pr-4 py-3 text-[13px] placeholder:text-[11px] placeholder:font-normal outline-none focus:border-[var(--accent)]/60 transition-all shadow-inner"
+                   className="w-full bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-xl pl-10 pr-4 py-3 text-fs-13 placeholder:text-fs-11 placeholder:font-normal outline-none focus:border-[var(--accent)]/60 transition-all shadow-inner"
                  />
                </div>
 
@@ -1017,7 +1017,7 @@ export default function OnboardingFlow() {
                      style={{ width: `${Math.min(100, (followedVendors.length / 2) * 100)}%` }}
                    />
                  </div>
-                 <span className="text-[11px] lg:text-[12px]  font-semibold text-blue-400 shrink-0">
+                 <span className="text-fs-11 lg:text-fs-12  font-semibold text-blue-400 shrink-0">
                    {followedVendors.length}/2 Selected
                  </span>
                </div>
@@ -1040,10 +1040,10 @@ export default function OnboardingFlow() {
                        </div>
                        <div className="flex flex-col min-w-0 text-left">
                          <div className="flex items-center gap-1.5">
-                           <span className={`text-[13px] font-bold tracking-tight transition-colors ${isFollowing ? 'text-blue-500' : 'text-[var(--text-primary)]'}`}>{v.store_name}</span>
+                           <span className={`text-fs-13 font-bold tracking-tight transition-colors ${isFollowing ? 'text-blue-500' : 'text-[var(--text-primary)]'}`}>{v.store_name}</span>
                            {v.verified && <div className="size-3 rounded-full bg-blue-500 flex items-center justify-center"><div className="size-1 rounded-full bg-white" /></div>}
                          </div>
-                         <span className="text-[10px] font-medium opacity-40 truncate">{v.description || 'Verified Aura Vendor'}</span>
+                         <span className="text-fs-10 font-medium opacity-40 truncate">{v.description || 'Verified Aura Vendor'}</span>
                        </div>
                        <div className="ml-auto">
                          <div className={`size-6 rounded-lg border flex items-center justify-center transition-all duration-300 ${isFollowing ? 'bg-blue-500 border-blue-500 text-white shadow-lg shadow-blue-500/20' : 'border-white/10 text-[var(--text-secondary)] opacity-40 group-hover:opacity-100 group-hover:border-blue-500/30'}`}>
@@ -1084,17 +1084,17 @@ export default function OnboardingFlow() {
                     </div>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[11px] font-semibold text-amber-400 font-[Poppins]">Brand Identity</p>
-                    <p className="text-[14px] font-bold text-[var(--text-primary)] mt-0.5 leading-tight truncate font-[Poppins]">
+                    <p className="text-fs-11 font-semibold text-amber-400 font-[Poppins]">Brand Identity</p>
+                    <p className="text-fs-14 font-bold text-[var(--text-primary)] mt-0.5 leading-tight truncate font-[Poppins]">
                       {vendorProfile.store_name || 'Your Store Name'}
                     </p>
-                    <p className="text-[11px] text-[var(--text-secondary)] opacity-40 font-medium mt-0.5 font-[Poppins]">Complete your profile below</p>
+                    <p className="text-fs-11 text-[var(--text-secondary)] opacity-40 font-medium mt-0.5 font-[Poppins]">Complete your profile below</p>
                   </div>
                 </div>
 
                 {/* Store Name Field */}
                 <div className="group space-y-1.5">
-                  <label className="text-[12px] font-semibold text-[var(--text-secondary)] opacity-60 group-focus-within:text-amber-400 group-focus-within:opacity-100 transition-all duration-200 block font-[Poppins]">
+                  <label className="text-fs-12 font-semibold text-[var(--text-secondary)] opacity-60 group-focus-within:text-amber-400 group-focus-within:opacity-100 transition-all duration-200 block font-[Poppins]">
                     Store Name
                   </label>
                   <div className="relative flex items-center rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/60 group-focus-within:border-amber-500/50 group-focus-within:bg-[var(--bg-primary)]/80 transition-all duration-300">
@@ -1104,14 +1104,14 @@ export default function OnboardingFlow() {
                       placeholder="e.g. Aura Fashion House"
                       value={vendorProfile.store_name}
                       onChange={e => setVendorProfile(p => ({ ...p, store_name: e.target.value }))}
-                      className="w-full bg-transparent pl-11 pr-4 py-3.5 text-[15px] font-bold outline-none placeholder:text-[var(--text-secondary)]/20 text-[var(--text-primary)]"
+                      className="w-full bg-transparent pl-11 pr-4 py-3.5 text-fs-15 font-bold outline-none placeholder:text-[var(--text-secondary)]/20 text-[var(--text-primary)]"
                     />
                   </div>
                 </div>
 
                 {/* Phone Field */}
                 <div className="mt-3 group space-y-1.5">
-                  <label className="text-[12px] font-semibold text-[var(--text-secondary)] opacity-60 group-focus-within:text-[var(--accent)] group-focus-within:opacity-100 transition-all duration-200 block font-[Poppins]">
+                  <label className="text-fs-12 font-semibold text-[var(--text-secondary)] opacity-60 group-focus-within:text-[var(--accent)] group-focus-within:opacity-100 transition-all duration-200 block font-[Poppins]">
                     Support Phone
                   </label>
                   <div className="relative flex items-center rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/60 group-focus-within:border-[var(--accent)]/50 group-focus-within:bg-[var(--bg-primary)]/80 transition-all duration-300">
@@ -1121,7 +1121,7 @@ export default function OnboardingFlow() {
                       placeholder="+237 6XX XXX XXX"
                       value={phone}
                       onChange={e => setPhone(e.target.value)}
-                      className="w-full bg-transparent pl-11 pr-4 py-3.5 text-[15px] font-bold outline-none placeholder:text-[var(--text-secondary)]/20 text-[var(--text-primary)]"
+                      className="w-full bg-transparent pl-11 pr-4 py-3.5 text-fs-15 font-bold outline-none placeholder:text-[var(--text-secondary)]/20 text-[var(--text-primary)]"
                     />
                   </div>
                 </div>
@@ -1133,12 +1133,12 @@ export default function OnboardingFlow() {
 
                 <div className="flex items-center justify-between mb-3">
                   <div>
-                    <label className="text-[12px] font-semibold text-[var(--text-secondary)] opacity-60 group-focus-within:text-[var(--accent)] group-focus-within:opacity-100 transition-all duration-200 block font-[Poppins]">
+                    <label className="text-fs-12 font-semibold text-[var(--text-secondary)] opacity-60 group-focus-within:text-[var(--accent)] group-focus-within:opacity-100 transition-all duration-200 block font-[Poppins]">
                       Brand Story
                     </label>
-                    <p className="text-[11px] text-[var(--text-secondary)] opacity-40 mt-0.5 font-medium">What makes your store stand out?</p>
+                    <p className="text-fs-11 text-[var(--text-secondary)] opacity-40 mt-0.5 font-medium">What makes your store stand out?</p>
                   </div>
-                  <div className="text-[10px] font-bold text-[var(--text-secondary)] opacity-30 group-focus-within:opacity-60 transition-opacity">
+                  <div className="text-fs-10 font-bold text-[var(--text-secondary)] opacity-30 group-focus-within:opacity-60 transition-opacity">
                     {vendorProfile.description?.length || 0}/300
                   </div>
                 </div>
@@ -1147,15 +1147,15 @@ export default function OnboardingFlow() {
                   value={vendorProfile.description}
                   onChange={e => setVendorProfile(p => ({ ...p, description: e.target.value.slice(0, 300) }))}
                   rows={4}
-                  className="w-full bg-transparent text-[13px] font-medium outline-none resize-none placeholder:text-[11px] placeholder:font-normal placeholder:opacity-20 text-[var(--text-primary)] leading-relaxed min-h-[100px]"
+                  className="w-full bg-transparent text-fs-13 font-medium outline-none resize-none placeholder:text-fs-11 placeholder:font-normal placeholder:opacity-20 text-[var(--text-primary)] leading-relaxed min-h-[100px]"
                 />
               </div>
 
               {/* Store Type Card */}
               <div className="rounded-3xl border border-orange-500/20 bg-gradient-to-br from-orange-500/5 to-[var(--bg-primary)]/80 backdrop-blur-2xl shadow-xl p-5 sm:p-6">
                 <div className="mb-4">
-                  <p className="text-[12px] font-semibold text-orange-500 font-[Poppins]">Store Type</p>
-                  <p className="text-[11px] text-[var(--text-secondary)] opacity-50 mt-0.5 font-medium">This unlocks the right tools for your business</p>
+                  <p className="text-fs-12 font-semibold text-orange-500 font-[Poppins]">Store Type</p>
+                  <p className="text-fs-11 text-[var(--text-secondary)] opacity-50 mt-0.5 font-medium">This unlocks the right tools for your business</p>
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                   {[
@@ -1192,8 +1192,8 @@ export default function OnboardingFlow() {
                           <Icon className={`size-5 ${selected ? c.text : 'text-[var(--text-secondary)] opacity-40'}`} />
                         </div>
                         <div>
-                          <p className={`text-[12px] font-bold font-[Poppins] ${selected ? c.text : 'text-[var(--text-primary)]'}`}>{label}</p>
-                          <p className="text-[9px] font-medium text-[var(--text-secondary)] opacity-50 mt-0.5 leading-tight">{sub}</p>
+                          <p className={`text-fs-12 font-bold font-[Poppins] ${selected ? c.text : 'text-[var(--text-primary)]'}`}>{label}</p>
+                          <p className="text-fs-9 font-medium text-[var(--text-secondary)] opacity-50 mt-0.5 leading-tight">{sub}</p>
                         </div>
                       </button>
                     );
@@ -1211,7 +1211,7 @@ export default function OnboardingFlow() {
                 <div className="group relative">
                   <div className="absolute -inset-0.5 bg-gradient-to-r from-[var(--accent)] to-green-800 rounded-2xl blur opacity-0 group-focus-within:opacity-20 transition duration-500" />
                   <div className="relative p-4 rounded-2xl bg-[var(--bg-primary)]/40 backdrop-blur-xl border border-white/10 shadow-2xl transition-all group-focus-within:border-[var(--accent)]/40">
-                    <label className="text-[12px] font-semibold text-[var(--text-secondary)] group-focus-within:text-[var(--accent)] mb-2 block transition-colors duration-200 opacity-80 font-[Poppins]">Company Name</label>
+                    <label className="text-fs-12 font-semibold text-[var(--text-secondary)] group-focus-within:text-[var(--accent)] mb-2 block transition-colors duration-200 opacity-80 font-[Poppins]">Company Name</label>
                     <div className="relative flex items-center">
                       <Truck className="absolute left-3 size-5 text-[var(--text-secondary)] opacity-40 group-focus-within:text-[var(--accent)] group-focus-within:opacity-100 transition-all" />
                       <input
@@ -1219,7 +1219,7 @@ export default function OnboardingFlow() {
                         placeholder="e.g. Auradime Express"
                         value={logisticsProfile.company_name}
                         onChange={e => setLogisticsProfile(p => ({ ...p, company_name: e.target.value }))}
-                        className="w-full bg-transparent pl-11 pr-3 py-1.5 text-[13px] font-bold outline-none placeholder:text-[11px] placeholder:font-normal placeholder:opacity-30"
+                        className="w-full bg-transparent pl-11 pr-3 py-1.5 text-fs-13 font-bold outline-none placeholder:text-fs-11 placeholder:font-normal placeholder:opacity-30"
                       />
                     </div>
                   </div>
@@ -1228,7 +1228,7 @@ export default function OnboardingFlow() {
                 <div className="group relative">
                   <div className="absolute -inset-0.5 bg-gradient-to-r from-[var(--accent)] to-green-800 rounded-2xl blur opacity-0 group-focus-within:opacity-20 transition duration-500" />
                   <div className="relative p-4 rounded-2xl bg-[var(--bg-primary)]/40 backdrop-blur-xl border border-white/10 shadow-2xl transition-all group-focus-within:border-[var(--accent)]/40">
-                    <label className="text-[12px] font-semibold text-[var(--text-secondary)] group-focus-within:text-[var(--accent)] mb-2 block transition-colors duration-200 opacity-80 font-[Poppins]">Dispatch Phone</label>
+                    <label className="text-fs-12 font-semibold text-[var(--text-secondary)] group-focus-within:text-[var(--accent)] mb-2 block transition-colors duration-200 opacity-80 font-[Poppins]">Dispatch Phone</label>
                     <div className="relative flex items-center">
                       <Phone className="absolute left-3 size-5 text-[var(--text-secondary)] opacity-40 group-focus-within:text-[var(--accent)] group-focus-within:opacity-100 transition-all" />
                       <input
@@ -1236,7 +1236,7 @@ export default function OnboardingFlow() {
                         placeholder="+237 6XX XXX XXX"
                         value={phone}
                         onChange={e => setPhone(e.target.value)}
-                        className="w-full bg-transparent pl-11 pr-3 py-1.5 text-[13px] font-bold outline-none placeholder:text-[11px] placeholder:font-normal placeholder:opacity-30"
+                        className="w-full bg-transparent pl-11 pr-3 py-1.5 text-fs-13 font-bold outline-none placeholder:text-fs-11 placeholder:font-normal placeholder:opacity-30"
                       />
                     </div>
                   </div>
@@ -1244,7 +1244,7 @@ export default function OnboardingFlow() {
               </div>
 
               <div className="space-y-3">
-                <p className="text-[12px] font-semibold text-[var(--text-secondary)] opacity-60 px-1 font-[Poppins]">Fleet type</p>
+                <p className="text-fs-12 font-semibold text-[var(--text-secondary)] opacity-60 px-1 font-[Poppins]">Fleet type</p>
                 <div className="grid grid-cols-2 gap-3">
                   {VEHICLE_TYPES.map(type => {
                     const selected = logisticsProfile.vehicle_types.includes(type);
@@ -1261,7 +1261,7 @@ export default function OnboardingFlow() {
                         className={`p-4 rounded-2xl border text-left transition-all ${selected ? 'bg-amber-500/10 border-amber-500/40 text-amber-300' : 'bg-[var(--bg-primary)]/40 border-white/10 text-[var(--text-secondary)] hover:border-amber-500/30'}`}
                       >
                         <span className="block text-sm font-bold font-[Poppins]">{type.charAt(0).toUpperCase() + type.slice(1)}</span>
-                        <span className="block text-[10px] opacity-50 mt-1 font-[Poppins]">Available for delivery</span>
+                        <span className="block text-fs-10 opacity-50 mt-1 font-[Poppins]">Available for delivery</span>
                       </button>
                     );
                   })}
@@ -1279,7 +1279,7 @@ export default function OnboardingFlow() {
                   placeholder="Filter service regions..."
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  className="w-full bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-xl pl-10 pr-4 py-3 text-[13px] placeholder:text-[11px] placeholder:font-normal outline-none focus:border-[var(--accent)]/60 transition-all shadow-inner"
+                  className="w-full bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-xl pl-10 pr-4 py-3 text-fs-13 placeholder:text-fs-11 placeholder:font-normal outline-none focus:border-[var(--accent)]/60 transition-all shadow-inner"
                 />
               </div>
 
@@ -1330,7 +1330,7 @@ export default function OnboardingFlow() {
                   <h1 className="text-3xl font-black text-[var(--text-primary)] tracking-tight leading-none">
                     {isVendor ? 'Store is Live!' : isLogistics ? 'Ready to Deliver!' : 'You\'re All Set!'}
                   </h1>
-                  <p className="text-[12px] font-medium text-[var(--text-secondary)] opacity-50 font-[Poppins]">Everything synced perfectly</p>
+                  <p className="text-fs-12 font-medium text-[var(--text-secondary)] opacity-50 font-[Poppins]">Everything synced perfectly</p>
                 </div>
               </div>
 
@@ -1363,8 +1363,8 @@ export default function OnboardingFlow() {
                       <Icon className="size-4" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-semibold text-[var(--text-secondary)] opacity-50 font-[Poppins]">{label}</p>
-                      <p className="text-[13px] font-semibold text-[var(--text-primary)] truncate mt-0.5 font-[Poppins]">{value}</p>
+                      <p className="text-fs-11 font-semibold text-[var(--text-secondary)] opacity-50 font-[Poppins]">{label}</p>
+                      <p className="text-fs-13 font-semibold text-[var(--text-primary)] truncate mt-0.5 font-[Poppins]">{value}</p>
                     </div>
                     <div className="size-5 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
                       <Check className="size-3 text-emerald-400" />
@@ -1378,7 +1378,7 @@ export default function OnboardingFlow() {
                 <button
                   onClick={finish}
                   disabled={loading}
-                  className="w-full py-4 rounded-2xl font-black text-[14px] tracking-tight shadow-2xl shadow-[var(--accent)]/25 hover:opacity-90 active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50 text-white border border-white/10"
+                  className="w-full py-4 rounded-2xl font-black text-fs-14 tracking-tight shadow-2xl shadow-[var(--accent)]/25 hover:opacity-90 active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50 text-white border border-white/10"
                   style={{ background: 'linear-gradient(135deg, var(--accent) 0%, #2563eb 100%)' }}
                 >
                   {loading ? <Loader2 className="size-4 animate-spin" /> : <>Enter Auradime <ArrowRight className="size-4" /></>}
@@ -1403,7 +1403,7 @@ export default function OnboardingFlow() {
               )}
               <button
                 onClick={goNext}
-                className="flex-1 py-3.5 rounded-2xl font-black text-[13px] tracking-tight flex items-center justify-center gap-2 transition-all shadow-xl shadow-[var(--accent)]/20 border border-white/10 hover:opacity-90 active:scale-[0.98]"
+                className="flex-1 py-3.5 rounded-2xl font-black text-fs-13 tracking-tight flex items-center justify-center gap-2 transition-all shadow-xl shadow-[var(--accent)]/20 border border-white/10 hover:opacity-90 active:scale-[0.98]"
                 style={{ background: 'linear-gradient(135deg, var(--accent) 0%, #2563eb 100%)', color: 'white' }}
               >
                 {step === STEPS_ACTIVE.length - 2 ? 'Review & Finish' : 'Continue'}

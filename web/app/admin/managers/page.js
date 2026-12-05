@@ -302,7 +302,7 @@ export default function AdminManagersPage() {
               </h2>
               <div className="flex items-center gap-2 mt-0.5">
                 <div className="size-1.5 rounded-full bg-sky-500 animate-pulse" />
-                <p className="text-[10px] font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">
+                <p className="text-fs-10 font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">
                   {filtered.length} manager{filtered.length !== 1 ? "s" : ""}
                 </p>
               </div>
@@ -324,7 +324,7 @@ export default function AdminManagersPage() {
           <input
             type="text"
             placeholder="Search managers..."
-            className="w-full h-12 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl pl-11 pr-4 text-[13px] font-semibold tracking-tight text-[var(--text-primary)] outline-none focus:border-sky-500/50 transition-all"
+            className="w-full h-12 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl pl-11 pr-4 text-fs-13 font-semibold tracking-tight text-[var(--text-primary)] outline-none focus:border-sky-500/50 transition-all"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -337,7 +337,7 @@ export default function AdminManagersPage() {
         ) : filtered.length === 0 ? (
           <div className="py-20 text-center border border-dashed border-[var(--glass-border)] rounded-[3rem] opacity-30 flex flex-col items-center gap-4">
             <Shield className="size-12 opacity-20" />
-            <p className="text-[10px] font-bold tracking-widest uppercase">
+            <p className="text-fs-10 font-bold tracking-widest uppercase">
               No managers found
             </p>
           </div>
@@ -368,14 +368,14 @@ export default function AdminManagersPage() {
                       <p className="text-sm font-bold tracking-tight truncate">
                         {m.name || "Unnamed"}
                       </p>
-                      <p className="text-[11px] font-semibold text-[var(--text-secondary)] opacity-40 truncate">
+                      <p className="text-fs-11 font-semibold text-[var(--text-secondary)] opacity-40 truncate">
                         {m.email}
                       </p>
                     </div>
 
                     {/* Account count badge */}
                     {typeof m.accounts === "number" && (
-                      <span className="text-[10px] font-bold text-sky-500 bg-sky-500/10 px-2 py-0.5 rounded-full">
+                      <span className="text-fs-10 font-bold text-sky-500 bg-sky-500/10 px-2 py-0.5 rounded-full">
                         {m.accounts} acct{m.accounts !== 1 ? "s" : ""}
                       </span>
                     )}
@@ -383,7 +383,7 @@ export default function AdminManagersPage() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => toggleExpand(m._id)}
-                        className={`h-9 px-3 rounded-xl border text-[10px] font-bold tracking-tight transition-all flex items-center gap-1.5 ${
+                        className={`h-9 px-3 rounded-xl border text-fs-10 font-bold tracking-tight transition-all flex items-center gap-1.5 ${
                           isExpanded
                             ? "border-sky-500/30 bg-sky-500/10 text-sky-500"
                             : "border-[var(--glass-border)] text-[var(--text-secondary)] hover:border-sky-500/20"
@@ -437,12 +437,12 @@ export default function AdminManagersPage() {
                             </div>
                           ) : assignments.length === 0 ? (
                             <div className="text-center py-6">
-                              <p className="text-[11px] text-[var(--text-secondary)] opacity-50">
+                              <p className="text-fs-11 text-[var(--text-secondary)] opacity-50">
                                 No accounts assigned to this manager
                               </p>
                               <button
                                 onClick={() => openAssignModal(m._id)}
-                                className="mt-2 text-[11px] font-semibold text-emerald-500 hover:underline"
+                                className="mt-2 text-fs-11 font-semibold text-emerald-500 hover:underline"
                               >
                                 Assign accounts
                               </button>
@@ -468,20 +468,20 @@ export default function AdminManagersPage() {
                                       <User className="size-3.5" />
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                      <p className="text-[11px] font-semibold truncate">
+                                      <p className="text-fs-11 font-semibold truncate">
                                         {name}
                                       </p>
-                                      <p className="text-[9px] text-[var(--text-secondary)] opacity-50 truncate">
+                                      <p className="text-fs-9 text-[var(--text-secondary)] opacity-50 truncate">
                                         {email}
                                       </p>
                                     </div>
 
-                                    <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${chipColor}`}>
+                                    <span className={`text-fs-9 font-bold uppercase px-2 py-0.5 rounded-full ${chipColor}`}>
                                       {role}
                                     </span>
 
                                     {a.status === "pending" && (
-                                      <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full text-amber-500 bg-amber-500/10">
+                                      <span className="text-fs-9 font-bold uppercase px-2 py-0.5 rounded-full text-amber-500 bg-amber-500/10">
                                         Pending
                                       </span>
                                     )}
@@ -491,7 +491,7 @@ export default function AdminManagersPage() {
                                       onChange={(e) =>
                                         handleUpdatePermissions(a._id, e.target.value)
                                       }
-                                      className={`h-7 px-2 rounded-lg border text-[9px] font-bold uppercase tracking-wide outline-none cursor-pointer appearance-none bg-transparent ${level.color}`}
+                                      className={`h-7 px-2 rounded-lg border text-fs-9 font-bold uppercase tracking-wide outline-none cursor-pointer appearance-none bg-transparent ${level.color}`}
                                     >
                                       <option value="read_only">View</option>
                                       <option value="standard">Std</option>
@@ -546,7 +546,7 @@ export default function AdminManagersPage() {
                     <h3 className="text-sm font-bold tracking-tight">
                       Transfer Assignments
                     </h3>
-                    <p className="text-[10px] font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest mt-0.5">
+                    <p className="text-fs-10 font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest mt-0.5">
                       From {transferFrom?.name || transferFrom?.email}
                     </p>
                   </div>
@@ -561,13 +561,13 @@ export default function AdminManagersPage() {
 
               <div className="space-y-5">
                 <div className="space-y-2">
-                  <p className="text-[10px] font-bold tracking-widest opacity-40 uppercase ml-1">
+                  <p className="text-fs-10 font-bold tracking-widest opacity-40 uppercase ml-1">
                     Transfer To
                   </p>
                   <select
                     value={transferTo}
                     onChange={(e) => setTransferTo(e.target.value)}
-                    className="w-full h-12 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-4 text-[11px] font-bold tracking-tight outline-none appearance-none cursor-pointer focus:border-indigo-500 shadow-inner"
+                    className="w-full h-12 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-4 text-fs-11 font-bold tracking-tight outline-none appearance-none cursor-pointer focus:border-indigo-500 shadow-inner"
                   >
                     <option value="">Select target manager...</option>
                     {managers
@@ -621,7 +621,7 @@ export default function AdminManagersPage() {
                   </div>
                   <div>
                     <h3 className="text-sm font-bold tracking-tight">Assign Accounts</h3>
-                    <p className="text-[10px] font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest mt-0.5">
+                    <p className="text-fs-10 font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest mt-0.5">
                       Search and select users
                     </p>
                   </div>
@@ -643,7 +643,7 @@ export default function AdminManagersPage() {
                     placeholder="Search users by name or email..."
                     value={assignUserSearch}
                     onChange={(e) => searchUsers(e.target.value)}
-                    className="w-full h-11 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-10 pr-4 text-[12px] font-semibold tracking-tight outline-none focus:border-emerald-500/50 transition-all"
+                    className="w-full h-11 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-10 pr-4 text-fs-12 font-semibold tracking-tight outline-none focus:border-emerald-500/50 transition-all"
                     autoFocus
                   />
                 </div>
@@ -656,7 +656,7 @@ export default function AdminManagersPage() {
                         <Loader2 className="size-4 animate-spin text-emerald-500" />
                       </div>
                     ) : assignUserResults.length === 0 ? (
-                      <p className="text-center text-[11px] text-[var(--text-secondary)] opacity-50 py-4">
+                      <p className="text-center text-fs-11 text-[var(--text-secondary)] opacity-50 py-4">
                         No users found
                       </p>
                     ) : (
@@ -676,10 +676,10 @@ export default function AdminManagersPage() {
                               <User className="size-3" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-[11px] font-semibold truncate">{u.name || u.email}</p>
-                              <p className="text-[9px] text-[var(--text-secondary)] opacity-50 truncate">{u.email}</p>
+                              <p className="text-fs-11 font-semibold truncate">{u.name || u.email}</p>
+                              <p className="text-fs-9 text-[var(--text-secondary)] opacity-50 truncate">{u.email}</p>
                             </div>
-                            <span className={`text-[8px] font-bold uppercase px-1.5 py-0.5 rounded ${ROLE_CHIP[u.role] || ROLE_CHIP.customer}`}>
+                            <span className={`text-fs-8 font-bold uppercase px-1.5 py-0.5 rounded ${ROLE_CHIP[u.role] || ROLE_CHIP.customer}`}>
                               {u.role}
                             </span>
                             {selected && (
@@ -700,7 +700,7 @@ export default function AdminManagersPage() {
                     {assignSelectedUsers.map((u) => (
                       <span
                         key={u._id}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-500 text-[10px] font-semibold"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-500 text-fs-10 font-semibold"
                       >
                         {u.name || u.email}
                         <button onClick={() => toggleUserSelect(u)} className="hover:text-red-400">
@@ -713,7 +713,7 @@ export default function AdminManagersPage() {
 
                 {/* Access level */}
                 <div className="space-y-2">
-                  <p className="text-[10px] font-bold tracking-widest opacity-40 uppercase ml-1">Access Level</p>
+                  <p className="text-fs-10 font-bold tracking-widest opacity-40 uppercase ml-1">Access Level</p>
                   <div className="flex gap-2">
                     {[
                       { value: "read_only", label: "View Only", desc: "Read access only" },
@@ -729,10 +729,10 @@ export default function AdminManagersPage() {
                             : "border-[var(--glass-border)] hover:border-emerald-500/20"
                         }`}
                       >
-                        <p className={`text-[11px] font-bold ${assignLevel === opt.value ? "text-emerald-500" : "text-[var(--text-primary)]"}`}>
+                        <p className={`text-fs-11 font-bold ${assignLevel === opt.value ? "text-emerald-500" : "text-[var(--text-primary)]"}`}>
                           {opt.label}
                         </p>
-                        <p className="text-[9px] text-[var(--text-secondary)] opacity-50 mt-0.5">{opt.desc}</p>
+                        <p className="text-fs-9 text-[var(--text-secondary)] opacity-50 mt-0.5">{opt.desc}</p>
                       </button>
                     ))}
                   </div>

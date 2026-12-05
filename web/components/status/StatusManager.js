@@ -147,7 +147,7 @@ export default function StatusManager() {
         <div className="bg-[var(--bg-secondary)]/30 p-3 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
-              <p className="inline-flex items-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-1 text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-secondary)]">
+              <p className="inline-flex items-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-1 text-fs-10 font-medium uppercase tracking-[0.08em] text-[var(--text-secondary)]">
                 <Megaphone className="size-3.5 text-[var(--accent)]" />
                 Story Center
               </p>
@@ -158,7 +158,7 @@ export default function StatusManager() {
               <button
                 type="button"
                 onClick={fetchMyStatuses}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-[11px] font-medium text-[var(--text-secondary)] transition hover:text-[var(--accent)]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-fs-11 font-medium text-[var(--text-secondary)] transition hover:text-[var(--accent)]"
               >
                 <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} />
                 Refresh
@@ -166,7 +166,7 @@ export default function StatusManager() {
               <button
                 type="button"
                 onClick={() => openCreator()}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-[11px] font-semibold text-white shadow-md shadow-[var(--accent)]/20 active:scale-95"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-fs-11 font-semibold text-white shadow-md shadow-[var(--accent)]/20 active:scale-95"
               >
                 <Plus className="size-3.5" />
                 New story
@@ -183,7 +183,7 @@ export default function StatusManager() {
             ].map(({ label, value, icon: Icon }) => (
               <div key={label} className="flex min-w-0 flex-1 items-center justify-center gap-2 px-2 py-3">
                 <Icon className={`size-3.5 shrink-0 ${label === 'Likes' ? 'fill-rose-400 text-rose-400' : 'text-[var(--accent)]'}`} />
-                <span className="text-[11px] font-medium text-[var(--text-secondary)]">{label}</span>
+                <span className="text-fs-11 font-medium text-[var(--text-secondary)]">{label}</span>
                 <span className="text-sm font-semibold leading-none">{value}</span>
               </div>
             ))}
@@ -196,10 +196,10 @@ export default function StatusManager() {
           <section className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-4 shadow-sm sm:p-5">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--accent)]">Live stories</p>
+                <p className="text-fs-10 font-medium uppercase tracking-[0.1em] text-[var(--accent)]">Live stories</p>
                 <h2 className="mt-1 text-lg font-semibold tracking-tight">Active now</h2>
               </div>
-              <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-1 text-[10px] font-medium text-[var(--text-secondary)]">
+              <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-1 text-fs-10 font-medium text-[var(--text-secondary)]">
                 {activeStatuses.length} active
               </span>
             </div>
@@ -213,7 +213,7 @@ export default function StatusManager() {
                 <p className="mt-1 text-xs text-[var(--text-secondary)]">Create one to appear here for the next 24 hours.</p>
                 <button
                   onClick={() => openCreator()}
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-[11px] font-semibold text-white shadow-md shadow-[var(--accent)]/20 active:scale-95"
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-fs-11 font-semibold text-white shadow-md shadow-[var(--accent)]/20 active:scale-95"
                 >
                   <Plus className="size-4" />
                   Create story
@@ -232,7 +232,7 @@ export default function StatusManager() {
                         </div>
                       )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
-                      <div className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/35 px-2.5 py-1 text-[10px] font-medium text-white backdrop-blur">
+                      <div className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/35 px-2.5 py-1 text-fs-10 font-medium text-white backdrop-blur">
                         {getTimeLeft(status.expires_at)} left
                       </div>
                       <button
@@ -251,12 +251,12 @@ export default function StatusManager() {
                       <div className="flex items-center justify-center gap-1.5 p-3">
                         <Eye className="size-3.5 text-emerald-500" />
                         <span className="text-xs font-semibold">{status.views_count || 0}</span>
-                        <span className="text-[10px] font-medium text-[var(--text-secondary)]">views</span>
+                        <span className="text-fs-10 font-medium text-[var(--text-secondary)]">views</span>
                       </div>
                       <div className="flex items-center justify-center gap-1.5 p-3">
                         <Heart className="size-3.5 fill-rose-500 text-rose-500" />
                         <span className="text-xs font-semibold">{status.likes_count || 0}</span>
-                        <span className="text-[10px] font-medium text-[var(--text-secondary)]">likes</span>
+                        <span className="text-fs-10 font-medium text-[var(--text-secondary)]">likes</span>
                       </div>
                     </div>
                   </article>
@@ -268,10 +268,10 @@ export default function StatusManager() {
           <section className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-4 shadow-sm sm:p-5">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--accent)]">Archive</p>
+                <p className="text-fs-10 font-medium uppercase tracking-[0.1em] text-[var(--accent)]">Archive</p>
                 <h2 className="mt-1 text-lg font-semibold tracking-tight">Past stories</h2>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-secondary)] px-2.5 py-1 text-[10px] font-medium text-[var(--text-secondary)]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-secondary)] px-2.5 py-1 text-fs-10 font-medium text-[var(--text-secondary)]">
                 <Calendar className="size-3" />
                 {archivedStatuses.length}
               </span>
@@ -297,7 +297,7 @@ export default function StatusManager() {
                       </div>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold">{storyLabel(status)}</p>
-                        <div className="mt-1.5 flex flex-wrap gap-3 text-[11px] font-medium text-[var(--text-secondary)]">
+                        <div className="mt-1.5 flex flex-wrap gap-3 text-fs-11 font-medium text-[var(--text-secondary)]">
                           <span className="inline-flex items-center gap-1"><Clock className="size-3" />{formatDate(status.expires_at)}</span>
                           <span className="inline-flex items-center gap-1"><Eye className="size-3 text-emerald-500" />{status.views_count || 0}</span>
                           <span className="inline-flex items-center gap-1"><Heart className="size-3 fill-rose-500 text-rose-500" />{status.likes_count || 0}</span>
@@ -307,7 +307,7 @@ export default function StatusManager() {
                     <div className="flex justify-end gap-2">
                       <button
                         onClick={() => openCreator(status)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)]/10 px-3 py-2 text-[11px] font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)] hover:text-white"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)]/10 px-3 py-2 text-fs-11 font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)] hover:text-white"
                       >
                         <RotateCcw className="size-3.5" />
                         Repost
@@ -335,7 +335,7 @@ export default function StatusManager() {
               </div>
               <div>
                 <p className="text-sm font-semibold">Quick Create</p>
-                <p className="text-[11px] text-[var(--text-secondary)]">Choose your story type.</p>
+                <p className="text-fs-11 text-[var(--text-secondary)]">Choose your story type.</p>
               </div>
             </div>
             <div className="mt-3 grid grid-cols-3 gap-2">
@@ -344,7 +344,7 @@ export default function StatusManager() {
                   key={label}
                   type="button"
                   onClick={() => openCreator()}
-                  className="flex items-center justify-center gap-2 rounded-lg border border-[var(--glass-border)] bg-[var(--bg-secondary)]/55 px-3 py-2.5 text-[11px] font-semibold transition hover:border-[var(--accent)]/35 lg:justify-start"
+                  className="flex items-center justify-center gap-2 rounded-lg border border-[var(--glass-border)] bg-[var(--bg-secondary)]/55 px-3 py-2.5 text-fs-11 font-semibold transition hover:border-[var(--accent)]/35 lg:justify-start"
                 >
                   <Icon className="size-3.5 text-[var(--accent)]" />
                   {label}
@@ -353,7 +353,7 @@ export default function StatusManager() {
             </div>
             <Link
               href="/vendor/products/add"
-              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--text-primary)] px-3 py-2.5 text-[11px] font-semibold text-[var(--bg-primary)] transition active:scale-95"
+              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--text-primary)] px-3 py-2.5 text-fs-11 font-semibold text-[var(--bg-primary)] transition active:scale-95"
             >
               <ShoppingBag className="size-3.5" />
               Add product link
@@ -367,15 +367,15 @@ export default function StatusManager() {
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between rounded-lg bg-[var(--bg-secondary)]/45 px-3 py-2.5">
-                <span className="text-[11px] text-[var(--text-secondary)]">Live</span>
+                <span className="text-fs-11 text-[var(--text-secondary)]">Live</span>
                 <span className="text-xs font-semibold">{activeStatuses.length}</span>
               </div>
               <div className="flex items-center justify-between rounded-lg bg-[var(--bg-secondary)]/45 px-3 py-2.5">
-                <span className="text-[11px] text-[var(--text-secondary)]">Archive</span>
+                <span className="text-fs-11 text-[var(--text-secondary)]">Archive</span>
                 <span className="text-xs font-semibold">{archivedStatuses.length}</span>
               </div>
               <div className="flex items-center justify-between rounded-lg bg-[var(--bg-secondary)]/45 px-3 py-2.5">
-                <span className="text-[11px] text-[var(--text-secondary)]">Activity</span>
+                <span className="text-fs-11 text-[var(--text-secondary)]">Activity</span>
                 <span className="text-xs font-semibold">{totalViews + totalLikes}</span>
               </div>
             </div>

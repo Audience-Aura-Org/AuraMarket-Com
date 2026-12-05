@@ -43,10 +43,10 @@ export default function WhatsAppOptIn() {
     <div className="border-t border-[var(--glass-border)] pt-5">
       <div className="mb-3 flex items-center gap-2">
         <MessageCircle className="size-4 text-[#128C7E]" />
-        <span className="text-[12px] font-bold text-[var(--text-primary)]">WhatsApp updates</span>
+        <span className="text-fs-12 font-bold text-[var(--text-primary)]">WhatsApp updates</span>
       </div>
       <div className="space-y-2 pl-2">
-        <p className="text-[11px] text-[var(--text-secondary)]">Order, payment and delivery updates on WhatsApp. Reply STOP at any time to stop them.</p>
+        <p className="text-fs-11 text-[var(--text-secondary)]">Order, payment and delivery updates on WhatsApp. Reply STOP at any time to stop them.</p>
         <div className="flex flex-wrap gap-2">
           <input
             value={number}
@@ -55,13 +55,13 @@ export default function WhatsAppOptIn() {
             disabled={state.opted_in}
             placeholder="677 12 34 56"
             aria-label="WhatsApp number"
-            className="min-h-10 min-w-0 flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[#128C7E] disabled:opacity-60"
+            className="min-h-10 min-w-0 flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-fs-13 text-[var(--text-primary)] outline-none focus:border-[#128C7E] disabled:opacity-60"
           />
           <button
             type="button"
             disabled={busy}
             onClick={() => save(!state.opted_in)}
-            className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-[12px] font-semibold disabled:opacity-50 ${state.opted_in ? 'border border-[var(--glass-border)] text-[var(--text-secondary)]' : 'bg-[#128C7E] text-white'}`}
+            className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-fs-12 font-semibold disabled:opacity-50 ${state.opted_in ? 'border border-[var(--glass-border)] text-[var(--text-secondary)]' : 'bg-[#128C7E] text-white'}`}
           >
             {busy && <Loader2 className="size-3.5 animate-spin" />} {state.opted_in ? 'Turn off' : 'Turn on'}
           </button>

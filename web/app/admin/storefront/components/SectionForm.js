@@ -272,7 +272,7 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                 <input 
                   autoFocus
                   placeholder={t('products.searchByNameBrandCategory', 'Search by name, brand, or category...')}
-                  className="h-12 flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-4 text-[13px] font-semibold outline-none placeholder:text-[11px] placeholder:font-normal focus:border-[var(--accent)]"
+                  className="h-12 flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-4 text-fs-13 font-semibold outline-none placeholder:text-fs-11 placeholder:font-normal focus:border-[var(--accent)]"
                   value={productSearchQuery}
                   onChange={(e) => setProductSearchQuery(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && searchProducts()}
@@ -295,8 +295,8 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                       <div>
                         <h4 className=" font-bold text-[var(--text-primary)]">{product.name}</h4>
                         <div className="flex items-center gap-3 mt-0.5">
-                           <span className="text-[11px] lg:text-[12px]  font-semibold tracking-tight bg-[var(--accent)]/10 text-[var(--accent)] px-2 py-0.5 rounded border border-[var(--accent)]/20">{product.brand}</span>
-                           <span className="text-[10px] lg:text-[12px] opacity-40 font-mono">{product._id}</span>
+                           <span className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight bg-[var(--accent)]/10 text-[var(--accent)] px-2 py-0.5 rounded border border-[var(--accent)]/20">{product.brand}</span>
+                           <span className="text-fs-10 lg:text-fs-12 opacity-40 font-mono">{product._id}</span>
                         </div>
                       </div>
                     </div>
@@ -306,7 +306,7 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                         toast.success(t('products.idCopied', 'Product ID copied'));
                         setShowProductLookup(false);
                       }}
-                      className="flex items-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-4 py-2 text-[11px] font-semibold tracking-tight text-[var(--text-primary)] transition-all hover:bg-[var(--accent)] hover:text-white lg:text-[12px]"
+                      className="flex items-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-4 py-2 text-fs-11 font-semibold tracking-tight text-[var(--text-primary)] transition-all hover:bg-[var(--accent)] hover:text-white lg:text-fs-12"
                     >
                       <Package className="w-3.5 h-3.5" /> {t('products.selectId', 'Select ID')}
                     </button>
@@ -333,7 +333,7 @@ export default function SectionForm({ section, onClose, onSuccess }) {
             <h2 className="truncate text-lg font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
               {isEdit ? 'Edit Section' : 'Create Section'}
             </h2>
-            <p className="text-[11px] font-medium text-[var(--text-secondary)] sm:text-xs">
+            <p className="text-fs-11 font-medium text-[var(--text-secondary)] sm:text-xs">
               Configure the storefront block and its content.
             </p>
           </div>
@@ -341,7 +341,7 @@ export default function SectionForm({ section, onClose, onSuccess }) {
             <button
               type="button"
               onClick={() => setShowProductLookup(true)}
-              className="flex items-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-2.5 py-2 text-[11px] font-semibold text-[var(--accent)] transition-all hover:bg-[var(--accent)]/20 sm:px-3"
+              className="flex items-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-2.5 py-2 text-fs-11 font-semibold text-[var(--accent)] transition-all hover:bg-[var(--accent)]/20 sm:px-3"
               title="Product Lookup"
             >
               <Package className="size-4" />
@@ -358,12 +358,12 @@ export default function SectionForm({ section, onClose, onSuccess }) {
           {/* Basic Config */}
           <div className="grid gap-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-4 shadow-sm md:grid-cols-2 sm:p-5">
             <div className="space-y-2">
-              <label className="ml-1 text-[11px] font-semibold text-[var(--text-secondary)]">Section Type</label>
+              <label className="ml-1 text-fs-11 font-semibold text-[var(--text-secondary)]">Section Type</label>
               <div className="relative">
                 <select 
                   value={formData.type}
                   onChange={(e) => setFormData(prev => ({ ...prev, type: e.target.value, data: [] }))}
-                  className="h-12 w-full cursor-pointer appearance-none rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 text-[13px] font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+                  className="h-12 w-full cursor-pointer appearance-none rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 text-fs-13 font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
                 >
                   <option value="hero" className="bg-[var(--bg-primary)] text-[var(--text-primary)]">Hero Banner Carousel</option>
                   <option value="categories" className="bg-[var(--bg-primary)] text-[var(--text-primary)]">Category Horizontal List</option>
@@ -379,12 +379,12 @@ export default function SectionForm({ section, onClose, onSuccess }) {
             </div>
 
             <div className="space-y-2">
-              <label className="ml-1 text-[11px] font-semibold text-[var(--text-secondary)]">Display Title</label>
+              <label className="ml-1 text-fs-11 font-semibold text-[var(--text-secondary)]">Display Title</label>
               <input 
                 value={formData.title}
                 onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
                 placeholder="e.g. Best Sellers"
-                className="h-12 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 text-[13px] font-semibold text-[var(--text-primary)] placeholder:text-[11px] placeholder:font-normal outline-none focus:border-[var(--accent)]"
+                className="h-12 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 text-fs-13 font-semibold text-[var(--text-primary)] placeholder:text-fs-11 placeholder:font-normal outline-none focus:border-[var(--accent)]"
               />
             </div>
           </div>
@@ -392,14 +392,14 @@ export default function SectionForm({ section, onClose, onSuccess }) {
           {/* Section Specific Data Items */}
           <div className="space-y-3">
             <div className="flex items-center justify-between rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-4 shadow-sm">
-              <h3 className="flex items-center gap-2 text-[13px] font-semibold text-[var(--text-primary)]">
+              <h3 className="flex items-center gap-2 text-fs-13 font-semibold text-[var(--text-primary)]">
                 <List className="size-4 text-[var(--accent)]" />
                 Content items
               </h3>
               <button 
                 type="button"
                 onClick={addDataItem}
-                className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-3 py-2 text-[11px] font-semibold text-white transition active:scale-[0.98]"
+                className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-3 py-2 text-fs-11 font-semibold text-white transition active:scale-[0.98]"
               >
                 <Plus className="size-4" /> Add item
               </button>
@@ -417,10 +417,10 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                   </button>
 
                   <div className="mb-4 flex items-center gap-2 pr-12">
-                    <span className="rounded-full bg-[var(--bg-secondary)] px-2 py-1 text-[10px] font-semibold text-[var(--text-secondary)]">
+                    <span className="rounded-full bg-[var(--bg-secondary)] px-2 py-1 text-fs-10 font-semibold text-[var(--text-secondary)]">
                       Item {i + 1}
                     </span>
-                    <span className="truncate text-[11px] font-medium text-[var(--text-secondary)]">
+                    <span className="truncate text-fs-11 font-medium text-[var(--text-secondary)]">
                       {item.headline || item.category_name || item.product_name || item.vendor_name || 'New content item'}
                     </span>
                   </div>
@@ -428,12 +428,12 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                   <div className="grid gap-4 md:grid-cols-2">
                     {(['hero', 'promo_banner', 'categories'].includes(formData.type)) && (
                       <div className="space-y-2 md:col-span-2">
-                         <label className="text-[11px] font-semibold text-[var(--text-secondary)]">Image URL / Upload</label>
+                         <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">Image URL / Upload</label>
                          <div className="flex gap-2">
                            <input 
                              value={item.image_url}
                              onChange={(e) => updateDataItem(i, 'image_url', e.target.value)}
-                             className="h-11 flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-[13px] outline-none focus:border-[var(--accent)]"
+                             className="h-11 flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-fs-13 outline-none focus:border-[var(--accent)]"
                              placeholder="Image URL"
                            />
                            <label className="flex min-w-[46px] cursor-pointer items-center justify-center rounded-xl border border-[var(--accent)]/20 bg-[var(--accent)]/10 p-3 text-[var(--accent)] transition-all hover:bg-[var(--accent)]/20">
@@ -456,8 +456,8 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                                <img src={item.image_url} alt="Section image preview" className="size-full object-cover" />
                              </div>
                              <div className="min-w-0">
-                               <p className="text-[11px] font-semibold text-[var(--text-primary)]">Image preview</p>
-                               <p className="truncate text-[10px] font-medium text-[var(--text-secondary)]">{item.image_url}</p>
+                               <p className="text-fs-11 font-semibold text-[var(--text-primary)]">Image preview</p>
+                               <p className="truncate text-fs-10 font-medium text-[var(--text-secondary)]">{item.image_url}</p>
                              </div>
                            </div>
                          )}
@@ -467,27 +467,27 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                     {(['hero', 'promo_banner'].includes(formData.type)) && (
                       <>
                         <div className="space-y-2">
-                          <label className="text-[11px] font-semibold text-[var(--text-secondary)]">Headline</label>
+                          <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">Headline</label>
                           <input 
                             value={item.headline}
                             onChange={(e) => updateDataItem(i, 'headline', e.target.value)}
-                            className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-[13px] outline-none focus:border-[var(--accent)]"
+                            className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-fs-13 outline-none focus:border-[var(--accent)]"
                           />
                         </div>
                         <div className="space-y-2">
-                          <label className="text-[11px] font-semibold text-[var(--text-secondary)]">Subtext</label>
+                          <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">Subtext</label>
                           <input 
                             value={item.subtext}
                             onChange={(e) => updateDataItem(i, 'subtext', e.target.value)}
-                            className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-[13px] outline-none focus:border-[var(--accent)]"
+                            className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-fs-13 outline-none focus:border-[var(--accent)]"
                           />
                         </div>
                         <div className="space-y-2 md:col-span-2">
-                          <label className="text-[11px] font-semibold text-[var(--text-secondary)]">CTA Button Text (Optional)</label>
+                          <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">CTA Button Text (Optional)</label>
                           <input 
                             value={item.cta_text}
                             onChange={(e) => updateDataItem(i, 'cta_text', e.target.value)}
-                            className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-[13px] outline-none focus:border-[var(--accent)]"
+                            className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-fs-13 outline-none focus:border-[var(--accent)]"
                             placeholder="e.g. Shop Now, Explore, Get Started"
                           />
                         </div>
@@ -496,7 +496,7 @@ export default function SectionForm({ section, onClose, onSuccess }) {
 
                     {(['featured_products', 'collection', 'trending'].includes(formData.type)) && (
                       <div className="space-y-2 md:col-span-2">
-                         <label className="text-[11px] font-semibold text-[var(--text-secondary)]">Search & Select Product</label>
+                         <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">Search & Select Product</label>
                          <div className="relative" ref={activeProductDropdown === i ? dropdownRef : null}>
                             <div className="relative">
                                <input 
@@ -510,7 +510,7 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                                    setProductSearch('');
                                    setItemProductResults([]);
                                  }}
-                                 className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 pr-10 text-[13px] placeholder:text-[11px] placeholder:font-normal outline-none focus:border-[var(--accent)]"
+                                 className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 pr-10 text-fs-13 placeholder:text-fs-11 placeholder:font-normal outline-none focus:border-[var(--accent)]"
                                  placeholder="Search products by name..."
                                />
                                <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 opacity-20" />
@@ -533,7 +533,7 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                                          </div>
                                          <div className="min-w-0">
                                             <p className="truncate text-sm font-bold text-[var(--text-primary)]">{p.name}</p>
-                                            <p className="truncate font-mono text-[10px] text-[var(--text-secondary)] lg:text-[12px]">{p._id}</p>
+                                            <p className="truncate font-mono text-fs-10 text-[var(--text-secondary)] lg:text-fs-12">{p._id}</p>
                                          </div>
                                        </div>
                                      ))}
@@ -544,7 +544,7 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                          {item.product_id && (
                            <div className="px-4 py-1.5 bg-[var(--accent)]/5 rounded-lg border border-[var(--accent)]/10 inline-flex items-center gap-2">
                              <Package className="w-3 h-3 text-[var(--accent)]" />
-                             <span className="text-[11px] lg:text-[12px]  font-semibold  text-[var(--accent)]">
+                             <span className="text-fs-11 lg:text-fs-12  font-semibold  text-[var(--accent)]">
                                Selected product: {item.product_name || (typeof item.product_id === 'object' ? item.product_id?.name : '') || 'Product selected'}
                              </span>
                            </div>
@@ -554,14 +554,14 @@ export default function SectionForm({ section, onClose, onSuccess }) {
 
                     {(['categories'].includes(formData.type)) && (
                       <div className="space-y-2">
-                         <label className="text-[11px] font-semibold text-[var(--text-secondary)]">Category Selection</label>
+                         <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">Category Selection</label>
                          <div className="relative" ref={activeCategoryDropdown === i ? dropdownRef : null}>
                             <div 
                               onClick={() => {
                                 setActiveCategoryDropdown(activeCategoryDropdown === i ? null : i);
                                 setCategorySearch('');
                               }}
-                              className="flex h-11 w-full cursor-pointer items-center justify-between rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-[13px] transition-all hover:border-[var(--accent)]/40"
+                              className="flex h-11 w-full cursor-pointer items-center justify-between rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-fs-13 transition-all hover:border-[var(--accent)]/40"
                             >
                               <span className={item.category_name ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}>
                                 {item.category_name || 'Select Category'}
@@ -576,7 +576,7 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                                       <input 
                                         autoFocus
                                         placeholder="Filter categories..."
-                                        className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] py-2.5 pl-9 pr-4 text-[13px] font-bold text-[var(--text-primary)] outline-none placeholder:text-[11px] placeholder:font-normal placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)]"
+                                        className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] py-2.5 pl-9 pr-4 text-fs-13 font-bold text-[var(--text-primary)] outline-none placeholder:text-fs-11 placeholder:font-normal placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)]"
                                         value={categorySearch}
                                         onChange={(e) => setCategorySearch(e.target.value)}
                                       />
@@ -600,7 +600,7 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                                        </div>
                                      ))}
                                      {filteredCategories.length === 0 && (
-                                       <div className="text-[10px] lg:text-[12px] text-center py-4 opacity-40 tracking-tight">No matches</div>
+                                       <div className="text-fs-10 lg:text-fs-12 text-center py-4 opacity-40 tracking-tight">No matches</div>
                                      )}
                                   </div>
                                </div>
@@ -611,13 +611,13 @@ export default function SectionForm({ section, onClose, onSuccess }) {
 
                     {(['hero', 'promo_banner'].includes(formData.type)) && (
                      <div className="space-y-2">
-                        <label className="text-[11px] font-semibold text-[var(--text-secondary)]">Link Destination</label>
+                        <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">Link Destination</label>
                         <div className="relative" ref={activeLinkDropdown === i ? dropdownRef : null}>
                            <div className="flex gap-2">
                               <input
                                 value={item.link_to}
                                 onChange={(e) => updateDataItem(i, 'link_to', e.target.value)}
-                                className="h-11 flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-[13px] outline-none focus:border-[var(--accent)]"
+                                className="h-11 flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-fs-13 outline-none focus:border-[var(--accent)]"
                                 placeholder="/categories/tech"
                               />
                               <button
@@ -640,7 +640,7 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                                       <input
                                         autoFocus
                                         placeholder="Search category to link..."
-                                        className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] py-2.5 pl-9 pr-4 text-[13px] font-bold text-[var(--text-primary)] outline-none placeholder:text-[11px] placeholder:font-normal placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)]"
+                                        className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] py-2.5 pl-9 pr-4 text-fs-13 font-bold text-[var(--text-primary)] outline-none placeholder:text-fs-11 placeholder:font-normal placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)]"
                                         value={categorySearch}
                                         onChange={(e) => setCategorySearch(e.target.value)}
                                       />
@@ -681,7 +681,7 @@ export default function SectionForm({ section, onClose, onSuccess }) {
 
                     {(formData.type === 'stores') && (
                       <div className="space-y-2 md:col-span-2">
-                         <label className="text-[11px] font-semibold text-[var(--text-secondary)]">Search & Select Vendor</label>
+                         <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">Search & Select Vendor</label>
                          <div className="relative" ref={activeVendorDropdown === i ? dropdownRef : null}>
                             <div className="relative">
                                <input 
@@ -695,7 +695,7 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                                    setVendorSearch('');
                                    setItemVendorResults([]);
                                  }}
-                                 className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 pr-10 text-[13px] placeholder:text-[11px] placeholder:font-normal outline-none focus:border-[var(--accent)]"
+                                 className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 pr-10 text-fs-13 placeholder:text-fs-11 placeholder:font-normal outline-none focus:border-[var(--accent)]"
                                  placeholder="Search vendors by store name..."
                                />
                                <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 opacity-20" />
@@ -718,7 +718,7 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                                          </div>
                                          <div className="min-w-0">
                                             <p className="truncate text-sm font-bold text-[var(--text-primary)]">{v.store_name}</p>
-                                            <p className="truncate font-mono text-[10px] text-[var(--text-secondary)] lg:text-[12px]">{v._id}</p>
+                                            <p className="truncate font-mono text-fs-10 text-[var(--text-secondary)] lg:text-fs-12">{v._id}</p>
                                          </div>
                                        </div>
                                      ))}
@@ -729,7 +729,7 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                          {item.vendor_id && (
                            <div className="px-4 py-1.5 bg-[var(--accent)]/5 rounded-lg border border-[var(--accent)]/10 inline-flex items-center gap-2">
                              <Store className="w-3 h-3 text-[var(--accent)]" />
-                             <span className="text-[11px] lg:text-[12px]  font-semibold  text-[var(--accent)]">
+                             <span className="text-fs-11 lg:text-fs-12  font-semibold  text-[var(--accent)]">
                                Selected vendor: {item.vendor_name || (typeof item.vendor_id === 'object' ? item.vendor_id?.store_name : '') || 'Vendor selected'}
                              </span>
                            </div>
@@ -752,15 +752,15 @@ export default function SectionForm({ section, onClose, onSuccess }) {
           {/* Configuration & Scheduling */}
           <div className="grid gap-3 border-t border-[var(--glass-border)] pt-4 pb-4 md:grid-cols-2">
              <div className="space-y-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-4 shadow-sm">
-                <h4 className="flex items-center gap-2 text-[11px] font-semibold text-[var(--accent)]">
+                <h4 className="flex items-center gap-2 text-fs-11 font-semibold text-[var(--accent)]">
                    <Settings className="size-4" /> Layout Config
                 </h4>
                 <div className="flex items-center justify-between rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] p-4">
-                   <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Layout Mode</span>
+                   <span className="text-fs-11 font-semibold text-[var(--text-secondary)]">Layout Mode</span>
                    <select 
                      value={formData.config?.layout || 'grid'}
                      onChange={(e) => setFormData(prev => ({ ...prev, config: { ...prev.config, layout: e.target.value } }))}
-                     className="cursor-pointer bg-transparent text-[13px] font-semibold outline-none"
+                     className="cursor-pointer bg-transparent text-fs-13 font-semibold outline-none"
                    >
                      <option value="grid">Grid Layout</option>
                      <option value="carousel">Horizontal Carousel</option>
@@ -769,8 +769,8 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                 
                 <div className="flex items-center justify-between rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] p-4">
                    <div className="space-y-0.5">
-                      <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Status</span>
-                      <p className="text-[10px] font-medium text-[var(--text-secondary)]">Visible on storefront</p>
+                      <span className="text-fs-11 font-semibold text-[var(--text-secondary)]">Status</span>
+                      <p className="text-fs-10 font-medium text-[var(--text-secondary)]">Visible on storefront</p>
                    </div>
                    <label className="relative inline-flex items-center cursor-pointer">
                       <input 
@@ -786,8 +786,8 @@ export default function SectionForm({ section, onClose, onSuccess }) {
                 {formData.type === 'hero' && (
                   <div className="flex items-center justify-between rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] p-4">
                     <div className="space-y-0.5">
-                       <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Autoplay</span>
-                       <p className="text-[10px] font-medium text-[var(--text-secondary)]">Slide through banners</p>
+                       <span className="text-fs-11 font-semibold text-[var(--text-secondary)]">Autoplay</span>
+                       <p className="text-fs-10 font-medium text-[var(--text-secondary)]">Slide through banners</p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
                         <input 
@@ -803,26 +803,26 @@ export default function SectionForm({ section, onClose, onSuccess }) {
              </div>
 
              <div className="space-y-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-4 shadow-sm">
-                <h4 className="flex items-center gap-2 text-[11px] font-semibold text-blue-500">
+                <h4 className="flex items-center gap-2 text-fs-11 font-semibold text-blue-500">
                    <Clock className="size-4" /> Scheduling
                 </h4>
                 <div className="grid gap-4">
                    <div className="space-y-2">
-                      <label className="ml-1 text-[11px] font-semibold text-[var(--text-secondary)]">Starts (Optional)</label>
+                      <label className="ml-1 text-fs-11 font-semibold text-[var(--text-secondary)]">Starts (Optional)</label>
                       <input 
                         type="datetime-local" 
                         value={formData.scheduled_start}
                         onChange={(e) => setFormData(prev => ({ ...prev, scheduled_start: e.target.value }))}
-                        className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-[13px] font-semibold outline-none transition-all focus:border-blue-500/50"
+                        className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-fs-13 font-semibold outline-none transition-all focus:border-blue-500/50"
                       />
                    </div>
                    <div className="space-y-2">
-                      <label className="ml-1 text-[11px] font-semibold text-[var(--text-secondary)]">Ends (Optional)</label>
+                      <label className="ml-1 text-fs-11 font-semibold text-[var(--text-secondary)]">Ends (Optional)</label>
                       <input 
                         type="datetime-local" 
                         value={formData.scheduled_end}
                         onChange={(e) => setFormData(prev => ({ ...prev, scheduled_end: e.target.value }))}
-                        className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-[13px] font-semibold outline-none transition-all focus:border-blue-500/50"
+                        className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-fs-13 font-semibold outline-none transition-all focus:border-blue-500/50"
                       />
                    </div>
                 </div>
@@ -832,13 +832,13 @@ export default function SectionForm({ section, onClose, onSuccess }) {
 
         {/* Footer */}
         <div className="relative z-30 flex shrink-0 flex-col-reverse gap-2 border-t border-[var(--glass-border)] bg-[var(--bg-primary)] p-3 sm:flex-row sm:items-center sm:justify-end sm:p-4">
-          <button onClick={onClose} className="h-11 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-5 text-[12px] font-semibold text-[var(--text-secondary)] transition-all hover:text-[var(--text-primary)]">
+          <button onClick={onClose} className="h-11 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-5 text-fs-12 font-semibold text-[var(--text-secondary)] transition-all hover:text-[var(--text-primary)]">
             Cancel
           </button>
           <button 
             disabled={loading}
             onClick={handleSubmit} 
-            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 text-[12px] font-semibold text-white shadow-lg shadow-[var(--accent)]/20 transition-all active:scale-[0.98] disabled:opacity-60"
+            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 text-fs-12 font-semibold text-white shadow-lg shadow-[var(--accent)]/20 transition-all active:scale-[0.98] disabled:opacity-60"
           >
             {loading ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Save className="w-5 h-5" />}
             {isEdit ? 'Update Section' : 'Publish Section'}

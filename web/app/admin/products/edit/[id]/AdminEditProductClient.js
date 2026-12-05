@@ -243,21 +243,21 @@ export default function AdminEditProductClient() {
             <ArrowLeft className="size-4" />
           </button>
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent)]">Admin — Product Edit</p>
+            <p className="text-fs-10 font-bold uppercase tracking-widest text-[var(--accent)]">Admin — Product Edit</p>
             <h1 className="text-base font-bold tracking-tight text-[var(--text-primary)] truncate">{form.name || 'Edit Product'}</h1>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => router.push('/admin/products')}
-            className="hidden md:inline-flex h-9 items-center px-4 rounded-xl border border-[var(--glass-border)] text-[11px] font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] transition-all"
+            className="hidden md:inline-flex h-9 items-center px-4 rounded-xl border border-[var(--glass-border)] text-fs-11 font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] transition-all"
           >
             Discard
           </button>
           <button
             onClick={handleSubmit}
             disabled={loading || preparingImages}
-            className="h-9 flex items-center gap-2 px-5 rounded-xl bg-[var(--accent)] text-white text-[11px] font-bold shadow-lg disabled:opacity-50 transition-all"
+            className="h-9 flex items-center gap-2 px-5 rounded-xl bg-[var(--accent)] text-white text-fs-11 font-bold shadow-lg disabled:opacity-50 transition-all"
           >
             {(loading || preparingImages) && <Loader2 className="size-3 animate-spin" />}
             {loading ? 'Saving…' : preparingImages ? 'Preparing…' : 'Save Product'}
@@ -281,7 +281,7 @@ export default function AdminEditProductClient() {
                       <Package className="size-5" />
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent)]">Product Type</p>
+                      <p className="text-fs-10 font-bold uppercase tracking-widest text-[var(--accent)]">Product Type</p>
                       <p className="text-xs font-semibold text-[var(--text-secondary)] opacity-70">Choose how inventory is tracked</p>
                     </div>
                   </div>
@@ -289,14 +289,14 @@ export default function AdminEditProductClient() {
                     <button
                       type="button"
                       onClick={() => { setHasVariants(false); setSkuVariants([]); }}
-                      className={`flex-1 px-5 py-2 rounded-xl text-[11px] font-bold tracking-tight transition-all ${!hasVariants ? 'bg-[var(--accent)] text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                      className={`flex-1 px-5 py-2 rounded-xl text-fs-11 font-bold tracking-tight transition-all ${!hasVariants ? 'bg-[var(--accent)] text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
                     >
                       Simple
                     </button>
                     <button
                       type="button"
                       onClick={() => setHasVariants(true)}
-                      className={`flex-1 px-5 py-2 rounded-xl text-[11px] font-bold tracking-tight transition-all ${hasVariants ? 'bg-[var(--accent)] text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                      className={`flex-1 px-5 py-2 rounded-xl text-fs-11 font-bold tracking-tight transition-all ${hasVariants ? 'bg-[var(--accent)] text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
                     >
                       Variable
                     </button>
@@ -317,11 +317,11 @@ export default function AdminEditProductClient() {
                   {/* Attributes */}
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--accent)]">1. Define Attributes</p>
+                      <p className="text-fs-10 font-black uppercase tracking-[0.18em] text-[var(--accent)]">1. Define Attributes</p>
                       <button
                         type="button"
                         onClick={addVariantType}
-                        className="flex items-center gap-1.5 h-8 px-3 rounded-xl border border-[var(--accent)]/20 text-[var(--accent)] text-[11px] font-bold hover:bg-[var(--accent)]/5 transition-all"
+                        className="flex items-center gap-1.5 h-8 px-3 rounded-xl border border-[var(--accent)]/20 text-[var(--accent)] text-fs-11 font-bold hover:bg-[var(--accent)]/5 transition-all"
                       >
                         <Plus className="size-3" /> Add Attribute
                       </button>
@@ -341,20 +341,20 @@ export default function AdminEditProductClient() {
                             <X className="size-3.5" />
                           </button>
                           <div>
-                            <label className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)]/55 block mb-1.5">Attribute Name</label>
+                            <label className="text-fs-10 font-bold uppercase tracking-widest text-[var(--text-secondary)]/55 block mb-1.5">Attribute Name</label>
                             <input
                               placeholder="e.g. Color, Size"
                               value={type.name}
                               onChange={e => updateVariantTypeName(tIdx, e.target.value)}
-                              className="w-full bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-xl px-4 py-2.5 text-[13px] font-semibold placeholder:font-normal outline-none focus:border-[var(--accent)]/45"
+                              className="w-full bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-xl px-4 py-2.5 text-fs-13 font-semibold placeholder:font-normal outline-none focus:border-[var(--accent)]/45"
                             />
                           </div>
                           <div>
-                            <label className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)]/55 block mb-1.5">Options</label>
+                            <label className="text-fs-10 font-bold uppercase tracking-widest text-[var(--text-secondary)]/55 block mb-1.5">Options</label>
                             <div className="flex flex-wrap gap-2 min-h-[36px]">
                               {type.options.map((opt, oIdx) => (
                                 <div key={oIdx} className="flex flex-col gap-1.5">
-                                  <span className="flex items-center gap-1.5 px-3 py-1 bg-[var(--accent)]/10 text-[var(--accent)] text-[11px] font-semibold rounded-full border border-[var(--accent)]/20">
+                                  <span className="flex items-center gap-1.5 px-3 py-1 bg-[var(--accent)]/10 text-[var(--accent)] text-fs-11 font-semibold rounded-full border border-[var(--accent)]/20">
                                     {type.name.toLowerCase() === 'color' && (
                                       <div className="size-3 rounded-full border border-black/10" style={{ backgroundColor: type.metadata?.[opt] || '#000' }} />
                                     )}
@@ -376,7 +376,7 @@ export default function AdminEditProductClient() {
                               <input
                                 placeholder="Add option…"
                                 onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addOption(tIdx, e.target.value); e.target.value = ''; } }}
-                                className="bg-transparent border-none outline-none text-[11px] font-normal text-[var(--text-primary)] w-24 placeholder:font-normal placeholder:text-[var(--text-secondary)]/35"
+                                className="bg-transparent border-none outline-none text-fs-11 font-normal text-[var(--text-primary)] w-24 placeholder:font-normal placeholder:text-[var(--text-secondary)]/35"
                               />
                             </div>
                           </div>
@@ -388,11 +388,11 @@ export default function AdminEditProductClient() {
                   {/* SKU Matrix */}
                   {skuVariants.length > 0 && (
                     <div className="space-y-3">
-                      <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--accent)]">2. Variant Matrix — Prices &amp; Stock</p>
+                      <p className="text-fs-10 font-black uppercase tracking-[0.18em] text-[var(--accent)]">2. Variant Matrix — Prices &amp; Stock</p>
                       <div className="overflow-x-auto rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)]">
                         <table className="w-full text-left border-collapse">
                           <thead className="bg-[var(--bg-secondary)]/60 border-b border-[var(--glass-border)]">
-                            <tr className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)]/55">
+                            <tr className="text-fs-10 font-bold uppercase tracking-widest text-[var(--text-secondary)]/55">
                               <th className="px-5 py-3">Combination</th>
                               <th className="px-5 py-3 w-36">Price (XAF)</th>
                               <th className="px-5 py-3 w-36">Sale Price</th>
@@ -405,7 +405,7 @@ export default function AdminEditProductClient() {
                                 <td className="px-5 py-3">
                                   <div className="flex flex-wrap gap-2">
                                     {Object.entries(sku.combination).map(([k, v]) => (
-                                      <span key={k} className="px-2 py-0.5 bg-[var(--bg-secondary)] rounded-md border border-[var(--glass-border)] text-[11px] font-semibold text-[var(--text-secondary)]">
+                                      <span key={k} className="px-2 py-0.5 bg-[var(--bg-secondary)] rounded-md border border-[var(--glass-border)] text-fs-11 font-semibold text-[var(--text-secondary)]">
                                         {k}: <span className="text-[var(--text-primary)]">{v}</span>
                                       </span>
                                     ))}
@@ -413,16 +413,16 @@ export default function AdminEditProductClient() {
                                 </td>
                                 <td className="px-5 py-3">
                                   <input type="number" value={sku.price} onChange={e => updateSKU(idx, 'price', e.target.value)}
-                                    className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-3 py-2 text-[13px] font-semibold outline-none focus:border-[var(--accent)]/45" />
+                                    className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-3 py-2 text-fs-13 font-semibold outline-none focus:border-[var(--accent)]/45" />
                                 </td>
                                 <td className="px-5 py-3">
                                   <input type="number" value={sku.sale_price || ''} onChange={e => updateSKU(idx, 'sale_price', e.target.value)}
                                     placeholder="Optional"
-                                    className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-3 py-2 text-[13px] font-semibold placeholder:font-normal outline-none focus:border-[var(--accent)]/45" />
+                                    className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-3 py-2 text-fs-13 font-semibold placeholder:font-normal outline-none focus:border-[var(--accent)]/45" />
                                 </td>
                                 <td className="px-5 py-3">
                                   <input type="number" value={sku.stock} onChange={e => updateSKU(idx, 'stock', e.target.value)}
-                                    className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-3 py-2 text-[13px] font-semibold outline-none focus:border-[var(--accent)]/45" />
+                                    className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-3 py-2 text-fs-13 font-semibold outline-none focus:border-[var(--accent)]/45" />
                                 </td>
                               </tr>
                             ))}
@@ -467,7 +467,7 @@ export default function AdminEditProductClient() {
                     <ImageIcon className="size-4" />
                   </div>
                   <p className="text-sm font-bold text-[var(--text-primary)]">Media Assets</p>
-                  <span className="ml-auto text-[10px] font-semibold text-[var(--text-secondary)] opacity-55">Max 5MB per image</span>
+                  <span className="ml-auto text-fs-10 font-semibold text-[var(--text-secondary)] opacity-55">Max 5MB per image</span>
                 </div>
 
                 <div
@@ -479,8 +479,8 @@ export default function AdminEditProductClient() {
                   <div className="size-14 rounded-full bg-[var(--accent)]/10 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                     <Upload className="size-7 text-[var(--accent)]" />
                   </div>
-                  <p className="font-bold text-[13px] text-[var(--text-primary)]">Upload product images</p>
-                  <p className="text-[11px] text-[var(--text-secondary)] opacity-60 mt-1">Click or drag &amp; drop — up to 5 images</p>
+                  <p className="font-bold text-fs-13 text-[var(--text-primary)]">Upload product images</p>
+                  <p className="text-fs-11 text-[var(--text-secondary)] opacity-60 mt-1">Click or drag &amp; drop — up to 5 images</p>
                   <input ref={fileInputRef} type="file" multiple accept="image/*" className="hidden" onChange={handleImageUpload} />
                 </div>
 
@@ -497,7 +497,7 @@ export default function AdminEditProductClient() {
                           <X className="size-3" />
                         </button>
                         {i === 0 && (
-                          <span className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-black/60 text-[9px] font-bold text-white">Cover</span>
+                          <span className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-black/60 text-fs-9 font-bold text-white">Cover</span>
                         )}
                       </div>
                     ))}
@@ -518,12 +518,12 @@ export default function AdminEditProductClient() {
 
               {/* Status + Admin Controls */}
               <section className="rounded-[2rem] border border-[var(--glass-border)] bg-[var(--bg-primary)]/45 p-5 md:p-7 space-y-4">
-                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--accent)] pb-3 border-b border-[var(--glass-border)]">Admin Controls</p>
+                <p className="text-fs-10 font-black uppercase tracking-[0.18em] text-[var(--accent)] pb-3 border-b border-[var(--glass-border)]">Admin Controls</p>
                 <FieldRow label="Status">
                   <select
                     value={form.status}
                     onChange={e => setForm(f => ({ ...f, status: e.target.value }))}
-                    className="h-11 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 text-[13px] font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--accent)]/45"
+                    className="h-11 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 text-fs-13 font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--accent)]/45"
                   >
                     <option value="active">Approved / Active</option>
                     <option value="pending">Pending</option>
@@ -533,7 +533,7 @@ export default function AdminEditProductClient() {
                   </select>
                 </FieldRow>
                 <label className="flex h-11 items-center justify-between rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 cursor-pointer">
-                  <span className="text-[13px] font-bold text-[var(--text-primary)]">Featured</span>
+                  <span className="text-fs-13 font-bold text-[var(--text-primary)]">Featured</span>
                   <input
                     type="checkbox"
                     checked={!!form.featured}
@@ -546,7 +546,7 @@ export default function AdminEditProductClient() {
               {/* Pricing & Inventory — only for simple products */}
               {!hasVariants && (
                 <section className="rounded-[2rem] border border-[var(--glass-border)] bg-[var(--bg-primary)]/45 p-5 md:p-7 space-y-4">
-                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--accent)] pb-3 border-b border-[var(--glass-border)]">Pricing &amp; Inventory</p>
+                  <p className="text-fs-10 font-black uppercase tracking-[0.18em] text-[var(--accent)] pb-3 border-b border-[var(--glass-border)]">Pricing &amp; Inventory</p>
                   <FieldRow label="Price (XAF) *">
                     <AInput type="number" value={form.price} onChange={v => setForm(f => ({ ...f, price: v }))} placeholder="0" />
                   </FieldRow>
@@ -562,24 +562,24 @@ export default function AdminEditProductClient() {
               {/* Pricing (base price only) for variable products */}
               {hasVariants && (
                 <section className="rounded-[2rem] border border-[var(--glass-border)] bg-[var(--bg-primary)]/45 p-5 md:p-7 space-y-4">
-                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--accent)] pb-3 border-b border-[var(--glass-border)]">Base Price (XAF) *</p>
+                  <p className="text-fs-10 font-black uppercase tracking-[0.18em] text-[var(--accent)] pb-3 border-b border-[var(--glass-border)]">Base Price (XAF) *</p>
                   <FieldRow label="Base Price">
                     <AInput type="number" value={form.price} onChange={v => setForm(f => ({ ...f, price: v }))} placeholder="0" />
                   </FieldRow>
-                  <p className="text-[10px] text-[var(--text-secondary)] opacity-55 font-semibold leading-relaxed">Base price is used as a default for new variant rows. Each variant can have its own price in the matrix above.</p>
+                  <p className="text-fs-10 text-[var(--text-secondary)] opacity-55 font-semibold leading-relaxed">Base price is used as a default for new variant rows. Each variant can have its own price in the matrix above.</p>
                 </section>
               )}
 
               {/* Category & Tags */}
               <section className="rounded-[2rem] border border-[var(--glass-border)] bg-[var(--bg-primary)]/45 p-5 md:p-7 space-y-4">
-                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--accent)] pb-3 border-b border-[var(--glass-border)]">Organisation</p>
+                <p className="text-fs-10 font-black uppercase tracking-[0.18em] text-[var(--accent)] pb-3 border-b border-[var(--glass-border)]">Organisation</p>
                 <FieldRow label="Category *">
                   <CategoryPicker value={form.category} onChange={name => setForm(f => ({ ...f, category: name }))} />
                 </FieldRow>
                 <FieldRow label="Tags">
                   <div className="flex flex-wrap gap-2 p-3 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl min-h-[52px]">
                     {tags.map((tag, i) => (
-                      <span key={i} className="flex items-center gap-1 px-3 py-1 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/30 text-[11px] font-bold text-[var(--text-primary)]">
+                      <span key={i} className="flex items-center gap-1 px-3 py-1 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/30 text-fs-11 font-bold text-[var(--text-primary)]">
                         <Tag className="size-2.5" />
                         {tag}
                         <button type="button" onClick={() => setTags(prev => prev.filter((_, j) => j !== i))}>
@@ -592,7 +592,7 @@ export default function AdminEditProductClient() {
                       onChange={e => setTagInput(e.target.value)}
                       onKeyDown={addTag}
                       placeholder="Add tag…"
-                      className="bg-transparent border-none outline-none text-[11px] font-normal min-w-[80px] placeholder:font-normal placeholder:text-[var(--text-secondary)]/35"
+                      className="bg-transparent border-none outline-none text-fs-11 font-normal min-w-[80px] placeholder:font-normal placeholder:text-[var(--text-secondary)]/35"
                     />
                   </div>
                 </FieldRow>
@@ -610,7 +610,7 @@ export default function AdminEditProductClient() {
 function FieldRow({ label, children }) {
   return (
     <div className="space-y-1.5">
-      <label className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)]/55 block">{label}</label>
+      <label className="text-fs-10 font-bold uppercase tracking-widest text-[var(--text-secondary)]/55 block">{label}</label>
       {children}
     </div>
   );
@@ -623,7 +623,7 @@ function AInput({ value, onChange, type = 'text', placeholder = '' }) {
       value={value ?? ''}
       onChange={e => onChange(e.target.value)}
       placeholder={placeholder}
-      className="h-11 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 text-[13px] font-semibold text-[var(--text-primary)] placeholder:font-normal outline-none focus:border-[var(--accent)]/45 transition-colors"
+      className="h-11 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 text-fs-13 font-semibold text-[var(--text-primary)] placeholder:font-normal outline-none focus:border-[var(--accent)]/45 transition-colors"
     />
   );
 }
@@ -635,7 +635,7 @@ function ATextarea({ value, onChange, rows = 4, placeholder = '' }) {
       onChange={e => onChange(e.target.value)}
       rows={rows}
       placeholder={placeholder}
-      className="w-full resize-none rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-[13px] font-semibold text-[var(--text-primary)] placeholder:font-normal outline-none focus:border-[var(--accent)]/45 transition-colors"
+      className="w-full resize-none rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-fs-13 font-semibold text-[var(--text-primary)] placeholder:font-normal outline-none focus:border-[var(--accent)]/45 transition-colors"
     />
   );
 }

@@ -24,9 +24,9 @@ export function PageHeader({ icon: Icon, eyebrow, title, subtitle, actions }) {
           </span>
         )}
         <div className="min-w-0">
-          {eyebrow && <p className="text-[10px] lg:text-[12px] font-medium text-[var(--text-secondary)] opacity-70">{eyebrow}</p>}
+          {eyebrow && <p className="text-fs-10 lg:text-fs-12 font-medium text-[var(--text-secondary)] opacity-70">{eyebrow}</p>}
           <h1 className="truncate text-base md:text-lg lg:text-xl font-bold tracking-tight text-[var(--text-primary)] font-[Poppins]">{title}</h1>
-          {subtitle && <p className="truncate text-[10px] lg:text-[12px] font-medium text-[var(--text-secondary)] opacity-70">{subtitle}</p>}
+          {subtitle && <p className="truncate text-fs-10 lg:text-fs-12 font-medium text-[var(--text-secondary)] opacity-70">{subtitle}</p>}
         </div>
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
@@ -42,7 +42,7 @@ export function Panel({ title, subtitle, action, children, className = '', bodyC
         <div className={`flex flex-wrap items-start justify-between gap-3 ${flush ? 'px-5 md:px-6 pt-5 pb-3' : 'mb-5'}`}>
           <div className="min-w-0">
             {title && <h2 className="text-sm lg:text-base font-bold tracking-tight text-[var(--text-primary)]">{title}</h2>}
-            {subtitle && <p className="text-[10px] lg:text-[12px] font-semibold text-[var(--text-secondary)] opacity-60">{subtitle}</p>}
+            {subtitle && <p className="text-fs-10 lg:text-fs-12 font-semibold text-[var(--text-secondary)] opacity-60">{subtitle}</p>}
           </div>
           {action}
         </div>
@@ -54,7 +54,7 @@ export function Panel({ title, subtitle, action, children, className = '', bodyC
 
 /** Buttons: accent pill (primary), glass pill (secondary), square icon button. */
 export const buttonClass = {
-  primary: 'inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 text-[11px] lg:text-[13px] font-semibold text-white shadow-lg shadow-[var(--accent)]/25 transition active:scale-95 hover:brightness-110 disabled:opacity-50',
-  secondary: 'inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)]/80 px-5 text-[11px] lg:text-[13px] font-semibold text-[var(--text-primary)] transition active:scale-95 hover:border-[var(--accent)]/30 hover:text-[var(--accent)] disabled:opacity-50',
+  primary: 'inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 text-fs-11 lg:text-fs-13 font-semibold text-white shadow-lg shadow-[var(--accent)]/25 transition active:scale-95 hover:brightness-110 disabled:opacity-50',
+  secondary: 'inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)]/80 px-5 text-fs-11 lg:text-fs-13 font-semibold text-[var(--text-primary)] transition active:scale-95 hover:border-[var(--accent)]/30 hover:text-[var(--accent)] disabled:opacity-50',
   icon: 'inline-flex size-10 items-center justify-center rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/50 text-[var(--text-secondary)] transition active:scale-95 hover:border-[var(--accent)]/30 hover:text-[var(--accent)] disabled:opacity-50',
 };

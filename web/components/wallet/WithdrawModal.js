@@ -85,7 +85,7 @@ export default function WithdrawModal({ balance, onClose, onSuccess }) {
 
   const field = (key, label, placeholder, type = 'text') => (
     <div className="space-y-1.5 font-poppins font-normal">
-      <label className="text-[10px] lg:text-[12px] font-semibold tracking-widest text-[var(--text-secondary)] opacity-50">{label}</label>
+      <label className="text-fs-10 lg:text-fs-12 font-semibold tracking-widest text-[var(--text-secondary)] opacity-50">{label}</label>
       <div className="relative">
         <input type={type} placeholder={placeholder} value={form[key]}
           onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
@@ -144,7 +144,7 @@ export default function WithdrawModal({ balance, onClose, onSuccess }) {
     <div className="flex items-center gap-2 mb-8">
       {[1, 2, 3, 4].map(i => (
         <div key={i} className="flex items-center gap-2">
-          <div className={`size-6 rounded-full flex items-center justify-center text-[10px] lg:text-[12px] font-semibold transition-all ${i < step ? 'bg-emerald-500 text-white' : i === step ? 'bg-[var(--accent)] text-white' : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] opacity-30'}`}>
+          <div className={`size-6 rounded-full flex items-center justify-center text-fs-10 lg:text-fs-12 font-semibold transition-all ${i < step ? 'bg-emerald-500 text-white' : i === step ? 'bg-[var(--accent)] text-white' : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] opacity-30'}`}>
             {i < step ? <CheckCircle2 className="size-3" /> : i}
           </div>
           {i < 4 && <div className={`flex-1 h-px transition-all ${i < step ? 'bg-emerald-500' : 'bg-[var(--glass-border)]'}`} style={{ width: 24 }} />}
@@ -191,7 +191,7 @@ export default function WithdrawModal({ balance, onClose, onSuccess }) {
             )}
             <div>
               <h2 className="text-base font-semibold tracking-tight">Withdraw Funds</h2>
-              <p className="text-[10px] lg:text-[12px] text-[var(--text-secondary)] opacity-40 tabular-nums">Available: {fmt(balance)} XAF</p>
+              <p className="text-fs-10 lg:text-fs-12 text-[var(--text-secondary)] opacity-40 tabular-nums">Available: {fmt(balance)} XAF</p>
             </div>
           </div>
           <button onClick={onClose} className="size-8 rounded-full bg-[var(--bg-secondary)] flex items-center justify-center">
@@ -205,7 +205,7 @@ export default function WithdrawModal({ balance, onClose, onSuccess }) {
         {step === 1 && (
           <div className="space-y-6">
             <div>
-              <label className="text-[10px] lg:text-[12px] font-semibold tracking-widest text-[var(--text-secondary)] opacity-50 block mb-3">AMOUNT (XAF)</label>
+              <label className="text-fs-10 lg:text-fs-12 font-semibold tracking-widest text-[var(--text-secondary)] opacity-50 block mb-3">AMOUNT (XAF)</label>
               <input type="number" min={MIN} max={availableBalance}
                 value={amount} onChange={e => setAmount(e.target.value)}
                 placeholder="0"
@@ -240,7 +240,7 @@ export default function WithdrawModal({ balance, onClose, onSuccess }) {
         {/* STEP 2: Method */}
         {step === 2 && (
           <div className="space-y-4">
-            <p className="text-[10px] lg:text-[12px] font-semibold tracking-widest text-[var(--text-secondary)] opacity-50">SELECT METHOD</p>
+            <p className="text-fs-10 lg:text-fs-12 font-semibold tracking-widest text-[var(--text-secondary)] opacity-50">SELECT METHOD</p>
             {METHODS.map(m => {
               const MIcon = m.icon;
               return (
@@ -251,7 +251,7 @@ export default function WithdrawModal({ balance, onClose, onSuccess }) {
                   </div>
                   <div>
                     <p className="font-semibold text-sm">{m.label}</p>
-                    <p className="text-[10px] lg:text-[12px] text-[var(--text-secondary)] opacity-50">{m.sub}</p>
+                    <p className="text-fs-10 lg:text-fs-12 text-[var(--text-secondary)] opacity-50">{m.sub}</p>
                   </div>
                 </button>
               );
@@ -262,14 +262,14 @@ export default function WithdrawModal({ balance, onClose, onSuccess }) {
         {/* STEP 3: Recipient Details */}
         {step === 3 && method && (
           <div className="space-y-4">
-            <p className="text-[10px] lg:text-[12px] font-semibold tracking-widest text-[var(--text-secondary)] opacity-50">RECIPIENT DETAILS</p>
+            <p className="text-fs-10 lg:text-fs-12 font-semibold tracking-widest text-[var(--text-secondary)] opacity-50">RECIPIENT DETAILS</p>
 
             <div className="grid grid-cols-2 gap-3">
               {field('firstName', 'FIRST NAME', 'John')}
               {field('lastName',  'LAST NAME',  'Doe')}
             </div>
             <div className="space-y-1.5">
-              <label className="text-[10px] lg:text-[12px] font-semibold tracking-widest text-[var(--text-secondary)] opacity-50">COUNTRY</label>
+              <label className="text-fs-10 lg:text-fs-12 font-semibold tracking-widest text-[var(--text-secondary)] opacity-50">COUNTRY</label>
               <select value={form.country} onChange={e => setForm(f => ({ ...f, country: e.target.value }))}
                 className="w-full h-12 px-4 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-sm font-semibold outline-none focus:border-[var(--accent)] transition-all">
                 {COUNTRIES.map(c => <option key={c.code} value={c.code}>{c.label}</option>)}
@@ -296,7 +296,7 @@ export default function WithdrawModal({ balance, onClose, onSuccess }) {
         {/* STEP 4: Review & Submit */}
         {step === 4 && method && (
           <div className="space-y-5">
-            <p className="text-[10px] lg:text-[12px] font-semibold tracking-widest text-[var(--text-secondary)] opacity-50">REVIEW & CONFIRM</p>
+            <p className="text-fs-10 lg:text-fs-12 font-semibold tracking-widest text-[var(--text-secondary)] opacity-50">REVIEW & CONFIRM</p>
             <div className="bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl p-5 space-y-3">
               {[
                 ['Amount',     `${fmt(amtNum)} XAF`],

@@ -117,7 +117,7 @@ export default function AdminApprovals() {
             <h2 className="text-xl  font-bold text-[var(--text-primary)] tracking-tight ">Queue <span className="text-[var(--accent)]">Control</span> Management</h2>
             <div className="flex items-center gap-2 mt-1">
                <div className="size-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)] animate-pulse" />
-               <p className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 capitalize">Auth Queue Active // Node_Governance_Master</p>
+               <p className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 capitalize">Auth Queue Active // Node_Governance_Master</p>
             </div>
           </div>
         </div>
@@ -128,7 +128,7 @@ export default function AdminApprovals() {
                 <button 
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`px-4 py-1.5 rounded-xl text-[10px] lg:text-[12px]  font-semibold tracking-tight transition-all capitalize ${activeTab === tab ? 'bg-[var(--accent)] text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                  className={`px-4 py-1.5 rounded-xl text-fs-10 lg:text-fs-12  font-semibold tracking-tight transition-all capitalize ${activeTab === tab ? 'bg-[var(--accent)] text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
                 >
                   {tab}
                 </button>
@@ -141,7 +141,7 @@ export default function AdminApprovals() {
                   <button
                     key={status}
                     onClick={() => setKycStatusFilter(status)}
-                    className={`px-3 py-1.5 rounded-xl text-[10px] lg:text-[12px] font-semibold tracking-tight transition-all capitalize ${kycStatusFilter === status ? 'bg-amber-500 text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                    className={`px-3 py-1.5 rounded-xl text-fs-10 lg:text-fs-12 font-semibold tracking-tight transition-all capitalize ${kycStatusFilter === status ? 'bg-amber-500 text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
                   >
                     {status}
                   </button>
@@ -177,11 +177,11 @@ export default function AdminApprovals() {
          {/* Approval Ledger */}
          <div className="glass-panel rounded-[3rem] border border-[var(--glass-border)] bg-[var(--bg-primary)]/40 overflow-hidden shadow-2xl">
             <div className="p-8 border-b border-[var(--glass-border)] bg-[var(--bg-secondary)]/30 flex items-center justify-between">
-               <h3 className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-primary)] tracking-[0.1em] flex items-center gap-3 capitalize">
+               <h3 className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-primary)] tracking-[0.1em] flex items-center gap-3 capitalize">
                   <Database className="w-4 h-4 text-[var(--accent)]" /> 
                   Platform Verification Ledger // {activeTab.toUpperCase()}
                </h3>
-               <p className="text-[10px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] opacity-40 capitalize tracking-widest">Global Governance Active</p>
+               <p className="text-fs-10 lg:text-fs-12  font-semibold text-[var(--text-secondary)] opacity-40 capitalize tracking-widest">Global Governance Active</p>
             </div>
 
             <div className="min-h-[400px]">
@@ -196,7 +196,7 @@ export default function AdminApprovals() {
                  <div className="overflow-x-auto">
                     <table className="w-full text-left font-sm">
                        <thead>
-                          <tr className="text-[10px] lg:text-[12px]  font-semibold tracking-[0.3em] text-[var(--text-secondary)] border-b border-[var(--glass-border)] bg-[var(--bg-secondary)]/10 capitalize">
+                          <tr className="text-fs-10 lg:text-fs-12  font-semibold tracking-[0.3em] text-[var(--text-secondary)] border-b border-[var(--glass-border)] bg-[var(--bg-secondary)]/10 capitalize">
                              <th className="px-10 py-5">Ident Node</th>
                              <th className="px-6 py-5">Descriptor</th>
                              <th className="px-6 py-5">Protocol State</th>
@@ -212,22 +212,22 @@ export default function AdminApprovals() {
                                          {v.user_id?.avatar ? <img src={v.user_id.avatar} className="size-full object-cover" /> : <User className="w-5 h-5" />}
                                       </div>
                                       <div className="min-w-0">
-                                         <p className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-primary)] tracking-tight capitalize truncate max-w-[200px]">{v.vendor_id?.store_name || v.user_id?.name}</p>
-                                         <p className="text-[10px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] opacity-40 mt-1 font-mono capitalize">#{v._id.slice(-6).toUpperCase()}</p>
+                                         <p className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-primary)] tracking-tight capitalize truncate max-w-[200px]">{v.vendor_id?.store_name || v.user_id?.name}</p>
+                                         <p className="text-fs-10 lg:text-fs-12  font-semibold text-[var(--text-secondary)] opacity-40 mt-1 font-mono capitalize">#{v._id.slice(-6).toUpperCase()}</p>
                                       </div>
                                    </div>
                                 </td>
                                 <td className="px-6 py-6">
-                                   <p className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-primary)] capitalize">{v.user_id?.email}</p>
-                                   <p className="text-[10px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] opacity-30 mt-1 capitalize flex items-center gap-1.5">
+                                   <p className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-primary)] capitalize">{v.user_id?.email}</p>
+                                   <p className="text-fs-10 lg:text-fs-12  font-semibold text-[var(--text-secondary)] opacity-30 mt-1 capitalize flex items-center gap-1.5">
                                       <FileText className="w-3 h-3" /> {v.document_type?.replace(/_/g, ' ') || 'IDENTITY_VERIF'}
                                    </p>
-                                   <p className="text-[10px] lg:text-[12px] font-semibold text-[var(--text-secondary)] opacity-30 mt-1 font-mono">
+                                   <p className="text-fs-10 lg:text-fs-12 font-semibold text-[var(--text-secondary)] opacity-30 mt-1 font-mono">
                                       {v.document_number || 'NO_DOCUMENT_NUMBER'}
                                    </p>
                                 </td>
                                 <td className="px-6 py-6">
-                                   <span className={`px-3 py-1 rounded-full text-[10px] lg:text-[12px] font-semibold tracking-widest border capitalize ${
+                                   <span className={`px-3 py-1 rounded-full text-fs-10 lg:text-fs-12 font-semibold tracking-widest border capitalize ${
                                       v.status === 'approved'
                                         ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
                                         : v.status === 'rejected'
@@ -287,17 +287,17 @@ export default function AdminApprovals() {
                                          <img src={p.images?.[0]?.url || '/placeholder.png'} className="size-full object-cover" alt="" />
                                       </div>
                                       <div className="min-w-0">
-                                         <p className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-primary)] tracking-tight capitalize truncate max-w-[200px]">{p.name}</p>
-                                         <p className="text-[10px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] opacity-40 mt-1 font-mono capitalize">#{p._id.slice(-6).toUpperCase()}</p>
+                                         <p className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-primary)] tracking-tight capitalize truncate max-w-[200px]">{p.name}</p>
+                                         <p className="text-fs-10 lg:text-fs-12  font-semibold text-[var(--text-secondary)] opacity-40 mt-1 font-mono capitalize">#{p._id.slice(-6).toUpperCase()}</p>
                                       </div>
                                    </div>
                                 </td>
                                 <td className="px-6 py-6">
-                                   <p className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-primary)] capitalize">{p.vendor_id?.store_name}</p>
-                                   <p className="text-[10px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] opacity-30 mt-1 capitalize">Merchant Node</p>
+                                   <p className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-primary)] capitalize">{p.vendor_id?.store_name}</p>
+                                   <p className="text-fs-10 lg:text-fs-12  font-semibold text-[var(--text-secondary)] opacity-30 mt-1 capitalize">Merchant Node</p>
                                 </td>
                                 <td className="px-6 py-6">
-                                   <span className="px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-500 text-[10px] lg:text-[12px]  font-semibold tracking-widest border border-indigo-500/20 capitalize">
+                                   <span className="px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-500 text-fs-10 lg:text-fs-12  font-semibold tracking-widest border border-indigo-500/20 capitalize">
                                       Inventory Lock
                                    </span>
                                 </td>
@@ -367,7 +367,7 @@ export default function AdminApprovals() {
                     <p className="truncate text-base font-bold tracking-tight text-[var(--text-primary)]">
                       {selectedKyc.vendor_id?.store_name || selectedKyc.user_id?.name || 'Verification submission'}
                     </p>
-                    <p className="mt-1 truncate text-[11px] font-semibold text-[var(--text-secondary)] opacity-60">
+                    <p className="mt-1 truncate text-fs-11 font-semibold text-[var(--text-secondary)] opacity-60">
                       {selectedKyc.user_id?.email || 'No email provided'} · #{selectedKyc._id?.slice(-6).toUpperCase()}
                     </p>
                   </div>
@@ -385,7 +385,7 @@ export default function AdminApprovals() {
                 <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
                   <div className="space-y-4">
                     <div className="rounded-[2rem] border border-[var(--glass-border)] bg-[var(--bg-secondary)]/30 p-5">
-                      <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--text-secondary)] opacity-50">Submitted information</p>
+                      <p className="mb-4 text-fs-10 font-bold uppercase tracking-[0.2em] text-[var(--text-secondary)] opacity-50">Submitted information</p>
                       <InfoRow label="Ident Node" value={selectedKyc.vendor_id?.store_name || selectedKyc.user_id?.name || 'Unknown'} />
                       <InfoRow label="Email" value={selectedKyc.user_id?.email || 'Not provided'} />
                       <InfoRow label="Legal name" value={selectedKyc.full_name || selectedKyc.user_id?.name || 'Not provided'} />
@@ -398,7 +398,7 @@ export default function AdminApprovals() {
                       <button
                         onClick={() => handleReviewKYC(selectedKyc._id, 'rejected')}
                         disabled={actioning === selectedKyc._id}
-                        className="flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 text-[11px] font-bold text-rose-500 transition-all hover:bg-rose-500 hover:text-white disabled:opacity-50"
+                        className="flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 text-fs-11 font-bold text-rose-500 transition-all hover:bg-rose-500 hover:text-white disabled:opacity-50"
                       >
                         <X className="size-4" />
                         {selectedKyc.status === 'rejected' ? 'Rejected' : 'Reject'}
@@ -406,7 +406,7 @@ export default function AdminApprovals() {
                       <button
                         onClick={() => handleReviewKYC(selectedKyc._id, 'approved')}
                         disabled={actioning === selectedKyc._id}
-                        className="flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-4 text-[11px] font-bold text-white shadow-lg shadow-[var(--accent)]/20 transition-all hover:brightness-110 disabled:opacity-50"
+                        className="flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-4 text-fs-11 font-bold text-white shadow-lg shadow-[var(--accent)]/20 transition-all hover:brightness-110 disabled:opacity-50"
                       >
                         {actioning === selectedKyc._id ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
                         {selectedKyc.status === 'approved' ? 'Approved' : 'Approve'}
@@ -441,8 +441,8 @@ export default function AdminApprovals() {
 function InfoRow({ label, value }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-[var(--glass-border)]/60 py-3 last:border-b-0">
-      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)] opacity-45">{label}</span>
-      <span className="max-w-[60%] text-right text-[11px] font-bold capitalize tracking-tight text-[var(--text-primary)]">{value}</span>
+      <span className="text-fs-10 font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)] opacity-45">{label}</span>
+      <span className="max-w-[60%] text-right text-fs-11 font-bold capitalize tracking-tight text-[var(--text-primary)]">{value}</span>
     </div>
   );
 }
@@ -453,7 +453,7 @@ function DocumentPanel({ title, url, filename, onDownload }) {
   return (
     <div className="overflow-hidden rounded-[2rem] border border-[var(--glass-border)] bg-[var(--bg-secondary)]/30">
       <div className="flex items-center justify-between gap-3 border-b border-[var(--glass-border)] p-4">
-        <p className="text-[11px] font-bold tracking-tight text-[var(--text-primary)]">{title}</p>
+        <p className="text-fs-11 font-bold tracking-tight text-[var(--text-primary)]">{title}</p>
         {url && (
           <div className="flex items-center gap-2">
             <button
@@ -480,7 +480,7 @@ function DocumentPanel({ title, url, filename, onDownload }) {
         {!url ? (
           <div className="px-6 text-center">
             <FileText className="mx-auto mb-3 size-8 text-[var(--text-secondary)] opacity-25" />
-            <p className="text-[11px] font-semibold text-[var(--text-secondary)] opacity-50">No document submitted</p>
+            <p className="text-fs-11 font-semibold text-[var(--text-secondary)] opacity-50">No document submitted</p>
           </div>
         ) : isPdf ? (
           <iframe src={url} title={title} className="h-full w-full" />

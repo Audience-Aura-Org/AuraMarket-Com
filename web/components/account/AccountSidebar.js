@@ -48,7 +48,7 @@ export default function AccountSidebar({ activeTab, onTabChange }) {
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />
-              <span className="text-[13px] font-semibold whitespace-nowrap">{t(`tabs.${tab.id}`, tab.label)}</span>
+              <span className="text-fs-13 font-semibold whitespace-nowrap">{t(`tabs.${tab.id}`, tab.label)}</span>
             </button>
           );
         })}
@@ -79,7 +79,7 @@ export default function AccountSidebar({ activeTab, onTabChange }) {
               <Sun className="w-3.5 h-3.5 text-[var(--accent)]" />
             )}
           </div>
-          <span className="text-[13px] font-semibold tracking-tight">
+          <span className="text-fs-13 font-semibold tracking-tight">
             {theme === 'dark' ? 'Dark Mode' : 'Light Mode'}
           </span>
         </button>
@@ -90,7 +90,7 @@ export default function AccountSidebar({ activeTab, onTabChange }) {
             const isActive = activeTab === tab.id;
             return (
               <div key={tab.id} className={tab.webOnly ? "web-only" : undefined}>
-                {tab.groupStart && <p className="px-3 pt-5 pb-2 text-[11px] font-medium text-[var(--text-secondary)] opacity-60">{t('nav.sections.' + tab.groupStart.toLowerCase().replace(/[^a-z]+/g, '_'), tab.groupStart)}</p>}
+                {tab.groupStart && <p className="px-3 pt-5 pb-2 text-fs-11 font-medium text-[var(--text-secondary)] opacity-60">{t('nav.sections.' + tab.groupStart.toLowerCase().replace(/[^a-z]+/g, '_'), tab.groupStart)}</p>}
               <button
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => handleTabClick(tab.id)}
@@ -105,7 +105,7 @@ export default function AccountSidebar({ activeTab, onTabChange }) {
                 }`}>
                   <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-[var(--accent)]'}`} />
                 </div>
-                <span className="text-[13px] font-semibold tracking-tight">{t(`tabs.${tab.id}`, tab.label)}</span>
+                <span className="text-fs-13 font-semibold tracking-tight">{t(`tabs.${tab.id}`, tab.label)}</span>
               </button>
               </div>
             );

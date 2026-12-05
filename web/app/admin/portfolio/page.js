@@ -78,14 +78,14 @@ export default function ManagerPortfolioPage() {
                 <h1 className="text-base md:text-lg font-bold tracking-tight font-[Poppins]">
                   My Portfolio
                 </h1>
-                <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-40 tracking-tight font-[Poppins]">
+                <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-40 tracking-tight font-[Poppins]">
                   Assigned Accounts Overview
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-500/5 border border-blue-500/10">
-                <span className="text-[10px] font-semibold text-blue-500 font-[Poppins]">
+                <span className="text-fs-10 font-semibold text-blue-500 font-[Poppins]">
                   {activeAssignments.length} account{activeAssignments.length !== 1 ? "s" : ""}
                 </span>
               </div>
@@ -179,11 +179,11 @@ export default function ManagerPortfolioPage() {
               <h2 className="text-sm font-bold tracking-tight">
                 Assigned Accounts
               </h2>
-              <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-60">
+              <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-60">
                 Users and vendors under your management
               </p>
             </div>
-            <span className="text-[11px] font-bold text-blue-500 bg-blue-500/10 px-3 py-1 rounded-full">
+            <span className="text-fs-11 font-bold text-blue-500 bg-blue-500/10 px-3 py-1 rounded-full">
               {activeAssignments.length} total
             </span>
           </div>
@@ -203,7 +203,7 @@ export default function ManagerPortfolioPage() {
               <p className="text-sm font-semibold text-[var(--text-secondary)] opacity-60">
                 No accounts assigned yet
               </p>
-              <p className="text-[11px] text-[var(--text-secondary)] opacity-40 mt-1">
+              <p className="text-fs-11 text-[var(--text-secondary)] opacity-40 mt-1">
                 An admin will assign user accounts to your portfolio
               </p>
             </div>
@@ -247,22 +247,22 @@ export default function ManagerPortfolioPage() {
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <p className="text-[12px] font-semibold tracking-tight text-[var(--text-primary)] truncate">
+                      <p className="text-fs-12 font-semibold tracking-tight text-[var(--text-primary)] truncate">
                         {name}
                       </p>
-                      <p className="text-[10px] text-[var(--text-secondary)] opacity-60 truncate">
+                      <p className="text-fs-10 text-[var(--text-secondary)] opacity-60 truncate">
                         {email}
                       </p>
                     </div>
 
-                    <span className="text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full capitalize">
+                    <span className="text-fs-9 font-bold uppercase tracking-wide px-2 py-0.5 rounded-full capitalize">
                       <span className={`px-2 py-0.5 rounded-full ${level.color}`}>
                         {level.text}
                       </span>
                     </span>
 
                     <span
-                      className={`text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ${
+                      className={`text-fs-9 font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ${
                         role === "vendor"
                           ? "text-amber-500 bg-amber-500/10"
                           : role === "logistics"

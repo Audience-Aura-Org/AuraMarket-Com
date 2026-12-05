@@ -22,7 +22,7 @@ export function ProductPageHeader({ title, description, back, onBack, backDisabl
             : <span className={styles.headerIcon}><Package className="size-5" /></span>}
           <div className="min-w-0">
             <h1 className="truncate text-base font-bold tracking-tight md:text-xl">{title}</h1>
-            <p className="mt-0.5 truncate text-[11px] text-[var(--text-secondary)]">{description}</p>
+            <p className="mt-0.5 truncate text-fs-11 text-[var(--text-secondary)]">{description}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">{children}</div>
@@ -36,7 +36,7 @@ export function ProductSection({ icon: Icon, title, description, children, id, c
     <section id={id} className={`${styles.panel} ${className}`}>
       <div className="mb-5 flex items-start gap-3">
         {Icon && <span className={styles.sectionIcon}><Icon className="size-4" /></span>}
-        <div><h2 className="text-sm font-semibold tracking-tight">{title}</h2>{description && <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">{description}</p>}</div>
+        <div><h2 className="text-sm font-semibold tracking-tight">{title}</h2>{description && <p className="mt-1 text-fs-11 leading-relaxed text-[var(--text-secondary)]">{description}</p>}</div>
       </div>
       {children}
     </section>

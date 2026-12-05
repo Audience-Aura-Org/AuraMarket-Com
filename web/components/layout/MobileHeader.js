@@ -62,11 +62,11 @@ export default function MobileHeader({ isOpen, toggleSidebar }) {
           {user && (
             <Link
               href={user.role === 'vendor' ? '/vendor/wallet' : user.role === 'logistics' ? '/logistics/wallet' : '/wallet'}
-              className="relative inline-flex h-10 max-w-[112px] items-center gap-1.5 rounded-full border border-[var(--nav-btn-border)] bg-[var(--nav-btn-bg)] px-2.5 text-[10px] font-semibold text-[var(--nav-btn-text)] shadow-sm transition-all hover:bg-[var(--accent)]/15 hover:border-[var(--accent)]/30 hover:text-[var(--accent)] active:scale-95 sm:max-w-none sm:gap-2 sm:px-3 sm:text-[11px]"
+              className="relative inline-flex h-10 max-w-[150px] items-center gap-1.5 rounded-full border border-[var(--nav-btn-border)] bg-[var(--nav-btn-bg)] px-2.5 text-fs-10 font-semibold text-[var(--nav-btn-text)] shadow-sm transition-all hover:bg-[var(--accent)]/15 hover:border-[var(--accent)]/30 hover:text-[var(--accent)] active:scale-95 sm:max-w-none sm:gap-2 sm:px-3 sm:text-fs-11"
             >
               <Wallet className="size-3 shrink-0 text-[var(--nav-accent)] sm:size-3.5" />
               <span className="min-w-0 truncate tabular-nums">{walletBalance === null ? '...' : walletBalance.toLocaleString()}</span>
-              <span className="text-[9px] opacity-55">XAF</span>
+              <span className="text-fs-9 opacity-55">XAF</span>
             </Link>
           )}
 
@@ -77,7 +77,7 @@ export default function MobileHeader({ isOpen, toggleSidebar }) {
           >
             <ShoppingCart className="size-5" />
             {cartCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--nav-bg)] bg-[var(--accent)] px-0.5 text-[10px] font-semibold leading-none text-white shadow-sm lg:text-[12px] dark:border-[var(--nav-bg)]">
+              <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--nav-bg)] bg-[var(--accent)] px-0.5 text-fs-10 font-semibold leading-none text-white shadow-sm lg:text-fs-12 dark:border-[var(--nav-bg)]">
                 {cartCount > 99 ? "99+" : cartCount}
               </span>
             )}
@@ -100,7 +100,7 @@ export default function MobileHeader({ isOpen, toggleSidebar }) {
             >
               <MessageCircle className="size-5" />
               {unreadMessages > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--nav-bg)] bg-red-500 px-0.5 text-[10px] font-semibold leading-none text-white animate-pulse lg:text-[12px] dark:border-[var(--nav-bg)]">
+                <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--nav-bg)] bg-red-500 px-0.5 text-fs-10 font-semibold leading-none text-white animate-pulse lg:text-fs-12 dark:border-[var(--nav-bg)]">
                   {unreadMessages > 99 ? "99+" : unreadMessages}
                 </span>
               )}
@@ -125,7 +125,7 @@ export default function MobileHeader({ isOpen, toggleSidebar }) {
                 {user?.branding?.logo || user?.avatar ? (
                   <img src={user?.branding?.logo || user?.avatar} className="size-full object-cover" alt={user?.name} />
                 ) : (
-                  <span className="text-[11px] font-bold text-[var(--nav-btn-text)]">{user?.name?.[0]?.toUpperCase() || 'U'}</span>
+                  <span className="text-fs-11 font-bold text-[var(--nav-btn-text)]">{user?.name?.[0]?.toUpperCase() || 'U'}</span>
                 )}
               </div>
             </div>

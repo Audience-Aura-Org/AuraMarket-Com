@@ -9,7 +9,7 @@ function SectionBlock({ section, index }) {
   return (
     <section className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-5 shadow-sm sm:p-6">
       <div className="mb-4 flex items-start gap-3">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)]/10 text-[12px] font-bold text-[var(--accent)]">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)]/10 text-fs-12 font-bold text-[var(--accent)]">
           {String(index + 1).padStart(2, '0')}
         </span>
         <h2 className="pt-1 text-lg font-bold leading-tight text-[var(--text-primary)] sm:text-xl">
@@ -20,14 +20,14 @@ function SectionBlock({ section, index }) {
       {section.body?.map((paragraph) => (
         <p
           key={paragraph}
-          className="mb-3 text-sm leading-7 text-[var(--text-secondary)] sm:text-[15px]"
+          className="mb-3 text-sm leading-7 text-[var(--text-secondary)] sm:text-fs-15"
         >
           {paragraph}
         </p>
       ))}
 
       {section.list ? (
-        <ul className="space-y-3 text-sm leading-7 text-[var(--text-secondary)] sm:text-[15px]">
+        <ul className="space-y-3 text-sm leading-7 text-[var(--text-secondary)] sm:text-fs-15">
           {section.list.map((item) => (
             <li key={item} className="flex gap-3">
               <span className="mt-3 size-1.5 shrink-0 rounded-full bg-[var(--accent)]" />

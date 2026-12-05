@@ -1551,7 +1551,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
             closeFloatingMenu();
             if (confirm('Delete this conversation from your inbox?')) hideConversation(activePartnerId.toString());
           }}
-          className="flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-[13px] font-semibold text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/20"
+          className="flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-fs-13 font-semibold text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/20"
         >
           <Trash2 className="size-4" />
           Delete conversation
@@ -1568,7 +1568,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
           <button
             type="button"
             onClick={() => { setReplyTo(floatingMenu.msg); closeFloatingMenu(); setTimeout(() => inputRef.current?.focus(), 0); }}
-            className="flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-[13px] font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-secondary)]"
+            className="flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-fs-13 font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-secondary)]"
           >
             <Reply className="size-4 text-[var(--text-secondary)]" /> Reply
           </button>
@@ -1577,7 +1577,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
           <button
             type="button"
             onClick={() => { navigator.clipboard?.writeText(floatingMenu.msg.text).then(() => toast.success('Copied')).catch(() => {}); haptic(); closeFloatingMenu(); }}
-            className="flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-[13px] font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-secondary)]"
+            className="flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-fs-13 font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-secondary)]"
           >
             <Copy className="size-4 text-[var(--text-secondary)]" /> Copy
           </button>
@@ -1585,7 +1585,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
         <button
           type="button"
           onClick={() => handleDeleteMessage(floatingMenu.msg._id, 'me')}
-          className="flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-[13px] font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-secondary)]"
+          className="flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-fs-13 font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-secondary)]"
         >
           <Trash2 className="size-4 text-[var(--text-secondary)]" /> Delete for me
         </button>
@@ -1593,7 +1593,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
           <button
             type="button"
             onClick={() => handleDeleteMessage(floatingMenu.msg._id, 'everyone')}
-            className="flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-[13px] font-medium text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/20"
+            className="flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-fs-13 font-medium text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/20"
           >
             <Trash2 className="size-4 text-red-500" /> Delete for everyone
           </button>
@@ -1925,14 +1925,14 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-[14px] font-semibold leading-tight text-[var(--nav-text)] capitalize sm:text-[15px]">
+                  <h3 className="truncate text-fs-14 font-semibold leading-tight text-[var(--nav-text)] capitalize sm:text-fs-15">
                     {isSystemWide && partnerBInfo
                       ? <span>{partnerName || notificationTitle} <span className="text-[var(--nav-text)]/40">&</span> {partnerBInfo?.name}</span>
                       : (partnerName || notificationTitle || 'Chat')}
                   </h3>
                   <div className="mt-0.5 flex items-center gap-1">
                     {partnerTyping ? (
-                      <span className="flex items-center gap-1 text-[11px] text-[var(--nav-text)]/70">
+                      <span className="flex items-center gap-1 text-fs-11 text-[var(--nav-text)]/70">
                         <span className="flex gap-0.5">
                           {[0, 1, 2].map(d => (
                             <motion.span
@@ -1946,7 +1946,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                         typing...
                       </span>
                     ) : (
-                      <p className={`text-[11px] sm:text-[12px] ${partnerStatus.className}`}>
+                      <p className={`text-fs-11 sm:text-fs-12 ${partnerStatus.className}`}>
                         {partnerStatus.label}
                       </p>
                     )}
@@ -2007,9 +2007,9 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
             <motion.div {...headerSwipeProps} className="bg-[var(--nav-bg)] px-3 pb-2.5 pt-2 sm:px-4 sm:pb-3 sm:pt-3 touch-pan-y">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <h2 className="text-[16px] font-semibold tracking-tight text-[var(--nav-text)] sm:text-[18px]">Chats</h2>
+                  <h2 className="text-fs-16 font-semibold tracking-tight text-[var(--nav-text)] sm:text-fs-18">Chats</h2>
                   {inbox.length > 0 && (
-                    <p className="mt-0.5 text-[11px] text-[var(--nav-text)]/70 sm:text-[12px]">
+                    <p className="mt-0.5 text-fs-11 text-[var(--nav-text)]/70 sm:text-fs-12">
                       {inbox.filter(c => c.unread_count > 0).length > 0
                         ? `${inbox.filter(c => c.unread_count > 0).length} unread`
                         : `${inbox.length} chat${inbox.length > 1 ? 's' : ''}`}
@@ -2042,7 +2042,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                 </div>
               </div>
               {isSystemWide && (
-                <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-[var(--nav-text)]/50">System Comms — All Platform Chats</p>
+                <p className="mt-1 text-fs-10 font-medium uppercase tracking-wider text-[var(--nav-text)]/50">System Comms — All Platform Chats</p>
               )}
             </motion.div>
             <div className="border-b border-[var(--glass-border)] bg-[var(--bg-secondary)] px-2 py-1.5 sm:px-3 sm:py-2">
@@ -2054,7 +2054,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder="Search"
-                  className="w-full rounded-lg border-0 bg-[var(--bg-primary)] py-2 pl-8 pr-2.5 text-[13px] placeholder:text-[11px] placeholder:font-normal text-[var(--text-primary)] shadow-sm outline-none ring-1 ring-[var(--glass-border)] placeholder:text-[var(--text-secondary)] focus:ring-2 focus:ring-[var(--accent)]/40 sm:py-2.5"
+                  className="w-full rounded-lg border-0 bg-[var(--bg-primary)] py-2 pl-8 pr-2.5 text-fs-13 placeholder:text-fs-11 placeholder:font-normal text-[var(--text-primary)] shadow-sm outline-none ring-1 ring-[var(--glass-border)] placeholder:text-[var(--text-secondary)] focus:ring-2 focus:ring-[var(--accent)]/40 sm:py-2.5"
                 />
               </div>
             </div>
@@ -2070,9 +2070,9 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
               <img src={product.images?.[0]?.url || product.images?.[0]} className="size-full object-cover" alt="" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-medium uppercase tracking-wide text-[var(--text-secondary)]">Product</p>
-              <h4 className="truncate text-[13px] font-semibold text-[var(--text-primary)]">{product.name}</h4>
-              <p className="text-[11px] text-[var(--text-secondary)]">{(product.price || 0).toLocaleString()} XAF</p>
+              <p className="text-fs-10 font-medium uppercase tracking-wide text-[var(--text-secondary)]">Product</p>
+              <h4 className="truncate text-fs-13 font-semibold text-[var(--text-primary)]">{product.name}</h4>
+              <p className="text-fs-11 text-[var(--text-secondary)]">{(product.price || 0).toLocaleString()} XAF</p>
             </div>
             <button type="button" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-primary)] text-[var(--text-secondary)] shadow-sm ring-1 ring-[var(--glass-border)] transition active:bg-[var(--bg-secondary)]">
               <Package className="size-[17px]" />
@@ -2089,8 +2089,8 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
               <ArrowLeft className="size-5" />
             </button>
             <div className="min-w-0 flex-1">
-              <h3 className="text-[15px] font-semibold text-[var(--nav-text)]">New Chat</h3>
-              <p className="text-[11px] text-[var(--nav-text)]/60">Search for any user to message</p>
+              <h3 className="text-fs-15 font-semibold text-[var(--nav-text)]">New Chat</h3>
+              <p className="text-fs-11 text-[var(--nav-text)]/60">Search for any user to message</p>
             </div>
           </div>
           <div className="border-b border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 py-2">
@@ -2102,7 +2102,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                 value={composeQuery}
                 onChange={(e) => setComposeQuery(e.target.value)}
                 placeholder="Search by name or email..."
-                className="w-full rounded-lg border-0 bg-[var(--bg-primary)] py-2.5 pl-8 pr-3 text-[13px] text-[var(--text-primary)] shadow-sm outline-none ring-1 ring-[var(--glass-border)] placeholder:text-[var(--text-secondary)] focus:ring-2 focus:ring-[var(--accent)]/40"
+                className="w-full rounded-lg border-0 bg-[var(--bg-primary)] py-2.5 pl-8 pr-3 text-fs-13 text-[var(--text-primary)] shadow-sm outline-none ring-1 ring-[var(--glass-border)] placeholder:text-[var(--text-secondary)] focus:ring-2 focus:ring-[var(--accent)]/40"
               />
             </div>
           </div>
@@ -2113,7 +2113,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
               </div>
             )}
             {!composeLoading && composeQuery.trim().length >= 2 && composeResults.length === 0 && (
-              <div className="px-4 py-10 text-center text-[13px] text-[var(--text-secondary)]">No users found</div>
+              <div className="px-4 py-10 text-center text-fs-13 text-[var(--text-secondary)]">No users found</div>
             )}
             {composeResults.map((u) => (
               <button
@@ -2132,8 +2132,8 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                     : <div className="flex size-full items-center justify-center text-sm font-semibold text-[var(--text-secondary)]">{(u.name || 'U')[0]}</div>}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-medium text-[var(--text-primary)]">{u.branding?.store_name || u.name}</p>
-                  <p className="truncate text-[12px] text-[var(--text-secondary)]">{u.email} · <span className="capitalize">{u.role}</span></p>
+                  <p className="truncate text-fs-14 font-medium text-[var(--text-primary)]">{u.branding?.store_name || u.name}</p>
+                  <p className="truncate text-fs-12 text-[var(--text-secondary)]">{u.email} · <span className="capitalize">{u.role}</span></p>
                 </div>
               </button>
             ))}
@@ -2161,7 +2161,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
               <div className="mb-2">
                 <div className="flex items-center gap-2 px-2 py-1.5">
                   <Truck className="size-3.5 text-[var(--accent)]" />
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] opacity-70">Active Deliveries</span>
+                  <span className="text-fs-10 font-bold uppercase tracking-wider text-[var(--text-secondary)] opacity-70">Active Deliveries</span>
                 </div>
                 <div className="space-y-px overflow-hidden rounded-xl bg-[var(--bg-primary)] shadow-sm ring-1 ring-[var(--accent)]/20">
                   {deliveryThreads.filter(t => t.isActive).map((thread) => {
@@ -2186,21 +2186,21 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="mb-0.5 flex items-start justify-between gap-2">
-                            <h4 className={`truncate text-[14px] sm:text-[15px] ${hasUnread ? 'font-bold text-[var(--text-primary)]' : 'font-medium text-[var(--text-primary)]'}`}>
+                            <h4 className={`truncate text-fs-14 sm:text-fs-15 ${hasUnread ? 'font-bold text-[var(--text-primary)]' : 'font-medium text-[var(--text-primary)]'}`}>
                               {s.tracking_code}
                             </h4>
-                            <span className="shrink-0 pt-0.5 text-[10px] text-[var(--text-secondary)] sm:text-[11px]">
+                            <span className="shrink-0 pt-0.5 text-fs-10 text-[var(--text-secondary)] sm:text-fs-11">
                               {new Date(s.updatedAt || s.createdAt).toLocaleDateString([], { day: 'numeric', month: 'short' })}
                             </span>
                           </div>
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-1.5 min-w-0 flex-1">
                               <span className={`size-1.5 rounded-full ${dot} shrink-0 animate-pulse`} />
-                              <span className="text-[12px] capitalize text-[var(--text-secondary)] truncate sm:text-[13px]">{label}</span>
-                              {snippet && <span className={`text-[11px] truncate ${hasUnread ? 'text-[var(--text-primary)] font-semibold' : 'text-[var(--text-secondary)] opacity-40'}`}>· {snippet}</span>}
+                              <span className="text-fs-12 capitalize text-[var(--text-secondary)] truncate sm:text-fs-13">{label}</span>
+                              {snippet && <span className={`text-fs-11 truncate ${hasUnread ? 'text-[var(--text-primary)] font-semibold' : 'text-[var(--text-secondary)] opacity-40'}`}>· {snippet}</span>}
                             </div>
                             {hasUnread && (
-                              <span className="flex size-[20px] shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[10px] font-bold text-white">
+                              <span className="flex size-[20px] shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-fs-10 font-bold text-white">
                                 {thread.unreadCount}
                               </span>
                             )}
@@ -2217,10 +2217,10 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
               {filteredInbox.length === 0 && deliveryThreads.filter(t => t.isActive).length === 0 ? (
                 <div className="bg-[var(--bg-primary)] px-6 py-16 text-center">
                   <MessageCircle className="mx-auto mb-4 size-14 text-[var(--text-secondary)]" />
-                  <p className="text-[15px] font-medium text-[var(--text-primary)]">
+                  <p className="text-fs-15 font-medium text-[var(--text-primary)]">
                     {inboxLoading ? 'Chats will appear here' : 'No chats yet'}
                   </p>
-                  <p className="mt-2 text-[13px] leading-snug text-[var(--text-secondary)]">
+                  <p className="mt-2 text-fs-13 leading-snug text-[var(--text-secondary)]">
                     {inboxLoading ? 'Your saved chats stay visible as they sync.' : 'Start a conversation from a product or store.'}
                   </p>
                 </div>
@@ -2244,17 +2244,17 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="mb-0.5 flex items-start justify-between gap-2">
-                        <h4 className={`truncate text-[14px] capitalize sm:text-[15px] ${chat.unread_count > 0 ? 'font-semibold text-[var(--text-primary)]' : 'font-medium text-[var(--text-primary)]'}`}>
+                        <h4 className={`truncate text-fs-14 capitalize sm:text-fs-15 ${chat.unread_count > 0 ? 'font-semibold text-[var(--text-primary)]' : 'font-medium text-[var(--text-primary)]'}`}>
                           {chat.isSystemWide
                             ? `${chat.partner?.name} & ${chat.partnerB?.name}`
                             : (chat.partner?.store_name || chat.partner?.name)}
                         </h4>
-                        <span className="shrink-0 pt-0.5 text-[10px] text-[var(--text-secondary)] sm:text-[11px]">
+                        <span className="shrink-0 pt-0.5 text-fs-10 text-[var(--text-secondary)] sm:text-fs-11">
                           {new Date(chat.date).toLocaleDateString([], { day: 'numeric', month: 'short' })}
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <p className={`min-w-0 flex-1 truncate text-[12px] leading-snug sm:text-[13px] ${chat.unread_count > 0 ? 'font-medium text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
+                        <p className={`min-w-0 flex-1 truncate text-fs-12 leading-snug sm:text-fs-13 ${chat.unread_count > 0 ? 'font-medium text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
                           {chat.snippet
                             ? ((chat.last_message?.sender_id?._id || chat.last_message?.sender_id)?.toString() === user?._id?.toString()
                                 ? `You: ${chat.snippet}`
@@ -2262,7 +2262,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                             : 'Tap to open'}
                         </p>
                         {chat.unread_count > 0 && (
-                          <span className="flex size-[20px] shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[11px] font-semibold text-white">
+                          <span className="flex size-[20px] shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-fs-11 font-semibold text-white">
                             {chat.unread_count > 99 ? '99+' : chat.unread_count}
                           </span>
                         )}
@@ -2279,10 +2279,10 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
             {messages.length === 0 && loading && hasSeedPartnerData ? null : messages.length === 0 ? (
               <div className="flex min-h-[42dvh] flex-col items-center justify-center px-8 py-16 text-center">
                 <MessageCircle className="mb-4 size-12 text-[var(--text-secondary)]/70" />
-                <p className="text-[15px] font-semibold text-[var(--text-primary)]">
+                <p className="text-fs-15 font-semibold text-[var(--text-primary)]">
                   Start the conversation
                 </p>
-                <p className="mt-1 max-w-[280px] text-[13px] leading-snug text-[var(--text-secondary)]">
+                <p className="mt-1 max-w-[280px] text-fs-13 leading-snug text-[var(--text-secondary)]">
                   Send a message or pick a quick reply below.
                 </p>
               </div>
@@ -2306,7 +2306,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                   <div key={msg.client_id || msg.clientId || msg._id || i}>
                     {showDate && (
                       <div className="my-3 flex justify-center sm:my-5">
-                        <span className="rounded-lg bg-[var(--bg-primary)]/95 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wide text-[var(--text-secondary)] shadow-sm ring-1 ring-[var(--glass-border)] sm:text-[11px]">
+                        <span className="rounded-lg bg-[var(--bg-primary)]/95 px-2.5 py-1 text-fs-10 font-medium uppercase tracking-wide text-[var(--text-secondary)] shadow-sm ring-1 ring-[var(--glass-border)] sm:text-fs-11">
                           {fmtDate(msg.createdAt)}
                         </span>
                       </div>
@@ -2320,10 +2320,10 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                           animate={mobileLayout ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
                           transition={mobileLayout ? { duration: 0.08, ease: 'easeOut' } : { type: 'spring', stiffness: 350, damping: 28 }}
                           className={`
-                            group relative min-w-[76px] max-w-full overflow-hidden px-2.5 py-1.5 pr-7 text-[13px] leading-snug break-words [overflow-wrap:anywhere]
+                            group relative min-w-[76px] max-w-full overflow-hidden px-2.5 py-1.5 pr-7 text-fs-13 leading-snug break-words [overflow-wrap:anywhere]
                             shadow-[0_1px_0.5px_rgba(0,0,0,0.13)] transition-colors duration-200
                             hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)]
-                            sm:px-3 sm:py-2 sm:pr-8 sm:text-[14.5px]
+                            sm:px-3 sm:py-2 sm:pr-8 sm:text-fs-14
                             ${isOwn
                               ? 'border border-[var(--accent)]/25 bg-[var(--accent)]/12 text-[var(--text-primary)] hover:border-[var(--accent)]/35'
                               : 'border border-[var(--glass-border)] bg-[var(--bg-primary)] text-[var(--text-primary)]'}
@@ -2354,7 +2354,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                                 ) : storyReplyMeta(msg).storyType === 'video' && storyThumbnailSource(storyReplyMeta(msg)) ? (
                                   <div className="relative size-10 overflow-hidden rounded-lg">
                                     <img src={storyThumbnailSource(storyReplyMeta(msg))} className="size-full object-cover" alt="" />
-                                    <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-[9px] font-bold uppercase tracking-wide text-white">Video</span>
+                                    <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-fs-9 font-bold uppercase tracking-wide text-white">Video</span>
                                   </div>
                                 ) : (
                                   <div className="flex size-10 items-center justify-center rounded-lg bg-[var(--accent)]/15">
@@ -2362,8 +2362,8 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                                   </div>
                                 )}
                                 <div className="min-w-0 flex-1">
-                                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--accent)]">Story reply</p>
-                                  <p className="line-clamp-2 text-[12px] font-semibold leading-snug text-[var(--text-primary)]">
+                                  <p className="text-fs-10 font-bold uppercase tracking-[0.14em] text-[var(--accent)]">Story reply</p>
+                                  <p className="line-clamp-2 text-fs-12 font-semibold leading-snug text-[var(--text-primary)]">
                                     {storyReplyMeta(msg).storyType === 'text'
                                       ? storyReplyMeta(msg).storyPreview
                                       : storyReplyMeta(msg).storyCaption || storyReplyMeta(msg).storyCategory || 'Replied to a story'}
@@ -2375,8 +2375,8 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
 
                           {msg.reply_to && (
                             <div className="mb-1 rounded-lg border-l-[3px] border-[var(--accent)] bg-black/[0.06] px-2.5 py-1.5 dark:bg-white/[0.07]">
-                              <p className="text-[11px] font-semibold text-[var(--accent)]">{toId(msg.reply_to.sender_id) === user?._id?.toString?.() ? 'You' : (partnerName || 'Them')}</p>
-                              <p className="line-clamp-2 text-[12px] leading-snug opacity-80">{quoteText(msg.reply_to)}</p>
+                              <p className="text-fs-11 font-semibold text-[var(--accent)]">{toId(msg.reply_to.sender_id) === user?._id?.toString?.() ? 'You' : (partnerName || 'Them')}</p>
+                              <p className="line-clamp-2 text-fs-12 leading-snug opacity-80">{quoteText(msg.reply_to)}</p>
                             </div>
                           )}
 
@@ -2404,21 +2404,21 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                                 alt=""
                               />
                               <div className="min-w-0 flex-1">
-                                <p className="truncate text-[12px] font-semibold text-[var(--text-primary)]">{msg.product_reference.name}</p>
-                                <p className="text-[11px] text-[var(--text-secondary)]">{(msg.product_reference.price || 0).toLocaleString()} XAF</p>
+                                <p className="truncate text-fs-12 font-semibold text-[var(--text-primary)]">{msg.product_reference.name}</p>
+                                <p className="text-fs-11 text-[var(--text-secondary)]">{(msg.product_reference.price || 0).toLocaleString()} XAF</p>
                               </div>
                             </button>
                           )}
 
                           {msg.deleted_everyone ? (
-                            <p className="whitespace-pre-wrap break-words text-[13px] italic text-[var(--text-secondary)]/60 [overflow-wrap:anywhere] sm:text-[14.5px]">
+                            <p className="whitespace-pre-wrap break-words text-fs-13 italic text-[var(--text-secondary)]/60 [overflow-wrap:anywhere] sm:text-fs-14">
                               This message was deleted
                             </p>
                           ) : msg.text ? (
-                            <p className="whitespace-pre-wrap break-words text-[13px] [overflow-wrap:anywhere] sm:text-[14.5px]">{msg.text}</p>
+                            <p className="whitespace-pre-wrap break-words text-fs-13 [overflow-wrap:anywhere] sm:text-fs-14">{msg.text}</p>
                           ) : null}
 
-                          <div className={`mt-0.5 flex items-center gap-1 ${isOwn ? 'justify-end' : 'justify-start'} text-[10px] tabular-nums text-[var(--text-secondary)] sm:mt-1 sm:text-[11px]`}>
+                          <div className={`mt-0.5 flex items-center gap-1 ${isOwn ? 'justify-end' : 'justify-start'} text-fs-10 tabular-nums text-[var(--text-secondary)] sm:mt-1 sm:text-fs-11`}>
                             <span>{new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                             {isOwn && (
                               msg.status === 'failed'
@@ -2444,7 +2444,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                               if (media) setMediaPreview(media);
                               else handleSend(msg.text, msg.image_url || null, msg);
                             }}
-                            className="flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-600 ring-1 ring-red-200 transition-colors active:bg-red-100"
+                            className="flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-fs-11 font-semibold text-red-600 ring-1 ring-red-200 transition-colors active:bg-red-100"
                           >
                             <AlertCircle className="size-3.5 shrink-0" /> Retry send
                           </button>
@@ -2460,7 +2460,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                     initial={{ opacity: 0, y: 8, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                    className="flex items-center gap-1.5 rounded-2xl rounded-bl-md border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2 text-[12px] text-[var(--text-secondary)] shadow-sm"
+                    className="flex items-center gap-1.5 rounded-2xl rounded-bl-md border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2 text-fs-12 text-[var(--text-secondary)] shadow-sm"
                     aria-live="polite"
                   >
                     <span className="flex gap-1">
@@ -2507,7 +2507,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                   type="button"
                   whileTap={{ scale: 0.97 }}
                   onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleSend(q); }}
-                  className="shrink-0 whitespace-nowrap rounded-full bg-[var(--bg-primary)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--accent)] shadow-sm ring-1 ring-[var(--glass-border)] transition-colors active:bg-[var(--bg-secondary)] sm:px-3 sm:py-1.5 sm:text-[12px]"
+                  className="shrink-0 whitespace-nowrap rounded-full bg-[var(--bg-primary)] px-2.5 py-1.5 text-fs-11 font-medium text-[var(--accent)] shadow-sm ring-1 ring-[var(--glass-border)] transition-colors active:bg-[var(--bg-secondary)] sm:px-3 sm:py-1.5 sm:text-fs-12"
                 >
                   {q}
                 </motion.button>
@@ -2518,8 +2518,8 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
           {replyTo && (
             <div className="mx-auto flex w-full max-w-4xl min-w-0 items-center gap-2 px-3 pt-2">
               <div className="min-w-0 flex-1 rounded-lg border-l-[3px] border-[var(--accent)] bg-[var(--bg-primary)] px-2.5 py-1.5">
-                <p className="text-[11px] font-semibold text-[var(--accent)]">Replying to {toId(replyTo.sender_id) === user?._id?.toString?.() ? 'yourself' : (partnerName || 'them')}</p>
-                <p className="truncate text-[12px] text-[var(--text-secondary)]">{quoteText(replyQuote(replyTo))}</p>
+                <p className="text-fs-11 font-semibold text-[var(--accent)]">Replying to {toId(replyTo.sender_id) === user?._id?.toString?.() ? 'yourself' : (partnerName || 'them')}</p>
+                <p className="truncate text-fs-12 text-[var(--text-secondary)]">{quoteText(replyQuote(replyTo))}</p>
               </div>
               <button type="button" onClick={() => setReplyTo(null)} aria-label="Cancel reply" className="flex size-9 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-primary)]"><CloseIcon className="size-4" /></button>
             </div>
@@ -2558,7 +2558,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                 autoCorrect="off"
                 autoCapitalize="sentences"
                 spellCheck={false}
-                className="max-h-[88px] min-h-[42px] w-full min-w-0 flex-1 resize-none overflow-y-auto bg-transparent px-3 py-2.5 text-[14px] leading-snug text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]"
+                className="max-h-[88px] min-h-[42px] w-full min-w-0 flex-1 resize-none overflow-y-auto bg-transparent px-3 py-2.5 text-fs-14 leading-snug text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]"
                 style={{ height: 'auto', contain: 'layout style paint', willChange: 'height' }}
                 onFocus={() => {
                   // Immediate — before keyboard starts rising
@@ -2616,7 +2616,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
               >
                 <X className="size-5" />
               </button>
-              <span className="text-[13px] font-semibold uppercase tracking-[0.18em] text-white/60">
+              <span className="text-fs-13 font-semibold uppercase tracking-[0.18em] text-white/60">
                 {mediaPreview.mode === 'compose' ? 'Preview' : 'Media'}
               </span>
               <div className="size-10" />
@@ -2638,7 +2638,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                     onChange={(event) => setMediaPreview((current) => current ? { ...current, caption: event.target.value } : current)}
                     placeholder="Add a caption"
                     rows={1}
-                    className="min-h-[44px] flex-1 resize-none rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-[16px] leading-snug text-white outline-none placeholder:text-white/45 focus:border-[var(--accent)]"
+                    className="min-h-[44px] flex-1 resize-none rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-fs-16 leading-snug text-white outline-none placeholder:text-white/45 focus:border-[var(--accent)]"
                   />
                   <button
                     type="button"
@@ -2652,7 +2652,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                 </div>
               </div>
             ) : mediaPreview.caption ? (
-              <div className="shrink-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] text-center text-[14px] text-white/80">
+              <div className="shrink-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] text-center text-fs-14 text-white/80">
                 {mediaPreview.caption}
               </div>
             ) : null}

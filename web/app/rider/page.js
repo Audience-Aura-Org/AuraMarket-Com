@@ -71,8 +71,8 @@ export default function RiderPage() {
   if (!rider) {
     return shell(
       <div className="rounded-3xl border border-dashed border-[var(--glass-border)] px-6 py-10 text-center">
-        <p className="text-[13px] font-semibold">You are not a rider yet</p>
-        <p className="mt-1 text-[11px] text-[var(--text-secondary)]">A delivery agency on Auradime can invite you with your email address. Their invitation will appear here.</p>
+        <p className="text-fs-13 font-semibold">You are not a rider yet</p>
+        <p className="mt-1 text-fs-11 text-[var(--text-secondary)]">A delivery agency on Auradime can invite you with your email address. Their invitation will appear here.</p>
       </div>
     );
   }
@@ -83,9 +83,9 @@ export default function RiderPage() {
         {rider.agency?.logo ? <img src={rider.agency.logo} alt="" className="size-full object-cover" /> : <Building2 className="size-5 text-[var(--text-secondary)]" />}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] text-[var(--text-secondary)]">My agency</p>
-        <p className="truncate text-[13px] font-semibold">{rider.agency?.name || "Delivery agency"}</p>
-        <p className="text-[10px] text-[var(--text-secondary)]">{VEHICLE_LABEL[rider.vehicle_type] || rider.vehicle_type}{rider.vehicle_plate ? ` · ${rider.vehicle_plate}` : ""}</p>
+        <p className="text-fs-10 text-[var(--text-secondary)]">My agency</p>
+        <p className="truncate text-fs-13 font-semibold">{rider.agency?.name || "Delivery agency"}</p>
+        <p className="text-fs-10 text-[var(--text-secondary)]">{VEHICLE_LABEL[rider.vehicle_type] || rider.vehicle_type}{rider.vehicle_plate ? ` · ${rider.vehicle_plate}` : ""}</p>
       </div>
       {rider.agency?.phone && <a href={`tel:${rider.agency.phone}`} aria-label="Call my agency" className="flex size-10 items-center justify-center rounded-xl border border-[var(--glass-border)] hover:text-[var(--accent)]"><Phone className="size-4" /></a>}
     </div>
@@ -95,11 +95,11 @@ export default function RiderPage() {
     return shell(<>
       {agencyCard}
       <div className="space-y-3 rounded-3xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 p-4">
-        <p className="text-[13px] font-semibold">{rider.agency?.name || "An agency"} invited you to deliver for them</p>
-        <p className="text-[11px] text-[var(--text-secondary)]">If you accept, they can assign you deliveries. Your location is shared only while you are online or on a delivery, never when you are offline.</p>
+        <p className="text-fs-13 font-semibold">{rider.agency?.name || "An agency"} invited you to deliver for them</p>
+        <p className="text-fs-11 text-[var(--text-secondary)]">If you accept, they can assign you deliveries. Your location is shared only while you are online or on a delivery, never when you are offline.</p>
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" disabled={busy} onClick={() => act(() => api.post("/riders/me/decline"), "Invitation declined.")} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--glass-border)] text-[12px] font-semibold disabled:opacity-50"><X className="size-4" /> Decline</button>
-          <button type="button" disabled={busy} onClick={() => act(() => api.post("/riders/me/accept"), "Welcome to the team!")} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl bg-[var(--accent)] text-[12px] font-semibold text-white disabled:opacity-50">{busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} Accept</button>
+          <button type="button" disabled={busy} onClick={() => act(() => api.post("/riders/me/decline"), "Invitation declined.")} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--glass-border)] text-fs-12 font-semibold disabled:opacity-50"><X className="size-4" /> Decline</button>
+          <button type="button" disabled={busy} onClick={() => act(() => api.post("/riders/me/accept"), "Welcome to the team!")} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl bg-[var(--accent)] text-fs-12 font-semibold text-white disabled:opacity-50">{busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} Accept</button>
         </div>
       </div>
     </>);
@@ -108,7 +108,7 @@ export default function RiderPage() {
   if (rider.status === "inactive") {
     return shell(<>
       {agencyCard}
-      <p className="rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] p-4 text-[11px] text-[var(--text-secondary)]">Your agency has paused your rider account. Contact them to be reactivated.</p>
+      <p className="rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] p-4 text-fs-11 text-[var(--text-secondary)]">Your agency has paused your rider account. Contact them to be reactivated.</p>
       <RiderSummary showCash />
     </>);
   }
@@ -135,15 +135,15 @@ export default function RiderPage() {
       >
         <span className={`flex size-14 items-center justify-center rounded-full ${online ? "bg-white/20" : "bg-[var(--bg-secondary)] text-[var(--text-secondary)]"}`}>{busy ? <Loader2 className="size-6 animate-spin" /> : <Power className="size-6" />}</span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[17px] font-bold">{availability === "busy" ? "On a delivery" : online ? "You are online" : "You are offline"}</span>
-          <span className={`block text-[11px] ${online ? "text-white/85" : "text-[var(--text-secondary)]"}`}>{availability === "busy" ? "You can still accept more deliveries below." : online ? "Tap to stop receiving deliveries." : "Tap to go online and get deliveries."}</span>
+          <span className="block text-fs-17 font-bold">{availability === "busy" ? "On a delivery" : online ? "You are online" : "You are offline"}</span>
+          <span className={`block text-fs-11 ${online ? "text-white/85" : "text-[var(--text-secondary)]"}`}>{availability === "busy" ? "You can still accept more deliveries below." : online ? "Tap to stop receiving deliveries." : "Tap to go online and get deliveries."}</span>
         </span>
       </button>
 
       <RiderOffers />
 
       <section id="current" className="scroll-mt-20 space-y-2">
-        {(jobs?.data?.active?.length || 0) > 1 && <h2 className="text-[13px] font-bold">My deliveries now <span className="font-normal text-[var(--text-secondary)]">({jobs.data.active.length})</span></h2>}
+        {(jobs?.data?.active?.length || 0) > 1 && <h2 className="text-fs-13 font-bold">My deliveries now <span className="font-normal text-[var(--text-secondary)]">({jobs.data.active.length})</span></h2>}
         <RiderDeliveries showRecent={false} />
       </section>
 
@@ -155,7 +155,7 @@ export default function RiderPage() {
         {QUICK.map(({ href, label, sub, icon: Icon }) => (
           <Link key={href} href={href} className="flex items-center gap-3 rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-3.5 active:scale-[0.98]">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent)]/10 text-[var(--accent)]"><Icon className="size-5" /></span>
-            <span className="min-w-0"><span className="block text-[13px] font-semibold">{label}</span><span className="block truncate text-[10px] text-[var(--text-secondary)]">{sub}</span></span>
+            <span className="min-w-0"><span className="block text-fs-13 font-semibold">{label}</span><span className="block truncate text-fs-10 text-[var(--text-secondary)]">{sub}</span></span>
           </Link>
         ))}
       </nav>

@@ -8,7 +8,7 @@ export function EmptyState({ icon: Icon, title, description, action }) {
         </span>
       )}
       <p className="text-sm font-bold text-[var(--text-primary)]">{title}</p>
-      {description && <p className="mt-1 max-w-sm text-[11px] lg:text-[13px] text-[var(--text-secondary)] opacity-80">{description}</p>}
+      {description && <p className="mt-1 max-w-sm text-fs-11 lg:text-fs-13 text-[var(--text-secondary)] opacity-80">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -17,9 +17,9 @@ export function EmptyState({ icon: Icon, title, description, action }) {
 export function ErrorState({ message, onRetry }) {
   return (
     <div role="alert" className="flex flex-col gap-3 rounded-[1.5rem] border border-rose-500/25 bg-rose-500/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-[12px] font-medium text-rose-600 dark:text-rose-400">{message || 'Something went wrong.'}</p>
+      <p className="text-fs-12 font-medium text-rose-600 dark:text-rose-400">{message || 'Something went wrong.'}</p>
       {onRetry && (
-        <button type="button" onClick={onRetry} className="inline-flex min-h-[36px] items-center justify-center rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] px-4 text-[11px] font-semibold">
+        <button type="button" onClick={onRetry} className="inline-flex min-h-[36px] items-center justify-center rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] px-4 text-fs-11 font-semibold">
           Retry
         </button>
       )}

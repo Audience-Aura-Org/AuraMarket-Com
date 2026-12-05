@@ -111,7 +111,7 @@ export default function MyManagersTab() {
             </div>
             <div>
               <h2 className="text-sm font-bold tracking-tight">My Managers</h2>
-              <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-50">
+              <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-50">
                 People who help manage your account
               </p>
             </div>
@@ -124,10 +124,10 @@ export default function MyManagersTab() {
           ) : managers.length === 0 ? (
             <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/40 p-12 text-center shadow-inner">
               <Shield className="mx-auto mb-4 size-10 text-[var(--text-secondary)] opacity-20" />
-              <p className="text-[12px] font-semibold text-[var(--text-secondary)] opacity-60">
+              <p className="text-fs-12 font-semibold text-[var(--text-secondary)] opacity-60">
                 No managers assigned to your account
               </p>
-              <p className="text-[10px] text-[var(--text-secondary)] opacity-40 mt-1">
+              <p className="text-fs-10 text-[var(--text-secondary)] opacity-40 mt-1">
                 An admin can assign a manager to help with your account
               </p>
             </div>
@@ -136,7 +136,7 @@ export default function MyManagersTab() {
               {/* Pending Invites */}
               {pendingInvites.length > 0 && (
                 <div className="space-y-3">
-                  <p className="text-[10px] font-bold tracking-widest uppercase text-amber-500 opacity-70">
+                  <p className="text-fs-10 font-bold tracking-widest uppercase text-amber-500 opacity-70">
                     Pending Invites
                   </p>
                   {pendingInvites.map((assignment) => {
@@ -153,21 +153,21 @@ export default function MyManagersTab() {
                           <Clock className="size-5" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-[12px] font-semibold truncate">{name}</p>
-                          <p className="text-[10px] text-[var(--text-secondary)] opacity-50 truncate">
+                          <p className="text-fs-12 font-semibold truncate">{name}</p>
+                          <p className="text-fs-10 text-[var(--text-secondary)] opacity-50 truncate">
                             {manager.email} — {describePermissions(assignment.permissions)}
                           </p>
                         </div>
                         {assignment.initiated_by === "user" ? (
                           // You invited this manager — waiting on them; you can withdraw it.
                           <div className="flex items-center gap-2">
-                            <span className="text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full text-amber-500 bg-amber-500/10">
+                            <span className="text-fs-9 font-bold uppercase tracking-wide px-2 py-0.5 rounded-full text-amber-500 bg-amber-500/10">
                               Awaiting manager
                             </span>
                             <button
                               onClick={() => handleRevoke(assignment._id, name)}
                               disabled={isLoading}
-                              className="h-8 px-3 rounded-lg bg-red-500/10 text-red-500 text-[10px] font-bold tracking-tight hover:bg-red-500 hover:text-white transition-all disabled:opacity-50 flex items-center gap-1"
+                              className="h-8 px-3 rounded-lg bg-red-500/10 text-red-500 text-fs-10 font-bold tracking-tight hover:bg-red-500 hover:text-white transition-all disabled:opacity-50 flex items-center gap-1"
                             >
                               {isLoading ? <Loader2 className="size-3 animate-spin" /> : <X className="size-3" />}
                               Cancel
@@ -178,7 +178,7 @@ export default function MyManagersTab() {
                           <button
                             onClick={() => handleRespond(assignment._id, true)}
                             disabled={isLoading}
-                            className="h-8 px-3 rounded-lg bg-emerald-500 text-white text-[10px] font-bold tracking-tight hover:bg-emerald-600 transition-all disabled:opacity-50 flex items-center gap-1"
+                            className="h-8 px-3 rounded-lg bg-emerald-500 text-white text-fs-10 font-bold tracking-tight hover:bg-emerald-600 transition-all disabled:opacity-50 flex items-center gap-1"
                           >
                             {isLoading ? <Loader2 className="size-3 animate-spin" /> : <CheckCircle className="size-3" />}
                             Accept
@@ -186,7 +186,7 @@ export default function MyManagersTab() {
                           <button
                             onClick={() => handleRespond(assignment._id, false)}
                             disabled={isLoading}
-                            className="h-8 px-3 rounded-lg bg-red-500/10 text-red-500 text-[10px] font-bold tracking-tight hover:bg-red-500 hover:text-white transition-all disabled:opacity-50 flex items-center gap-1"
+                            className="h-8 px-3 rounded-lg bg-red-500/10 text-red-500 text-fs-10 font-bold tracking-tight hover:bg-red-500 hover:text-white transition-all disabled:opacity-50 flex items-center gap-1"
                           >
                             <XCircle className="size-3" />
                             Decline
@@ -203,7 +203,7 @@ export default function MyManagersTab() {
               {activeManagers.length > 0 && (
                 <div className="space-y-3">
                   {pendingInvites.length > 0 && (
-                    <p className="text-[10px] font-bold tracking-widest uppercase text-emerald-500 opacity-70">
+                    <p className="text-fs-10 font-bold tracking-widest uppercase text-emerald-500 opacity-70">
                       Active Managers
                     </p>
                   )}
@@ -221,12 +221,12 @@ export default function MyManagersTab() {
                           <UserCog className="size-5" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-[12px] font-semibold truncate">{name}</p>
-                          <p className="text-[10px] text-[var(--text-secondary)] opacity-50 truncate">
+                          <p className="text-fs-12 font-semibold truncate">{name}</p>
+                          <p className="text-fs-10 text-[var(--text-secondary)] opacity-50 truncate">
                             {manager.email}
                           </p>
                         </div>
-                        <span className="text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full text-blue-500 bg-blue-500/10">
+                        <span className="text-fs-9 font-bold uppercase tracking-wide px-2 py-0.5 rounded-full text-blue-500 bg-blue-500/10">
                           {describePermissions(assignment.permissions)}
                         </span>
                         <button
@@ -246,7 +246,7 @@ export default function MyManagersTab() {
               {/* Past Managers */}
               {pastManagers.length > 0 && (
                 <div className="space-y-3">
-                  <p className="text-[10px] font-bold tracking-widest uppercase text-[var(--text-secondary)] opacity-30">
+                  <p className="text-fs-10 font-bold tracking-widest uppercase text-[var(--text-secondary)] opacity-30">
                     Past
                   </p>
                   {pastManagers.map((assignment) => {
@@ -261,8 +261,8 @@ export default function MyManagersTab() {
                         className="flex items-center gap-3 p-3 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/20 opacity-50"
                       >
                         <StatusIcon className="size-4 text-[var(--text-secondary)]" />
-                        <p className="text-[11px] font-semibold truncate flex-1">{name}</p>
-                        <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${status.color}`}>
+                        <p className="text-fs-11 font-semibold truncate flex-1">{name}</p>
+                        <span className={`text-fs-9 font-bold uppercase px-2 py-0.5 rounded-full ${status.color}`}>
                           {status.label}
                         </span>
                       </div>

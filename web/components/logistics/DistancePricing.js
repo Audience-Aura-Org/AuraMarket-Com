@@ -11,8 +11,8 @@ import { ArrowLeftRight, Calculator, Loader2, Plus, Route, Trash2, X } from "luc
 import { toast } from "react-hot-toast";
 import api from "@/services/api";
 
-const FIELD = "min-h-11 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3.5 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]";
-const LABEL = "mb-1 block text-[11px] font-medium text-[var(--text-secondary)]";
+const FIELD = "min-h-11 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3.5 text-fs-13 text-[var(--text-primary)] outline-none focus:border-[var(--accent)]";
+const LABEL = "mb-1 block text-fs-11 font-medium text-[var(--text-secondary)]";
 const digits = (v) => String(v ?? "").replace(/[^0-9]/g, "");
 const num = (v) => (v === "" || v == null ? undefined : Number(v));
 const xaf = (n) => `${Number(n || 0).toLocaleString()} XAF`;
@@ -59,7 +59,7 @@ function Amount({ id, label, ariaLabel, value, onChange, unit = "XAF" }) {
       {label && <label htmlFor={id} className={LABEL}>{label}</label>}
       <div className="relative">
         <input id={id} inputMode="numeric" value={value} onChange={(e) => onChange(digits(e.target.value))} aria-label={label ? undefined : ariaLabel} className={`${FIELD} pr-12 tabular-nums`} />
-        <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] text-[var(--text-secondary)]">{unit}</span>
+        <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-fs-11 text-[var(--text-secondary)]">{unit}</span>
       </div>
     </div>
   );
@@ -142,13 +142,13 @@ export default function DistancePricing({ zones = [], onModeChange }) {
     <form onSubmit={save} className="space-y-5 rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="flex items-center gap-2 text-[13px] font-semibold"><Route className="size-4 text-[var(--accent)]" /> How delivery fees are worked out</p>
-          <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">Customers see this fee at checkout. Orders already placed keep the fee they were charged.</p>
+          <p className="flex items-center gap-2 text-fs-13 font-semibold"><Route className="size-4 text-[var(--accent)]" /> How delivery fees are worked out</p>
+          <p className="mt-0.5 text-fs-11 text-[var(--text-secondary)]">Customers see this fee at checkout. Orders already placed keep the fee they were charged.</p>
         </div>
         <div role="radiogroup" aria-label="Pricing mode" className="inline-flex rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] p-1">
           {[["district", "By quartier"], ["distance", "By distance"]].map(([value, label]) => (
             <button key={value} type="button" role="radio" aria-checked={form.mode === value} onClick={() => set("mode", value)}
-              className={`min-h-9 rounded-xl px-3.5 text-[12px] font-semibold transition ${form.mode === value ? "bg-[var(--accent)] text-white" : "text-[var(--text-secondary)]"}`}>
+              className={`min-h-9 rounded-xl px-3.5 text-fs-12 font-semibold transition ${form.mode === value ? "bg-[var(--accent)] text-white" : "text-[var(--text-secondary)]"}`}>
               {label}
             </button>
           ))}
@@ -156,47 +156,47 @@ export default function DistancePricing({ zones = [], onModeChange }) {
       </div>
 
       {!distance ? (
-        <p className="rounded-2xl bg-[var(--bg-secondary)] p-3 text-[11px] text-[var(--text-secondary)]">Each delivery costs the price you set for the customer&apos;s quartier in the list below. Switch to <strong className="text-[var(--text-primary)]">By distance</strong> to charge by the road km from the vendor (or pickup) to the customer.</p>
+        <p className="rounded-2xl bg-[var(--bg-secondary)] p-3 text-fs-11 text-[var(--text-secondary)]">Each delivery costs the price you set for the customer&apos;s quartier in the list below. Switch to <strong className="text-[var(--text-primary)]">By distance</strong> to charge by the road km from the vendor (or pickup) to the customer.</p>
       ) : (
         <>
           <fieldset className="space-y-3">
-            <legend className="mb-2 text-[12px] font-semibold">Within a city</legend>
+            <legend className="mb-2 text-fs-12 font-semibold">Within a city</legend>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
               {RATE_FIELDS.map(([k, label]) => <Amount key={k} id={`dp-${k}`} label={label} value={form[k]} onChange={(v) => set(k, v)} />)}
               <Amount id="dp-round" label="Round up to" value={form.round_to} onChange={(v) => set("round_to", v)} />
             </div>
-            <p className="text-[11px] text-[var(--text-secondary)]">
+            <p className="text-fs-11 text-[var(--text-secondary)]">
               Example: a 3 km trip costs <strong className="text-[var(--text-primary)]">{xaf(estimate(form, 3, form.round_to))}</strong>, 8 km costs <strong className="text-[var(--text-primary)]">{xaf(estimate(form, 8, form.round_to))}</strong>.
             </p>
           </fieldset>
 
           <div className="space-y-2">
-            <p className="text-[12px] font-semibold">Cities you deliver in</p>
+            <p className="text-fs-12 font-semibold">Cities you deliver in</p>
             <div className="flex flex-wrap gap-1.5">
               {cities.map((c) => (
-                <span key={c} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] pl-3 pr-1 text-[11px] font-semibold">
+                <span key={c} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] pl-3 pr-1 text-fs-11 font-semibold">
                   {c}
                   <button type="button" aria-label={`Remove ${c}`} onClick={() => setCities(cities.filter((x) => x !== c))} className="rounded-full p-1 hover:bg-[var(--accent)]/10"><X className="size-3" /></button>
                 </span>
               ))}
-              {!cities.length && <span className="text-[11px] text-[var(--text-secondary)]">None listed: you are offered in every city.</span>}
+              {!cities.length && <span className="text-fs-11 text-[var(--text-secondary)]">None listed: you are offered in every city.</span>}
             </div>
             <div className="flex gap-2">
               <input list="dp-cities" value={newCity} onChange={(e) => setNewCity(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCity(); } }} placeholder="Add a city" aria-label="Add a city" className={`${FIELD} max-w-xs`} />
-              <button type="button" onClick={addCity} className="inline-flex min-h-11 items-center gap-1.5 rounded-2xl border border-[var(--glass-border)] px-4 text-[12px] font-semibold"><Plus className="size-4" /> Add</button>
+              <button type="button" onClick={addCity} className="inline-flex min-h-11 items-center gap-1.5 rounded-2xl border border-[var(--glass-border)] px-4 text-fs-12 font-semibold"><Plus className="size-4" /> Add</button>
             </div>
           </div>
 
           <fieldset className="space-y-3 rounded-2xl border border-[var(--glass-border)] p-3 sm:p-4">
-            <legend className="px-1 text-[12px] font-semibold">Between cities</legend>
-            <label className="flex cursor-pointer items-center gap-2.5 text-[12px]">
+            <legend className="px-1 text-fs-12 font-semibold">Between cities</legend>
+            <label className="flex cursor-pointer items-center gap-2.5 text-fs-12">
               <input type="checkbox" checked={form.cross_city.enabled} onChange={(e) => setCross("enabled", e.target.checked)} className="size-4 accent-[var(--accent)]" />
               Take deliveries from one city to another
             </label>
             {form.cross_city.enabled && (
               <>
                 <div>
-                  <p className="mb-1.5 text-[11px] text-[var(--text-secondary)]">Fixed prices for city pairs (same price both ways):</p>
+                  <p className="mb-1.5 text-fs-11 text-[var(--text-secondary)]">Fixed prices for city pairs (same price both ways):</p>
                   <div className="space-y-2">
                     {form.cross_city.city_pairs.map((c, i) => (
                       <div key={i} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:grid-cols-[1fr_auto_1fr_9rem_auto]">
@@ -208,37 +208,37 @@ export default function DistancePricing({ zones = [], onModeChange }) {
                       </div>
                     ))}
                   </div>
-                  <button type="button" onClick={() => setCross("city_pairs", [...form.cross_city.city_pairs, { from_city: "", to_city: "", price: "" }])} className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-2xl border border-[var(--glass-border)] px-3.5 text-[12px] font-semibold"><Plus className="size-4" /> Add a city pair</button>
+                  <button type="button" onClick={() => setCross("city_pairs", [...form.cross_city.city_pairs, { from_city: "", to_city: "", price: "" }])} className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-2xl border border-[var(--glass-border)] px-3.5 text-fs-12 font-semibold"><Plus className="size-4" /> Add a city pair</button>
                 </div>
                 <div>
-                  <p className="mb-1.5 text-[11px] text-[var(--text-secondary)]">Other city pairs are charged by distance:</p>
+                  <p className="mb-1.5 text-fs-11 text-[var(--text-secondary)]">Other city pairs are charged by distance:</p>
                   <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                     {RATE_FIELDS.map(([k, label]) => <Amount key={k} id={`dp-x-${k}`} label={label} value={form.cross_city[k]} onChange={(v) => setCross(k, v)} />)}
                   </div>
-                  <p className="mt-1.5 text-[11px] text-[var(--text-secondary)]">Example: a 240 km trip costs <strong className="text-[var(--text-primary)]">{xaf(estimate(form.cross_city, 240, form.round_to))}</strong>.</p>
+                  <p className="mt-1.5 text-fs-11 text-[var(--text-secondary)]">Example: a 240 km trip costs <strong className="text-[var(--text-primary)]">{xaf(estimate(form.cross_city, 240, form.round_to))}</strong>.</p>
                 </div>
               </>
             )}
           </fieldset>
 
           <div className="space-y-2 rounded-2xl bg-[var(--bg-secondary)] p-3 sm:p-4">
-            <p className="flex items-center gap-2 text-[12px] font-semibold"><Calculator className="size-4 text-[var(--accent)]" /> Try a trip</p>
+            <p className="flex items-center gap-2 text-fs-12 font-semibold"><Calculator className="size-4 text-[var(--accent)]" /> Try a trip</p>
             <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
               <input list="dp-quartiers" value={trip.from} onChange={(e) => setTrip({ ...trip, from: e.target.value })} placeholder="Pickup quartier" aria-label="Pickup quartier" className={FIELD} />
               <input list="dp-quartiers" value={trip.to} onChange={(e) => setTrip({ ...trip, to: e.target.value })} placeholder="Drop-off quartier" aria-label="Drop-off quartier" className={FIELD} />
-              <button type="button" onClick={preview} disabled={quoting} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-[var(--accent)]/40 px-4 text-[12px] font-semibold text-[var(--accent)] disabled:opacity-50">
+              <button type="button" onClick={preview} disabled={quoting} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-[var(--accent)]/40 px-4 text-fs-12 font-semibold text-[var(--accent)] disabled:opacity-50">
                 {quoting && <Loader2 className="size-4 animate-spin" />} Price it
               </button>
             </div>
             {quote && (quote.error
-              ? <p role="alert" className="text-[11px] text-rose-600">{quote.error}</p>
-              : <p className="text-[12px]" aria-live="polite">
-                  <strong className="text-[15px] tabular-nums">{xaf(quote.fee)}</strong>
-                  <span className="text-[11px] text-[var(--text-secondary)]">
+              ? <p role="alert" className="text-fs-11 text-rose-600">{quote.error}</p>
+              : <p className="text-fs-12" aria-live="polite">
+                  <strong className="text-fs-15 tabular-nums">{xaf(quote.fee)}</strong>
+                  <span className="text-fs-11 text-[var(--text-secondary)]">
                     {quote.rule === "city_pair" ? ` · fixed ${quote.from_city} – ${quote.to_city} price` : ` · ${quote.approx ? "about " : ""}${quote.distance_km} km by road${quote.cross_city ? ` · ${quote.from_city} → ${quote.to_city}` : ""}`}
                   </span>
                 </p>)}
-            <p className="text-[10px] text-[var(--text-secondary)]">Quartier centres here; real orders use the exact spots the vendor and customer pinned.</p>
+            <p className="text-fs-10 text-[var(--text-secondary)]">Quartier centres here; real orders use the exact spots the vendor and customer pinned.</p>
           </div>
         </>
       )}
@@ -247,7 +247,7 @@ export default function DistancePricing({ zones = [], onModeChange }) {
       <datalist id="dp-quartiers">{quartierNames.map((q) => <option key={q} value={q} />)}</datalist>
 
       <div className="flex justify-end">
-        <button type="submit" disabled={saving || !changed} className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-[var(--accent)] px-6 text-[12px] font-semibold text-white disabled:opacity-40">
+        <button type="submit" disabled={saving || !changed} className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-[var(--accent)] px-6 text-fs-12 font-semibold text-white disabled:opacity-40">
           {saving && <Loader2 className="size-4 animate-spin" />} Save pricing
         </button>
       </div>

@@ -100,7 +100,7 @@ const variantEntries = (variant) => {
 
 function InfoLine({ label, value, mono = false }) {
   return (
-    <div className="flex items-start justify-between gap-3 text-[11px]">
+    <div className="flex items-start justify-between gap-3 text-fs-11">
       <span className="shrink-0 text-[var(--text-secondary)]">{label}</span>
       <span className={`min-w-0 text-right font-semibold text-[var(--text-primary)] ${mono ? 'font-mono' : ''}`}>
         {value || 'Not recorded'}
@@ -367,7 +367,7 @@ export default function AdminOrdersPage() {
                     >
                       <div className="grid gap-2.5 p-2.5 lg:grid-cols-3 sm:gap-3 sm:p-4">
                         <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/20 p-3 space-y-2">
-                          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                          <p className="flex items-center gap-1.5 text-fs-11 font-semibold text-indigo-600 dark:text-indigo-400">
                             <Database className="size-3.5" /> Order data
                           </p>
                           <InfoLine label="Order ID" value={`#${shortId(order, 10)}`} mono />
@@ -378,7 +378,7 @@ export default function AdminOrdersPage() {
                         </div>
 
                         <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/20 p-3 space-y-2">
-                          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                          <p className="flex items-center gap-1.5 text-fs-11 font-semibold text-indigo-600 dark:text-indigo-400">
                             <ShoppingBag className="size-3.5" /> Cargo items ({order.products?.length || 0})
                           </p>
                           <div className="space-y-2">
@@ -393,16 +393,16 @@ export default function AdminOrdersPage() {
                                   </div>
                                   <div className="min-w-0 flex-1">
                                     <div className="flex items-start justify-between gap-2">
-                                      <p className="line-clamp-2 text-[11px] font-semibold text-[var(--text-primary)]">{name}</p>
-                                      <span className="shrink-0 text-[10px] font-semibold text-indigo-600 dark:text-indigo-300">x{p.quantity || 1}</span>
+                                      <p className="line-clamp-2 text-fs-11 font-semibold text-[var(--text-primary)]">{name}</p>
+                                      <span className="shrink-0 text-fs-10 font-semibold text-indigo-600 dark:text-indigo-300">x{p.quantity || 1}</span>
                                     </div>
-                                    <p className="mt-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
+                                    <p className="mt-0.5 text-fs-10 font-semibold text-[var(--text-secondary)]">
                                       {fmt(p.price)} XAF each
                                     </p>
                                     {variants.length > 0 && (
                                       <div className="mt-2 flex flex-wrap gap-1.5">
                                         {variants.map(([key, value]) => (
-                                          <span key={`${key}-${value}`} className="rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-2 py-0.5 text-[9px] font-semibold capitalize text-[var(--text-secondary)]">
+                                          <span key={`${key}-${value}`} className="rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-2 py-0.5 text-fs-9 font-semibold capitalize text-[var(--text-secondary)]">
                                             {key}: {value}
                                           </span>
                                         ))}
@@ -416,12 +416,12 @@ export default function AdminOrdersPage() {
                                 <a
                                   key={id || idx}
                                   href={`/products/${id}`}
-                                  className="flex gap-3 rounded-lg bg-[var(--bg-primary)]/70 px-2.5 py-2 text-[11px] transition hover:bg-indigo-500/[0.06]"
+                                  className="flex gap-3 rounded-lg bg-[var(--bg-primary)]/70 px-2.5 py-2 text-fs-11 transition hover:bg-indigo-500/[0.06]"
                                 >
                                   {body}
                                 </a>
                               ) : (
-                                <div key={idx} className="flex gap-3 rounded-lg bg-[var(--bg-primary)]/70 px-2.5 py-2 text-[11px]">
+                                <div key={idx} className="flex gap-3 rounded-lg bg-[var(--bg-primary)]/70 px-2.5 py-2 text-fs-11">
                                   {body}
                                 </div>
                               );
@@ -430,13 +430,13 @@ export default function AdminOrdersPage() {
                         </div>
 
                         <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/20 p-3 space-y-3">
-                          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                          <p className="flex items-center gap-1.5 text-fs-11 font-semibold text-indigo-600 dark:text-indigo-400">
                             <Zap className="size-3.5" /> Pipeline override
                           </p>
                           <select
                             value={orderEdits[order._id]?.order_status ?? order.order_status}
                             onChange={(e) => setOrderEditField(order._id, 'order_status', e.target.value)}
-                            className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-[11px] font-semibold outline-none focus:border-indigo-500"
+                            className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-fs-11 font-semibold outline-none focus:border-indigo-500"
                           >
                             {Object.keys(STATUS_CONFIG).map((s) => (
                               <option key={s} value={s} disabled={['cancelled', 'refunded', 'refund_pending'].includes(s) && s !== order.order_status}>{STATUS_CONFIG[s].label}</option>
@@ -445,7 +445,7 @@ export default function AdminOrdersPage() {
                           <select
                             value={orderEdits[order._id]?.logistics_company_id ?? order.logistics_company_id?._id ?? order.logistics_company_id ?? ''}
                             onChange={(e) => setOrderEditField(order._id, 'logistics_company_id', e.target.value || null)}
-                            className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-[11px] font-semibold outline-none focus:border-indigo-500"
+                            className="h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-fs-11 font-semibold outline-none focus:border-indigo-500"
                           >
                             <option value="">MANUAL SHIPMENT</option>
                             {logisticsFirms.map((f) => (
@@ -456,7 +456,7 @@ export default function AdminOrdersPage() {
                             type="button"
                             onClick={() => saveOrderControl(order)}
                             disabled={savingOrderId === order._id || !orderEdits[order._id]}
-                            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 text-[11px] font-semibold text-white shadow-lg shadow-indigo-500/15 transition active:scale-[0.98] disabled:opacity-50"
+                            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 text-fs-11 font-semibold text-white shadow-lg shadow-indigo-500/15 transition active:scale-[0.98] disabled:opacity-50"
                           >
                             {savingOrderId === order._id ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
                             Patch sequence
@@ -465,10 +465,10 @@ export default function AdminOrdersPage() {
 
                         {/* ── Escrow controls ── */}
                         <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 space-y-3 lg:col-span-3">
-                          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                          <p className="flex items-center gap-1.5 text-fs-11 font-semibold text-amber-600 dark:text-amber-400">
                             <Lock className="size-3.5" /> Escrow vault
                           </p>
-                          <div className="flex flex-wrap items-center gap-2 text-[10px]">
+                          <div className="flex flex-wrap items-center gap-2 text-fs-10">
                             <span className="font-semibold text-[var(--text-secondary)]">
                               Amount: <span className="text-[var(--text-primary)]">{fmt(order.total_amount)} XAF</span>
                             </span>
@@ -491,7 +491,7 @@ export default function AdminOrdersPage() {
                                 type="button"
                                 onClick={() => handleEscrowRelease(order)}
                                 disabled={escrowActionId === order._id || order.payment_status !== 'paid'}
-                                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-[10px] font-semibold text-white shadow-lg shadow-emerald-500/15 transition active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-fs-10 font-semibold text-white shadow-lg shadow-emerald-500/15 transition active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                               >
                                 {escrowActionId === order._id ? <Loader2 className="size-3.5 animate-spin" /> : <Unlock className="size-3.5" />}
                                 Release to vendor
@@ -500,7 +500,7 @@ export default function AdminOrdersPage() {
                                 type="button"
                                 onClick={() => handleEscrowRefund(order)}
                                 disabled={escrowActionId === order._id || order.payment_status !== 'paid'}
-                                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 text-[10px] font-semibold text-white shadow-lg shadow-rose-500/15 transition active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 text-fs-10 font-semibold text-white shadow-lg shadow-rose-500/15 transition active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                               >
                                 {escrowActionId === order._id ? <Loader2 className="size-3.5 animate-spin" /> : <RotateCcw className="size-3.5" />}
                                 Refund to customer
@@ -512,7 +512,7 @@ export default function AdminOrdersPage() {
                               type="button"
                               onClick={() => handleImposeEscrow(order)}
                               disabled={escrowActionId === order._id || order.payment_status !== 'paid'}
-                              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-4 text-[10px] font-semibold text-white shadow-lg shadow-amber-500/15 transition active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-4 text-fs-10 font-semibold text-white shadow-lg shadow-amber-500/15 transition active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               {escrowActionId === order._id ? <Loader2 className="size-3.5 animate-spin" /> : <Lock className="size-3.5" />}
                               Impose escrow — hold vendor funds
@@ -520,7 +520,7 @@ export default function AdminOrdersPage() {
                           )}
 
                           {order.payment_status !== 'paid' && (
-                            <p className="flex items-center gap-1 text-[9px] text-amber-600/70">
+                            <p className="flex items-center gap-1 text-fs-9 text-amber-600/70">
                               <AlertTriangle className="size-3 shrink-0" />
                               Escrow actions require payment status to be &quot;Paid&quot;
                             </p>

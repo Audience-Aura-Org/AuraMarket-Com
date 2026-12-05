@@ -90,7 +90,7 @@ export default function PWAInstallPage() {
           </Link>
           <div className="flex items-center gap-1.5">
             <img src="/icon-512.png" alt="" className="size-7 rounded-lg bg-black p-1 ring-1 ring-white/10" />
-            <span className="text-[12px] font-bold tracking-tight">
+            <span className="text-fs-12 font-bold tracking-tight">
               Aura<span className="text-[var(--accent)]">Dime</span>
             </span>
           </div>
@@ -98,14 +98,14 @@ export default function PWAInstallPage() {
 
         <div className="flex flex-1 flex-col justify-center gap-5 py-6">
           <div className="max-w-xl">
-            <p className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/20 bg-[var(--accent)]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--accent)]">
+            <p className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/20 bg-[var(--accent)]/10 px-2.5 py-1 text-fs-10 font-bold uppercase tracking-wide text-[var(--accent)]">
               <MonitorSmartphone className="size-3" />
               Install Auradime
             </p>
-            <h1 className="text-[24px] sm:text-[28px] font-bold leading-[1.1] tracking-tight font-quicksand">
+            <h1 className="text-fs-24 sm:text-fs-28 font-bold leading-[1.1] tracking-tight font-quicksand">
               Get the Auradime app on {platformLabel}.
             </h1>
-            <p className="mt-2 text-[12px] leading-6 text-[var(--text-secondary)]">
+            <p className="mt-2 text-fs-12 leading-6 text-[var(--text-secondary)]">
               Install the web app from auradime.com or download the Android APK.
             </p>
           </div>
@@ -117,8 +117,8 @@ export default function PWAInstallPage() {
                 <div className="mb-3 flex size-9 items-center justify-center rounded-lg bg-[var(--accent)] text-white shadow-sm">
                   <Smartphone className="size-4" />
                 </div>
-                <h2 className="text-[14px] font-bold tracking-tight font-quicksand">Install from browser</h2>
-                <p className="mt-1 text-[11px] leading-5 text-[var(--text-secondary)]">
+                <h2 className="text-fs-14 font-bold tracking-tight font-quicksand">Install from browser</h2>
+                <p className="mt-1 text-fs-11 leading-5 text-[var(--text-secondary)]">
                   {isStandalone
                     ? 'Auradime is already running as an installed app.'
                     : 'Best for supported mobile browsers and desktop browsers.'}
@@ -127,13 +127,13 @@ export default function PWAInstallPage() {
                   type="button"
                   onClick={installWebApp}
                   disabled={isStandalone}
-                  className="mt-4 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--text-primary)] px-3 text-[11px] font-bold text-[var(--bg-primary)] transition hover:bg-[var(--accent)] hover:text-white disabled:cursor-not-allowed disabled:opacity-55 active:scale-[0.98]"
+                  className="mt-4 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--text-primary)] px-3 text-fs-11 font-bold text-[var(--bg-primary)] transition hover:bg-[var(--accent)] hover:text-white disabled:cursor-not-allowed disabled:opacity-55 active:scale-[0.98]"
                 >
                   <CheckCircle2 className="size-3.5" />
                   {isStandalone ? 'Installed' : 'Install web app'}
                 </button>
                 {installStatus && (
-                  <p className="mt-2 text-[10px] font-medium text-[var(--text-secondary)]">
+                  <p className="mt-2 text-fs-10 font-medium text-[var(--text-secondary)]">
                     {installStatus}
                   </p>
                 )}
@@ -143,15 +143,15 @@ export default function PWAInstallPage() {
                 <div className="mb-3 flex size-9 items-center justify-center rounded-lg bg-[var(--accent)]/10 text-[var(--accent)]">
                   <Download className="size-4" />
                 </div>
-                <h2 className="text-[14px] font-bold tracking-tight font-quicksand">Download Android APK</h2>
-                <p className="mt-1 text-[11px] leading-5 text-[var(--text-secondary)]">
+                <h2 className="text-fs-14 font-bold tracking-tight font-quicksand">Download Android APK</h2>
+                <p className="mt-1 text-fs-11 leading-5 text-[var(--text-secondary)]">
                   Direct Android package hosted on auradime.com.
                 </p>
                 <a
                   href={APK_DOWNLOAD_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 text-[11px] font-bold text-white shadow-sm transition hover:brightness-110 active:scale-[0.98]"
+                  className="mt-4 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 text-fs-11 font-bold text-white shadow-sm transition hover:brightness-110 active:scale-[0.98]"
                 >
                   <Download className="size-3.5" />
                   Download APK
@@ -161,13 +161,13 @@ export default function PWAInstallPage() {
 
             {/* Step-by-Step Installation Guides */}
             <section className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/80 backdrop-blur-md p-5 shadow-sm flex flex-col">
-              <h3 className="text-[12px] font-bold tracking-tight text-[var(--text-primary)] mb-3 font-quicksand">Detailed Installation Guides</h3>
+              <h3 className="text-fs-12 font-bold tracking-tight text-[var(--text-primary)] mb-3 font-quicksand">Detailed Installation Guides</h3>
               <div className="flex gap-1.5 p-1 bg-[var(--bg-secondary)]/50 border border-[var(--glass-border)] rounded-xl mb-4">
                 {['android', 'ios', 'desktop'].map((plat) => (
                   <button
                     key={plat}
                     onClick={() => setActivePlatform(plat)}
-                    className={`flex-1 py-1.5 text-center text-[10px] font-bold rounded-lg transition-all capitalize ${
+                    className={`flex-1 py-1.5 text-center text-fs-10 font-bold rounded-lg transition-all capitalize ${
                       activePlatform === plat
                         ? 'bg-[var(--accent)] text-white shadow-sm'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -178,7 +178,7 @@ export default function PWAInstallPage() {
                 ))}
               </div>
 
-              <div className="flex-1 space-y-3 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+              <div className="flex-1 space-y-3 text-fs-11 leading-relaxed text-[var(--text-secondary)]">
                 {activePlatform === 'ios' && (
                   <div className="space-y-2">
                     <p className="font-semibold text-[var(--text-primary)]">To install on iPhone or iPad:</p>

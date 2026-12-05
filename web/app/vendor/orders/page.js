@@ -216,7 +216,7 @@ export default function VendorOrdersPage() {
                 <h2 className="text-base md:text-lg font-bold text-[var(--text-primary)] tracking-tight font-[Poppins]">Orders</h2>
                 <div className="flex items-center gap-2 mt-0.5">
                    <div className="size-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
-                   <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-50 tracking-tight truncate max-w-[150px] font-[Poppins]">{user?.branding?.store_name || 'STORE_ID'}</p>
+                   <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-50 tracking-tight truncate max-w-[150px] font-[Poppins]">{user?.branding?.store_name || 'STORE_ID'}</p>
                 </div>
               </div>
             </div>
@@ -232,7 +232,7 @@ export default function VendorOrdersPage() {
                  type="text"
                  aria-label="Search orders"
                  placeholder="Search orders..."
-                 className="w-full h-9 bg-[var(--bg-secondary)]/60 border border-[var(--glass-border)] rounded-2xl pl-10 pr-4 text-[11px] font-semibold tracking-tight text-[var(--text-primary)] placeholder:text-[11px] placeholder:font-normal placeholder:opacity-50 outline-none focus:border-[var(--accent)]/40 focus:bg-[var(--bg-secondary)] focus:ring-1 focus:ring-[var(--accent)]/20 transition-all"
+                 className="w-full h-9 bg-[var(--bg-secondary)]/60 border border-[var(--glass-border)] rounded-2xl pl-10 pr-4 text-fs-11 font-semibold tracking-tight text-[var(--text-primary)] placeholder:text-fs-11 placeholder:font-normal placeholder:opacity-50 outline-none focus:border-[var(--accent)]/40 focus:bg-[var(--bg-secondary)] focus:ring-1 focus:ring-[var(--accent)]/20 transition-all"
                  value={search}
                  onChange={e => { setSearch(e.target.value); setCurrentPage(1); }}
                />
@@ -242,7 +242,7 @@ export default function VendorOrdersPage() {
                  <button
                    key={tab}
                    onClick={() => { setActiveTab(tab); setCurrentPage(1); }}
-                   className={`px-3.5 py-1.5 rounded-lg text-[10px] lg:text-[11px] font-semibold tracking-tight transition-all capitalize font-[Poppins] ${activeTab === tab ? 'bg-[var(--accent)] text-white shadow-md shadow-[var(--accent)]/20' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] opacity-50'}`}
+                   className={`px-3.5 py-1.5 rounded-lg text-fs-10 lg:text-fs-11 font-semibold tracking-tight transition-all capitalize font-[Poppins] ${activeTab === tab ? 'bg-[var(--accent)] text-white shadow-md shadow-[var(--accent)]/20' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] opacity-50'}`}
                  >
                    {tab}
                  </button>
@@ -256,7 +256,7 @@ export default function VendorOrdersPage() {
                  <button
                    key={tab}
                    onClick={() => { setActiveTab(tab); setCurrentPage(1); }}
-                   className={`px-4 py-2 rounded-xl text-[10px] font-bold tracking-tight transition-all capitalize whitespace-nowrap border font-[Poppins] ${activeTab === tab ? 'bg-[var(--accent)] border-[var(--accent)] text-white shadow-md shadow-[var(--accent)]/20' : 'bg-[var(--bg-secondary)] border-[var(--glass-border)] text-[var(--text-secondary)] opacity-60'}`}
+                   className={`px-4 py-2 rounded-xl text-fs-10 font-bold tracking-tight transition-all capitalize whitespace-nowrap border font-[Poppins] ${activeTab === tab ? 'bg-[var(--accent)] border-[var(--accent)] text-white shadow-md shadow-[var(--accent)]/20' : 'bg-[var(--bg-secondary)] border-[var(--glass-border)] text-[var(--text-secondary)] opacity-60'}`}
                  >
                    {tab}
                  </button>
@@ -293,11 +293,11 @@ export default function VendorOrdersPage() {
                {/* Sales History */}
                <section className="overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] shadow-sm">
                   <div className="flex items-center justify-between border-b border-[var(--glass-border)] bg-[var(--bg-secondary)]/20 px-4 py-3 sm:px-5">
-                     <h3 className="inline-flex items-center gap-2 text-[12px] font-semibold text-[var(--text-primary)]">
+                     <h3 className="inline-flex items-center gap-2 text-fs-12 font-semibold text-[var(--text-primary)]">
                         <Database className="size-3.5 text-[var(--accent)]" />
                         Sales History
                      </h3>
-                     <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-1 text-[10px] font-medium text-[var(--text-secondary)]">
+                     <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-1 text-fs-10 font-medium text-[var(--text-secondary)]">
                         {orderTotal} orders
                      </span>
                   </div>

@@ -135,18 +135,18 @@ function OrderCard({ order, onAction, onDecline, updating }) {
       <div className={`flex items-center justify-between px-4 py-3 ${cfg.bg}`}>
         <div className="flex items-center gap-2">
           <div className={`size-1.5 rounded-full ${cfg.dot} ${isNew ? 'animate-pulse' : ''}`} />
-          <span className={`text-[11px] font-bold uppercase tracking-wider ${cfg.color} font-[Poppins]`}>
+          <span className={`text-fs-11 font-bold uppercase tracking-wider ${cfg.color} font-[Poppins]`}>
             {cfg.label}
           </span>
           {isNew && (
-            <span className="rounded-full bg-purple-500 text-white text-[9px] font-bold px-1.5 py-0.5">
+            <span className="rounded-full bg-purple-500 text-white text-fs-9 font-bold px-1.5 py-0.5">
               NEW
             </span>
           )}
         </div>
         <div className="flex items-center gap-1.5">
           <Clock className="size-3 text-[var(--text-secondary)] opacity-50" />
-          <span className="text-[10px] text-[var(--text-secondary)]">{timeAgo(order.createdAt)}</span>
+          <span className="text-fs-10 text-[var(--text-secondary)]">{timeAgo(order.createdAt)}</span>
         </div>
       </div>
 
@@ -154,15 +154,15 @@ function OrderCard({ order, onAction, onDecline, updating }) {
       <div className="px-4 py-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[12px] font-bold text-[var(--text-primary)] font-[Poppins]">
+            <p className="text-fs-12 font-bold text-[var(--text-primary)] font-[Poppins]">
               Order #{order._id.slice(-8).toUpperCase()}
             </p>
-            <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+            <p className="text-fs-11 text-[var(--text-secondary)] mt-0.5">
               {order.customer_id?.name || 'Customer'}
               {' · '}
               {order.shipping_address?.quartier || order.shipping_address?.city || 'Unknown area'}
             </p>
-            <span className={`mt-1 inline-block text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full ${
+            <span className={`mt-1 inline-block text-fs-9 font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full ${
               isVendorManaged
                 ? 'bg-orange-500/10 text-orange-600'
                 : 'bg-blue-500/10 text-blue-600'
@@ -170,17 +170,17 @@ function OrderCard({ order, onAction, onDecline, updating }) {
               {isVendorManaged ? 'Your Rider' : 'Partner Logistics'}
             </span>
           </div>
-          <p className="text-[14px] font-bold text-[var(--text-primary)] shrink-0 tabular-nums">
+          <p className="text-fs-14 font-bold text-[var(--text-primary)] shrink-0 tabular-nums">
             {order.total_amount?.toLocaleString()}{' '}
-            <span className="text-[10px] font-normal text-[var(--text-secondary)]">XAF</span>
+            <span className="text-fs-10 font-normal text-[var(--text-secondary)]">XAF</span>
           </p>
         </div>
 
         {/* Items list */}
         <div className="mt-3 space-y-1.5">
           {(order.products || []).map((item, i) => (
-            <div key={i} className="flex items-start gap-2 text-[11px]">
-              <span className="rounded-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] size-5 flex items-center justify-center text-[10px] font-bold text-[var(--text-secondary)] shrink-0">
+            <div key={i} className="flex items-start gap-2 text-fs-11">
+              <span className="rounded-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] size-5 flex items-center justify-center text-fs-10 font-bold text-[var(--text-secondary)] shrink-0">
                 {item.quantity}
               </span>
               <div className="min-w-0">
@@ -197,7 +197,7 @@ function OrderCard({ order, onAction, onDecline, updating }) {
 
         {/* Special instructions */}
         {order.special_instructions && (
-          <p className="mt-2.5 rounded-lg bg-amber-500/5 border border-amber-500/20 px-2.5 py-2 text-[11px] text-amber-700 dark:text-amber-400 italic">
+          <p className="mt-2.5 rounded-lg bg-amber-500/5 border border-amber-500/20 px-2.5 py-2 text-fs-11 text-amber-700 dark:text-amber-400 italic">
             Note: {order.special_instructions}
           </p>
         )}
@@ -211,7 +211,7 @@ function OrderCard({ order, onAction, onDecline, updating }) {
             <button
               onClick={() => onDecline(order._id)}
               disabled={updating === order._id}
-              className="flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-3 text-[11px] font-bold text-rose-600 dark:text-rose-400 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed shrink-0"
+              className="flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-3 text-fs-11 font-bold text-rose-600 dark:text-rose-400 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed shrink-0"
               title="Decline order"
             >
               <X className="size-3.5" />
@@ -221,7 +221,7 @@ function OrderCard({ order, onAction, onDecline, updating }) {
           <button
             onClick={() => onAction(order._id, nextStatus)}
             disabled={updating === order._id}
-            className={`rounded-xl py-3 text-[12px] font-bold font-[Poppins] transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed ${isNew ? 'flex-1' : 'w-full'} ${
+            className={`rounded-xl py-3 text-fs-12 font-bold font-[Poppins] transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed ${isNew ? 'flex-1' : 'w-full'} ${
               isNew
                 ? 'bg-purple-600 text-white shadow-md shadow-purple-600/25'
                 : order.food_status === 'picked_up'
@@ -236,7 +236,7 @@ function OrderCard({ order, onAction, onDecline, updating }) {
         </div>
       ) : order.food_status === 'ready' ? (
         <div className="border-t border-[var(--glass-border)] px-4 py-2.5">
-          <p className="text-[10px] text-blue-500 font-semibold text-center">
+          <p className="text-fs-10 text-blue-500 font-semibold text-center">
             {(() => {
               const elapsed = getReadyElapsedMs(order);
               if (elapsed === null) return 'Awaiting logistics rider...';
@@ -527,12 +527,12 @@ export default function KitchenDashboardPage() {
                   {newOrders.length > 0 ? (
                     <span className="flex items-center gap-1">
                       <span className="size-1.5 rounded-full bg-purple-500 animate-pulse" />
-                      <p className="text-[10px] font-semibold text-purple-600 font-[Poppins]">
+                      <p className="text-fs-10 font-semibold text-purple-600 font-[Poppins]">
                         {newOrders.length} new order{newOrders.length > 1 ? 's' : ''}
                       </p>
                     </span>
                   ) : (
-                    <p className="text-[10px] text-[var(--text-secondary)] opacity-50 font-[Poppins]">
+                    <p className="text-fs-10 text-[var(--text-secondary)] opacity-50 font-[Poppins]">
                       Live order queue
                     </p>
                   )}
@@ -544,7 +544,7 @@ export default function KitchenDashboardPage() {
               {vendorId && (
                 <Link
                   href={`/dine/restaurant/${vendorId}`}
-                  className="flex items-center gap-1.5 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-[11px] font-semibold text-[var(--text-secondary)] hover:text-orange-500 hover:border-orange-500/30 transition-all font-[Poppins]"
+                  className="flex items-center gap-1.5 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-fs-11 font-semibold text-[var(--text-secondary)] hover:text-orange-500 hover:border-orange-500/30 transition-all font-[Poppins]"
                 >
                   <Eye className="size-3.5" />
                   View restaurant
@@ -554,7 +554,7 @@ export default function KitchenDashboardPage() {
               <button
                 onClick={handleToggleAccepting}
                 disabled={acceptingToggling}
-                className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-bold transition-all font-[Poppins] disabled:opacity-60 ${
+                className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-fs-11 font-bold transition-all font-[Poppins] disabled:opacity-60 ${
                   isAccepting
                     ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-600'
                     : 'border-rose-500/50 bg-rose-500/10 text-rose-600'
@@ -566,7 +566,7 @@ export default function KitchenDashboardPage() {
               </button>
               <button
                 onClick={() => setAlertEnabled(v => !v)}
-                className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-semibold transition-all font-[Poppins] ${
+                className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-fs-11 font-semibold transition-all font-[Poppins] ${
                   alertEnabled
                     ? 'border-orange-500/50 bg-orange-500/10 text-orange-600'
                     : 'border-[var(--glass-border)] text-[var(--text-secondary)]'
@@ -597,9 +597,9 @@ export default function KitchenDashboardPage() {
           >
             <div className="flex items-center gap-2.5">
               <Settings className="size-4 text-orange-500" />
-              <span className="text-[12px] font-bold font-[Poppins] text-[var(--text-primary)]">Store Prep Time</span>
+              <span className="text-fs-12 font-bold font-[Poppins] text-[var(--text-primary)]">Store Prep Time</span>
               {prepTimeValue && (
-                <span className="text-[11px] text-[var(--text-secondary)]">
+                <span className="text-fs-11 text-[var(--text-secondary)]">
                   — <span className="text-orange-500 font-semibold">{prepTimeValue} {PREP_UNITS.find(u => u.value === prepTimeUnit)?.label}</span> default
                 </span>
               )}
@@ -609,7 +609,7 @@ export default function KitchenDashboardPage() {
 
           {settingsOpen && (
             <div className="px-4 pb-4 pt-1 border-t border-[var(--glass-border)] space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
-              <p className="text-[10px] text-[var(--text-secondary)] opacity-70 leading-relaxed">
+              <p className="text-fs-10 text-[var(--text-secondary)] opacity-70 leading-relaxed">
                 Default kitchen-to-ready time for your store. Meals with their own prep time will override this.
               </p>
               <div className="flex items-center gap-2 flex-wrap">
@@ -619,7 +619,7 @@ export default function KitchenDashboardPage() {
                   value={prepTimeValue}
                   onChange={e => setPrepTimeValue(e.target.value)}
                   placeholder="e.g. 20"
-                  className="w-24 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-3 py-2.5 text-[12px] font-medium outline-none focus:ring-2 focus:ring-orange-500/30 transition-all"
+                  className="w-24 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-3 py-2.5 text-fs-12 font-medium outline-none focus:ring-2 focus:ring-orange-500/30 transition-all"
                 />
                 <div className="flex gap-1.5 flex-wrap">
                   {PREP_UNITS.map(u => (
@@ -627,7 +627,7 @@ export default function KitchenDashboardPage() {
                       key={u.value}
                       type="button"
                       onClick={() => setPrepTimeUnit(u.value)}
-                      className={`px-3 py-2.5 rounded-xl text-[11px] font-bold font-[Poppins] transition-all active:scale-95 ${
+                      className={`px-3 py-2.5 rounded-xl text-fs-11 font-bold font-[Poppins] transition-all active:scale-95 ${
                         prepTimeUnit === u.value
                           ? 'bg-orange-500 text-white shadow-sm shadow-orange-500/30'
                           : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] border border-[var(--glass-border)] hover:border-orange-500/30'
@@ -641,7 +641,7 @@ export default function KitchenDashboardPage() {
                   type="button"
                   onClick={handleSaveSettings}
                   disabled={settingsSaving}
-                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-orange-500 text-white text-[11px] font-bold font-[Poppins] shadow-sm shadow-orange-500/30 hover:brightness-105 active:scale-95 transition-all disabled:opacity-60"
+                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-orange-500 text-white text-fs-11 font-bold font-[Poppins] shadow-sm shadow-orange-500/30 hover:brightness-105 active:scale-95 transition-all disabled:opacity-60"
                 >
                   <Save className="size-3.5" />
                   {settingsSaving ? 'Saving...' : 'Save'}
@@ -660,14 +660,14 @@ export default function KitchenDashboardPage() {
           >
             <div className="flex items-center gap-2.5">
               <CalendarDays className="size-4 text-orange-500" />
-              <span className="text-[12px] font-bold font-[Poppins] text-[var(--text-primary)]">Opening Hours</span>
+              <span className="text-fs-12 font-bold font-[Poppins] text-[var(--text-primary)]">Opening Hours</span>
             </div>
             <Clock className={`size-3.5 text-[var(--text-secondary)] transition-transform ${hoursOpen ? 'rotate-180' : ''}`} />
           </button>
 
           {hoursOpen && (
             <div className="px-4 pb-4 pt-2 border-t border-[var(--glass-border)] animate-in fade-in slide-in-from-top-2 duration-200">
-              <p className="text-[10px] text-[var(--text-secondary)] opacity-70 mb-3 leading-relaxed">
+              <p className="text-fs-10 text-[var(--text-secondary)] opacity-70 mb-3 leading-relaxed">
                 Set your daily open and close times. Customers cannot place orders outside these hours.
               </p>
               <div className="space-y-2">
@@ -675,26 +675,26 @@ export default function KitchenDashboardPage() {
                   const row = hours.find(h => h.day === idx) || { day: idx, opens: '08:00', closes: '22:00', is_closed: false };
                   return (
                     <div key={idx} className={`flex items-center gap-2 transition-opacity ${row.is_closed ? 'opacity-40' : ''}`}>
-                      <span className="w-8 text-[11px] font-bold text-[var(--text-secondary)] font-[Poppins] shrink-0">{label}</span>
+                      <span className="w-8 text-fs-11 font-bold text-[var(--text-secondary)] font-[Poppins] shrink-0">{label}</span>
                       <input
                         type="time"
                         value={row.opens}
                         disabled={row.is_closed}
                         onChange={e => updateHourRow(idx, 'opens', e.target.value)}
-                        className="flex-1 min-w-0 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-2 py-1.5 text-[11px] outline-none focus:ring-2 focus:ring-orange-500/30 transition-all disabled:cursor-not-allowed"
+                        className="flex-1 min-w-0 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-2 py-1.5 text-fs-11 outline-none focus:ring-2 focus:ring-orange-500/30 transition-all disabled:cursor-not-allowed"
                       />
-                      <span className="text-[10px] text-[var(--text-secondary)] shrink-0">—</span>
+                      <span className="text-fs-10 text-[var(--text-secondary)] shrink-0">—</span>
                       <input
                         type="time"
                         value={row.closes}
                         disabled={row.is_closed}
                         onChange={e => updateHourRow(idx, 'closes', e.target.value)}
-                        className="flex-1 min-w-0 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-2 py-1.5 text-[11px] outline-none focus:ring-2 focus:ring-orange-500/30 transition-all disabled:cursor-not-allowed"
+                        className="flex-1 min-w-0 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-2 py-1.5 text-fs-11 outline-none focus:ring-2 focus:ring-orange-500/30 transition-all disabled:cursor-not-allowed"
                       />
                       <button
                         type="button"
                         onClick={() => updateHourRow(idx, 'is_closed', !row.is_closed)}
-                        className={`shrink-0 px-2.5 py-1.5 rounded-xl text-[10px] font-bold transition-all active:scale-95 ${
+                        className={`shrink-0 px-2.5 py-1.5 rounded-xl text-fs-10 font-bold transition-all active:scale-95 ${
                           row.is_closed
                             ? 'bg-rose-500/20 text-rose-600 border border-rose-500/30'
                             : 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/30'
@@ -710,7 +710,7 @@ export default function KitchenDashboardPage() {
                 type="button"
                 onClick={handleSaveHours}
                 disabled={hoursSaving}
-                className="mt-4 flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-orange-500 text-white text-[11px] font-bold font-[Poppins] shadow-sm shadow-orange-500/30 hover:brightness-105 active:scale-95 transition-all disabled:opacity-60"
+                className="mt-4 flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-orange-500 text-white text-fs-11 font-bold font-[Poppins] shadow-sm shadow-orange-500/30 hover:brightness-105 active:scale-95 transition-all disabled:opacity-60"
               >
                 <Save className="size-3.5" />
                 {hoursSaving ? 'Saving...' : 'Save Hours'}
@@ -731,10 +731,10 @@ export default function KitchenDashboardPage() {
             <div className="size-16 rounded-2xl bg-orange-500/10 flex items-center justify-center mb-4">
               <Utensils className="size-8 text-orange-500 opacity-50" />
             </div>
-            <h3 className="text-[15px] font-bold text-[var(--text-primary)] font-[Poppins] mb-1">
+            <h3 className="text-fs-15 font-bold text-[var(--text-primary)] font-[Poppins] mb-1">
               No active orders
             </h3>
-            <p className="text-[12px] text-[var(--text-secondary)]">
+            <p className="text-fs-12 text-[var(--text-secondary)]">
               New orders will appear here in real-time.
             </p>
           </div>
@@ -742,7 +742,7 @@ export default function KitchenDashboardPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
             {columns.map(col => (
               <div key={col.key}>
-                <h3 className={`text-[11px] font-bold uppercase tracking-widest ${col.color} mb-3 flex items-center gap-2`}>
+                <h3 className={`text-fs-11 font-bold uppercase tracking-widest ${col.color} mb-3 flex items-center gap-2`}>
                   <span className={`size-1.5 rounded-full ${col.dot} ${col.pulse ? 'animate-pulse' : ''}`} />
                   {col.label} ({col.count})
                 </h3>
@@ -759,7 +759,7 @@ export default function KitchenDashboardPage() {
                     ))}
                   </AnimatePresence>
                   {col.orders.length === 0 && (
-                    <div className="rounded-xl border border-dashed border-[var(--glass-border)] p-4 text-center text-[11px] text-[var(--text-secondary)] opacity-50">
+                    <div className="rounded-xl border border-dashed border-[var(--glass-border)] p-4 text-center text-fs-11 text-[var(--text-secondary)] opacity-50">
                       {col.empty}
                     </div>
                   )}

@@ -57,20 +57,20 @@ function ReceiptModal({ tx, onClose }) {
             <Wallet className="size-8" />
           </div>
           <h3 className="text-xl font-bold tracking-tight">Aura Dime</h3>
-          <p className="text-[11px] font-semibold text-slate-400 tracking-tight">Official Transaction Receipt</p>
-          <p className="text-[11px] text-slate-400">{paymentMethodLabel(tx.gateway)}</p>
+          <p className="text-fs-11 font-semibold text-slate-400 tracking-tight">Official Transaction Receipt</p>
+          <p className="text-fs-11 text-slate-400">{paymentMethodLabel(tx.gateway)}</p>
         </div>
         <div className="space-y-4 mb-8 text-sm">
           <div className="flex justify-between border-b border-slate-100 pb-2">
-            <span className="text-slate-400 font-semibold text-[10px]">Reference</span>
+            <span className="text-slate-400 font-semibold text-fs-10">Reference</span>
             <span className="font-bold text-slate-800">{tx.reference?.slice(0, 12)}</span>
           </div>
           <div className="flex justify-between border-b border-slate-100 pb-2">
-            <span className="text-slate-400 font-semibold text-[10px]">Date</span>
+            <span className="text-slate-400 font-semibold text-fs-10">Date</span>
             <span className="font-bold text-slate-800">{new Date(tx.createdAt).toLocaleString()}</span>
           </div>
           <div className="py-4 text-center">
-            <p className="text-[11px] font-semibold text-slate-400 tracking-tight mb-1">Amount</p>
+            <p className="text-fs-11 font-semibold text-slate-400 tracking-tight mb-1">Amount</p>
             <h4 className="text-3xl font-bold text-slate-900">{fmt(tx.amount)} XAF</h4>
           </div>
         </div>
@@ -285,7 +285,7 @@ export default function LogisticsWalletPage() {
             <h2 className="text-sm font-bold text-[var(--text-primary)] tracking-tight">Logistics <span className="text-indigo-500">Wallet</span></h2>
             <div className="flex items-center gap-1.5 mt-0.5">
               <div className={`size-1.5 rounded-full ${refreshing ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500 animate-pulse'}`} />
-              <p className="text-[10px] font-semibold text-[var(--text-secondary)] tracking-tight opacity-40 uppercase">
+              <p className="text-fs-10 font-semibold text-[var(--text-secondary)] tracking-tight opacity-40 uppercase">
                 {refreshing ? 'Syncing…' : 'Secure Account'}
               </p>
             </div>
@@ -366,13 +366,13 @@ export default function LogisticsWalletPage() {
                         <config.Icon className="size-4" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[11px] font-semibold tracking-tight truncate capitalize">{paymentMessage(tx.description || tx.type)}</p>
-                        <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-40 tracking-tight">{paymentMethodLabel(tx.gateway)} ? {new Date(tx.createdAt).toLocaleDateString()}</p>
+                        <p className="text-fs-11 font-semibold tracking-tight truncate capitalize">{paymentMessage(tx.description || tx.type)}</p>
+                        <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-40 tracking-tight">{paymentMethodLabel(tx.gateway)} ? {new Date(tx.createdAt).toLocaleDateString()}</p>
                         {tx.status === 'pending' && ['eversend', 'payunit', 'pawapay'].includes(tx.gateway) && tx.type === 'deposit' && (
                           <button
                             onClick={(e) => { e.stopPropagation(); handleRecheckTx(tx); }}
                             disabled={recheckingTxId === tx._id}
-                            className="mt-1.5 flex items-center gap-1.5 text-[10px] font-semibold text-amber-400 hover:text-amber-300 transition-colors disabled:opacity-50"
+                            className="mt-1.5 flex items-center gap-1.5 text-fs-10 font-semibold text-amber-400 hover:text-amber-300 transition-colors disabled:opacity-50"
                           >
                             {recheckingTxId === tx._id
                               ? <><Loader2 className="size-3 animate-spin" /> Checking...</>
@@ -393,7 +393,7 @@ export default function LogisticsWalletPage() {
                         </p>
                         <div className="flex items-center justify-end gap-1 mt-0.5">
                           {tx.status === 'pending' && <Clock className="size-2 text-amber-500 animate-pulse" />}
-                          <p className={`text-[10px] font-semibold tracking-tight ${
+                          <p className={`text-fs-10 font-semibold tracking-tight ${
                             tx.status === 'completed' ? 'text-emerald-500/50' :
                             tx.status === 'failed' ? 'text-red-500' : 'text-amber-500'
                           }`}>
@@ -417,7 +417,7 @@ export default function LogisticsWalletPage() {
               <div className="space-y-4">
                 <div className="p-5 rounded-2xl bg-amber-500/5 border border-amber-500/10 flex items-center gap-4">
                   <Shield className="size-5 text-amber-500 shrink-0" />
-                  <p className="text-[11px] font-semibold text-amber-600/70 leading-relaxed tracking-tight">
+                  <p className="text-fs-11 font-semibold text-amber-600/70 leading-relaxed tracking-tight">
                     Funds are securely held until the customer confirms receipt, or 6 hours after delivery for auto-release.
                   </p>
                 </div>
@@ -430,7 +430,7 @@ export default function LogisticsWalletPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-bold text-sm text-[var(--text-primary)] truncate">{tx.description || 'Escrow hold'}</p>
-                      <p className="text-[11px] font-semibold text-[var(--text-secondary)] opacity-40">{new Date(tx.createdAt).toLocaleDateString()}</p>
+                      <p className="text-fs-11 font-semibold text-[var(--text-secondary)] opacity-40">{new Date(tx.createdAt).toLocaleDateString()}</p>
                     </div>
                     <p className="text-base font-bold text-amber-500">+{fmt(tx.amount)}</p>
                   </div>
@@ -459,9 +459,9 @@ export default function LogisticsWalletPage() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-bold text-sm text-[var(--text-primary)]">{fmt(wr.amount)} XAF</p>
-                        <p className="text-[11px] font-semibold text-[var(--text-secondary)] opacity-40">{new Date(wr.createdAt).toLocaleDateString()}</p>
+                        <p className="text-fs-11 font-semibold text-[var(--text-secondary)] opacity-40">{new Date(wr.createdAt).toLocaleDateString()}</p>
                       </div>
-                      <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full capitalize ${isSuccess ? 'bg-emerald-500/10 text-emerald-600' : isPending ? 'bg-amber-500/10 text-amber-600' : 'bg-red-500/10 text-red-600'}`}>
+                      <span className={`text-fs-10 font-bold px-2.5 py-1 rounded-full capitalize ${isSuccess ? 'bg-emerald-500/10 text-emerald-600' : isPending ? 'bg-amber-500/10 text-amber-600' : 'bg-red-500/10 text-red-600'}`}>
                         {status}
                       </span>
                     </div>

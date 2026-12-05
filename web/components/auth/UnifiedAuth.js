@@ -23,7 +23,7 @@ import { useAuthStore } from '@/hooks/useAuth';
 import { useLanguage } from '@/context/LanguageContext';
 
 const cleanEmail = (value) => value.trim().toLowerCase();
-const inputClass = 'w-full bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-2xl py-3.5 pl-11 pr-4 text-[12px] font-medium outline-none focus:ring-2 focus:ring-[var(--accent)]/30 transition-all placeholder:text-[var(--text-secondary)]/30';
+const inputClass = 'w-full bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-2xl py-3.5 pl-11 pr-4 text-fs-12 font-medium outline-none focus:ring-2 focus:ring-[var(--accent)]/30 transition-all placeholder:text-[var(--text-secondary)]/30';
 const LOGIN_ACTION_TIMEOUT_MS = 60000;
 const OTP_PENDING_KEY = 'aura_pending_otp_email';
 const SIGNUP_STATE_KEY = 'aura_pending_signup_state';
@@ -381,8 +381,8 @@ export default function UnifiedAuth({ signupOnly = false } = {}) {
               className="space-y-5"
             >
               <div className="text-center space-y-1">
-                <h1 className="text-[15px] font-bold text-[var(--text-primary)] tracking-tight">{t('login.welcome')}</h1>
-                <p className="text-[11px] text-[var(--text-secondary)] opacity-60">
+                <h1 className="text-fs-15 font-bold text-[var(--text-primary)] tracking-tight">{t('login.welcome')}</h1>
+                <p className="text-fs-11 text-[var(--text-secondary)] opacity-60">
                   {t('login.emailHelp')}
                 </p>
               </div>
@@ -417,7 +417,7 @@ export default function UnifiedAuth({ signupOnly = false } = {}) {
                     setStep('otp');
                     setError(t('login.existingCodeNotice'));
                   }}
-                  className="w-full rounded-2xl border border-[var(--glass-border)] py-3 text-[11px] font-semibold text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  className="w-full rounded-2xl border border-[var(--glass-border)] py-3 text-fs-11 font-semibold text-[var(--text-secondary)] transition-all hover:border-[var(--accent)] hover:text-[var(--accent)]"
                 >
                   {t('login.haveCode')}
                 </button>
@@ -445,8 +445,8 @@ export default function UnifiedAuth({ signupOnly = false } = {}) {
               />
 
               <div className="space-y-1">
-                <h2 className="text-[14px] font-bold text-[var(--text-primary)] tracking-tight">{t('login.checkEmail')}</h2>
-                <p className="text-[11px] font-semibold text-[var(--accent)] truncate max-w-full opacity-80">{email}</p>
+                <h2 className="text-fs-14 font-bold text-[var(--text-primary)] tracking-tight">{t('login.checkEmail')}</h2>
+                <p className="text-fs-11 font-semibold text-[var(--accent)] truncate max-w-full opacity-80">{email}</p>
               </div>
 
               <input
@@ -473,7 +473,7 @@ export default function UnifiedAuth({ signupOnly = false } = {}) {
                 type="button"
                 onClick={requestOtp}
                 disabled={submitting || resendIn > 0}
-                className="w-full py-3 rounded-2xl border border-[var(--glass-border)] text-[11px] font-semibold text-[var(--text-secondary)] disabled:opacity-45"
+                className="w-full py-3 rounded-2xl border border-[var(--glass-border)] text-fs-11 font-semibold text-[var(--text-secondary)] disabled:opacity-45"
               >
                 {resendIn > 0 ? t('login.resendIn', undefined, { seconds: resendIn }) : t('login.resendCode')}
               </button>
@@ -506,8 +506,8 @@ export default function UnifiedAuth({ signupOnly = false } = {}) {
               />
 
               <div className="space-y-1">
-                <h2 className="text-[14px] font-bold text-[var(--text-primary)] tracking-tight">{t('login.createAccount')}</h2>
-                <p className="text-[11px] font-semibold text-[var(--accent)] truncate max-w-full opacity-80">{email}</p>
+                <h2 className="text-fs-14 font-bold text-[var(--text-primary)] tracking-tight">{t('login.createAccount')}</h2>
+                <p className="text-fs-11 font-semibold text-[var(--accent)] truncate max-w-full opacity-80">{email}</p>
               </div>
 
               <AuthField icon={User}>
@@ -536,7 +536,7 @@ export default function UnifiedAuth({ signupOnly = false } = {}) {
               </AuthField>
 
               <div className="space-y-2">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)]/50">{t('login.continueAs')}</p>
+                <p className="text-fs-10 font-bold uppercase tracking-widest text-[var(--text-secondary)]/50">{t('login.continueAs')}</p>
                 <div className="grid grid-cols-2 gap-2">
                   {[
                     ['customer',   ShoppingBag, 'Customer'],
@@ -555,7 +555,7 @@ export default function UnifiedAuth({ signupOnly = false } = {}) {
                       }`}
                     >
                       <Icon className="w-4 h-4" />
-                      <span className="text-[11px] font-semibold tracking-tighter">{label}</span>
+                      <span className="text-fs-11 font-semibold tracking-tighter">{label}</span>
                     </button>
                   ))}
                 </div>
@@ -565,10 +565,10 @@ export default function UnifiedAuth({ signupOnly = false } = {}) {
                 <div className="mb-2 inline-flex size-8 items-center justify-center rounded-xl bg-[var(--accent)]/10 text-[var(--accent)]">
                   <WalletCards className="size-4" />
                 </div>
-                <p className="mb-1 text-[11px] font-bold text-[var(--text-primary)]">
+                <p className="mb-1 text-fs-11 font-bold text-[var(--text-primary)]">
                   {t('login.subscriptionTitle')}
                 </p>
-                <p className="text-[11px] font-semibold leading-relaxed text-[var(--text-secondary)] opacity-70">
+                <p className="text-fs-11 font-semibold leading-relaxed text-[var(--text-secondary)] opacity-70">
                   {subscriptionHint}
                 </p>
                 {showSignupSubscriptionChoice && (
@@ -576,7 +576,7 @@ export default function UnifiedAuth({ signupOnly = false } = {}) {
                     <button
                       type="button"
                       onClick={() => setSubscriptionIntent(true)}
-                      className={`rounded-2xl border px-3 py-2 text-[11px] font-bold transition-all ${
+                      className={`rounded-2xl border px-3 py-2 text-fs-11 font-bold transition-all ${
                         subscriptionIntent
                           ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
                           : 'border-[var(--glass-border)] text-[var(--text-secondary)]'
@@ -587,7 +587,7 @@ export default function UnifiedAuth({ signupOnly = false } = {}) {
                     <button
                       type="button"
                       onClick={() => setSubscriptionIntent(false)}
-                      className={`rounded-2xl border px-3 py-2 text-[11px] font-bold transition-all ${
+                      className={`rounded-2xl border px-3 py-2 text-fs-11 font-bold transition-all ${
                         !subscriptionIntent
                           ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
                           : 'border-[var(--glass-border)] text-[var(--text-secondary)]'
@@ -597,7 +597,7 @@ export default function UnifiedAuth({ signupOnly = false } = {}) {
                     </button>
                   </div>
                 )}
-                <p className="mt-2 text-[11px] font-semibold leading-relaxed text-[var(--text-secondary)] opacity-70">
+                <p className="mt-2 text-fs-11 font-semibold leading-relaxed text-[var(--text-secondary)] opacity-70">
                   {t('login.onboardingHint')}
                 </p>
               </div>
@@ -610,7 +610,7 @@ export default function UnifiedAuth({ signupOnly = false } = {}) {
         </AnimatePresence>
 
         <div className="mt-5 border-t border-[var(--glass-border)] pt-4 text-center">
-          <p className="mx-auto max-w-[320px] text-[10px] font-medium leading-relaxed text-[var(--text-secondary)]/70">
+          <p className="mx-auto max-w-[320px] text-fs-10 font-medium leading-relaxed text-[var(--text-secondary)]/70">
             {t('login.legalPrefix')}{' '}
             <Link href="/terms" className="font-semibold text-[var(--accent)] underline-offset-2 hover:underline">
               {t('login.terms')}
@@ -651,7 +651,7 @@ function SubmitButton({ loading, disabled = false, label, icon: Icon }) {
     <button
       type="submit"
       disabled={loading || disabled}
-      className="w-full py-3.5 rounded-2xl bg-[var(--accent)] text-white font-semibold text-[12px] shadow-lg shadow-[var(--accent)]/20 hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+      className="w-full py-3.5 rounded-2xl bg-[var(--accent)] text-white font-semibold text-fs-12 shadow-lg shadow-[var(--accent)]/20 hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
     >
       {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><span>{label}</span><Icon className="w-4 h-4" /></>}
     </button>
@@ -663,7 +663,7 @@ function BackButton({ onClick, label }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-2 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all mb-2"
+      className="inline-flex items-center gap-2 text-fs-11 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all mb-2"
     >
       <ArrowLeft className="w-3 h-3" />
       {label}
@@ -673,7 +673,7 @@ function BackButton({ onClick, label }) {
 
 function ErrorMessage({ message }) {
   return (
-    <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-[11px] font-semibold text-center">
+    <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-fs-11 font-semibold text-center">
       {message}
     </div>
   );
@@ -682,8 +682,8 @@ function ErrorMessage({ message }) {
 function CooldownNotice({ seconds }) {
   return (
     <div className="rounded-2xl border border-[var(--accent)]/15 bg-[var(--accent)]/5 px-4 py-3 text-center">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent)]/70">Wait time</p>
-      <p className="mt-1 text-[12px] font-semibold text-[var(--text-primary)]">
+      <p className="text-fs-10 font-bold uppercase tracking-widest text-[var(--accent)]/70">Wait time</p>
+      <p className="mt-1 text-fs-12 font-semibold text-[var(--text-primary)]">
         You can request another code in {seconds}s.
       </p>
     </div>

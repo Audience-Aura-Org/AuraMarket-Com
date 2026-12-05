@@ -255,14 +255,14 @@ export default function HubContent() {
             <div className="flex bg-[var(--bg-secondary)] p-1 gap-1 rounded-full border border-[var(--glass-border)]/50">
             <button 
                onClick={() => setActiveTab('chats')}
-               className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-full transition-[color,background-color,border-color,box-shadow] duration-150 font-semibold text-[10px] tracking-tight ${activeTab === 'chats' ? 'bg-[var(--accent)] text-white shadow-sm shadow-[var(--accent)]/20' : 'text-[var(--text-secondary)] opacity-80'}`}
+               className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-full transition-[color,background-color,border-color,box-shadow] duration-150 font-semibold text-fs-10 tracking-tight ${activeTab === 'chats' ? 'bg-[var(--accent)] text-white shadow-sm shadow-[var(--accent)]/20' : 'text-[var(--text-secondary)] opacity-80'}`}
             >
                <MessageCircle className="size-4" />
                Chats
             </button>
             <button 
                onClick={() => setActiveTab('feed')}
-               className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-full transition-[color,background-color,border-color,box-shadow] duration-150 font-semibold text-[10px] tracking-tight ${activeTab === 'feed' ? 'bg-[var(--accent)] text-white shadow-sm shadow-[var(--accent)]/20' : 'text-[var(--text-secondary)] opacity-80'}`}
+               className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-full transition-[color,background-color,border-color,box-shadow] duration-150 font-semibold text-fs-10 tracking-tight ${activeTab === 'feed' ? 'bg-[var(--accent)] text-white shadow-sm shadow-[var(--accent)]/20' : 'text-[var(--text-secondary)] opacity-80'}`}
             >
                <LayoutGrid className="size-4" />
                Discover
@@ -282,8 +282,8 @@ export default function HubContent() {
                   >
                      <div className="overflow-hidden rounded-xl bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-md">
                        <div className="px-4 pb-3 pt-4">
-                         <h2 className="text-[12px] font-semibold tracking-tight">Chats</h2>
-                         <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
+                         <h2 className="text-fs-12 font-semibold tracking-tight">Chats</h2>
+                         <p className="mt-0.5 text-fs-12 text-[var(--text-secondary)]">
                            {filteredInbox.length} conversation{filteredInbox.length !== 1 ? 's' : ''}
                          </p>
                        </div>
@@ -295,12 +295,12 @@ export default function HubContent() {
                              value={searchTerm}
                              onChange={e => setSearchTerm(e.target.value)}
                              placeholder="Search"
-                             className="min-h-[56px] lg:min-h-[60px] w-full rounded-lg border-0 bg-[var(--bg-primary)] py-2.5 pl-10 pr-3 text-[12px] placeholder:text-[10px] placeholder:font-normal text-[var(--text-primary)] shadow-sm outline-none ring-1 ring-black/[0.06] placeholder:text-[var(--text-secondary)] focus:ring-2 focus:ring-[#00a884]/40"
+                             className="min-h-[56px] lg:min-h-[60px] w-full rounded-lg border-0 bg-[var(--bg-primary)] py-2.5 pl-10 pr-3 text-fs-12 placeholder:text-fs-10 placeholder:font-normal text-[var(--text-primary)] shadow-sm outline-none ring-1 ring-black/[0.06] placeholder:text-[var(--text-secondary)] focus:ring-2 focus:ring-[#00a884]/40"
                            />
                          </div>
                        </div>
                      </div>
-                     <p className="mb-2 ml-1 mt-4 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Messages &amp; followed</p>
+                     <p className="mb-2 ml-1 mt-4 text-fs-10 font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Messages &amp; followed</p>
                      {filteredInbox.length === 0 ? (
                         <EmptyPlaceholder icon={MessageCircle} text="No messages yet. Follow vendors to chat!" />
                      ) : (
@@ -326,13 +326,13 @@ export default function HubContent() {
                             <Home className="size-3" />
                           </button>
                         ) : (
-                          <button onClick={() => { setActiveCategoryId(null); setActiveCategoryName('All'); }} className={`shrink-0 px-4 py-1.5 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-[10px] font-medium ${activeCategoryName === 'All' ? 'bg-[var(--accent)] text-white' : 'border-[var(--glass-border)] text-[var(--text-secondary)]'}`}>
+                          <button onClick={() => { setActiveCategoryId(null); setActiveCategoryName('All'); }} className={`shrink-0 px-4 py-1.5 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-fs-10 font-medium ${activeCategoryName === 'All' ? 'bg-[var(--accent)] text-white' : 'border-[var(--glass-border)] text-[var(--text-secondary)]'}`}>
                             All
                           </button>
                         )}
                         
                         {breadcrumb.map((crumb, idx) => (
-                           <button key={crumb._id} onClick={() => handleBreadcrumbClick(idx)} className={`shrink-0 px-4 py-1.5 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-[10px] font-medium ${idx === breadcrumb.length - 1 && currentLevel.length === 0 ? 'bg-[var(--accent)] text-white' : 'border-[var(--glass-border)] text-[var(--text-secondary)]'}`}>
+                           <button key={crumb._id} onClick={() => handleBreadcrumbClick(idx)} className={`shrink-0 px-4 py-1.5 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-fs-10 font-medium ${idx === breadcrumb.length - 1 && currentLevel.length === 0 ? 'bg-[var(--accent)] text-white' : 'border-[var(--glass-border)] text-[var(--text-secondary)]'}`}>
                              {crumb.name}
                            </button>
                         ))}
@@ -341,7 +341,7 @@ export default function HubContent() {
                           <button
                             key={cat._id}
                             onClick={() => handleCategoryClick(cat)}
-                            className={`shrink-0 px-4 py-1.5 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-[10px] font-medium border-[var(--glass-border)] bg-[var(--bg-primary)] text-[var(--text-secondary)]`}
+                            className={`shrink-0 px-4 py-1.5 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-fs-10 font-medium border-[var(--glass-border)] bg-[var(--bg-primary)] text-[var(--text-secondary)]`}
                           >
                             {cat.name}
                           </button>
@@ -353,7 +353,7 @@ export default function HubContent() {
                         <div className="relative">
                           <button 
                             onClick={() => setIsSortOpen(!isSortOpen)}
-                            className="flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] hover:border-[var(--text-secondary)] transition-[color,background-color,border-color,box-shadow] duration-150 text-[10px] font-semibold tracking-tight text-[var(--text-primary)] shadow-sm"
+                            className="flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] hover:border-[var(--text-secondary)] transition-[color,background-color,border-color,box-shadow] duration-150 text-fs-10 font-semibold tracking-tight text-[var(--text-primary)] shadow-sm"
                           >
                             <span className="text-[var(--text-secondary)] font-normal opacity-80 ">Sort:</span>
                             {SORT_OPTIONS.find(s => s.value === sortBy)?.label}
@@ -363,7 +363,7 @@ export default function HubContent() {
                           {isSortOpen && (
                             <div className="absolute left-0 top-full mt-2 w-48 bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-[1.5rem] shadow-sm overflow-hidden py-2 z-50">
                                {SORT_OPTIONS.map(opt => (
-                                 <button key={opt.value} onClick={() => {setSortBy(opt.value); setIsSortOpen(false);}} className={`w-full text-left px-4 py-2.5 text-[10px] font-medium transition-colors hover:bg-[var(--bg-secondary)] flex items-center justify-between ${sortBy === opt.value ? 'text-[var(--text-primary)] bg-[var(--bg-secondary)]/50' : 'text-[var(--text-secondary)]'}`}>
+                                 <button key={opt.value} onClick={() => {setSortBy(opt.value); setIsSortOpen(false);}} className={`w-full text-left px-4 py-2.5 text-fs-10 font-medium transition-colors hover:bg-[var(--bg-secondary)] flex items-center justify-between ${sortBy === opt.value ? 'text-[var(--text-primary)] bg-[var(--bg-secondary)]/50' : 'text-[var(--text-secondary)]'}`}>
                                    {opt.label}
                                    {sortBy === opt.value && <Check className="size-3" />}
                                  </button>
@@ -382,7 +382,7 @@ export default function HubContent() {
                         </div>
                       </div>
                       
-                      <p className="text-[10px] font-semibold tracking-normal opacity-80 mb-1">
+                      <p className="text-fs-10 font-semibold tracking-normal opacity-80 mb-1">
                         {activeCategoryName === 'All' ? 'Calibrated Discovery' : activeCategoryName}
                       </p>
                       {feed.length === 0 ? (
@@ -397,7 +397,7 @@ export default function HubContent() {
                           <button
                             onClick={() => setPage(p => p + 1)}
                             disabled={loadingFeed}
-                            className="w-full py-4 rounded-full bg-[var(--bg-primary)] border border-[var(--glass-border)] text-[10px] font-semibold tracking-tight hover:bg-[var(--accent)] hover:text-white hover:border-[var(--accent)] transition-[color,background-color,border-color,box-shadow] duration-150 shadow-sm"
+                            className="w-full py-4 rounded-full bg-[var(--bg-primary)] border border-[var(--glass-border)] text-fs-10 font-semibold tracking-tight hover:bg-[var(--accent)] hover:text-white hover:border-[var(--accent)] transition-[color,background-color,border-color,box-shadow] duration-150 shadow-sm"
                           >
                             Synchronize More
                           </button>
@@ -428,7 +428,7 @@ export default function HubContent() {
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 placeholder="Search hub..."
-                className="min-h-[56px] lg:min-h-[60px] w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-full py-2.5 pl-5 pr-14 text-[12px] placeholder:text-[10px] placeholder:font-normal focus:ring-1 focus:ring-[var(--accent)] outline-none transition-[color,background-color,border-color,box-shadow] duration-150 placeholder:text-[var(--text-secondary)]/50 font-medium"
+                className="min-h-[56px] lg:min-h-[60px] w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-full py-2.5 pl-5 pr-14 text-fs-12 placeholder:text-fs-10 placeholder:font-normal focus:ring-1 focus:ring-[var(--accent)] outline-none transition-[color,background-color,border-color,box-shadow] duration-150 placeholder:text-[var(--text-secondary)]/50 font-medium"
               />
               <button className="absolute right-1 top-1 h-[calc(100%-8px)] px-5 bg-[var(--accent)] text-white rounded-full shadow-sm hover:opacity-90 transition-[color,background-color,border-color,box-shadow] duration-150 flex items-center justify-center font-semibold">
                 <Search className="size-4" />
@@ -443,14 +443,14 @@ export default function HubContent() {
                <div className="flex bg-[var(--bg-secondary)] p-1 rounded-full gap-1 shrink-0 border border-[var(--glass-border)] shadow-inner">
                   <button 
                     onClick={() => setActiveTab('chats')}
-                    className={`flex items-center gap-2 px-6 py-2 rounded-full transition-[color,background-color,border-color,box-shadow] duration-150 font-semibold text-[10px] tracking-tight ${activeTab === 'chats' ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                    className={`flex items-center gap-2 px-6 py-2 rounded-full transition-[color,background-color,border-color,box-shadow] duration-150 font-semibold text-fs-10 tracking-tight ${activeTab === 'chats' ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
                   >
                     <MessageCircle className="size-3.5" />
                     Chats
                   </button>
                   <button 
                     onClick={() => setActiveTab('feed')}
-                    className={`flex items-center gap-2 px-6 py-2 rounded-full transition-[color,background-color,border-color,box-shadow] duration-150 font-semibold text-[10px] tracking-tight ${activeTab === 'feed' ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                    className={`flex items-center gap-2 px-6 py-2 rounded-full transition-[color,background-color,border-color,box-shadow] duration-150 font-semibold text-fs-10 tracking-tight ${activeTab === 'feed' ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
                   >
                     <LayoutGrid className="size-3.5" />
                     Discover
@@ -465,13 +465,13 @@ export default function HubContent() {
                  {isCategoriesLoading && currentLevel.length === 0 ? null : (
                   <>
                    {breadcrumb.length > 0 ? (
-                     <button onClick={() => handleBreadcrumbClick(-1)} className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[10px] aura-cat-chip font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-[color,background-color,border-color,box-shadow] duration-150">
+                     <button onClick={() => handleBreadcrumbClick(-1)} className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-fs-10 aura-cat-chip font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-[color,background-color,border-color,box-shadow] duration-150">
                        <Home className="size-3.5" /> Hub
                      </button>
                    ) : (
                       <button 
                         onClick={() => { setActiveCategoryId(null); setActiveCategoryName('All'); }}
-                        className={`shrink-0 px-5 py-2 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-[10px] aura-cat-chip font-medium shadow-sm ${activeCategoryName === 'All' ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] border-[var(--text-primary)]' : 'border-[var(--glass-border)] bg-transparent text-[var(--text-secondary)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]'}`}
+                        className={`shrink-0 px-5 py-2 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-fs-10 aura-cat-chip font-medium shadow-sm ${activeCategoryName === 'All' ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] border-[var(--text-primary)]' : 'border-[var(--glass-border)] bg-transparent text-[var(--text-secondary)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]'}`}
                       >
                         All Signals
                       </button>
@@ -482,7 +482,7 @@ export default function HubContent() {
                         <ChevronRight className="size-3 text-[var(--glass-border)]" />
                         <button 
                           onClick={() => handleBreadcrumbClick(idx)} 
-                          className={`px-5 py-2 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-[10px] aura-cat-chip font-medium shadow-sm ${idx === breadcrumb.length - 1 && currentLevel.length === 0 ? 'bg-[var(--accent)] text-white border-[var(--accent)]' : 'border-[var(--glass-border)] bg-transparent text-[var(--text-secondary)] hover:border-[var(--text-primary)]'}`}
+                          className={`px-5 py-2 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-fs-10 aura-cat-chip font-medium shadow-sm ${idx === breadcrumb.length - 1 && currentLevel.length === 0 ? 'bg-[var(--accent)] text-white border-[var(--accent)]' : 'border-[var(--glass-border)] bg-transparent text-[var(--text-secondary)] hover:border-[var(--text-primary)]'}`}
                         >
                           {crumb.name}
                         </button>
@@ -498,7 +498,7 @@ export default function HubContent() {
                           if (cat.children && cat.children.length > 0) handleCategoryClick(cat);
                           else { setActiveCategoryId(cat._id); setActiveCategoryName(cat.name); }
                         }}
-                        className={`shrink-0 px-5 py-2 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-[10px] aura-cat-chip font-medium shadow-sm ${activeCategoryId === cat._id ? 'bg-[var(--accent)] text-white border-[var(--accent)]' : 'border-[var(--glass-border)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-primary)] text-[var(--text-primary)]'}`}
+                        className={`shrink-0 px-5 py-2 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-fs-10 aura-cat-chip font-medium shadow-sm ${activeCategoryId === cat._id ? 'bg-[var(--accent)] text-white border-[var(--accent)]' : 'border-[var(--glass-border)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-primary)] text-[var(--text-primary)]'}`}
                      >
                        {cat.name}
                      </button>
@@ -519,8 +519,8 @@ export default function HubContent() {
                <div className="mb-6 overflow-hidden rounded-2xl bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-sm md:rounded-xl">
                   <div className="flex flex-wrap items-end justify-between gap-4 px-6 pb-4 pt-6">
                      <div>
-                        <h2 className="text-[12px] font-semibold tracking-tight">Chats</h2>
-                        <p className="mt-1 text-[12px] text-[var(--text-secondary)]">Same layout as messages — search and open a thread</p>
+                        <h2 className="text-fs-12 font-semibold tracking-tight">Chats</h2>
+                        <p className="mt-1 text-fs-12 text-[var(--text-secondary)]">Same layout as messages — search and open a thread</p>
                      </div>
                      <Heart className="size-6 shrink-0 text-[var(--text-secondary)] opacity-90" />
                   </div>
@@ -532,7 +532,7 @@ export default function HubContent() {
                           value={searchTerm}
                           onChange={e => setSearchTerm(e.target.value)}
                           placeholder="Search"
-                          className="min-h-[56px] lg:min-h-[60px] w-full rounded-lg border-0 bg-[var(--bg-primary)] py-3 pl-10 pr-4 text-[12px] placeholder:text-[10px] placeholder:font-normal text-[var(--text-primary)] shadow-sm outline-none ring-1 ring-black/[0.06] placeholder:text-[var(--text-secondary)] focus:ring-2 focus:ring-[#00a884]/40"
+                          className="min-h-[56px] lg:min-h-[60px] w-full rounded-lg border-0 bg-[var(--bg-primary)] py-3 pl-10 pr-4 text-fs-12 placeholder:text-fs-10 placeholder:font-normal text-[var(--text-primary)] shadow-sm outline-none ring-1 ring-black/[0.06] placeholder:text-[var(--text-secondary)] focus:ring-2 focus:ring-[#00a884]/40"
                         />
                      </div>
                   </div>
@@ -540,7 +540,7 @@ export default function HubContent() {
 
                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                   <div className="space-y-2">
-                     <p className="px-1 text-[12px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Messages</p>
+                     <p className="px-1 text-fs-12 font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Messages</p>
                      <div className="min-h-[320px] overflow-hidden rounded-xl bg-[var(--bg-primary)] shadow-sm ring-1 ring-black/[0.06]">
                         {filteredInbox.filter(c => !c.isFollowed).length === 0 ? (
                           <EmptyPlaceholder icon={MessageCircle} text="No conversations yet." />
@@ -553,7 +553,7 @@ export default function HubContent() {
                   </div>
 
                   <div className="space-y-2">
-                     <p className="px-1 text-[12px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Followed vendors</p>
+                     <p className="px-1 text-fs-12 font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Followed vendors</p>
                      <div className="min-h-[320px] overflow-hidden rounded-xl bg-[var(--bg-primary)] shadow-sm ring-1 ring-black/[0.06]">
                         {filteredInbox.filter(c => c.isFollowed).length === 0 ? (
                           <EmptyPlaceholder icon={Users} text="Follow vendors to see them here." />
@@ -574,11 +574,11 @@ export default function HubContent() {
               {/* Toolbar */}
               <div className="flex flex-wrap items-center justify-between mb-4 gap-3">
                 <div className="flex items-center gap-3">
-                  <h3 className="text-[12px] font-semibold text-[var(--text-primary)] tracking-tight">
+                  <h3 className="text-fs-12 font-semibold text-[var(--text-primary)] tracking-tight">
                     {activeCategoryName === 'All' ? 'Aura Discovery' : activeCategoryName}
                   </h3>
                   <div className="h-4 w-px bg-[var(--glass-border)]" />
-                  <p className="text-[10px] font-semibold text-[var(--text-secondary)] tracking-tight opacity-80">
+                  <p className="text-fs-10 font-semibold text-[var(--text-secondary)] tracking-tight opacity-80">
                     {feed.length} Results
                   </p>
                 </div>
@@ -588,7 +588,7 @@ export default function HubContent() {
                   <div className="relative">
                     <button 
                       onClick={() => setIsSortOpen(!isSortOpen)}
-                      className="flex items-center gap-2 px-6 py-3 rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] hover:border-[var(--text-secondary)] transition-[color,background-color,border-color,box-shadow] duration-150 text-[10px] font-semibold tracking-tight shadow-sm"
+                      className="flex items-center gap-2 px-6 py-3 rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] hover:border-[var(--text-secondary)] transition-[color,background-color,border-color,box-shadow] duration-150 text-fs-10 font-semibold tracking-tight shadow-sm"
                     >
                       <span className="text-[var(--text-secondary)] font-normal opacity-80">Sort:</span>
                       {SORT_OPTIONS.find(s => s.value === sortBy)?.label}
@@ -597,7 +597,7 @@ export default function HubContent() {
                     {isSortOpen && (
                       <div className="absolute right-0 top-full mt-2 w-56 bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-3xl shadow-sm overflow-hidden py-2 z-50 animate-in fade-in slide-in-from-top-2">
                          {SORT_OPTIONS.map(opt => (
-                           <button key={opt.value} onClick={() => {setSortBy(opt.value); setIsSortOpen(false);}} className={`w-full text-left px-5 py-3 text-[10px] font-semibold tracking-tight transition-colors hover:bg-[var(--bg-secondary)] flex items-center justify-between ${sortBy === opt.value ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`}>
+                           <button key={opt.value} onClick={() => {setSortBy(opt.value); setIsSortOpen(false);}} className={`w-full text-left px-5 py-3 text-fs-10 font-semibold tracking-tight transition-colors hover:bg-[var(--bg-secondary)] flex items-center justify-between ${sortBy === opt.value ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`}>
                              {opt.label}
                              {sortBy === opt.value && <Check className="size-3.5" />}
                            </button>
@@ -624,8 +624,8 @@ export default function HubContent() {
                   <div className="size-20 bg-[var(--accent)]/5 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
                     <Search className="size-8 text-[var(--accent)] opacity-20" />
                   </div>
-                  <h3 className="text-[12px] font-semibold text-[var(--text-primary)] mb-2 tracking-normal">{loadingFeed ? 'Discovery syncing' : 'No Frequency Detected'}</h3>
-                  <p className="text-[12px] font-medium text-[var(--text-secondary)] opacity-80">
+                  <h3 className="text-fs-12 font-semibold text-[var(--text-primary)] mb-2 tracking-normal">{loadingFeed ? 'Discovery syncing' : 'No Frequency Detected'}</h3>
+                  <p className="text-fs-12 font-medium text-[var(--text-secondary)] opacity-80">
                     {loadingFeed ? 'Products appear here as soon as the latest feed arrives.' : 'Adjust your category filters or try a different search signal.'}
                   </p>
                 </div>
@@ -641,7 +641,7 @@ export default function HubContent() {
                   <button
                     onClick={() => setPage(p => p + 1)}
                     disabled={loadingFeed}
-                    className="px-12 py-5 rounded-full bg-[var(--bg-primary)] border-2 border-[var(--glass-border)] text-[10px] font-semibold tracking-normal hover:bg-[var(--accent)] hover:text-white hover:border-[var(--accent)] transition-[color,background-color,border-color,box-shadow] duration-150 shadow-sm shadow-[var(--accent)]/5 disabled:opacity-80 "
+                    className="px-12 py-5 rounded-full bg-[var(--bg-primary)] border-2 border-[var(--glass-border)] text-fs-10 font-semibold tracking-normal hover:bg-[var(--accent)] hover:text-white hover:border-[var(--accent)] transition-[color,background-color,border-color,box-shadow] duration-150 shadow-sm shadow-[var(--accent)]/5 disabled:opacity-80 "
                   >
                     {loadingFeed ? <Loader2 className="size-5 animate-spin" /> : 'Synchronize More Results'}
                   </button>
@@ -663,7 +663,7 @@ function EmptyPlaceholder({ icon: Icon, text }) {
       <div className="size-14 rounded-2xl bg-[var(--accent)]/5 flex items-center justify-center mb-4">
         <Icon className="size-6 text-[var(--accent)]/40" />
       </div>
-      <p className="text-[12px] font-medium text-[var(--text-secondary)]/60">{text}</p>
+      <p className="text-fs-12 font-medium text-[var(--text-secondary)]/60">{text}</p>
     </div>
   );
 }
@@ -712,19 +712,19 @@ function ChatLink({ chat }) {
       </div>
       <div className="min-w-0 flex-1">
         <div className="mb-0.5 flex items-start justify-between gap-2">
-          <p className={`truncate text-[12px] capitalize ${unreadCount > 0 ? 'font-semibold text-[var(--text-primary)]' : 'font-medium text-[var(--text-primary)]'}`}>
+          <p className={`truncate text-fs-12 capitalize ${unreadCount > 0 ? 'font-semibold text-[var(--text-primary)]' : 'font-medium text-[var(--text-primary)]'}`}>
             {partnerName}
           </p>
-          <span className="shrink-0 pt-0.5 text-[12px] text-[var(--text-secondary)]">
+          <span className="shrink-0 pt-0.5 text-fs-12 text-[var(--text-secondary)]">
             {chat.isFollowed ? 'Following' : formatTime(chat.date)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-2">
-          <p className={`min-w-0 flex-1 truncate text-[12px] leading-snug ${unreadCount > 0 ? 'font-medium text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
+          <p className={`min-w-0 flex-1 truncate text-fs-12 leading-snug ${unreadCount > 0 ? 'font-medium text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
             {chat.snippet || 'Tap to chat'}
           </p>
           {unreadCount > 0 && (
-            <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-[#25d366] text-[12px] font-semibold text-white">
+            <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-[#25d366] text-fs-12 font-semibold text-white">
               {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           )}

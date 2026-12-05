@@ -210,12 +210,12 @@ export default function StorePage({ storeId: explicitStoreId = null }) {
               {/* Stat chips */}
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-3">
                 {Number(vendor?.rating || 0) > 0 && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent)]/8 border border-[var(--accent)]/15 text-[11px] font-semibold text-[var(--text-primary)]">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent)]/8 border border-[var(--accent)]/15 text-fs-11 font-semibold text-[var(--text-primary)]">
                     <Star className="size-3 text-[var(--accent)] fill-[var(--accent)]" />
                     {Number(vendor.rating).toFixed(1)}
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-[11px] font-semibold text-[var(--text-secondary)]">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-fs-11 font-semibold text-[var(--text-secondary)]">
                   <Users className="size-3 text-[var(--accent)]" />
                   {vendor?.follower_count
                     ? vendor.follower_count >= 1000
@@ -225,13 +225,13 @@ export default function StorePage({ storeId: explicitStoreId = null }) {
                   {t('store.followers', 'followers')}
                 </span>
                 {vendor?.verified && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/8 border border-emerald-500/20 text-[11px] font-semibold text-emerald-600">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/8 border border-emerald-500/20 text-fs-11 font-semibold text-emerald-600">
                     <ShieldCheck className="size-3" />
                     {t('store.verified', 'Verified')}
                   </span>
                 )}
                 {Number(store?.minimum_order_amount) > 0 && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] font-semibold text-amber-600">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-fs-11 font-semibold text-amber-600">
                     <ShoppingBag className="size-3" />
                     Min. {Number(store.minimum_order_amount).toLocaleString()} XAF
                   </span>
@@ -243,12 +243,12 @@ export default function StorePage({ storeId: explicitStoreId = null }) {
             <div className="flex flex-row sm:flex-col items-stretch gap-2 w-full sm:w-auto shrink-0 sm:min-w-[130px]">
               <VendorFollowButton
                 vendorId={vendor?._id?.toString() || id}
-                className="!h-10 !text-[11px] flex-1 sm:flex-none"
+                className="!h-10 !text-fs-11 flex-1 sm:flex-none"
               />
               {user?._id === store.vendor_id?.user_id?._id && (
                 <button
                   onClick={() => setShowStatusCreator(true)}
-                  className="h-10 px-4 rounded-xl bg-[var(--accent)] text-white font-semibold text-[11px] hover:brightness-110 transition-all shadow-md flex-1 sm:flex-none flex items-center justify-center gap-1.5"
+                  className="h-10 px-4 rounded-xl bg-[var(--accent)] text-white font-semibold text-fs-11 hover:brightness-110 transition-all shadow-md flex-1 sm:flex-none flex items-center justify-center gap-1.5"
                 >
                   <Activity className="size-3.5" />
                   {t('story.addStory', 'Add Story')}
@@ -259,7 +259,7 @@ export default function StorePage({ storeId: explicitStoreId = null }) {
                   store_name: store.vendor_id?.store_name,
                   branding: { logo: store.logo || store.vendor_id?.user_id?.branding?.logo }
                 })}
-                className="h-10 px-4 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-[var(--text-primary)] font-semibold text-[11px] hover:border-[var(--accent)]/40 transition-all flex-1 sm:flex-none"
+                className="h-10 px-4 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-[var(--text-primary)] font-semibold text-fs-11 hover:border-[var(--accent)]/40 transition-all flex-1 sm:flex-none"
               >
                 {t('common.contact', 'Contact')}
               </button>
@@ -308,10 +308,10 @@ export default function StorePage({ storeId: explicitStoreId = null }) {
                   <ShoppingBag className={`size-4 transition-colors duration-300 ${met ? 'text-emerald-500' : 'text-amber-500'}`} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[12px] font-bold text-[var(--text-primary)] tracking-tight">
+                  <p className="text-fs-12 font-bold text-[var(--text-primary)] tracking-tight">
                     {met ? 'Minimum reached — ready to checkout' : `Minimum order — ${minimum.toLocaleString()} XAF`}
                   </p>
-                  <p className="text-[11px] font-medium text-[var(--text-secondary)] mt-0.5">
+                  <p className="text-fs-11 font-medium text-[var(--text-secondary)] mt-0.5">
                     {met
                       ? `${vendorSubtotal.toLocaleString()} XAF in cart from this store`
                       : `Add ${needed.toLocaleString()} XAF more from this store to checkout`}
@@ -325,8 +325,8 @@ export default function StorePage({ storeId: explicitStoreId = null }) {
                 />
               </div>
               <div className="flex justify-between mt-1.5">
-                <span className="text-[10px] font-semibold text-[var(--text-secondary)]">{vendorSubtotal.toLocaleString()} XAF</span>
-                <span className="text-[10px] font-semibold text-[var(--text-secondary)]">Min. {minimum.toLocaleString()} XAF</span>
+                <span className="text-fs-10 font-semibold text-[var(--text-secondary)]">{vendorSubtotal.toLocaleString()} XAF</span>
+                <span className="text-fs-10 font-semibold text-[var(--text-secondary)]">Min. {minimum.toLocaleString()} XAF</span>
               </div>
             </div>
           );
@@ -339,7 +339,7 @@ export default function StorePage({ storeId: explicitStoreId = null }) {
               key={tab.id}
               onClick={() => { setActiveTab(tab.id); setPage(1); }}
               whileTap={{ scale: 0.97 }}
-              className={`h-10 px-5 rounded-full flex items-center gap-2 text-[11px] sm:text-[12px] font-semibold tracking-tight transition-all shrink-0 border ${
+              className={`h-10 px-5 rounded-full flex items-center gap-2 text-fs-11 sm:text-fs-12 font-semibold tracking-tight transition-all shrink-0 border ${
                 tab.id === activeTab
                   ? 'bg-[var(--text-primary)] border-[var(--text-primary)] text-[var(--bg-primary)] shadow-md'
                   : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--glass-border)] hover:border-[var(--accent)]/40 hover:text-[var(--text-primary)]'

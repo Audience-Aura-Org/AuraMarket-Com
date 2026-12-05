@@ -37,10 +37,10 @@ export default function OfflinePage() {
         <circle cx="12" cy="20" r="1" fill="currentColor" />
       </svg>
 
-      <div style={{ maxWidth: '280px' }}>
+      <div style={{ maxWidth: '340px' }}>
         <h1
           style={{
-            fontSize: '18px',
+            fontSize: 'var(--text-fs-18)',
             fontWeight: 700,
             marginBottom: '8px',
             letterSpacing: '-0.02em',
@@ -50,8 +50,8 @@ export default function OfflinePage() {
         </h1>
         <p
           style={{
-            fontSize: '13px',
-            opacity: 0.5,
+            fontSize: 'var(--text-fs-13)',
+            opacity: 0.7,
             lineHeight: 1.5,
           }}
         >
@@ -69,7 +69,7 @@ export default function OfflinePage() {
           border: '1px solid rgba(255,255,255,0.12)',
           background: 'transparent',
           color: 'var(--text-primary, #f0f0f0)',
-          fontSize: '13px',
+          fontSize: 'var(--text-fs-13)',
           fontWeight: 600,
           cursor: 'pointer',
         }}

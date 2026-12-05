@@ -121,8 +121,8 @@ export default function RestaurantMenuPageClient() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--bg-primary)] p-8 text-center">
         <AlertTriangle className="size-10 text-[var(--text-secondary)] opacity-40" />
-        <p className="text-[14px] lg:text-[16px] font-semibold text-[var(--text-secondary)]">Restaurant not found.</p>
-        <button onClick={() => router.back()} className="text-orange-500 text-[13px] font-semibold">Go back</button>
+        <p className="text-fs-14 lg:text-fs-16 font-semibold text-[var(--text-secondary)]">Restaurant not found.</p>
+        <button onClick={() => router.back()} className="text-orange-500 text-fs-13 font-semibold">Go back</button>
       </div>
     );
   }
@@ -180,7 +180,7 @@ export default function RestaurantMenuPageClient() {
           <ArrowLeft className="size-4 lg:size-5" />
         </button>
 
-        <div className={`absolute top-4 right-4 flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] lg:text-[12px] font-semibold shadow-md md:backdrop-blur-sm ${
+        <div className={`absolute top-4 right-4 flex items-center gap-1.5 rounded-full px-3 py-1 text-fs-11 lg:text-fs-12 font-semibold shadow-md md:backdrop-blur-sm ${
           isOpen ? 'bg-emerald-500 text-white' : 'bg-black/55 text-white/85'
         }`}>
           {isOpen && <span className="size-1.5 rounded-full bg-white animate-pulse" />}
@@ -200,7 +200,7 @@ export default function RestaurantMenuPageClient() {
               ) : (
                 <div className="h-full w-full flex items-center justify-center"
                   style={{ background: `linear-gradient(135deg, ${heroTheme.from} 0%, ${heroTheme.to} 100%)` }}>
-                  <span className="text-[26px] lg:text-[32px] font-bold text-white" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.25)' }}>
+                  <span className="text-fs-26 lg:text-fs-32 font-bold text-white" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.25)' }}>
                     {initial}
                   </span>
                 </div>
@@ -208,13 +208,13 @@ export default function RestaurantMenuPageClient() {
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-[18px] lg:text-[22px] font-bold text-[var(--text-primary)] leading-tight">{vendor.store_name}</h1>
+                <h1 className="text-fs-18 lg:text-fs-22 font-bold text-[var(--text-primary)] leading-tight">{vendor.store_name}</h1>
                 {vendor.verified && (
                   <BadgeCheck className="size-5 lg:size-6 text-blue-500 shrink-0" title="Verified restaurant" />
                 )}
               </div>
               {profile.cuisine_types.length > 0 && (
-                <p className="mt-0.5 text-[12px] lg:text-[13px] text-[var(--text-secondary)] truncate">
+                <p className="mt-0.5 text-fs-12 lg:text-fs-13 text-[var(--text-secondary)] truncate">
                   {profile.cuisine_types.map(c => c.name).join(' · ')}
                 </p>
               )}
@@ -222,7 +222,7 @@ export default function RestaurantMenuPageClient() {
           </div>
 
           {/* Meta chips */}
-          <div className="mt-3 flex flex-wrap gap-2 text-[11px] lg:text-[12px] text-[var(--text-secondary)]">
+          <div className="mt-3 flex flex-wrap gap-2 text-fs-11 lg:text-fs-12 text-[var(--text-secondary)]">
             {vendor.rating > 0 && (
               <div className="flex items-center gap-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 px-2.5 py-1">
                 <Star className="size-3 fill-amber-500 text-amber-500 shrink-0" />
@@ -248,7 +248,7 @@ export default function RestaurantMenuPageClient() {
           <button
             onClick={toggleFollow}
             disabled={followLoading}
-            className={`mt-3 w-full h-10 lg:h-11 rounded-xl text-[12px] lg:text-[13px] font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-60 ${
+            className={`mt-3 w-full h-10 lg:h-11 rounded-xl text-fs-12 lg:text-fs-13 font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-60 ${
               isFollowing
                 ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 hover:bg-emerald-500/15'
                 : 'bg-[var(--accent)] text-white shadow-md shadow-[var(--accent)]/20 hover:brightness-105'
@@ -264,13 +264,13 @@ export default function RestaurantMenuPageClient() {
           {!profile.delivery_available && (
             <div className="mt-3 rounded-xl bg-red-500/10 border border-red-500/20 px-3 py-2.5 flex items-center gap-2">
               <AlertTriangle className="size-4 text-red-500 shrink-0" />
-              <p className="text-[11px] lg:text-[13px] text-red-600 font-medium">Delivery is not available in your area at this time.</p>
+              <p className="text-fs-11 lg:text-fs-13 text-red-600 font-medium">Delivery is not available in your area at this time.</p>
             </div>
           )}
           {!isOpen && (
             <div className="mt-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] px-3 py-2.5 flex items-center gap-2">
               <Clock className="size-4 text-[var(--text-secondary)] shrink-0" />
-              <p className="text-[11px] lg:text-[13px] text-[var(--text-secondary)]">This restaurant is currently closed. You can still pre-order for when they open.</p>
+              <p className="text-fs-11 lg:text-fs-13 text-[var(--text-secondary)]">This restaurant is currently closed. You can still pre-order for when they open.</p>
             </div>
           )}
         </div>
@@ -285,14 +285,14 @@ export default function RestaurantMenuPageClient() {
               {/* All tab */}
               <button
                 onClick={() => setActiveCatKey(ALL_KEY)}
-                className={`shrink-0 rounded-full border px-3.5 py-1.5 lg:px-4 lg:py-2 text-[11px] lg:text-[13px] font-semibold transition-all whitespace-nowrap font-[Poppins] flex items-center gap-1.5 ${
+                className={`shrink-0 rounded-full border px-3.5 py-1.5 lg:px-4 lg:py-2 text-fs-11 lg:text-fs-13 font-semibold transition-all whitespace-nowrap font-[Poppins] flex items-center gap-1.5 ${
                   activeCatKey === ALL_KEY
                     ? 'bg-orange-500 border-orange-500 text-white shadow-md shadow-orange-500/20'
                     : 'bg-[var(--bg-secondary)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 All
-                <span className={`text-[9px] lg:text-[10px] rounded-full px-1.5 py-0.5 font-bold ${
+                <span className={`text-fs-9 lg:text-fs-10 rounded-full px-1.5 py-0.5 font-bold ${
                   activeCatKey === ALL_KEY ? 'bg-white/25 text-white' : 'bg-[var(--glass-border)] text-[var(--text-secondary)]'
                 }`}>{totalItems}</span>
               </button>
@@ -306,14 +306,14 @@ export default function RestaurantMenuPageClient() {
                   <button
                     key={catKey}
                     onClick={() => setActiveCatKey(catKey)}
-                    className={`shrink-0 rounded-full border px-3.5 py-1.5 lg:px-4 lg:py-2 text-[11px] lg:text-[13px] font-semibold transition-all whitespace-nowrap font-[Poppins] flex items-center gap-1.5 ${
+                    className={`shrink-0 rounded-full border px-3.5 py-1.5 lg:px-4 lg:py-2 text-fs-11 lg:text-fs-13 font-semibold transition-all whitespace-nowrap font-[Poppins] flex items-center gap-1.5 ${
                       isActive
                         ? 'bg-orange-500 border-orange-500 text-white shadow-md shadow-orange-500/20'
                         : 'bg-[var(--bg-secondary)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {cat.category?.name || 'Other'}
-                    <span className={`text-[9px] lg:text-[10px] rounded-full px-1.5 py-0.5 font-bold ${
+                    <span className={`text-fs-9 lg:text-fs-10 rounded-full px-1.5 py-0.5 font-bold ${
                       isActive ? 'bg-white/25 text-white' : 'bg-[var(--glass-border)] text-[var(--text-secondary)]'
                     }`}>{count}</span>
                   </button>
@@ -330,7 +330,7 @@ export default function RestaurantMenuPageClient() {
         {visibleMeals.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <Utensils className="size-12 lg:size-14 text-[var(--text-secondary)] opacity-20 mb-4" />
-            <p className="text-[15px] lg:text-[17px] font-semibold text-[var(--text-secondary)]">No dishes here yet</p>
+            <p className="text-fs-15 lg:text-fs-17 font-semibold text-[var(--text-secondary)]">No dishes here yet</p>
           </div>
         ) : (
           <motion.div

@@ -119,7 +119,7 @@ export default function Hero({ data, config }) {
                   />
                 ))}
                </div>
-               <span className="text-[11px] lg:text-[12px]  font-semibold text-white/40 tracking-tight ml-2 hidden md:inline">
+               <span className="text-fs-11 lg:text-fs-12  font-semibold text-white/40 tracking-tight ml-2 hidden md:inline">
                   {String(current + 1).padStart(2, '0')} / {String(data.length).padStart(2, '0')}
                </span>
             </div>

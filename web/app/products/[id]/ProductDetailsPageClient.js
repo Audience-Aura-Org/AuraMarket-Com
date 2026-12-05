@@ -106,7 +106,7 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
       const next = res.data.data?.wishlisted ?? !wishlisted;
       setWishlisted(next);
       hotToast.success(next ? t('product.addedWishlist') : t('product.removedWishlist'), {
-        style: { borderRadius: '16px', background: '#333', color: '#fff', fontSize: '12px', fontWeight: 'bold' }
+        style: { borderRadius: '16px', background: '#333', color: '#fff', fontSize: 'var(--text-fs-12)', fontWeight: 'bold' }
       });
     } catch { hotToast.error(t('common.wishlistFailed')); }
   };
@@ -116,7 +116,7 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
       navigator.clipboard.writeText(window.location.href);
       hotToast.success(t('product.linkCopied'), {
         icon: '🔗',
-        style: { borderRadius: '16px', background: '#333', color: '#fff', fontSize: '12px', fontWeight: 'bold' }
+        style: { borderRadius: '16px', background: '#333', color: '#fff', fontSize: 'var(--text-fs-12)', fontWeight: 'bold' }
       });
     }
   };
@@ -287,12 +287,12 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
               {/* Badges */}
               <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
                 {!inStock && (
-                  <span className="px-2.5 py-1 bg-red-500 text-white text-[11px] lg:text-[12px]  font-semibold tracking-tight rounded-lg">
+                  <span className="px-2.5 py-1 bg-red-500 text-white text-fs-11 lg:text-fs-12  font-semibold tracking-tight rounded-lg">
                     {t('common.outOfStock')}
                   </span>
                 )}
                 {discount && (
-                  <span className="px-2.5 py-1 bg-[var(--accent)] text-white text-[11px] lg:text-[12px]  font-semibold rounded-lg">
+                  <span className="px-2.5 py-1 bg-[var(--accent)] text-white text-fs-11 lg:text-fs-12  font-semibold rounded-lg">
                     -{discount}%
                   </span>
                 )}
@@ -339,13 +339,13 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
             {/* Verified badge */}
             <div className="flex items-center justify-center lg:justify-start gap-1.5">
               <Shield className="size-3 text-[var(--accent)] shrink-0" />
-              <span className="text-[10px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] tracking-tight">
+              <span className="text-fs-10 lg:text-fs-12  font-semibold text-[var(--text-secondary)] tracking-tight">
                 {t('product.verified')}
               </span>
             </div>
 
             {/* Product name */}
-            <h1 translate="no" className="text-2xl md:text-[2.5rem]  font-bold tracking-tighter text-[var(--text-primary)] leading-[1.08]">
+            <h1 translate="no" className="text-2xl md:text-fs-32  font-bold tracking-tighter text-[var(--text-primary)] leading-[1.08]">
               {product.name}
             </h1>
 
@@ -353,7 +353,7 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
             <div className="flex items-center justify-center lg:justify-start gap-4 pt-1">
               {/* Price block */}
               <div>
-                <p className="text-[10px] lg:text-[12px] font-medium text-[var(--text-secondary)] mb-0.5">{t('common.price')}</p>
+                <p className="text-fs-10 lg:text-fs-12 font-medium text-[var(--text-secondary)] mb-0.5">{t('common.price')}</p>
                 <div className="flex items-baseline gap-1.5">
                   {isPriceRange ? (
                     <span className="text-2xl md:text-3xl font-bold text-[var(--text-primary)] tracking-tight leading-none">
@@ -381,7 +381,7 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
 
               {/* Stock pill */}
               <div>
-                <p className="text-[10px] lg:text-[12px] font-medium text-[var(--text-secondary)] mb-0.5">{t('status.inStock', 'In stock')}</p>
+                <p className="text-fs-10 lg:text-fs-12 font-medium text-[var(--text-secondary)] mb-0.5">{t('status.inStock', 'In stock')}</p>
                 <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs  font-semibold ${
                   inStock
                     ? 'bg-emerald-500/10 text-emerald-600'
@@ -403,7 +403,7 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
                     <span className="text-xs  font-bold tracking-tight text-[var(--text-primary)]">
                       {t('product.selectOption', undefined, { name: label(type.name) })}
                     </span>
-                    <span className="text-[11px] lg:text-[12px]  font-semibold text-[var(--accent)] bg-[var(--accent)]/10 px-2 py-0.5 rounded-full">
+                    <span className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--accent)] bg-[var(--accent)]/10 px-2 py-0.5 rounded-full">
                       {selectedOptions[type.name]}
                     </span>
                   </div>
@@ -459,9 +459,9 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
           {/* Short Description */}
           <div className="bg-[var(--bg-primary)] rounded-[32px] shadow-[0_40px_60px_-15px_rgba(0,0,0,0.03)] p-8 space-y-4">
             <h2 className="text-xs md:text-sm  font-bold tracking-tight text-[var(--text-primary)]">{t('product.description')}</h2>
-            <p translate="no" className={`text-sm md:text-[15px] text-[var(--text-secondary)] leading-[1.8] ${descExpanded ? '' : 'line-clamp-4'}`}>{product.description}</p>
+            <p translate="no" className={`text-sm md:text-fs-15 text-[var(--text-secondary)] leading-[1.8] ${descExpanded ? '' : 'line-clamp-4'}`}>{product.description}</p>
             {product.description?.length > 200 && (
-              <button onClick={() => setDescExpanded(v => !v)} className="text-[12px] font-semibold text-[var(--accent)] hover:opacity-80 transition-opacity">
+              <button onClick={() => setDescExpanded(v => !v)} className="text-fs-12 font-semibold text-[var(--accent)] hover:opacity-80 transition-opacity">
                 {descExpanded ? 'See less' : 'Read more'}
               </button>
             )}
@@ -473,7 +473,7 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
               <h2 className="text-xs  font-bold tracking-tight text-[var(--text-primary)]">
                 {t('product.reviews')} ({reviews.length})
               </h2>
-              <button className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-4 decoration-2">{t('product.seeAll')}</button>
+              <button className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-4 decoration-2">{t('product.seeAll')}</button>
             </div>
 
             {reviews.length === 0 ? (
@@ -491,7 +491,7 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
                       </div>
                     </div>
                     <p className="text-xs text-[var(--text-secondary)] leading-relaxed">"{r.comment}"</p>
-                    <span className="text-[10px] lg:text-[12px] text-emerald-500  font-semibold">{t('product.verifiedPurchase')}</span>
+                    <span className="text-fs-10 lg:text-fs-12 text-emerald-500  font-semibold">{t('product.verifiedPurchase')}</span>
                   </div>
                 ))}
               </div>
@@ -508,7 +508,7 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
             {/* Price + Quantity + CTAs */}
             <div className="bg-[var(--bg-primary)] rounded-[32px] shadow-[0_40px_60px_-15px_rgba(0,0,0,0.06)] p-8 space-y-8">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] lg:text-[12px]  font-semibold tracking-tight text-[var(--text-primary)]">{t('product.quantity')}</span>
+                <span className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight text-[var(--text-primary)]">{t('product.quantity')}</span>
                 <div className="flex items-center gap-4 bg-[var(--bg-secondary)] px-4 py-2 rounded-full">
                   <button onClick={() => setQuantity(q => Math.max(1, q - 1))}
                     className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-90 transition-all">
@@ -607,7 +607,7 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
                 <button
                   onClick={toggleFollow}
                   disabled={followLoading}
-                  className={`w-full h-11 rounded-2xl text-[13px] font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-60 ${
+                  className={`w-full h-11 rounded-2xl text-fs-13 font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-60 ${
                     isFollowing
                       ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 hover:bg-emerald-500/15'
                       : 'bg-[var(--accent)] text-white shadow-md shadow-[var(--accent)]/20 hover:brightness-105'
@@ -648,12 +648,12 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
           <div className="p-10 grid md:grid-cols-2 gap-16">
             {/* Left: Short + Long description */}
             <div className="space-y-6">
-              <p translate="no" className="text-[15px] text-[var(--text-secondary)] leading-[1.8]">{product.description}</p>
+              <p translate="no" className="text-fs-15 text-[var(--text-secondary)] leading-[1.8]">{product.description}</p>
               {product.long_description && (
                 <div className="pt-8 space-y-4">
-                  <p translate="no" className={`text-[15px] text-[var(--text-secondary)] leading-[1.8] whitespace-pre-wrap ${longDescExpanded ? '' : 'line-clamp-6'}`}>{product.long_description}</p>
+                  <p translate="no" className={`text-fs-15 text-[var(--text-secondary)] leading-[1.8] whitespace-pre-wrap ${longDescExpanded ? '' : 'line-clamp-6'}`}>{product.long_description}</p>
                   {product.long_description.length > 300 && (
-                    <button onClick={() => setLongDescExpanded(v => !v)} className="text-[12px] font-semibold text-[var(--accent)] hover:opacity-80 transition-opacity">
+                    <button onClick={() => setLongDescExpanded(v => !v)} className="text-fs-12 font-semibold text-[var(--accent)] hover:opacity-80 transition-opacity">
                       {longDescExpanded ? 'See less' : 'Read more'}
                     </button>
                   )}
@@ -674,8 +674,8 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
                   { label: t('product.seller'), value: vendor?.store_name || t('product.officialStore') },
                 ].map(({ label, value }) => value && (
                   <div key={label} className="flex items-start justify-between gap-4 border-b border-[var(--glass-border)]/60 pb-4 last:border-0 last:pb-0">
-                    <span className="text-[11px] lg:text-[12px]  font-semibold tracking-tight text-[var(--text-secondary)] shrink-0 pt-0.5">{label}</span>
-                    <span className="text-[14px] text-[var(--text-primary)]  font-bold text-right leading-tight">{value}</span>
+                    <span className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight text-[var(--text-secondary)] shrink-0 pt-0.5">{label}</span>
+                    <span className="text-fs-14 text-[var(--text-primary)]  font-bold text-right leading-tight">{value}</span>
                   </div>
                 ))}
               </div>
@@ -723,7 +723,7 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
               <button
                 onClick={handleAddToCart}
                 disabled={addingToCart || !inStock}
-                className="flex-1 h-14 bg-[var(--bg-primary)] border-2 border-[var(--text-primary)] text-[var(--text-primary)] hover:bg-[var(--text-primary)] hover:text-[var(--bg-primary)] text-[11px] lg:text-[12px]  font-semibold tracking-tight rounded-full transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="flex-1 h-14 bg-[var(--bg-primary)] border-2 border-[var(--text-primary)] text-[var(--text-primary)] hover:bg-[var(--text-primary)] hover:text-[var(--bg-primary)] text-fs-11 lg:text-fs-12  font-semibold tracking-tight rounded-full transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
               >
                 {addingToCart && <Loader2 className="size-4 shrink-0 animate-spin" />}
                 <span className="min-w-0 truncate">{t('product.addToCart')}</span>
@@ -731,7 +731,7 @@ export default function ProductDetailsPage({ productId: explicitProductId = null
               <button
                 onClick={handleBuyNow}
                 disabled={buyingNow || !inStock}
-                className="flex-1 h-14 bg-[var(--text-primary)] border-2 border-[var(--text-primary)] text-[var(--bg-primary)] hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)] text-[11px] lg:text-[12px]  font-semibold tracking-tight rounded-full transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="flex-1 h-14 bg-[var(--text-primary)] border-2 border-[var(--text-primary)] text-[var(--bg-primary)] hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)] text-fs-11 lg:text-fs-12  font-semibold tracking-tight rounded-full transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
               >
                 {buyingNow && <Loader2 className="size-4 shrink-0 animate-spin" />}
                 <span className="min-w-0 truncate">{t('common.buyNow')}</span>

@@ -196,7 +196,7 @@ export default function AdminVendorBalancePage() {
   ];
 
   const inputClass =
-    `${financeStyles.control} text-[12px]`;
+    `${financeStyles.control} text-fs-12`;
 
   return (
     <AdminFinancePage theme={THEME}>
@@ -205,7 +205,7 @@ export default function AdminVendorBalancePage() {
         icon={Scale}
         title="Vendor Balances"
         description="Review wallet adjustments and manage individual vendor balances."
-        actions={<button type="button" aria-label="Adjust balance" className={`${financeStyles.primaryButton} text-[11px]`} onClick={() => setView('adjustment')}><Scale className="size-4" /><span className="hidden sm:inline">Adjust balance</span></button>}
+        actions={<button type="button" aria-label="Adjust balance" className={`${financeStyles.primaryButton} text-fs-11`} onClick={() => setView('adjustment')}><Scale className="size-4" /><span className="hidden sm:inline">Adjust balance</span></button>}
         onRefresh={fetchHistory}
         loading={loading}
       />
@@ -224,7 +224,7 @@ export default function AdminVendorBalancePage() {
           {/* ── Left: Vendor Search & Adjust (sticky on desktop) ── */}
           <section hidden={view !== 'adjustment'} className={financeStyles.panel}>
             <div className="px-4 py-3 border-b border-[var(--glass-border)] bg-[var(--bg-secondary)]/20">
-              <p className="text-[12px] font-semibold flex items-center gap-2">
+              <p className="text-fs-12 font-semibold flex items-center gap-2">
                 <UserSearch className="size-4 text-indigo-600" /> Find Vendor
               </p>
             </div>
@@ -238,7 +238,7 @@ export default function AdminVendorBalancePage() {
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder="Store name, email, phone..."
-                  className="w-full h-10 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] pl-9 pr-3 text-[12px] outline-none focus:border-indigo-500/45 transition-colors"
+                  className="w-full h-10 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] pl-9 pr-3 text-fs-12 outline-none focus:border-indigo-500/45 transition-colors"
                 />
                 {searching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 size-3.5 animate-spin text-indigo-500" />}
               </div>
@@ -254,11 +254,11 @@ export default function AdminVendorBalancePage() {
                       className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-indigo-500/5 transition-colors text-left"
                     >
                       <div className="min-w-0">
-                        <p className="text-[11px] font-semibold text-[var(--text-primary)] truncate">{v.store_name}</p>
-                        <p className="text-[9px] text-[var(--text-secondary)] opacity-60">{v.user_name} &middot; {v.phone || v.email}</p>
+                        <p className="text-fs-11 font-semibold text-[var(--text-primary)] truncate">{v.store_name}</p>
+                        <p className="text-fs-9 text-[var(--text-secondary)] opacity-60">{v.user_name} &middot; {v.phone || v.email}</p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-[11px] font-bold tabular-nums">{(v.wallet_balance || 0).toLocaleString()} XAF</span>
+                        <span className="text-fs-11 font-bold tabular-nums">{(v.wallet_balance || 0).toLocaleString()} XAF</span>
                         <ChevronRight className="size-3 text-[var(--text-secondary)] opacity-30" />
                       </div>
                     </button>
@@ -272,8 +272,8 @@ export default function AdminVendorBalancePage() {
                   {/* Vendor Info */}
                   <div className="flex items-center justify-between">
                     <div className="min-w-0">
-                      <p className="text-[12px] font-bold text-[var(--text-primary)] truncate">{selectedVendor.store_name}</p>
-                      <p className="text-[9px] text-[var(--text-secondary)] opacity-60">{selectedVendor.user_name} &middot; {selectedVendor.phone || selectedVendor.email}</p>
+                      <p className="text-fs-12 font-bold text-[var(--text-primary)] truncate">{selectedVendor.store_name}</p>
+                      <p className="text-fs-9 text-[var(--text-secondary)] opacity-60">{selectedVendor.user_name} &middot; {selectedVendor.phone || selectedVendor.email}</p>
                     </div>
                     <button type="button" aria-label="Clear selected vendor" onClick={() => setSelectedVendor(null)} className="size-7 rounded-lg flex items-center justify-center hover:bg-[var(--bg-secondary)] transition-colors shrink-0">
                       <X className="size-3.5 text-[var(--text-secondary)]" />
@@ -284,8 +284,8 @@ export default function AdminVendorBalancePage() {
                   <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--glass-border)]">
                     <Wallet className="size-5 text-indigo-500 shrink-0" />
                     <div>
-                      <p className="text-[9px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Balance</p>
-                      <p className="text-[15px] font-bold tabular-nums">{(selectedVendor.wallet_balance || 0).toLocaleString()} XAF</p>
+                      <p className="text-fs-9 font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Balance</p>
+                      <p className="text-fs-15 font-bold tabular-nums">{(selectedVendor.wallet_balance || 0).toLocaleString()} XAF</p>
                     </div>
                   </div>
 
@@ -294,7 +294,7 @@ export default function AdminVendorBalancePage() {
                     <button
                       type="button"
                       onClick={() => setOperation('credit')}
-                      className={`flex-1 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider border transition-all flex items-center justify-center gap-1.5 ${
+                      className={`flex-1 py-2 rounded-xl text-fs-11 font-bold uppercase tracking-wider border transition-all flex items-center justify-center gap-1.5 ${
                         operation === 'credit'
                           ? 'bg-emerald-600 text-white border-emerald-600'
                           : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-[var(--glass-border)]'
@@ -305,7 +305,7 @@ export default function AdminVendorBalancePage() {
                     <button
                       type="button"
                       onClick={() => setOperation('debit')}
-                      className={`flex-1 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider border transition-all flex items-center justify-center gap-1.5 ${
+                      className={`flex-1 py-2 rounded-xl text-fs-11 font-bold uppercase tracking-wider border transition-all flex items-center justify-center gap-1.5 ${
                         operation === 'debit'
                           ? 'bg-rose-600 text-white border-rose-600'
                           : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-[var(--glass-border)]'
@@ -317,19 +317,19 @@ export default function AdminVendorBalancePage() {
 
                   {/* Amount & Reason */}
                   <div>
-                    <label className="text-[10px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1 block">Amount (XAF) *</label>
+                    <label className="text-fs-10 font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1 block">Amount (XAF) *</label>
                     <input type="number" aria-label="Adjustment amount (XAF)" value={amount} onChange={e => setAmount(e.target.value)} placeholder="5000" min="1" className={inputClass} />
                   </div>
                   <div>
-                    <label className="text-[10px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1 block">Reason *</label>
-                    <textarea aria-label="Adjustment reason" value={reason} onChange={e => setReason(e.target.value)} placeholder="Reason (min 5 chars)..." rows={2} className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2 text-[12px] outline-none focus:border-indigo-500/45 resize-none transition-colors" />
+                    <label className="text-fs-10 font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1 block">Reason *</label>
+                    <textarea aria-label="Adjustment reason" value={reason} onChange={e => setReason(e.target.value)} placeholder="Reason (min 5 chars)..." rows={2} className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2 text-fs-12 outline-none focus:border-indigo-500/45 resize-none transition-colors" />
                   </div>
 
                   <button
                     type="button"
                     onClick={handleAdjust}
                     disabled={submitting}
-                    className={`w-full h-10 rounded-xl text-white text-[12px] font-bold uppercase tracking-wider disabled:opacity-50 transition-all flex items-center justify-center gap-2 ${
+                    className={`w-full h-10 rounded-xl text-white text-fs-12 font-bold uppercase tracking-wider disabled:opacity-50 transition-all flex items-center justify-center gap-2 ${
                       operation === 'credit' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'
                     }`}
                   >
@@ -343,13 +343,13 @@ export default function AdminVendorBalancePage() {
 
           {/* ── Right: History Panels ── */}
           <div className="space-y-4">
-            {view === 'adjustment' && !selectedVendor && <div className={financeStyles.panel}><div className={financeStyles.panelBody}><UserSearch className="mb-4 size-8 text-[var(--accent)]" /><h2 className="text-sm font-semibold">Find the right account</h2><p className="mt-2 text-[12px] leading-relaxed text-[var(--text-secondary)]">Search for a vendor to see their wallet balance and recent transactions before making an adjustment.</p></div></div>}
+            {view === 'adjustment' && !selectedVendor && <div className={financeStyles.panel}><div className={financeStyles.panelBody}><UserSearch className="mb-4 size-8 text-[var(--accent)]" /><h2 className="text-sm font-semibold">Find the right account</h2><p className="mt-2 text-fs-12 leading-relaxed text-[var(--text-secondary)]">Search for a vendor to see their wallet balance and recent transactions before making an adjustment.</p></div></div>}
             {/* Vendor Transaction History (when vendor selected) */}
             {selectedVendor && view === 'adjustment' && (
               <section className={financeStyles.panel}>
                 <div className={financeStyles.panelHeader}>
-                  <p className="text-[12px] font-semibold truncate">{selectedVendor.store_name} — Transactions</p>
-                  <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)] shrink-0">
+                  <p className="text-fs-12 font-semibold truncate">{selectedVendor.store_name} — Transactions</p>
+                  <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-0.5 text-fs-10 font-medium text-[var(--text-secondary)] shrink-0">
                     {vendorTxnTotal} total
                   </span>
                 </div>
@@ -357,7 +357,7 @@ export default function AdminVendorBalancePage() {
                 {vendorTxnLoading ? (
                   <div className="flex flex-col items-center justify-center gap-3 py-16">
                     <Loader2 className="size-7 animate-spin text-indigo-600" />
-                    <p className="text-[11px] text-[var(--text-secondary)]">Loading transactions...</p>
+                    <p className="text-fs-11 text-[var(--text-secondary)]">Loading transactions...</p>
                   </div>
                 ) : vendorTxnError ? (
                   <div className="space-y-3 p-6"><p role="alert" className="text-xs text-rose-600">{vendorTxnError}</p><button type="button" className={financeStyles.button} onClick={() => fetchVendorTxns(selectedVendor.user_id, vendorTxnPage)}>Retry</button></div>
@@ -392,7 +392,7 @@ export default function AdminVendorBalancePage() {
             <section hidden={view !== 'history'} className="rounded-2xl border border-indigo-500/10 bg-[var(--bg-primary)]/95 shadow-sm overflow-hidden">
               <div className={financeStyles.panelHeader}>
                 <h2 className="text-sm font-semibold">Adjustment History</h2>
-                <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-0.5 text-fs-10 font-medium text-[var(--text-secondary)]">
                   {historyTotal} adjustments
                 </span>
               </div>
@@ -400,7 +400,7 @@ export default function AdminVendorBalancePage() {
               {loading ? (
                 <div className="flex flex-col items-center justify-center gap-3 py-20">
                   <Loader2 className="size-8 animate-spin text-indigo-600" />
-                  <p className="text-[11px] text-[var(--text-secondary)]">Loading adjustments...</p>
+                  <p className="text-fs-11 text-[var(--text-secondary)]">Loading adjustments...</p>
                 </div>
               ) : history.length === 0 ? (
                 <div className="px-6 py-20 text-center">

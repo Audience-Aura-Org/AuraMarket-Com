@@ -161,7 +161,7 @@ export default function AdminLogistics() {
               <h2 className="text-lg md:text-xl font-bold text-[var(--text-primary)] tracking-tight">Transit <span className="text-[var(--accent)]">Protocol</span></h2>
               <div className="flex items-center gap-2 mt-0.5">
                  <div className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                 <p className="text-[10px] md:text-[11px] lg:text-[12px] font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">Network Master</p>
+                 <p className="text-fs-10 md:text-fs-11 lg:text-fs-12 font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">Network Master</p>
               </div>
             </div>
           </div>
@@ -176,7 +176,7 @@ export default function AdminLogistics() {
                 <button 
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`px-3 md:px-4 py-1.5 rounded-xl text-[10px] lg:text-[12px] font-semibold tracking-tight transition-all capitalize whitespace-nowrap ${activeTab === tab ? 'bg-[var(--accent)] text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] opacity-40'}`}
+                  className={`px-3 md:px-4 py-1.5 rounded-xl text-fs-10 lg:text-fs-12 font-semibold tracking-tight transition-all capitalize whitespace-nowrap ${activeTab === tab ? 'bg-[var(--accent)] text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] opacity-40'}`}
                 >
                   {tab}
                 </button>
@@ -213,7 +213,7 @@ export default function AdminLogistics() {
                <h3 className="text-xs font-bold text-[var(--text-primary)] tracking-[0.2em] flex items-center gap-3 uppercase">
                   <Database className="size-4 text-[var(--accent)]" /> Platform Transit Ledger // {activeTab}
                </h3>
-               <p className="hidden md:block text-[10px] font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-[0.3em]">Synchronized Fulfillment Matrix</p>
+               <p className="hidden md:block text-fs-10 font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-[0.3em]">Synchronized Fulfillment Matrix</p>
             </div>
 
             {/* Shipment status filter bar */}
@@ -223,7 +223,7 @@ export default function AdminLogistics() {
                   <button
                     key={s}
                     onClick={() => setStatusFilter(s)}
-                    className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all ${
+                    className={`px-3 py-1 rounded-full text-fs-10 font-bold uppercase tracking-wider transition-all ${
                       statusFilter === s
                         ? 'bg-[var(--accent)] text-white'
                         : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] border border-[var(--glass-border)] hover:text-[var(--text-primary)]'
@@ -232,7 +232,7 @@ export default function AdminLogistics() {
                     {s.replace(/_/g, ' ')}
                   </button>
                 ))}
-                <span className="ml-auto text-[10px] font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest">
+                <span className="ml-auto text-fs-10 font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest">
                   {shipments.length} / {shipmentTotal} shipments
                 </span>
               </div>
@@ -251,11 +251,11 @@ export default function AdminLogistics() {
                                    <Package className="w-5 h-5" />
                                 </div>
                                 <div>
-                                   <p className="text-[11px] font-bold text-[var(--text-primary)] font-mono tracking-tight uppercase">#{s.tracking_code || s._id.slice(-8).toUpperCase()}</p>
-                                   <p className="text-[9px] font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest mt-0.5">Asset Transit ID</p>
+                                   <p className="text-fs-11 font-bold text-[var(--text-primary)] font-mono tracking-tight uppercase">#{s.tracking_code || s._id.slice(-8).toUpperCase()}</p>
+                                   <p className="text-fs-9 font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest mt-0.5">Asset Transit ID</p>
                                 </div>
                              </div>
-                             <span className={`px-2 py-0.5 rounded-lg text-[9px] font-bold tracking-widest border uppercase ${
+                             <span className={`px-2 py-0.5 rounded-lg text-fs-9 font-bold tracking-widest border uppercase ${
                                 s.status === 'delivered' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 
                                 s.status === 'failed' ? 'bg-rose-500/10 text-rose-500 border-rose-500/20' :
                                 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20'
@@ -268,23 +268,23 @@ export default function AdminLogistics() {
                              <div className="flex items-start gap-3">
                                 <MapPin className="size-3.5 text-[var(--accent)] mt-0.5" />
                                 <div className="min-w-0">
-                                   <p className="text-[11px] font-bold text-[var(--text-primary)] truncate capitalize">{s.pickup_address?.quartier || '—'} → {s.delivery_address?.quartier || '—'}</p>
-                                   <p className="text-[9px] font-bold text-[var(--text-secondary)] opacity-50 tracking-wide mt-0.5">{s.delivery_address?.location?.lat != null ? 'Exact drop-off spot' : 'Drop-off at quartier centre'}{s.agency_package?.fee_source ? ` · fee: ${s.agency_package.fee_source}` : ''}</p>
+                                   <p className="text-fs-11 font-bold text-[var(--text-primary)] truncate capitalize">{s.pickup_address?.quartier || '—'} → {s.delivery_address?.quartier || '—'}</p>
+                                   <p className="text-fs-9 font-bold text-[var(--text-secondary)] opacity-50 tracking-wide mt-0.5">{s.delivery_address?.location?.lat != null ? 'Exact drop-off spot' : 'Drop-off at quartier centre'}{s.agency_package?.fee_source ? ` · fee: ${s.agency_package.fee_source}` : ''}</p>
                                 </div>
                              </div>
                              <div className="flex items-start gap-3">
                                 <Building2 className="size-3.5 text-indigo-500 mt-0.5" />
                                 <div className="min-w-0">
-                                   <p className="text-[11px] font-bold text-[var(--text-primary)] truncate capitalize">{s.logistics_id?.company_name || 'PENDING_CARRIER'}</p>
-                                   <p className="text-[9px] font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-widest mt-0.5">Assigned Network Center</p>
+                                   <p className="text-fs-11 font-bold text-[var(--text-primary)] truncate capitalize">{s.logistics_id?.company_name || 'PENDING_CARRIER'}</p>
+                                   <p className="text-fs-9 font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-widest mt-0.5">Assigned Network Center</p>
                                 </div>
                              </div>
                           </div>
 
                           <div className="flex items-center justify-between pt-6 border-t border-[var(--glass-border)]/50 mt-auto">
                              <div>
-                                <p className="text-base font-bold font-mono tracking-tight text-[var(--text-primary)]">{(s.price || 0).toLocaleString()} <span className="text-[10px] opacity-30">XAF</span></p>
-                                <p className="text-[9px] font-bold text-[var(--text-secondary)] opacity-20 uppercase tracking-widest mt-0.5">Operational Tariff</p>
+                                <p className="text-base font-bold font-mono tracking-tight text-[var(--text-primary)]">{(s.price || 0).toLocaleString()} <span className="text-fs-10 opacity-30">XAF</span></p>
+                                <p className="text-fs-9 font-bold text-[var(--text-secondary)] opacity-20 uppercase tracking-widest mt-0.5">Operational Tariff</p>
                              </div>
                              <button onClick={() => openShipmentEditor(s)} className="size-11 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)]/40 transition-all active:scale-95 shadow-sm">
                                 <Eye className="w-5 h-5" />
@@ -298,7 +298,7 @@ export default function AdminLogistics() {
                         <button
                           onClick={loadMoreShipments}
                           disabled={loadingMore}
-                          className="flex items-center gap-2 px-8 h-12 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] text-[11px] font-bold uppercase tracking-widest hover:text-[var(--accent)] hover:border-[var(--accent)]/40 transition-all active:scale-95 disabled:opacity-40"
+                          className="flex items-center gap-2 px-8 h-12 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] text-fs-11 font-bold uppercase tracking-widest hover:text-[var(--accent)] hover:border-[var(--accent)]/40 transition-all active:scale-95 disabled:opacity-40"
                         >
                           {loadingMore ? <Loader2 className="size-4 animate-spin" /> : <ChevronDown className="size-4" />}
                           {loadingMore ? 'Loading...' : `Load more  (${shipmentTotal - shipments.length} remaining)`}
@@ -313,8 +313,8 @@ export default function AdminLogistics() {
                                    {f.user_id?.branding?.logo ? <img src={f.user_id.branding.logo} className="size-full object-cover" /> : f.company_name[0].toUpperCase()}
                                 </div>
                                 <div>
-                                   <p className="text-[12px] font-bold text-[var(--text-primary)] truncate capitalize tracking-tight">{f.company_name}</p>
-                                   <p className={`text-[9px] font-bold tracking-widest uppercase mt-0.5 ${f.is_verified ? 'text-emerald-500' : 'text-amber-500'}`}>
+                                   <p className="text-fs-12 font-bold text-[var(--text-primary)] truncate capitalize tracking-tight">{f.company_name}</p>
+                                   <p className={`text-fs-9 font-bold tracking-widest uppercase mt-0.5 ${f.is_verified ? 'text-emerald-500' : 'text-amber-500'}`}>
                                       {f.is_verified ? 'Verified Node' : 'Pending Verification'}
                                    </p>
                                 </div>
@@ -324,17 +324,17 @@ export default function AdminLogistics() {
                           <div className="space-y-4 mb-6">
                              <div className="flex flex-wrap gap-1.5">
                                 {f.service_regions?.slice(0, 4).map(r => (
-                                   <span key={r} className="px-2 py-0.5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-[9px] font-bold text-[var(--text-secondary)] uppercase tracking-tighter opacity-70">{r}</span>
+                                   <span key={r} className="px-2 py-0.5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-fs-9 font-bold text-[var(--text-secondary)] uppercase tracking-tighter opacity-70">{r}</span>
                                 ))}
-                                {f.service_regions?.length > 4 && <span className="px-2 py-0.5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-[9px] font-bold text-[var(--text-secondary)] uppercase opacity-40">+{f.service_regions.length - 4} More</span>}
+                                {f.service_regions?.length > 4 && <span className="px-2 py-0.5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-fs-9 font-bold text-[var(--text-secondary)] uppercase opacity-40">+{f.service_regions.length - 4} More</span>}
                              </div>
-                             <p className="text-[10px] font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-[0.2em]">
+                             <p className="text-fs-10 font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-[0.2em]">
                                 Coverage Vector: {f.vehicle_types?.join(' // ')}
                              </p>
                           </div>
 
                           <div className="flex items-center gap-3 pt-6 border-t border-[var(--glass-border)]/50 mt-auto">
-                             <button onClick={() => setSelectedFirm(f)} className="flex-1 h-12 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] flex items-center justify-center gap-2 text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)]/40 transition-all active:scale-95 shadow-sm text-[10px] font-bold uppercase tracking-widest">
+                             <button onClick={() => setSelectedFirm(f)} className="flex-1 h-12 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] flex items-center justify-center gap-2 text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)]/40 transition-all active:scale-95 shadow-sm text-fs-10 font-bold uppercase tracking-widest">
                                 <Scale className="w-4 h-4" /> Tariffs
                              </button>
                              <button 
@@ -347,7 +347,7 @@ export default function AdminLogistics() {
                                       }
                                    } catch { toast.error("Handshake failed."); }
                                 }}
-                                className={`flex-1 h-12 rounded-xl text-[10px] font-bold tracking-widest uppercase transition-all shadow-sm active:scale-95 border ${f.is_verified ? 'bg-rose-500/10 text-rose-500 border-rose-500/20 hover:bg-rose-500 hover:text-white' : 'bg-[var(--accent)] text-white border-transparent hover:opacity-90'}`}
+                                className={`flex-1 h-12 rounded-xl text-fs-10 font-bold tracking-widest uppercase transition-all shadow-sm active:scale-95 border ${f.is_verified ? 'bg-rose-500/10 text-rose-500 border-rose-500/20 hover:bg-rose-500 hover:text-white' : 'bg-[var(--accent)] text-white border-transparent hover:opacity-90'}`}
                              >
                                 {f.is_verified ? 'Revoke' : 'Verify'}
                              </button>
@@ -361,28 +361,28 @@ export default function AdminLogistics() {
                                    <Globe className="w-5 h-5" />
                                 </div>
                                 <div>
-                                   <p className="text-[12px] font-bold text-[var(--text-primary)] font-mono tracking-tight uppercase truncate">{z.name}</p>
-                                   <p className="text-[9px] font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest mt-0.5">Geographic Cluster</p>
+                                   <p className="text-fs-12 font-bold text-[var(--text-primary)] font-mono tracking-tight uppercase truncate">{z.name}</p>
+                                   <p className="text-fs-9 font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest mt-0.5">Geographic Cluster</p>
                                 </div>
                              </div>
-                             <span className="px-2 py-0.5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-[9px] font-bold text-[var(--text-secondary)] uppercase tracking-widest">{z.type}</span>
+                             <span className="px-2 py-0.5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-fs-9 font-bold text-[var(--text-secondary)] uppercase tracking-widest">{z.type}</span>
                           </div>
 
                           <div className="space-y-4 mb-6">
                              <div className="flex items-center justify-between">
-                                <p className="text-[10px] font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-widest">Topology State</p>
+                                <p className="text-fs-10 font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-widest">Topology State</p>
                                 <div className="flex items-center gap-2">
                                    <div className="size-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_#10b981]" />
-                                   <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest">Active</span>
+                                   <span className="text-fs-10 font-bold text-emerald-500 uppercase tracking-widest">Active</span>
                                 </div>
                              </div>
-                             <p className="text-[10px] font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-[0.2em]">
+                             <p className="text-fs-10 font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-[0.2em]">
                                 Parent: {z.parent_id?.name || 'ROOT_SYSTEM'}
                              </p>
                           </div>
 
                           <div className="pt-6 border-t border-[var(--glass-border)]/50 mt-auto">
-                             <button className="w-full h-11 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500 text-[10px] font-bold tracking-widest uppercase hover:bg-rose-500 hover:text-white transition-all active:scale-95 shadow-sm">
+                             <button className="w-full h-11 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500 text-fs-10 font-bold tracking-widest uppercase hover:bg-rose-500 hover:text-white transition-all active:scale-95 shadow-sm">
                                 Purge Node
                              </button>
                           </div>
@@ -400,7 +400,7 @@ export default function AdminLogistics() {
                 <h3 className="text-xs font-bold text-[var(--text-primary)] tracking-[0.2em] flex items-center gap-3 uppercase">
                   <Package className="size-4 text-blue-500" /> P2P Delivery Shipments
                 </h3>
-                <p className="text-[10px] font-bold text-[var(--text-secondary)] opacity-30 uppercase">{p2pTotal} total</p>
+                <p className="text-fs-10 font-bold text-[var(--text-secondary)] opacity-30 uppercase">{p2pTotal} total</p>
               </div>
 
               {/* Status filter */}
@@ -409,7 +409,7 @@ export default function AdminLogistics() {
                   <button
                     key={st}
                     onClick={() => setP2pStatus(st)}
-                    className={`px-3 py-1 rounded-lg text-[10px] font-semibold capitalize transition ${
+                    className={`px-3 py-1 rounded-lg text-fs-10 font-semibold capitalize transition ${
                       p2pStatus === st ? 'bg-[var(--accent)] text-white' : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:bg-[var(--accent)]/10'
                     }`}
                   >
@@ -426,7 +426,7 @@ export default function AdminLogistics() {
                 ) : p2pShipments.length === 0 ? (
                   <div className="text-center py-16">
                     <Package className="mx-auto size-8 text-[var(--text-secondary)]/20 mb-2" />
-                    <p className="text-[12px] text-[var(--text-secondary)] opacity-50">No P2P shipments found</p>
+                    <p className="text-fs-12 text-[var(--text-secondary)] opacity-50">No P2P shipments found</p>
                   </div>
                 ) : p2pShipments.map(s => (
                   <div key={s._id}>
@@ -436,8 +436,8 @@ export default function AdminLogistics() {
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-mono text-[12px] font-bold text-[var(--accent)]">{s.tracking_code}</span>
-                          <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                          <span className="font-mono text-fs-12 font-bold text-[var(--accent)]">{s.tracking_code}</span>
+                          <span className={`text-fs-9 font-bold uppercase px-2 py-0.5 rounded-full ${
                             s.status === 'delivered' ? 'text-emerald-500 bg-emerald-500/10' :
                             s.status === 'cancelled' || s.status === 'failed' ? 'text-rose-500 bg-rose-500/10' :
                             s.status === 'pending' ? 'text-yellow-500 bg-yellow-500/10' :
@@ -445,22 +445,22 @@ export default function AdminLogistics() {
                           }`}>
                             {s.status?.replace(/_/g, ' ')}
                           </span>
-                          <span className="text-[9px] font-medium text-[var(--text-secondary)] bg-[var(--bg-primary)] px-2 py-0.5 rounded-full capitalize">
+                          <span className="text-fs-9 font-medium text-[var(--text-secondary)] bg-[var(--bg-primary)] px-2 py-0.5 rounded-full capitalize">
                             {s.direction === 'send' ? 'Sending' : 'Pickup'}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 mt-1 text-[11px] text-[var(--text-secondary)]">
+                        <div className="flex items-center gap-2 mt-1 text-fs-11 text-[var(--text-secondary)]">
                           <span>{s.pickup_address?.city || '—'}</span>
                           <span>&rarr;</span>
                           <span>{s.delivery_address?.city || '—'}</span>
                           {s.logistics_id?.company_name && (
-                            <span className="ml-2 text-[10px] opacity-60">via {s.logistics_id.company_name}</span>
+                            <span className="ml-2 text-fs-10 opacity-60">via {s.logistics_id.company_name}</span>
                           )}
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <p className="text-[13px] font-bold text-[var(--text-primary)]">{s.price?.toLocaleString()} XAF</p>
-                        <p className="text-[9px] text-[var(--text-secondary)]">
+                        <p className="text-fs-13 font-bold text-[var(--text-primary)]">{s.price?.toLocaleString()} XAF</p>
+                        <p className="text-fs-9 text-[var(--text-secondary)]">
                           {s.payment_status === 'paid' ? 'Paid' : s.payment_status === 'refunded' ? 'Refunded' : 'Unpaid'}
                         </p>
                       </div>
@@ -469,35 +469,35 @@ export default function AdminLogistics() {
 
                     {p2pExpanded === s._id && (
                       <div className="px-4 md:px-6 pb-4 md:pb-6 space-y-3">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[11px] p-4 rounded-2xl bg-[var(--bg-secondary)]/30 border border-[var(--glass-border)]">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-fs-11 p-4 rounded-2xl bg-[var(--bg-secondary)]/30 border border-[var(--glass-border)]">
                           <div>
-                            <p className="text-[9px] font-bold text-emerald-500 uppercase tracking-wider mb-1">Pickup</p>
+                            <p className="text-fs-9 font-bold text-emerald-500 uppercase tracking-wider mb-1">Pickup</p>
                             <p className="text-[var(--text-primary)]">{s.pickup_address?.street || '—'}</p>
                             <p className="text-[var(--text-secondary)]">{[s.pickup_address?.quartier, s.pickup_address?.city].filter(Boolean).join(', ')}</p>
                             {s.pickup_address?.phone && <p className="text-[var(--text-secondary)]">{s.pickup_address.phone}</p>}
                           </div>
                           <div>
-                            <p className="text-[9px] font-bold text-rose-500 uppercase tracking-wider mb-1">Delivery</p>
+                            <p className="text-fs-9 font-bold text-rose-500 uppercase tracking-wider mb-1">Delivery</p>
                             <p className="text-[var(--text-primary)]">{s.delivery_address?.street || '—'}</p>
                             <p className="text-[var(--text-secondary)]">{[s.delivery_address?.quartier, s.delivery_address?.city].filter(Boolean).join(', ')}</p>
                             {s.delivery_address?.phone && <p className="text-[var(--text-secondary)]">{s.delivery_address.phone}</p>}
                           </div>
                           {s.booked_by && (
                             <div>
-                              <p className="text-[9px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Booker</p>
+                              <p className="text-fs-9 font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Booker</p>
                               <p className="text-[var(--text-primary)]">{s.booked_by.name}</p>
                               <p className="text-[var(--text-secondary)]">{s.booked_by.email}</p>
                             </div>
                           )}
                           {s.package_details && (
                             <div>
-                              <p className="text-[9px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Package</p>
+                              <p className="text-fs-9 font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Package</p>
                               <p className="text-[var(--text-primary)] capitalize">{s.package_details.category} &middot; {s.package_details.weight_tier?.replace(/_/g, ' ')}</p>
                               {s.package_details.declared_value > 0 && <p className="text-[var(--text-secondary)]">Value: {s.package_details.declared_value.toLocaleString()} XAF</p>}
                             </div>
                           )}
                         </div>
-                        <p className="text-[10px] text-[var(--text-secondary)] opacity-50">Created: {new Date(s.createdAt).toLocaleString()}</p>
+                        <p className="text-fs-10 text-[var(--text-secondary)] opacity-50">Created: {new Date(s.createdAt).toLocaleString()}</p>
                       </div>
                     )}
                   </div>
@@ -534,21 +534,21 @@ export default function AdminLogistics() {
                      } catch { toast.error("Deployment failed."); }
                   }}>
                      <div className="space-y-2">
-                        <label className="text-[10px] font-bold tracking-widest text-[var(--text-secondary)] opacity-40 uppercase ml-1">Zone Identifier</label>
+                        <label className="text-fs-10 font-bold tracking-widest text-[var(--text-secondary)] opacity-40 uppercase ml-1">Zone Identifier</label>
                         <input 
                            placeholder="NODE_DESIGNATION (E.G. AKWA)"
                            value={newZone.name}
                            onChange={e => setNewZone({...newZone, name: e.target.value})}
-                           className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-6 text-[13px] font-bold uppercase outline-none focus:border-[var(--accent)] transition-all shadow-inner"
+                           className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-6 text-fs-13 font-bold uppercase outline-none focus:border-[var(--accent)] transition-all shadow-inner"
                         />
                      </div>
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2">
-                           <label className="text-[10px] font-bold tracking-widest text-[var(--text-secondary)] opacity-40 uppercase ml-1">Topology Type</label>
+                           <label className="text-fs-10 font-bold tracking-widest text-[var(--text-secondary)] opacity-40 uppercase ml-1">Topology Type</label>
                            <select 
                               value={newZone.type}
                               onChange={e => setNewZone({...newZone, type: e.target.value, parent_id: ''})}
-                              className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-6 text-[11px] font-bold uppercase outline-none cursor-pointer focus:border-[var(--accent)] shadow-inner appearance-none"
+                              className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-6 text-fs-11 font-bold uppercase outline-none cursor-pointer focus:border-[var(--accent)] shadow-inner appearance-none"
                            >
                               <option value="region">Region / City Cluster</option>
                               <option value="quartier">Quartier (Sub-Node)</option>
@@ -556,11 +556,11 @@ export default function AdminLogistics() {
                         </div>
                         {newZone.type === 'quartier' && (
                            <div className="space-y-2">
-                              <label className="text-[10px] font-bold tracking-widest text-[var(--text-secondary)] opacity-40 uppercase ml-1">Parent Cluster</label>
+                              <label className="text-fs-10 font-bold tracking-widest text-[var(--text-secondary)] opacity-40 uppercase ml-1">Parent Cluster</label>
                               <select 
                                  value={newZone.parent_id}
                                  onChange={e => setNewZone({...newZone, parent_id: e.target.value})}
-                                 className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-6 text-[11px] font-bold uppercase outline-none cursor-pointer focus:border-[var(--accent)] shadow-inner appearance-none"
+                                 className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-6 text-fs-11 font-bold uppercase outline-none cursor-pointer focus:border-[var(--accent)] shadow-inner appearance-none"
                               >
                                  <option value="">SELECT ROOT NODE</option>
                                  {zones.filter(z => z.type === 'region').map(z => (
@@ -570,7 +570,7 @@ export default function AdminLogistics() {
                            </div>
                         )}
                      </div>
-                     <button className="w-full h-14 bg-[var(--accent)] text-white rounded-2xl font-bold text-[10px] tracking-[0.3em] uppercase shadow-lg shadow-[var(--accent)]/20 hover:scale-[1.02] active:scale-95 transition-all">
+                     <button className="w-full h-14 bg-[var(--accent)] text-white rounded-2xl font-bold text-fs-10 tracking-[0.3em] uppercase shadow-lg shadow-[var(--accent)]/20 hover:scale-[1.02] active:scale-95 transition-all">
                         Synchronize Node to Matrix
                      </button>
                   </form>
@@ -592,7 +592,7 @@ export default function AdminLogistics() {
                       </div>
                       <div>
                          <h3 className="text-xl md:text-3xl font-bold tracking-tight text-[var(--text-primary)]">{selectedFirm.company_name}</h3>
-                         <p className="text-[10px] md:text-[11px] font-bold text-[var(--accent)] tracking-[0.3em] uppercase opacity-60 mt-0.5">Tariff Calibration Protocol</p>
+                         <p className="text-fs-10 md:text-fs-11 font-bold text-[var(--accent)] tracking-[0.3em] uppercase opacity-60 mt-0.5">Tariff Calibration Protocol</p>
                       </div>
                    </div>
                    <button onClick={() => setSelectedFirm(null)} className="p-2 rounded-xl hover:bg-[var(--bg-secondary)] transition-all text-[var(--text-secondary)]"><X className="size-6" /></button>
@@ -603,15 +603,15 @@ export default function AdminLogistics() {
                       <div className="space-y-6 md:space-y-8">
                          <div className="flex items-center gap-3">
                             <div className="size-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
-                            <h4 className="text-[10px] font-bold tracking-[0.3em] uppercase opacity-40">Inject Operational Price Node</h4>
+                            <h4 className="text-fs-10 font-bold tracking-[0.3em] uppercase opacity-40">Inject Operational Price Node</h4>
                          </div>
                          <div className="space-y-5">
                             <div className="space-y-2">
-                               <label className="text-[10px] font-bold tracking-widest text-[var(--text-secondary)] opacity-40 uppercase ml-1">Target Topology Node</label>
+                               <label className="text-fs-10 font-bold tracking-widest text-[var(--text-secondary)] opacity-40 uppercase ml-1">Target Topology Node</label>
                                <select 
                                   value={priceEditor.quartier}
                                   onChange={e => setPriceEditor({...priceEditor, quartier: e.target.value})}
-                                  className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-6 text-[11px] font-bold uppercase outline-none focus:border-[var(--accent)] shadow-inner appearance-none cursor-pointer"
+                                  className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-6 text-fs-11 font-bold uppercase outline-none focus:border-[var(--accent)] shadow-inner appearance-none cursor-pointer"
                                >
                                   <option value="">SELECT QUARTIER NODE</option>
                                   {zones.filter(z => z.type === 'quartier').map(z => (
@@ -620,14 +620,14 @@ export default function AdminLogistics() {
                                </select>
                             </div>
                             <div className="space-y-2">
-                               <label className="text-[10px] font-bold tracking-widest text-[var(--text-secondary)] opacity-40 uppercase ml-1">Operational Tariff (XAF)</label>
+                               <label className="text-fs-10 font-bold tracking-widest text-[var(--text-secondary)] opacity-40 uppercase ml-1">Operational Tariff (XAF)</label>
                                <div className="relative">
                                   <input 
                                      type="number"
                                      placeholder="0.00"
                                      value={priceEditor.price}
                                      onChange={e => setPriceEditor({...priceEditor, price: e.target.value})}
-                                     className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl pl-14 pr-6 text-[11px] font-bold font-mono outline-none focus:border-[var(--accent)] shadow-inner"
+                                     className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl pl-14 pr-6 text-fs-11 font-bold font-mono outline-none focus:border-[var(--accent)] shadow-inner"
                                   />
                                   <DollarSign className="absolute left-6 top-1/2 -translate-y-1/2 size-4 text-[var(--accent)] opacity-40" />
                                </div>
@@ -650,7 +650,7 @@ export default function AdminLogistics() {
                                      }
                                   } catch { toast.error("Sync protocol failure."); }
                                }}
-                               className="w-full h-14 bg-[var(--text-primary)] text-[var(--bg-primary)] rounded-2xl font-bold text-[10px] tracking-[0.3em] uppercase shadow-xl hover:bg-[var(--accent)] hover:text-white transition-all disabled:opacity-30 active:scale-95"
+                               className="w-full h-14 bg-[var(--text-primary)] text-[var(--bg-primary)] rounded-2xl font-bold text-fs-10 tracking-[0.3em] uppercase shadow-xl hover:bg-[var(--accent)] hover:text-white transition-all disabled:opacity-30 active:scale-95"
                             >
                                Commit Tariff Node
                             </button>
@@ -660,25 +660,25 @@ export default function AdminLogistics() {
                       <div className="space-y-6 md:space-y-8">
                          <div className="flex items-center gap-3">
                             <div className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                            <h4 className="text-[10px] font-bold tracking-[0.3em] uppercase opacity-40">Active Network Tariff Grid</h4>
+                            <h4 className="text-fs-10 font-bold tracking-[0.3em] uppercase opacity-40">Active Network Tariff Grid</h4>
                          </div>
                          <div className="grid grid-cols-1 gap-3 max-h-[400px] overflow-y-auto no-scrollbar pb-10">
                             {(selectedFirm.quartier_prices || []).map(p => (
                                <div key={p.quartier} className="flex justify-between items-center p-5 rounded-2xl bg-[var(--bg-secondary)]/40 border border-[var(--glass-border)]/50 hover:border-[var(--accent)]/40 transition-all group/item shadow-sm backdrop-blur-xl">
                                   <div>
-                                     <span className="text-[11px] font-bold uppercase tracking-tight text-[var(--text-primary)]">{p.quartier}</span>
-                                     <p className="text-[9px] font-bold text-[var(--text-secondary)] opacity-20 uppercase tracking-widest mt-0.5">Topology Sector</p>
+                                     <span className="text-fs-11 font-bold uppercase tracking-tight text-[var(--text-primary)]">{p.quartier}</span>
+                                     <p className="text-fs-9 font-bold text-[var(--text-secondary)] opacity-20 uppercase tracking-widest mt-0.5">Topology Sector</p>
                                   </div>
                                   <div className="text-right">
-                                     <span className="text-base font-mono font-bold text-[var(--accent)] group-hover/item:scale-110 transition-transform block">{p.price.toLocaleString()} <span className="text-[10px] opacity-30 ml-1">XAF</span></span>
-                                     <p className="text-[9px] font-bold text-[var(--text-secondary)] opacity-20 uppercase tracking-widest mt-0.5">Active Rate</p>
+                                     <span className="text-base font-mono font-bold text-[var(--accent)] group-hover/item:scale-110 transition-transform block">{p.price.toLocaleString()} <span className="text-fs-10 opacity-30 ml-1">XAF</span></span>
+                                     <p className="text-fs-9 font-bold text-[var(--text-secondary)] opacity-20 uppercase tracking-widest mt-0.5">Active Rate</p>
                                   </div>
                                </div>
                             ))}
                             {(!selectedFirm.quartier_prices || selectedFirm.quartier_prices.length === 0) && (
                                <div className="py-20 flex flex-col items-center justify-center gap-4 opacity-10 border-2 border-dashed border-[var(--glass-border)] rounded-[2.5rem]">
                                   <Scale className="size-12" />
-                                  <p className="text-[11px] font-bold uppercase tracking-[0.4em]">Grid Data Void</p>
+                                  <p className="text-fs-11 font-bold uppercase tracking-[0.4em]">Grid Data Void</p>
                                </div>
                             )}
                          </div>
@@ -699,7 +699,7 @@ export default function AdminLogistics() {
                <div className="mb-8 md:mb-10 flex items-start justify-between">
                   <div>
                      <h3 className="text-xl md:text-2xl font-bold tracking-tight">Fulfillment Override</h3>
-                     <p className="text-[10px] md:text-[11px] font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-[0.3em] mt-1">Manual Package Calibration Protocol</p>
+                     <p className="text-fs-10 md:text-fs-11 font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-[0.3em] mt-1">Manual Package Calibration Protocol</p>
                   </div>
                   <button onClick={() => setSelectedShipment(null)} className="p-2 rounded-xl hover:bg-[var(--bg-secondary)] transition-all text-[var(--text-secondary)]"><X className="size-6" /></button>
                </div>
@@ -709,16 +709,16 @@ export default function AdminLogistics() {
 
                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                     <label className="text-[10px] font-bold tracking-widest opacity-30 uppercase ml-1">Transit ID Signal</label>
-                     <input value={shipmentEdit.tracking_code} onChange={(e) => setShipmentEdit((s) => ({ ...s, tracking_code: e.target.value }))} className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-5 text-[11px] font-bold uppercase outline-none focus:border-[var(--accent)] transition-all shadow-inner" />
+                     <label className="text-fs-10 font-bold tracking-widest opacity-30 uppercase ml-1">Transit ID Signal</label>
+                     <input value={shipmentEdit.tracking_code} onChange={(e) => setShipmentEdit((s) => ({ ...s, tracking_code: e.target.value }))} className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-5 text-fs-11 font-bold uppercase outline-none focus:border-[var(--accent)] transition-all shadow-inner" />
                   </div>
                   <div className="space-y-2">
-                     <label className="text-[10px] font-bold tracking-widest opacity-30 uppercase ml-1">Manifest Tariff (XAF)</label>
-                     <input type="number" value={shipmentEdit.price} onChange={(e) => setShipmentEdit((s) => ({ ...s, price: e.target.value }))} className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-5 text-[11px] font-bold font-mono outline-none focus:border-[var(--accent)] transition-all shadow-inner" />
+                     <label className="text-fs-10 font-bold tracking-widest opacity-30 uppercase ml-1">Manifest Tariff (XAF)</label>
+                     <input type="number" value={shipmentEdit.price} onChange={(e) => setShipmentEdit((s) => ({ ...s, price: e.target.value }))} className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-5 text-fs-11 font-bold font-mono outline-none focus:border-[var(--accent)] transition-all shadow-inner" />
                   </div>
                   <div className="space-y-2">
-                     <label className="text-[10px] font-bold tracking-widest opacity-30 uppercase ml-1">Network Transmission State</label>
-                     <select value={shipmentEdit.status} onChange={(e) => setShipmentEdit((s) => ({ ...s, status: e.target.value }))} className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-5 text-[11px] font-bold uppercase outline-none cursor-pointer focus:border-[var(--accent)] shadow-inner appearance-none">
+                     <label className="text-fs-10 font-bold tracking-widest opacity-30 uppercase ml-1">Network Transmission State</label>
+                     <select value={shipmentEdit.status} onChange={(e) => setShipmentEdit((s) => ({ ...s, status: e.target.value }))} className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-5 text-fs-11 font-bold uppercase outline-none cursor-pointer focus:border-[var(--accent)] shadow-inner appearance-none">
                        <option value="pending">PENDING_NODE</option>
                        <option value="assigned">ASSIGNED_NODE</option>
                        <option value="picked_up">PICKED_UP</option>
@@ -729,8 +729,8 @@ export default function AdminLogistics() {
                      </select>
                   </div>
                   <div className="space-y-2">
-                     <label className="text-[10px] font-bold tracking-widest opacity-30 uppercase ml-1">Assigned Network Center</label>
-                     <select value={shipmentEdit.logistics_id} onChange={(e) => setShipmentEdit((s) => ({ ...s, logistics_id: e.target.value }))} className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-5 text-[11px] font-bold uppercase outline-none cursor-pointer focus:border-[var(--accent)] shadow-inner appearance-none">
+                     <label className="text-fs-10 font-bold tracking-widest opacity-30 uppercase ml-1">Assigned Network Center</label>
+                     <select value={shipmentEdit.logistics_id} onChange={(e) => setShipmentEdit((s) => ({ ...s, logistics_id: e.target.value }))} className="w-full h-14 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-5 text-fs-11 font-bold uppercase outline-none cursor-pointer focus:border-[var(--accent)] shadow-inner appearance-none">
                        <option value="">MANUAL_OVERRIDE_MODE</option>
                        {firms.map((f) => (
                          <option key={f._id} value={f._id}>{f.company_name.toUpperCase()}</option>
@@ -740,11 +740,11 @@ export default function AdminLogistics() {
                </div>
                
                <div className="mt-6 space-y-2">
-                  <label className="text-[10px] font-bold tracking-widest opacity-30 uppercase ml-1">Internal Calibration Log</label>
-                  <textarea rows={3} value={shipmentEdit.note} onChange={(e) => setShipmentEdit((s) => ({ ...s, note: e.target.value }))} className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-5 py-4 text-[11px] font-bold outline-none focus:border-[var(--accent)] transition-all shadow-inner" placeholder="Enter override justification..." />
+                  <label className="text-fs-10 font-bold tracking-widest opacity-30 uppercase ml-1">Internal Calibration Log</label>
+                  <textarea rows={3} value={shipmentEdit.note} onChange={(e) => setShipmentEdit((s) => ({ ...s, note: e.target.value }))} className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-5 py-4 text-fs-11 font-bold outline-none focus:border-[var(--accent)] transition-all shadow-inner" placeholder="Enter override justification..." />
                </div>
 
-               <button onClick={saveShipmentEdit} className="mt-10 w-full h-14 bg-[var(--accent)] text-white rounded-2xl font-bold text-[10px] tracking-[0.3em] uppercase shadow-lg shadow-[var(--accent)]/20 hover:bg-[var(--text-primary)] transition-all active:scale-95">
+               <button onClick={saveShipmentEdit} className="mt-10 w-full h-14 bg-[var(--accent)] text-white rounded-2xl font-bold text-fs-10 tracking-[0.3em] uppercase shadow-lg shadow-[var(--accent)]/20 hover:bg-[var(--text-primary)] transition-all active:scale-95">
                   Patch Transit Sequence Protocol
                </button>
              </motion.div>

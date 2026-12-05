@@ -21,19 +21,19 @@ export default function ProductSection({ title, subtitle, data, config }) {
         <div className="min-w-0 space-y-1.5 text-left">
           <div className="flex items-center gap-2.5">
             <span className="w-4 h-[3px] bg-[var(--accent)] rounded-full shrink-0" />
-            <h2 className="truncate font-[var(--font-poppins)] text-[18px] font-semibold leading-tight tracking-tight text-[var(--text-primary)] sm:text-xl md:text-2xl">
+            <h2 className="truncate font-[var(--font-poppins)] text-fs-18 font-semibold leading-tight tracking-tight text-[var(--text-primary)] sm:text-xl md:text-2xl">
               {label(title)}
             </h2>
           </div>
           {subtitle && (
-            <p className="pl-6 line-clamp-2 max-w-[560px] font-[var(--font-poppins)] text-[11px] font-medium leading-relaxed tracking-normal text-[var(--text-secondary)] sm:text-[12px]">
+            <p className="pl-6 line-clamp-2 max-w-[560px] font-[var(--font-poppins)] text-fs-11 font-medium leading-relaxed tracking-normal text-[var(--text-secondary)] sm:text-fs-12">
               {label(subtitle)}
             </p>
           )}
         </div>
         <Link
           href="/shop"
-          className="group inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-3 font-[var(--font-poppins)] text-[11px] font-semibold text-[var(--accent)] transition hover:border-[var(--accent)]/45 hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] sm:h-10 sm:px-4 sm:text-[12px]"
+          className="group inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-3 font-[var(--font-poppins)] text-fs-11 font-semibold text-[var(--accent)] transition hover:border-[var(--accent)]/45 hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] sm:h-10 sm:px-4 sm:text-fs-12"
           aria-label={`${t('overtime.explore', 'Explore')} ${label(title || 'products')}`}
         >
           <span>{t('overtime.explore', 'Explore')}</span>

@@ -281,7 +281,7 @@ export default function DepositModal({ open, onClose, onSuccess, userPhone = '' 
               <div className="flex items-center justify-between mb-5">
                 <div>
                   <h3 className="text-lg font-semibold tracking-tight">Deposit Money</h3>
-                  <p className="text-[10px] font-medium text-[var(--text-secondary)] opacity-50 tracking-tight mt-1">Mobile money deposit</p>
+                  <p className="text-fs-10 font-medium text-[var(--text-secondary)] opacity-50 tracking-tight mt-1">Mobile money deposit</p>
                 </div>
                 <button onClick={handleClose} className="p-2 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] hover:bg-rose-500/10 hover:text-rose-500 transition-all active:scale-95">
                   <X className="size-4" />
@@ -291,12 +291,12 @@ export default function DepositModal({ open, onClose, onSuccess, userPhone = '' 
               <div className="space-y-4">
                 <div className="rounded-2xl border border-[var(--accent)] p-4">
                   <p className="text-sm font-semibold">Mobile Money</p>
-                  <p className="text-[11px] text-[var(--text-secondary)]">MTN or Orange Money: approve the prompt on your phone</p>
+                  <p className="text-fs-11 text-[var(--text-secondary)]">MTN or Orange Money: approve the prompt on your phone</p>
                 </div>
 
                 {/* Amount */}
                 <div className="space-y-2">
-                  <label className="text-[10px] font-semibold tracking-tight opacity-30 ml-1">Deposit amount (XAF)</label>
+                  <label className="text-fs-10 font-semibold tracking-tight opacity-30 ml-1">Deposit amount (XAF)</label>
                   <input
                     type="number"
                     value={amount}
@@ -305,7 +305,7 @@ export default function DepositModal({ open, onClose, onSuccess, userPhone = '' 
                     className="w-full h-12 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl text-xl font-semibold text-center text-[var(--accent)] outline-none focus:border-[var(--accent)] transition-all placeholder:opacity-10 shadow-inner tabular-nums"
                   />
                   {netAmount > 0 && (
-                    <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-50 text-center tabular-nums">
+                    <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-50 text-center tabular-nums">
                       You will be charged {approvalAmount.toLocaleString()} XAF (includes {collectionFee.toLocaleString()} XAF Mobile Money fee). {netAmount.toLocaleString()} XAF reaches your wallet and can be withdrawn without fees.
                     </p>
                   )}
@@ -313,7 +313,7 @@ export default function DepositModal({ open, onClose, onSuccess, userPhone = '' 
 
                 {/* Phone */}
                 <div className="space-y-2">
-                  <label className="text-[10px] font-semibold tracking-tight opacity-30 ml-1">Account phone</label>
+                  <label className="text-fs-10 font-semibold tracking-tight opacity-30 ml-1">Account phone</label>
                   <div className="relative">
                     <Smartphone className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-[var(--text-secondary)] opacity-40" />
                     <input
@@ -330,7 +330,7 @@ export default function DepositModal({ open, onClose, onSuccess, userPhone = '' 
                 <button
                   onClick={handleInit}
                   disabled={submitting || !amount || !phone}
-                  className="w-full h-12 bg-emerald-500 text-white rounded-xl font-semibold text-[11px] tracking-tight shadow-xl shadow-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-3 mt-2 disabled:opacity-40"
+                  className="w-full h-12 bg-emerald-500 text-white rounded-xl font-semibold text-fs-11 tracking-tight shadow-xl shadow-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-3 mt-2 disabled:opacity-40"
                 >
                   {submitting ? <Loader2 className="size-5 animate-spin" /> : <ShieldCheck className="size-5" />}
                   Deposit funds
@@ -370,7 +370,7 @@ export default function DepositModal({ open, onClose, onSuccess, userPhone = '' 
                 </div>
                 <div>
                   <p className="text-base font-bold tracking-tight text-[var(--text-primary)]">Awaiting confirmation</p>
-                  <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-40 mt-0.5">Check your phone for the payment prompt</p>
+                  <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-40 mt-0.5">Check your phone for the payment prompt</p>
                 </div>
               </div>
 
@@ -388,9 +388,9 @@ export default function DepositModal({ open, onClose, onSuccess, userPhone = '' 
                     <div className={`size-5 rounded-full flex items-center justify-center shrink-0 ${s.done ? 'bg-emerald-500' : s.active ? 'bg-[var(--accent)]' : 'bg-[var(--glass-border)]'}`}>
                       {s.done   ? <CheckCircle2 className="size-3 text-white" /> :
                        s.active ? <Loader2 className="size-3 text-white animate-spin" /> :
-                       <span className="text-[8px] font-bold text-white">{i + 1}</span>}
+                       <span className="text-fs-8 font-bold text-white">{i + 1}</span>}
                     </div>
-                    <p className="text-[11px] font-semibold tracking-tight text-left">{s.label}</p>
+                    <p className="text-fs-11 font-semibold tracking-tight text-left">{s.label}</p>
                   </div>
                 ))}
               </div>
@@ -401,7 +401,7 @@ export default function DepositModal({ open, onClose, onSuccess, userPhone = '' 
                   href={checkoutUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full h-12 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold text-[11px] tracking-tight flex items-center justify-center gap-2 mb-2 active:scale-95 transition-all shadow-lg shadow-orange-500/20"
+                  className="w-full h-12 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold text-fs-11 tracking-tight flex items-center justify-center gap-2 mb-2 active:scale-95 transition-all shadow-lg shadow-orange-500/20"
                 >
                   <ExternalLink className="size-4" />
                   Open Orange Payment Page
@@ -410,9 +410,9 @@ export default function DepositModal({ open, onClose, onSuccess, userPhone = '' 
 
               <div className="w-full bg-[var(--bg-secondary)] rounded-xl p-3 border border-[var(--glass-border)] flex items-center gap-3">
                 <div className="size-2 rounded-full bg-emerald-500 animate-ping shrink-0" />
-                <p className="text-[11px] font-semibold tracking-tight text-[var(--accent)] text-left">{paymentMessage(message) || 'Waiting for mobile money confirmation...'}</p>
+                <p className="text-fs-11 font-semibold tracking-tight text-[var(--accent)] text-left">{paymentMessage(message) || 'Waiting for mobile money confirmation...'}</p>
               </div>
-              <p className="text-[10px] font-semibold tracking-tight opacity-20 mt-4">
+              <p className="text-fs-10 font-semibold tracking-tight opacity-20 mt-4">
                 {orangeHosted ? 'After authorizing on the page, return here — payment is confirmed automatically.' : 'Keep the app open until your payment is confirmed'}
               </p>
             </motion.div>
@@ -434,11 +434,11 @@ export default function DepositModal({ open, onClose, onSuccess, userPhone = '' 
                 {status === 'success' ? 'Confirmed' : status === 'timeout' ? 'Timed Out' : /insufficient/i.test(reason) ? 'Insufficient funds' : 'Failed'}
               </h4>
               <div role={status === 'failed' ? 'alert' : 'status'} className="bg-[var(--bg-secondary)]/50 border border-[var(--glass-border)] rounded-xl p-4 mb-4 w-full">
-                <p className="text-[13px] font-medium text-[var(--text-primary)] leading-relaxed">
+                <p className="text-fs-13 font-medium text-[var(--text-primary)] leading-relaxed">
                   {paymentMessage(status === 'success' ? message : reason || message)}
                 </p>
                 {(status === 'failed' || status === 'timeout') && ref && (
-                  <p className="text-[10px] font-mono text-rose-400/60 mt-2 tracking-tight break-all">Ref: {ref}</p>
+                  <p className="text-fs-10 font-mono text-rose-400/60 mt-2 tracking-tight break-all">Ref: {ref}</p>
                 )}
               </div>
 
@@ -446,7 +446,7 @@ export default function DepositModal({ open, onClose, onSuccess, userPhone = '' 
                 <button
                   onClick={handleRecheck}
                   disabled={rechecking}
-                  className="w-full h-12 rounded-2xl border border-amber-500/30 text-amber-400 font-semibold text-[11px] tracking-tight flex items-center justify-center gap-2 hover:bg-amber-500/5 transition-all mb-3 disabled:opacity-50"
+                  className="w-full h-12 rounded-2xl border border-amber-500/30 text-amber-400 font-semibold text-fs-11 tracking-tight flex items-center justify-center gap-2 hover:bg-amber-500/5 transition-all mb-3 disabled:opacity-50"
                 >
                   {rechecking ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />}
                   Recheck payment status
@@ -455,7 +455,7 @@ export default function DepositModal({ open, onClose, onSuccess, userPhone = '' 
 
               <button
                 onClick={status === 'success' ? handleClose : handleRetry}
-                className={`w-full h-14 rounded-2xl font-semibold text-[11px] tracking-tight transition-all shadow-lg ${
+                className={`w-full h-14 rounded-2xl font-semibold text-fs-11 tracking-tight transition-all shadow-lg ${
                   status === 'success' ? 'bg-emerald-500 text-white shadow-emerald-500/20' : 'bg-[var(--bg-secondary)] text-[var(--text-primary)] border border-[var(--glass-border)]'
                 }`}
               >

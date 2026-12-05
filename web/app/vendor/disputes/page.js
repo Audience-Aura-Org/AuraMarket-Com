@@ -69,7 +69,7 @@ export default function VendorDisputesPage() {
               <h2 className="text-lg md:text-xl font-bold text-[var(--text-primary)] tracking-tight">Resolution <span className="text-[var(--accent)]">Center</span></h2>
               <div className="flex items-center gap-2 mt-0.5">
                  <div className="size-1.5 rounded-full bg-rose-500 animate-pulse" />
-                 <p className="text-[10px] md:text-[11px] lg:text-[12px] font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">Conflict Center</p>
+                 <p className="text-fs-10 md:text-fs-11 lg:text-fs-12 font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">Conflict Center</p>
               </div>
             </div>
           </div>
@@ -86,7 +86,7 @@ export default function VendorDisputesPage() {
                 placeholder="Scan disputes..."
                 value={search}
                 onChange={e => { setSearch(e.target.value); setCurrentPage(1); }}
-                className="w-full h-9 bg-[var(--bg-secondary)]/60 border border-[var(--glass-border)] rounded-2xl pl-9 pr-4 text-[11px] font-semibold placeholder:text-[11px] placeholder:font-normal placeholder:opacity-50 outline-none focus:border-[var(--accent)]/50 focus:ring-1 focus:ring-[var(--accent)]/20 transition-all"
+                className="w-full h-9 bg-[var(--bg-secondary)]/60 border border-[var(--glass-border)] rounded-2xl pl-9 pr-4 text-fs-11 font-semibold placeholder:text-fs-11 placeholder:font-normal placeholder:opacity-50 outline-none focus:border-[var(--accent)]/50 focus:ring-1 focus:ring-[var(--accent)]/20 transition-all"
               />
            </div>
            <button onClick={fetchDisputes} className="hidden md:flex size-11 md:size-12 rounded-2xl border border-[var(--glass-border)] hover:bg-[var(--accent)]/10 text-[var(--text-secondary)] items-center justify-center transition-all shadow-sm active:scale-95">
@@ -141,7 +141,7 @@ export default function VendorDisputesPage() {
                     
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-2">
-                        <span className={`px-3 py-1 rounded-full text-[11px] lg:text-[12px]  font-semibold  ${
+                        <span className={`px-3 py-1 rounded-full text-fs-11 lg:text-fs-12  font-semibold  ${
                           d.status === 'resolved' 
                             ? 'bg-emerald-500/10 text-emerald-500' 
                             : 'bg-amber-500/10 text-amber-500'
@@ -161,7 +161,7 @@ export default function VendorDisputesPage() {
                       <p className="text-sm  font-bold text-[var(--text-primary)] tabular-nums">
                         {(d.order_id?.total_amount || 0).toLocaleString()}
                       </p>
-                      <p className="text-[10px] lg:text-[12px] text-[var(--text-secondary)] opacity-60">XAF</p>
+                      <p className="text-fs-10 lg:text-fs-12 text-[var(--text-secondary)] opacity-60">XAF</p>
                     </div>
                   </div>
                   

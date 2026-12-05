@@ -218,7 +218,7 @@ export default function DinePage() {
               </div>
               <div>
                 <h1 className="text-base lg:text-xl font-bold text-[var(--text-primary)] font-[Poppins]">Dine</h1>
-                <p className="text-[10px] lg:text-[13px] text-[var(--text-secondary)] opacity-60 font-[Poppins]">
+                <p className="text-fs-10 lg:text-fs-13 text-[var(--text-secondary)] opacity-60 font-[Poppins]">
                   Order food from local restaurants
                 </p>
               </div>
@@ -246,7 +246,7 @@ export default function DinePage() {
               }`}>
                 <MapPin className={`size-3.5 lg:size-4 ${zone && cityName ? 'text-white' : 'text-orange-400'}`} />
               </div>
-              <span className={`text-[11px] lg:text-[14px] font-bold leading-tight truncate max-w-[120px] sm:max-w-[200px] lg:max-w-xs ${
+              <span className={`text-fs-11 lg:text-fs-14 font-bold leading-tight truncate max-w-[120px] sm:max-w-[200px] lg:max-w-xs ${
                 zone && cityName ? 'text-white' : 'text-[var(--text-primary)]'
               }`}>
                 {cityName || 'Choose city'}
@@ -261,7 +261,7 @@ export default function DinePage() {
               <div className="flex w-full overflow-x-auto no-scrollbar gap-2 py-1">
                 <button
                   onClick={() => setActiveMealCategoryId(null)}
-                  className={`shrink-0 rounded-full border px-3.5 py-1.5 lg:px-4 lg:py-2 text-[11px] lg:text-[13px] font-semibold transition-all whitespace-nowrap font-[Poppins] ${
+                  className={`shrink-0 rounded-full border px-3.5 py-1.5 lg:px-4 lg:py-2 text-fs-11 lg:text-fs-13 font-semibold transition-all whitespace-nowrap font-[Poppins] ${
                     !activeMealCategoryId
                       ? 'bg-orange-500 border-orange-500 text-white shadow-md shadow-orange-500/20'
                       : 'bg-[var(--bg-secondary)] border-[var(--glass-border)] text-[var(--text-secondary)]'
@@ -273,7 +273,7 @@ export default function DinePage() {
                   <button
                     key={cat._id}
                     onClick={() => setActiveMealCategoryId(cat._id)}
-                    className={`shrink-0 rounded-full border px-3.5 py-1.5 lg:px-4 lg:py-2 text-[11px] lg:text-[13px] font-semibold transition-all whitespace-nowrap font-[Poppins] ${
+                    className={`shrink-0 rounded-full border px-3.5 py-1.5 lg:px-4 lg:py-2 text-fs-11 lg:text-fs-13 font-semibold transition-all whitespace-nowrap font-[Poppins] ${
                       activeMealCategoryId === cat._id
                         ? 'bg-orange-500 border-orange-500 text-white shadow-md shadow-orange-500/20'
                         : 'bg-[var(--bg-secondary)] border-[var(--glass-border)] text-[var(--text-secondary)]'
@@ -302,15 +302,15 @@ export default function DinePage() {
             <div className="size-20 lg:size-24 rounded-3xl bg-orange-500/10 flex items-center justify-center mb-5">
               <MapPin className="size-10 lg:size-12 text-orange-500" />
             </div>
-            <h2 className="text-[18px] lg:text-[24px] font-bold text-[var(--text-primary)] font-[Poppins] mb-2">
+            <h2 className="text-fs-18 lg:text-fs-24 font-bold text-[var(--text-primary)] font-[Poppins] mb-2">
               Choose your city
             </h2>
-            <p className="text-[13px] lg:text-[15px] text-[var(--text-secondary)] mb-7 max-w-sm">
+            <p className="text-fs-13 lg:text-fs-15 text-[var(--text-secondary)] mb-7 max-w-sm">
               Select your city to see restaurants and meals available near you.
             </p>
             <button
               onClick={() => setShowPicker(true)}
-              className="rounded-2xl bg-orange-500 text-white px-8 py-3.5 text-[14px] lg:text-[15px] font-bold font-[Poppins] shadow-lg shadow-orange-500/25 active:scale-95 transition-all"
+              className="rounded-2xl bg-orange-500 text-white px-8 py-3.5 text-fs-14 lg:text-fs-15 font-bold font-[Poppins] shadow-lg shadow-orange-500/25 active:scale-95 transition-all"
             >
               Select city
             </button>
@@ -324,8 +324,8 @@ export default function DinePage() {
         ) : restaurants.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center px-4">
             <Store className="size-12 lg:size-14 text-[var(--text-secondary)] opacity-25 mb-4" />
-            <p className="text-[15px] lg:text-[17px] font-semibold text-[var(--text-secondary)]">No restaurants found</p>
-            <p className="text-[12px] lg:text-[14px] text-[var(--text-secondary)] opacity-60 mt-1.5">
+            <p className="text-fs-15 lg:text-fs-17 font-semibold text-[var(--text-secondary)]">No restaurants found</p>
+            <p className="text-fs-12 lg:text-fs-14 text-[var(--text-secondary)] opacity-60 mt-1.5">
               {activeMealCategoryId
                 ? 'Try a different category filter'
                 : cityName
@@ -335,7 +335,7 @@ export default function DinePage() {
             {!includeClosed && (
               <button
                 onClick={() => setIncludeClosed(true)}
-                className="mt-5 rounded-xl border border-[var(--glass-border)] px-5 py-2.5 text-[12px] lg:text-[13px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all"
+                className="mt-5 rounded-xl border border-[var(--glass-border)] px-5 py-2.5 text-fs-12 lg:text-fs-13 font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all"
               >
                 Show closed restaurants too
               </button>
@@ -353,7 +353,7 @@ export default function DinePage() {
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder="Search restaurants or dishes..."
-                  className="w-full h-12 lg:h-13 pl-11 pr-10 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[13px] lg:text-[14px] text-[var(--text-primary)] max-lg:placeholder:text-[12px] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-orange-500/50 focus:ring-1 focus:ring-orange-500/30 transition-all"
+                  className="w-full h-12 lg:h-13 pl-11 pr-10 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-fs-13 lg:text-fs-14 text-[var(--text-primary)] max-lg:placeholder:text-fs-12 placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-orange-500/50 focus:ring-1 focus:ring-orange-500/30 transition-all"
                 />
                 {searchQuery && (
                   <button
@@ -371,11 +371,11 @@ export default function DinePage() {
               <section className="pt-5 lg:pt-7 px-4 sm:px-6 lg:px-10 xl:px-16">
                 <div className="flex items-center justify-between mb-3 lg:mb-4">
                   <div>
-                    <h2 className="text-[15px] lg:text-[18px] font-bold text-[var(--text-primary)] font-[Poppins]">
+                    <h2 className="text-fs-15 lg:text-fs-18 font-bold text-[var(--text-primary)] font-[Poppins]">
                       {isSearching ? 'Restaurants' : 'Top Restaurants'}
                       {cityName ? <span className="text-orange-500"> · {cityName}</span> : ''}
                     </h2>
-                    <p className="text-[11px] lg:text-[13px] text-[var(--text-secondary)] mt-0.5">
+                    <p className="text-fs-11 lg:text-fs-13 text-[var(--text-secondary)] mt-0.5">
                       {filteredRestaurants.length} restaurant{filteredRestaurants.length !== 1 ? 's' : ''}
                       {isSearching ? ' found' : ' available'}
                     </p>
@@ -384,7 +384,7 @@ export default function DinePage() {
                     {!isSearching && !includeClosed && (
                       <button
                         onClick={() => setIncludeClosed(true)}
-                        className="text-[11px] lg:text-[12px] font-medium text-[var(--text-secondary)] underline underline-offset-2 hover:text-[var(--text-primary)] transition-colors"
+                        className="text-fs-11 lg:text-fs-12 font-medium text-[var(--text-secondary)] underline underline-offset-2 hover:text-[var(--text-primary)] transition-colors"
                       >
                         Show closed
                       </button>
@@ -442,11 +442,11 @@ export default function DinePage() {
               <section className="pt-8 lg:pt-10 px-4 sm:px-6 lg:px-10 xl:px-16">
                 <div className="flex items-center justify-between mb-3 lg:mb-4">
                   <div>
-                    <h2 className="text-[15px] lg:text-[18px] font-bold text-[var(--text-primary)] font-[Poppins]">
+                    <h2 className="text-fs-15 lg:text-fs-18 font-bold text-[var(--text-primary)] font-[Poppins]">
                       {isSearching ? 'Dishes' : 'Popular Dishes'}
                       {cityName ? <span className="text-orange-500"> · {cityName}</span> : ''}
                     </h2>
-                    <p className="text-[11px] lg:text-[13px] text-[var(--text-secondary)] mt-0.5">
+                    <p className="text-fs-11 lg:text-fs-13 text-[var(--text-secondary)] mt-0.5">
                       {filteredMeals.length} dish{filteredMeals.length !== 1 ? 'es' : ''}
                       {isSearching ? ' found' : ' available'}
                     </p>
@@ -479,7 +479,7 @@ export default function DinePage() {
                     <div className="size-6 rounded-full border-2 border-orange-500 border-t-transparent animate-spin" />
                   )}
                   {!hasMoreMeals && filteredMeals.length > 12 && (
-                    <p className="text-[11px] lg:text-[12px] text-[var(--text-secondary)] opacity-50">
+                    <p className="text-fs-11 lg:text-fs-12 text-[var(--text-secondary)] opacity-50">
                       All {filteredMeals.length} dishes loaded
                     </p>
                   )}
@@ -491,11 +491,11 @@ export default function DinePage() {
             {isSearching && filteredRestaurants.length === 0 && filteredMeals.length === 0 && (
               <div className="flex flex-col items-center justify-center py-24 text-center px-4">
                 <Search className="size-12 lg:size-14 text-[var(--text-secondary)] opacity-20 mb-4" />
-                <p className="text-[15px] lg:text-[17px] font-semibold text-[var(--text-secondary)]">No results for "{searchQuery}"</p>
-                <p className="text-[12px] lg:text-[14px] text-[var(--text-secondary)] opacity-60 mt-1.5">Try a different restaurant name, cuisine, or dish</p>
+                <p className="text-fs-15 lg:text-fs-17 font-semibold text-[var(--text-secondary)]">No results for "{searchQuery}"</p>
+                <p className="text-fs-12 lg:text-fs-14 text-[var(--text-secondary)] opacity-60 mt-1.5">Try a different restaurant name, cuisine, or dish</p>
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="mt-5 rounded-xl bg-orange-500 text-white px-6 py-2.5 text-[12px] lg:text-[13px] font-semibold active:scale-95 transition-all"
+                  className="mt-5 rounded-xl bg-orange-500 text-white px-6 py-2.5 text-fs-12 lg:text-fs-13 font-semibold active:scale-95 transition-all"
                 >
                   Clear search
                 </button>

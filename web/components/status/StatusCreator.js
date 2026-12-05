@@ -1882,7 +1882,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
       <div className="relative z-10 w-full md:w-[428px] h-full md:h-[90vh] md:max-h-[760px] md:aspect-[9/16] md:rounded-[2.5rem] md:border-8 md:border-[#202022] md:shadow-2xl overflow-hidden flex flex-col bg-black">
         
         {/* Top Status Bar Mockup (Only on desktop frames for premium detail) */}
-        <div className="hidden md:flex justify-between items-center px-6 py-2.5 bg-black/45 text-white/50 text-[10px] font-bold select-none shrink-0 z-30">
+        <div className="hidden md:flex justify-between items-center px-6 py-2.5 bg-black/45 text-white/50 text-fs-10 font-bold select-none shrink-0 z-30">
           <span>12:45 PM</span>
           <div className="flex items-center gap-1.5">
             <span className="size-1.5 rounded-full bg-white/50" />
@@ -1998,7 +1998,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
             the filmstrip remains visible and interactive in the WebView above it. */}
         {type === 'video' && videoMeta && previewUrl && showTrimmer && (
           <div className="mx-4 mt-1 mb-0 shrink-0 select-none bg-black/60 p-2.5 rounded-2xl border border-white/10 backdrop-blur-md">
-            <div className="flex items-center justify-between mb-2 text-[10px] font-bold text-white/60 uppercase tracking-wider">
+            <div className="flex items-center justify-between mb-2 text-fs-10 font-bold text-white/60 uppercase tracking-wider">
               <span className="flex items-center gap-1">
                 <Scissors className="size-3 text-[#20c763]" />
                 <span>Trim Clip: {formatSeconds(trimStart)} - {formatSeconds(trimEnd)}</span>
@@ -2113,8 +2113,8 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                       <img src={typeof linkedProduct.images?.[0] === 'string' ? linkedProduct.images[0] : linkedProduct.images?.[0]?.url} className="size-full object-cover" alt="" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[11px] font-bold text-white truncate">{linkedProduct.name}</p>
-                      <p className="text-[10px] font-black text-[#20c763] mt-0.5">{linkedProduct.price?.toLocaleString()} XAF</p>
+                      <p className="text-fs-11 font-bold text-white truncate">{linkedProduct.name}</p>
+                      <p className="text-fs-10 font-black text-[#20c763] mt-0.5">{linkedProduct.price?.toLocaleString()} XAF</p>
                     </div>
                   </div>
                   <button 
@@ -2141,7 +2141,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                 className={`w-full max-h-[50%] resize-none bg-transparent text-center text-2xl md:text-3xl leading-relaxed text-white outline-none placeholder:text-white/30 border-0 focus:ring-0 focus:border-0 ${TEXT_FONTS[fontFamilyIndex].className}`}
                 maxLength={300}
               />
-              <span className="text-[10px] font-bold tracking-wider text-white/40 font-mono mt-4">
+              <span className="text-fs-10 font-bold tracking-wider text-white/40 font-mono mt-4">
                 {textContent.length} / 300
               </span>
             </div>
@@ -2212,7 +2212,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                 >
                   <div className="flex items-center justify-between pb-3 border-b border-white/5">
                     <div>
-                      <p className="text-[9px] font-bold text-[#20c763] uppercase tracking-wider">AuraMarket Catalog</p>
+                      <p className="text-fs-9 font-bold text-[#20c763] uppercase tracking-wider">AuraMarket Catalog</p>
                       <h3 className="text-xs font-bold text-white mt-0.5">Tag a Product</h3>
                     </div>
                     <button type="button" onClick={() => setShowProductPicker(false)} className="size-8 rounded-full bg-white/5 hover:bg-white/10 text-white/70 hover:text-white flex items-center justify-center">
@@ -2229,7 +2229,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                           </div>
                           <div className="min-w-0">
                             <p className="text-xs font-bold text-white truncate">{linkedProduct.name}</p>
-                            <p className="text-[10px] font-black text-[#20c763] mt-0.5">{linkedProduct.price?.toLocaleString()} XAF</p>
+                            <p className="text-fs-10 font-black text-[#20c763] mt-0.5">{linkedProduct.price?.toLocaleString()} XAF</p>
                           </div>
                         </div>
                         <button type="button" onClick={() => setLinkedProduct(null)} className="size-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-red-500/10 hover:text-red-500 transition-colors shrink-0">
@@ -2261,7 +2261,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                               </div>
                               <div className="min-w-0">
                                 <p className="text-xs font-bold text-white truncate">{p.name}</p>
-                                <p className="text-[10px] font-black text-[#20c763] mt-0.5">{p.price?.toLocaleString()} XAF</p>
+                                <p className="text-fs-10 font-black text-[#20c763] mt-0.5">{p.price?.toLocaleString()} XAF</p>
                               </div>
                             </button>
                           )) : (
@@ -2290,7 +2290,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                 >
                   <div className="flex items-center justify-between pb-3 border-b border-white/5">
                     <div>
-                      <p className="text-[9px] font-bold text-[#20c763] uppercase tracking-wider">Configure Story</p>
+                      <p className="text-fs-9 font-bold text-[#20c763] uppercase tracking-wider">Configure Story</p>
                       <h3 className="text-xs font-bold text-white mt-0.5">Status Details</h3>
                     </div>
                     <button type="button" onClick={() => setShowSettingsPicker(false)} className="size-8 rounded-full bg-white/5 hover:bg-white/10 text-white/70 hover:text-white flex items-center justify-center">
@@ -2301,7 +2301,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                   <div className="mt-4 flex-1 overflow-y-auto space-y-4 pr-1 no-scrollbar">
                     {/* Duration Select */}
                     <div className="space-y-2">
-                      <label className="text-[9px] font-bold uppercase tracking-wider text-white/40">Story Duration</label>
+                      <label className="text-fs-9 font-bold uppercase tracking-wider text-white/40">Story Duration</label>
                       <div className="grid grid-cols-3 gap-2">
                         {DURATION_OPTIONS.map(opt => {
                           const locked = opt.value > maxStatusDays;
@@ -2321,7 +2321,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                               }`}
                             >
                               <p className="text-xs font-bold">{opt.label}</p>
-                              <p className="text-[8px] opacity-50 mt-0.5 leading-none">{locked ? '🔒 Upgrade' : opt.description}</p>
+                              <p className="text-fs-8 opacity-50 mt-0.5 leading-none">{locked ? '🔒 Upgrade' : opt.description}</p>
                             </button>
                           );
                         })}
@@ -2330,14 +2330,14 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
 
                     {/* Category Select */}
                     <div className="space-y-2">
-                      <label className="text-[9px] font-bold uppercase tracking-wider text-white/40">Category</label>
+                      <label className="text-fs-9 font-bold uppercase tracking-wider text-white/40">Category</label>
                       <div className="grid grid-cols-3 gap-1.5 max-h-36 overflow-y-auto no-scrollbar">
                         {STATUS_CATEGORIES.map(cat => (
                           <button
                             key={cat}
                             type="button"
                             onClick={() => setSelectedCategory(cat)}
-                            className={`py-2 px-1 rounded-xl border text-center text-[10px] font-bold transition-all truncate ${
+                            className={`py-2 px-1 rounded-xl border text-center text-fs-10 font-bold transition-all truncate ${
                               selectedCategory === cat
                                 ? 'border-[#20c763] bg-[#20c763] text-black'
                                 : 'border-white/5 bg-white/5 text-white/60 hover:border-white/10'
@@ -2352,7 +2352,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                     {/* Long Video options (Split/Trim) */}
                     {isLongVideo && (
                       <div className="space-y-2">
-                        <label className="text-[9px] font-bold uppercase tracking-wider text-white/40">Splitting Options</label>
+                        <label className="text-fs-9 font-bold uppercase tracking-wider text-white/40">Splitting Options</label>
                         <div className="grid grid-cols-2 gap-2">
                           {VIDEO_POST_MODES.map((mode) => {
                             const Icon = mode.icon;
@@ -2372,7 +2372,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                                   <Icon className="size-3.5 text-[#20c763]" />
                                   {mode.label}
                                 </span>
-                                <span className="mt-0.5 block text-[8px] opacity-50">
+                                <span className="mt-0.5 block text-fs-8 opacity-50">
                                   {mode.id === 'split' ? `${videoSegments.length} parts` : selectedClipLabel}
                                 </span>
                               </button>
@@ -2394,7 +2394,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
               <p className="text-xs font-bold text-white tracking-wide uppercase mb-2">{uploadPhase}</p>
               {uploadProgress > 0 && (
                 <div className="w-full max-w-[200px]">
-                  <div className="flex justify-between text-[9px] font-bold text-white/50 mb-1">
+                  <div className="flex justify-between text-fs-9 font-bold text-white/50 mb-1">
                     <span>Uploading</span>
                   </div>
                   <div className="h-1 rounded-full bg-white/10 overflow-hidden">

@@ -96,7 +96,7 @@ const PremiumCard = memo(function PremiumCard({ status, statusesCount = 1, unvie
             <div className="size-full flex items-center justify-center p-5 text-center overflow-hidden"
               style={{ background: 'linear-gradient(160deg, #090909 0%, #1a1a1a 100%)' }}>
               <div className="absolute -top-10 -left-10 size-24 bg-[var(--accent)] blur-[50px] opacity-20 rounded-full animate-pulse" />
-              <p className="relative z-10 text-[12px] lg:text-sm font-semibold text-white/90 leading-relaxed line-clamp-5 font-[Poppins]">
+              <p className="relative z-10 text-fs-12 lg:text-sm font-semibold text-white/90 leading-relaxed line-clamp-5 font-[Poppins]">
                 {status.text_content}
               </p>
             </div>
@@ -124,17 +124,17 @@ const PremiumCard = memo(function PremiumCard({ status, statusesCount = 1, unvie
                 )}
               </div>
               <div className="min-w-0 flex-1 text-left">
-                <p className="text-[11px] lg:text-xs font-semibold text-white truncate font-[Poppins]">{name}</p>
-                <p className="text-[10px] font-medium text-white/45 font-[Poppins]">{ago(status.createdAt)}</p>
+                <p className="text-fs-11 lg:text-xs font-semibold text-white truncate font-[Poppins]">{name}</p>
+                <p className="text-fs-10 font-medium text-white/45 font-[Poppins]">{ago(status.createdAt)}</p>
               </div>
               <div className="flex items-center gap-1 shrink-0">
                 {statusesCount > 1 && (
-                  <div className="px-2 py-1 rounded-full bg-white/20 backdrop-blur border border-white/10 text-white text-[10px] font-bold shadow-sm font-[Poppins]">
+                  <div className="px-2 py-1 rounded-full bg-white/20 backdrop-blur border border-white/10 text-white text-fs-10 font-bold shadow-sm font-[Poppins]">
                     {statusesCount}
                   </div>
                 )}
                 {isNew && (
-                  <div className="px-2 py-1 rounded-full bg-[var(--accent)] text-white text-[10px] font-semibold font-[Poppins]">
+                  <div className="px-2 py-1 rounded-full bg-[var(--accent)] text-white text-fs-10 font-semibold font-[Poppins]">
                     {unviewedCount > 1 ? `${unviewedCount} new` : 'New'}
                   </div>
                 )}
@@ -142,7 +142,7 @@ const PremiumCard = memo(function PremiumCard({ status, statusesCount = 1, unvie
             </div>
 
             {status.linked_product && (
-              <div className="flex items-center gap-1.5 min-w-0 mt-2 pt-2 border-t border-white/10 text-[10px] font-semibold text-white/70 font-[Poppins]">
+              <div className="flex items-center gap-1.5 min-w-0 mt-2 pt-2 border-t border-white/10 text-fs-10 font-semibold text-white/70 font-[Poppins]">
                 <ShoppingBag className="size-3 shrink-0 text-[var(--accent)]" />
                 <span className="truncate">{status.linked_product.name}</span>
               </div>
@@ -154,7 +154,7 @@ const PremiumCard = memo(function PremiumCard({ status, statusesCount = 1, unvie
         {rank && (
           <div className="absolute top-2.5 left-2.5 z-30">
             <div className="px-2 py-0.5 rounded-full bg-black/50 backdrop-blur border border-white/10">
-              <span className="text-[11px] font-semibold text-white font-[Poppins]">#{rank}</span>
+              <span className="text-fs-11 font-semibold text-white font-[Poppins]">#{rank}</span>
             </div>
           </div>
         )}
@@ -162,7 +162,7 @@ const PremiumCard = memo(function PremiumCard({ status, statusesCount = 1, unvie
         {/* Expiry badge */}
         {urgent && (
           <div className="absolute top-2.5 right-2.5 z-30">
-            <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/80 text-[11px] font-semibold text-white animate-pulse font-[Poppins]">
+            <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/80 text-fs-11 font-semibold text-white animate-pulse font-[Poppins]">
               <Clock className="size-2.5" /> {Math.floor(expH)}h
             </div>
           </div>
@@ -335,7 +335,7 @@ export default function StatusTabGrid({ onSelectStatus, viewedStoryIds = [], onA
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full size-2 bg-emerald-400" />
                 </span>
-                <span className="text-[11px] lg:text-[12px] font-semibold text-emerald-400 tracking-normal">Active Now</span>
+                <span className="text-fs-11 lg:text-fs-12 font-semibold text-emerald-400 tracking-normal">Active Now</span>
               </div>
             </div>
 
@@ -362,7 +362,7 @@ export default function StatusTabGrid({ onSelectStatus, viewedStoryIds = [], onA
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   placeholder="Search stories, vendors..."
-                  className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl py-2.5 px-4 text-[13px] placeholder:text-[11px] placeholder:font-normal font-medium outline-none focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)]/40 transition-all placeholder:text-[var(--text-secondary)]/30 font-[Poppins]"
+                  className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl py-2.5 px-4 text-fs-13 placeholder:text-fs-11 placeholder:font-normal font-medium outline-none focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)]/40 transition-all placeholder:text-[var(--text-secondary)]/30 font-[Poppins]"
                 />
               </motion.div>
             )}
@@ -372,13 +372,13 @@ export default function StatusTabGrid({ onSelectStatus, viewedStoryIds = [], onA
           <div className="flex p-1 bg-[var(--bg-secondary)] rounded-2xl border border-[var(--glass-border)]">
             <button
               onClick={handleInnerCircleClick}
-              className={`flex-1 flex items-center justify-center py-2 rounded-xl text-[11px] lg:text-[12px] font-semibold tracking-tight transition-all ${activeTab === 'inner' ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-md border border-[var(--glass-border)]' : 'text-[var(--text-secondary)] opacity-50'}`}
+              className={`flex-1 flex items-center justify-center py-2 rounded-xl text-fs-11 lg:text-fs-12 font-semibold tracking-tight transition-all ${activeTab === 'inner' ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-md border border-[var(--glass-border)]' : 'text-[var(--text-secondary)] opacity-50'}`}
             >
               Inner Circle
             </button>
             <button
               onClick={() => setActiveTab('pulse')}
-              className={`flex-1 flex items-center justify-center py-2 rounded-xl text-[11px] lg:text-[12px] font-semibold tracking-tight transition-all ${activeTab === 'pulse' ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-md border border-[var(--glass-border)]' : 'text-[var(--text-secondary)] opacity-50'}`}
+              className={`flex-1 flex items-center justify-center py-2 rounded-xl text-fs-11 lg:text-fs-12 font-semibold tracking-tight transition-all ${activeTab === 'pulse' ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-md border border-[var(--glass-border)]' : 'text-[var(--text-secondary)] opacity-50'}`}
             >
               Global Pulse
             </button>
@@ -390,7 +390,7 @@ export default function StatusTabGrid({ onSelectStatus, viewedStoryIds = [], onA
               <button
                 key={c}
                 onClick={() => setSelectedCategory(c)}
-                className={`shrink-0 px-3.5 py-1.5 rounded-full border transition-all text-[11px] lg:text-[12px] font-semibold ${selectedCategory === c ? 'bg-[var(--accent)] text-white border-transparent shadow-md' : 'bg-[var(--bg-primary)] border-[var(--glass-border)] text-[var(--text-secondary)]'}`}
+                className={`shrink-0 px-3.5 py-1.5 rounded-full border transition-all text-fs-11 lg:text-fs-12 font-semibold ${selectedCategory === c ? 'bg-[var(--accent)] text-white border-transparent shadow-md' : 'bg-[var(--bg-primary)] border-[var(--glass-border)] text-[var(--text-secondary)]'}`}
               >
                 {c}
               </button>
@@ -411,7 +411,7 @@ export default function StatusTabGrid({ onSelectStatus, viewedStoryIds = [], onA
             </div>
             <div className="flex-1 text-left">
               <p className="text-sm font-bold text-[var(--text-primary)] tracking-tight">Post a Story</p>
-              <p className="text-[11px] font-medium text-[var(--text-secondary)] opacity-70">Share a moment, product, or update with your network</p>
+              <p className="text-fs-11 font-medium text-[var(--text-secondary)] opacity-70">Share a moment, product, or update with your network</p>
             </div>
           </button>
         </div>
@@ -473,12 +473,12 @@ function Empty({ title, desc, action, onAction }) {
       <div className="size-16 rounded-full bg-[var(--bg-secondary)] flex items-center justify-center border border-[var(--glass-border)] opacity-40" />
       <div className="space-y-1.5 max-w-xs">
         <h4 className="text-base font-bold tracking-tight text-[var(--text-primary)] font-[Poppins]">{title}</h4>
-        <p className="text-[11px] lg:text-[12px] font-medium text-[var(--text-secondary)] leading-relaxed opacity-60 font-[Poppins]">{desc}</p>
+        <p className="text-fs-11 lg:text-fs-12 font-medium text-[var(--text-secondary)] leading-relaxed opacity-60 font-[Poppins]">{desc}</p>
       </div>
       {action && (
         <button
           onClick={onAction}
-          className="px-6 py-2.5 rounded-2xl bg-[var(--accent)] text-white text-[11px] lg:text-[12px] font-semibold shadow-lg hover:scale-105 transition-all active:scale-95 font-[Poppins]"
+          className="px-6 py-2.5 rounded-2xl bg-[var(--accent)] text-white text-fs-11 lg:text-fs-12 font-semibold shadow-lg hover:scale-105 transition-all active:scale-95 font-[Poppins]"
         >
           {action}
         </button>

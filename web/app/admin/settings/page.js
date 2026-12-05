@@ -11,9 +11,9 @@ import { toast } from 'react-hot-toast';
 
 const Field = ({ label, hint, children }) => (
   <div>
-    <label className="block text-[11px] font-bold text-[var(--text-secondary)] tracking-tight mb-1.5">{label}</label>
+    <label className="block text-fs-11 font-bold text-[var(--text-secondary)] tracking-tight mb-1.5">{label}</label>
     {children}
-    {hint && <p className="mt-1 text-[10px] text-[var(--text-secondary)] opacity-50">{hint}</p>}
+    {hint && <p className="mt-1 text-fs-10 text-[var(--text-secondary)] opacity-50">{hint}</p>}
   </div>
 );
 
@@ -25,7 +25,7 @@ const NumInput = ({ value, onChange, min, max, step = 1 }) => (
     min={min}
     max={max}
     step={step}
-    className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-4 py-2.5 text-[13px] font-semibold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
+    className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-4 py-2.5 text-fs-13 font-semibold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
   />
 );
 
@@ -148,12 +148,12 @@ export default function AdminSettingsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-[var(--text-primary)] tracking-tight">Platform Settings</h1>
-          <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">Changes take effect immediately — no deploy needed.</p>
+          <p className="text-fs-11 text-[var(--text-secondary)] mt-0.5">Changes take effect immediately — no deploy needed.</p>
         </div>
         <button
           onClick={save}
           disabled={saving}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent)] text-white text-[12px] font-bold shadow-lg disabled:opacity-50 transition-all active:scale-95"
+          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent)] text-white text-fs-12 font-bold shadow-lg disabled:opacity-50 transition-all active:scale-95"
         >
           {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
           Save
@@ -163,10 +163,10 @@ export default function AdminSettingsPage() {
       {/* ── Feature rollout ── */}
       <section className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-5 space-y-3">
         <div>
-          <h2 className="text-[12px] font-bold text-emerald-500 tracking-widest uppercase flex items-center gap-2">
+          <h2 className="text-fs-12 font-bold text-emerald-500 tracking-widest uppercase flex items-center gap-2">
             <ToggleRight className="size-3.5" /> Features
           </h2>
-          <p className="mt-1 text-[11px] text-[var(--text-secondary)]">Turn new features on one at a time, top to bottom. Press Save to apply.</p>
+          <p className="mt-1 text-fs-11 text-[var(--text-secondary)]">Turn new features on one at a time, top to bottom. Press Save to apply.</p>
         </div>
         <ul className="divide-y divide-[var(--glass-border)]">
           {FEATURES.map((f) => {
@@ -175,18 +175,18 @@ export default function AdminSettingsPage() {
             return (
               <li key={f.key} className={`flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${f.disabled ? 'opacity-50' : ''}`}>
                 <div className="min-w-0">
-                  <p className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--text-primary)]">
+                  <p className="flex items-center gap-1.5 text-fs-13 font-semibold text-[var(--text-primary)]">
                     {f.label}
                     {f.warn && <AlertTriangle className="size-3.5 text-amber-500" aria-label="Check before turning on" />}
                   </p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">{f.hint}</p>
+                  <p className="mt-0.5 text-fs-11 leading-relaxed text-[var(--text-secondary)]">{f.hint}</p>
                 </div>
                 {f.mode ? (
                   <div className="flex shrink-0 rounded-xl bg-[var(--bg-secondary)] p-1" role="radiogroup" aria-label={f.label}>
                     {MODES.map(([m, label]) => (
                       <button key={m} type="button" role="radio" aria-checked={(value || 'off') === m} disabled={f.disabled}
                         onClick={() => setFeatures((prev) => ({ ...prev, [f.key]: m }))}
-                        className={`min-h-9 rounded-lg px-3 text-[11px] font-semibold ${(value || 'off') === m ? (m === 'on' ? 'bg-emerald-600 text-white' : m === 'shadow' ? 'bg-amber-500 text-white' : 'bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-sm') : 'text-[var(--text-secondary)]'}`}>{label}</button>
+                        className={`min-h-9 rounded-lg px-3 text-fs-11 font-semibold ${(value || 'off') === m ? (m === 'on' ? 'bg-emerald-600 text-white' : m === 'shadow' ? 'bg-amber-500 text-white' : 'bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-sm') : 'text-[var(--text-secondary)]'}`}>{label}</button>
                     ))}
                   </div>
                 ) : (
@@ -204,7 +204,7 @@ export default function AdminSettingsPage() {
 
       {/* ── Commission ── */}
       <section className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-5 space-y-4">
-        <h2 className="text-[12px] font-bold text-[var(--accent)] tracking-widest uppercase">Commission</h2>
+        <h2 className="text-fs-12 font-bold text-[var(--accent)] tracking-widest uppercase">Commission</h2>
         <Field label="Commission rate (%)" hint="Platform cut on every retail order settlement.">
           <NumInput min={0} max={100} step={0.5} {...field('commission_rate')} />
         </Field>
@@ -220,7 +220,7 @@ export default function AdminSettingsPage() {
               onChange={e => setS(prev => ({ ...prev, withdrawals_maintenance_mode: e.target.checked }))}
               className="accent-red-500 size-4"
             />
-            <span className={`text-[12px] font-semibold flex items-center gap-1.5 ${s?.withdrawals_maintenance_mode ? 'text-red-500' : 'text-[var(--text-secondary)]'}`}>
+            <span className={`text-fs-12 font-semibold flex items-center gap-1.5 ${s?.withdrawals_maintenance_mode ? 'text-red-500' : 'text-[var(--text-secondary)]'}`}>
               {s?.withdrawals_maintenance_mode && <AlertTriangle className="size-3.5" />}
               {s?.withdrawals_maintenance_mode ? 'Withdrawals Paused' : 'Withdrawals Active'}
             </span>
@@ -230,8 +230,8 @@ export default function AdminSettingsPage() {
 
       {/* ── Mobile money fees ── */}
       <section className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-5 space-y-4">
-        <h2 className="text-[12px] font-bold text-amber-500 tracking-widest uppercase flex items-center gap-2"><Wallet className="size-3.5" /> Mobile money fees</h2>
-        <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
+        <h2 className="text-fs-12 font-bold text-amber-500 tracking-widest uppercase flex items-center gap-2"><Wallet className="size-3.5" /> Mobile money fees</h2>
+        <p className="text-fs-11 leading-relaxed text-[var(--text-secondary)]">
           The customer pays the gateway&apos;s fee plus a reserve that covers paying the money out later, so wallets can be withdrawn with no fee.
           Current rates: MTN {pctText(rates?.collection?.pawapay?.MTN_MOMO_CMR)} · Orange (PayUnit) {pctText(rates?.collection?.payunit)} · Eversend {pctText(rates?.collection?.eversend)} · payout reserve {pctText(rates?.payout)}.
           The rates follow the gateway contracts and are set on the server.
@@ -240,7 +240,7 @@ export default function AdminSettingsPage() {
           <NumInput min={0} max={5000} value={s?.momo_fixed_fee_xaf ?? ''} onChange={(v) => setS((prev) => ({ ...prev, momo_fixed_fee_xaf: v }))} />
         </Field>
         {example != null && (
-          <p className="rounded-xl bg-[var(--bg-secondary)] px-3 py-2 text-[11px] text-[var(--text-primary)]">
+          <p className="rounded-xl bg-[var(--bg-secondary)] px-3 py-2 text-fs-11 text-[var(--text-primary)]">
             Example: to add 10,000 XAF to a wallet with MTN, the customer pays <strong>{example.toLocaleString()} XAF</strong>.
           </p>
         )}
@@ -248,23 +248,23 @@ export default function AdminSettingsPage() {
 
       {/* ── Android app ── */}
       <section className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-5 space-y-4">
-        <h2 className="text-[12px] font-bold text-indigo-400 tracking-widest uppercase flex items-center gap-2"><Smartphone className="size-3.5" /> Android app</h2>
+        <h2 className="text-fs-12 font-bold text-indigo-400 tracking-widest uppercase flex items-center gap-2"><Smartphone className="size-3.5" /> Android app</h2>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Latest version" hint="The APK on the download page. Older apps show an Update bar.">
             <input value={s?.app_latest_version ?? ''} onChange={(e) => setS((prev) => ({ ...prev, app_latest_version: e.target.value }))} placeholder="e.g. 1.7.1" inputMode="decimal"
-              className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-4 py-2.5 text-[13px] font-semibold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40" />
+              className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-4 py-2.5 text-fs-13 font-semibold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40" />
           </Field>
           <Field label="Minimum version" hint="Apps older than this are blocked until they update. Leave empty to allow all.">
             <input value={s?.app_min_version ?? ''} onChange={(e) => setS((prev) => ({ ...prev, app_min_version: e.target.value }))} placeholder="empty = allow all" inputMode="decimal"
-              className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-4 py-2.5 text-[13px] font-semibold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40" />
+              className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl px-4 py-2.5 text-fs-13 font-semibold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40" />
           </Field>
         </div>
-        <p className="text-[10px] text-[var(--text-secondary)]">Set the latest version only after the new APK is live at /downloads/Auradime.apk. Changes reach every server within a minute.</p>
+        <p className="text-fs-10 text-[var(--text-secondary)]">Set the latest version only after the new APK is live at /downloads/Auradime.apk. Changes reach every server within a minute.</p>
       </section>
 
       {/* ── Restaurant / Dine ── */}
       <section className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-5 space-y-4">
-        <h2 className="text-[12px] font-bold text-orange-400 tracking-widest uppercase">Restaurant / Dine</h2>
+        <h2 className="text-fs-12 font-bold text-orange-400 tracking-widest uppercase">Restaurant / Dine</h2>
 
         <Field
           label="Kitchen acceptance timeout (minutes)"
@@ -313,7 +313,7 @@ export default function AdminSettingsPage() {
 
       {/* ── P2P Delivery ── */}
       <section className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-5 space-y-4">
-        <h2 className="text-[12px] font-bold text-blue-400 tracking-widest uppercase flex items-center gap-2">
+        <h2 className="text-fs-12 font-bold text-blue-400 tracking-widest uppercase flex items-center gap-2">
           <Truck className="size-3.5" /> P2P Pickup & Delivery
         </h2>
 
@@ -325,7 +325,7 @@ export default function AdminSettingsPage() {
               onChange={e => setS(prev => ({ ...prev, p2p_enabled: e.target.checked }))}
               className="accent-[var(--accent)] size-4"
             />
-            <span className={`text-[12px] font-semibold ${s?.p2p_enabled ? 'text-emerald-500' : 'text-[var(--text-secondary)]'}`}>
+            <span className={`text-fs-12 font-semibold ${s?.p2p_enabled ? 'text-emerald-500' : 'text-[var(--text-secondary)]'}`}>
               {s?.p2p_enabled ? 'Active' : 'Disabled'}
             </span>
           </label>
@@ -333,7 +333,7 @@ export default function AdminSettingsPage() {
 
         <Field label="Enabled Providers" hint="Select logistics firms that can handle P2P deliveries. Users will see all enabled providers and choose one.">
           {verifiedFirms.length === 0 ? (
-            <p className="text-[11px] text-[var(--text-secondary)] opacity-60 italic">No verified logistics firms found.</p>
+            <p className="text-fs-11 text-[var(--text-secondary)] opacity-60 italic">No verified logistics firms found.</p>
           ) : (
             <div className="space-y-1.5 max-h-52 overflow-y-auto rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/50 p-3">
               {verifiedFirms.map(f => (
@@ -355,14 +355,14 @@ export default function AdminSettingsPage() {
                     {f.logo ? (
                       <img src={f.logo} className="size-7 rounded-lg object-cover shrink-0" alt="" />
                     ) : (
-                      <div className="size-7 rounded-lg bg-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)] text-[10px] font-bold shrink-0">
+                      <div className="size-7 rounded-lg bg-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)] text-fs-10 font-bold shrink-0">
                         {f.company_name?.[0]}
                       </div>
                     )}
                     <div className="min-w-0">
-                      <p className="text-[12px] font-semibold text-[var(--text-primary)] truncate">{f.company_name}</p>
+                      <p className="text-fs-12 font-semibold text-[var(--text-primary)] truncate">{f.company_name}</p>
                       {f.vehicle_types?.length > 0 && (
-                        <p className="text-[10px] text-[var(--text-secondary)] truncate">{f.vehicle_types.join(', ')}</p>
+                        <p className="text-fs-10 text-[var(--text-secondary)] truncate">{f.vehicle_types.join(', ')}</p>
                       )}
                     </div>
                   </div>
@@ -388,19 +388,19 @@ export default function AdminSettingsPage() {
         <Field label="Weight Multipliers" hint="Price multipliers applied based on package weight tier.">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[10px] text-[var(--text-secondary)] mb-1 block">Light (&lt; 5 kg)</label>
+              <label className="text-fs-10 text-[var(--text-secondary)] mb-1 block">Light (&lt; 5 kg)</label>
               <NumInput min={0} step={0.1} value={s?.p2p_weight_multipliers?.light ?? 1} onChange={v => setWeightMultiplier('light', v)} />
             </div>
             <div>
-              <label className="text-[10px] text-[var(--text-secondary)] mb-1 block">Medium (5–15 kg)</label>
+              <label className="text-fs-10 text-[var(--text-secondary)] mb-1 block">Medium (5–15 kg)</label>
               <NumInput min={0} step={0.1} value={s?.p2p_weight_multipliers?.medium ?? 1.3} onChange={v => setWeightMultiplier('medium', v)} />
             </div>
             <div>
-              <label className="text-[10px] text-[var(--text-secondary)] mb-1 block">Heavy (15–30 kg)</label>
+              <label className="text-fs-10 text-[var(--text-secondary)] mb-1 block">Heavy (15–30 kg)</label>
               <NumInput min={0} step={0.1} value={s?.p2p_weight_multipliers?.heavy ?? 1.8} onChange={v => setWeightMultiplier('heavy', v)} />
             </div>
             <div>
-              <label className="text-[10px] text-[var(--text-secondary)] mb-1 block">Extra Heavy (30+ kg)</label>
+              <label className="text-fs-10 text-[var(--text-secondary)] mb-1 block">Extra Heavy (30+ kg)</label>
               <NumInput min={0} step={0.1} value={s?.p2p_weight_multipliers?.extra_heavy ?? 2.5} onChange={v => setWeightMultiplier('extra_heavy', v)} />
             </div>
           </div>

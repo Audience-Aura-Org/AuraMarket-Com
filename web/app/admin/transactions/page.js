@@ -331,7 +331,7 @@ function OrderItemsList({ order }) {
 
   return (
     <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/70 p-2.5">
-      <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+      <p className="mb-2 text-fs-10 font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
         Order item(s)
       </p>
       <div className="space-y-2">
@@ -347,13 +347,13 @@ function OrderItemsList({ order }) {
                 {image ? <img src={image} alt="" className="size-full object-cover" /> : <Database className="size-4 text-[var(--text-secondary)]" />}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[11px] font-semibold text-[var(--text-primary)]">{getOrderItemName(item)}</p>
-                {variant && <p className="mt-0.5 truncate text-[10px] text-[var(--text-secondary)]">{variant}</p>}
-                <p className="mt-0.5 text-[10px] font-mono text-[var(--text-secondary)]">
+                <p className="truncate text-fs-11 font-semibold text-[var(--text-primary)]">{getOrderItemName(item)}</p>
+                {variant && <p className="mt-0.5 truncate text-fs-10 text-[var(--text-secondary)]">{variant}</p>}
+                <p className="mt-0.5 text-fs-10 font-mono text-[var(--text-secondary)]">
                   {fmt(price)} XAF x {qty}
                 </p>
               </div>
-              <p className="shrink-0 text-right text-[10px] font-semibold text-[var(--text-primary)]">
+              <p className="shrink-0 text-right text-fs-10 font-semibold text-[var(--text-primary)]">
                 {fmt(price * qty)} XAF
               </p>
             </>
@@ -391,7 +391,7 @@ function AdminFeeSplitCard({ tx }) {
 
   return (
     <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/[0.06] p-3">
-      <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+      <p className="mb-2 flex items-center gap-1.5 text-fs-11 font-semibold text-indigo-700 dark:text-indigo-300">
         <Database className="size-3.5" /> Admin earning split
       </p>
       <div className="space-y-1.5">
@@ -405,7 +405,7 @@ function AdminFeeSplitCard({ tx }) {
 
 function InfoLine({ label, value, mono = false }) {
   return (
-    <div className="flex items-start justify-between gap-3 text-[11px]">
+    <div className="flex items-start justify-between gap-3 text-fs-11">
       <span className="shrink-0 text-[var(--text-secondary)]">{label}</span>
       <span className={`min-w-0 text-right font-semibold text-[var(--text-primary)] ${mono ? 'font-mono' : ''}`}>
         {value || 'Not recorded'}
@@ -420,7 +420,7 @@ function MoneyRouteCard({ route }) {
 
   return (
     <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] p-3 space-y-2">
-      <p className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+      <p className="flex items-center gap-1.5 text-fs-11 font-semibold text-emerald-700 dark:text-emerald-300">
         <CreditCard className="size-3.5" /> {route.title || 'Money route'}
       </p>
       {rows.map(([label, value]) => (
@@ -442,13 +442,13 @@ function PersonSummary({ title, person, fallbackName }) {
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{title}</p>
-        <p className="truncate text-[12px] font-semibold">{name}</p>
-        <div className="mt-1 flex items-center gap-1.5 text-[10px] text-[var(--text-secondary)]">
+        <p className="text-fs-10 font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{title}</p>
+        <p className="truncate text-fs-12 font-semibold">{name}</p>
+        <div className="mt-1 flex items-center gap-1.5 text-fs-10 text-[var(--text-secondary)]">
           <Mail className="size-3 shrink-0" />
           <span className="truncate">{person?.email || 'No email recorded'}</span>
         </div>
-        <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-[var(--text-secondary)]">
+        <div className="mt-0.5 flex items-center gap-1.5 text-fs-10 text-[var(--text-secondary)]">
           <Phone className="size-3 shrink-0" />
           <span>{person?.phone || 'No phone recorded'}</span>
         </div>
@@ -808,7 +808,7 @@ export default function AdminTransactionsPage() {
                       <div className="grid min-w-0 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] sm:p-6">
                         <div className="space-y-3">
                           <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/20 p-3 space-y-2">
-                          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                          <p className="flex items-center gap-1.5 text-fs-11 font-semibold text-indigo-600 dark:text-indigo-400">
                             <Database className="size-3.5" /> Transaction data
                           </p>
                             <InfoLine label="Reference" value={tx.reference} mono />
@@ -819,7 +819,7 @@ export default function AdminTransactionsPage() {
                             <InfoLine label="Amount" value={`${fmt(tx.amount)} ${tx.currency || 'XAF'}`} />
                             <InfoLine label="Created" value={new Date(tx.createdAt).toLocaleString()} />
                             {tx.description && (
-                              <div className="rounded-lg bg-[var(--bg-primary)]/70 p-2 text-[10px] leading-relaxed text-[var(--text-secondary)]">
+                              <div className="rounded-lg bg-[var(--bg-primary)]/70 p-2 text-fs-10 leading-relaxed text-[var(--text-secondary)]">
                                 {tx.description}
                               </div>
                             )}
@@ -839,10 +839,10 @@ export default function AdminTransactionsPage() {
                               return (
                                 <div key={String(order?._id || order)} className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/20 p-3 space-y-3">
                                   <div className="flex items-center justify-between gap-3">
-                                    <p className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                                    <p className="text-fs-11 font-semibold text-indigo-600 dark:text-indigo-400">
                                       Order #{shortId(order)}
                                     </p>
-                                    <span className="rounded-md bg-indigo-500/10 px-2 py-0.5 text-[9px] font-semibold uppercase text-indigo-600 dark:text-indigo-300">
+                                    <span className="rounded-md bg-indigo-500/10 px-2 py-0.5 text-fs-9 font-semibold uppercase text-indigo-600 dark:text-indigo-300">
                                       {order?.payment_status || '—'} / {order?.order_status || '—'}
                                     </span>
                                   </div>
@@ -864,8 +864,8 @@ export default function AdminTransactionsPage() {
                             })
                           ) : (
                             <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/20 p-3">
-                              <p className="text-[11px] font-semibold text-[var(--text-primary)]">No linked order</p>
-                              <p className="mt-1 text-[10px] text-[var(--text-secondary)]">
+                              <p className="text-fs-11 font-semibold text-[var(--text-primary)]">No linked order</p>
+                              <p className="mt-1 text-fs-10 text-[var(--text-secondary)]">
                                 This transaction is a wallet, payout, gateway, or platform-level movement without an order record attached.
                               </p>
                             </div>
@@ -873,7 +873,7 @@ export default function AdminTransactionsPage() {
 
                           {['admin', 'manager'].includes(user?.role) && (
                           <div className="rounded-xl border border-[var(--glass-border)] p-3">
-                            <p className="mb-2 text-[11px] font-semibold text-[var(--text-secondary)]">
+                            <p className="mb-2 text-fs-11 font-semibold text-[var(--text-secondary)]">
                               Update status
                             </p>
                             <div className="flex flex-wrap gap-1.5">
@@ -883,7 +883,7 @@ export default function AdminTransactionsPage() {
                                   type="button"
                                   onClick={() => handleUpdateStatus(tx._id, s)}
                                   disabled={updatingStatus === tx._id || tx.status === s}
-                                  className="rounded-lg border border-[var(--glass-border)] px-2.5 py-1.5 text-[10px] font-medium capitalize hover:border-indigo-500/30 disabled:opacity-40"
+                                  className="rounded-lg border border-[var(--glass-border)] px-2.5 py-1.5 text-fs-10 font-medium capitalize hover:border-indigo-500/30 disabled:opacity-40"
                                 >
                                   {updatingStatus === tx._id ? (
                                     <Loader2 className="size-3 animate-spin" />
@@ -903,7 +903,7 @@ export default function AdminTransactionsPage() {
                                 type="button"
                                 onClick={() => handleRecoverPayment(tx)}
                                 disabled={recoveringId === tx._id}
-                                className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 text-[11px] font-semibold text-white disabled:opacity-50"
+                                className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 text-fs-11 font-semibold text-white disabled:opacity-50"
                               >
                                 {recoveringId === tx._id ? (
                                   <Loader2 className="size-3.5 animate-spin" />
@@ -919,7 +919,7 @@ export default function AdminTransactionsPage() {
                               type="button"
                               onClick={() => handleFulfillOrders(tx._id)}
                               disabled={syncing === tx._id}
-                              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-[11px] font-semibold text-white disabled:opacity-50"
+                              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-fs-11 font-semibold text-white disabled:opacity-50"
                             >
                               {syncing === tx._id ? (
                                 <Loader2 className="size-3.5 animate-spin" />

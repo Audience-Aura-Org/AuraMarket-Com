@@ -21,13 +21,13 @@ export default function CategoryCarousel({ title, data }) {
       <div className="mb-3 flex items-end justify-between gap-3 px-3 sm:px-4 md:mb-4 md:px-1">
         <div className="min-w-0 flex items-center gap-2.5">
           <span className="w-4 h-[3px] bg-[var(--accent)] rounded-full shrink-0" />
-          <h2 className="truncate font-[var(--font-poppins)] text-[18px] font-semibold leading-tight tracking-tight text-[var(--text-primary)] sm:text-xl md:text-2xl">
+          <h2 className="truncate font-[var(--font-poppins)] text-fs-18 font-semibold leading-tight tracking-tight text-[var(--text-primary)] sm:text-xl md:text-2xl">
             {title ? label(title) : t('overtime.shopByCategory', 'Shop by Category')}
           </h2>
         </div>
         <Link
           href="/shop"
-          className="group inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-3 font-[var(--font-poppins)] text-[11px] font-semibold text-[var(--accent)] transition hover:border-[var(--accent)]/45 hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] sm:h-10 sm:px-4 sm:text-[12px]"
+          className="group inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-3 font-[var(--font-poppins)] text-fs-11 font-semibold text-[var(--accent)] transition hover:border-[var(--accent)]/45 hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] sm:h-10 sm:px-4 sm:text-fs-12"
         >
           <span>{t('overtime.browse', 'Browse')}</span>
           <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5 sm:size-4" />
@@ -51,7 +51,7 @@ export default function CategoryCarousel({ title, data }) {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-3 md:p-4">
-                <span className="block truncate text-center font-[var(--font-poppins)] text-[11px] font-bold tracking-tight text-white drop-shadow md:text-[12px]">
+                <span className="block truncate text-center font-[var(--font-poppins)] text-fs-11 font-bold tracking-tight text-white drop-shadow md:text-fs-12">
                   {label(cat.category_name)}
                 </span>
               </div>

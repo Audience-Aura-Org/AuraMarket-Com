@@ -58,20 +58,20 @@ function ReceiptModal({ tx, onClose }) {
             <Wallet className="size-8" />
           </div>
           <h3 className="text-xl font-bold tracking-tight">Aura Dime</h3>
-          <p className="text-[11px] font-semibold text-slate-400 tracking-tight">Official Transaction Receipt</p>
-          <p className="text-[11px] text-slate-400">{paymentMethodLabel(tx.gateway)}</p>
+          <p className="text-fs-11 font-semibold text-slate-400 tracking-tight">Official Transaction Receipt</p>
+          <p className="text-fs-11 text-slate-400">{paymentMethodLabel(tx.gateway)}</p>
         </div>
         <div className="space-y-4 mb-8 text-sm">
           <div className="flex justify-between border-b border-slate-100 pb-2">
-            <span className="text-slate-400 font-semibold text-[10px]">Reference</span>
+            <span className="text-slate-400 font-semibold text-fs-10">Reference</span>
             <span className="font-bold text-slate-800">{tx.reference?.slice(0, 12)}</span>
           </div>
           <div className="flex justify-between border-b border-slate-100 pb-2">
-            <span className="text-slate-400 font-semibold text-[10px]">Date</span>
+            <span className="text-slate-400 font-semibold text-fs-10">Date</span>
             <span className="font-bold text-slate-800">{new Date(tx.createdAt).toLocaleString()}</span>
           </div>
           <div className="py-4 text-center">
-            <p className="text-[11px] font-semibold text-slate-400 tracking-tight mb-1">Amount</p>
+            <p className="text-fs-11 font-semibold text-slate-400 tracking-tight mb-1">Amount</p>
             <h4 className="text-3xl font-bold text-slate-900 tabular-nums">{fmt(tx.amount)} XAF</h4>
           </div>
         </div>
@@ -358,7 +358,7 @@ export default function WalletPage() {
             </h2>
             <div className="flex items-center gap-1.5 mt-0.5">
               <div className={`size-1.5 rounded-full ${refreshing ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500 animate-pulse'}`} />
-              <p className="text-[10px] font-semibold text-[var(--text-secondary)] tracking-tight opacity-40 uppercase">
+              <p className="text-fs-10 font-semibold text-[var(--text-secondary)] tracking-tight opacity-40 uppercase">
                 {refreshing ? 'Syncing…' : t('wallet.secureAccount', 'Secure Account')}
               </p>
             </div>
@@ -485,13 +485,13 @@ export default function WalletPage() {
                         <config.Icon className="size-4" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[11px] font-semibold tracking-tight truncate capitalize">{paymentMessage(tx.description || tx.type)}</p>
-                        <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-40 tracking-tight">{paymentMethodLabel(tx.gateway)} ? {new Date(tx.createdAt).toLocaleDateString()}</p>
+                        <p className="text-fs-11 font-semibold tracking-tight truncate capitalize">{paymentMessage(tx.description || tx.type)}</p>
+                        <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-40 tracking-tight">{paymentMethodLabel(tx.gateway)} ? {new Date(tx.createdAt).toLocaleDateString()}</p>
                         {tx.status === 'pending' && ['eversend', 'payunit', 'pawapay'].includes(tx.gateway) && ['deposit', 'payment', 'withdrawal'].includes(tx.type) && (
                           <button
                             onClick={(e) => { e.stopPropagation(); handleRecheckTx(tx); }}
                             disabled={recheckingTxId === tx._id}
-                            className="mt-1.5 flex items-center gap-1.5 text-[10px] font-semibold text-amber-400 hover:text-amber-300 transition-colors disabled:opacity-50"
+                            className="mt-1.5 flex items-center gap-1.5 text-fs-10 font-semibold text-amber-400 hover:text-amber-300 transition-colors disabled:opacity-50"
                           >
                             {recheckingTxId === tx._id
                               ? <><Loader2 className="size-3 animate-spin" /> {t('wallet.checking', 'Checking...')}</>
@@ -512,7 +512,7 @@ export default function WalletPage() {
                         </p>
                         <div className="flex items-center justify-end gap-1 mt-0.5">
                           {tx.status === 'pending' && <Clock className="size-2 text-amber-500 animate-pulse" />}
-                          <p className={`text-[10px] font-semibold tracking-tight ${
+                          <p className={`text-fs-10 font-semibold tracking-tight ${
                             tx.status === 'completed' ? 'text-emerald-500/50' :
                             tx.status === 'failed' ? 'text-red-500' : 'text-amber-500'
                           }`}>
@@ -546,11 +546,11 @@ export default function WalletPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-bold text-sm text-[var(--text-primary)] capitalize">{paymentMethodLabel(wr.withdrawal_method)} {t('wallet.withdrawal', 'Withdrawal')}</p>
-                      <p className="text-[11px] font-semibold text-[var(--text-secondary)] opacity-40">{new Date(wr.createdAt).toLocaleDateString()} · {wr.status}</p>
+                      <p className="text-fs-11 font-semibold text-[var(--text-secondary)] opacity-40">{new Date(wr.createdAt).toLocaleDateString()} · {wr.status}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-base font-bold text-[var(--text-primary)] tabular-nums">{fmt(wr.amount)}</p>
-                      <p className="text-[10px] font-semibold opacity-30 capitalize">{wr.currency}</p>
+                      <p className="text-fs-10 font-semibold opacity-30 capitalize">{wr.currency}</p>
                     </div>
                   </div>
                 ))}

@@ -88,8 +88,8 @@ export default function OptionPickerModal({ meal, onClose, onAddToCart, adding }
         {/* Header */}
         <div className="flex items-start justify-between px-4 py-3 shrink-0 border-b border-[var(--glass-border)]">
           <div className="min-w-0 flex-1 pr-3">
-            <h2 className="text-[15px] font-bold text-[var(--text-primary)] font-[Poppins]">{meal.name}</h2>
-            <p className="text-[12px] text-[var(--text-secondary)] mt-0.5">
+            <h2 className="text-fs-15 font-bold text-[var(--text-primary)] font-[Poppins]">{meal.name}</h2>
+            <p className="text-fs-12 text-[var(--text-secondary)] mt-0.5">
               {meal.price.toLocaleString()} XAF base price
             </p>
           </div>
@@ -104,17 +104,17 @@ export default function OptionPickerModal({ meal, onClose, onAddToCart, adding }
         {/* Option groups */}
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
           {optionGroups.length === 0 ? (
-            <p className="text-[12px] text-[var(--text-secondary)] text-center py-4">
+            <p className="text-fs-12 text-[var(--text-secondary)] text-center py-4">
               No customisation options for this meal.
             </p>
           ) : (
             optionGroups.map(group => (
               <div key={group.name}>
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-[12px] font-bold text-[var(--text-primary)] font-[Poppins]">
+                  <h3 className="text-fs-12 font-bold text-[var(--text-primary)] font-[Poppins]">
                     {group.name}
                   </h3>
-                  <span className={`text-[10px] rounded-full px-2 py-0.5 font-medium ${
+                  <span className={`text-fs-10 rounded-full px-2 py-0.5 font-medium ${
                     group.is_required
                       ? 'bg-orange-500/10 text-orange-500'
                       : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)]'
@@ -149,12 +149,12 @@ export default function OptionPickerModal({ meal, onClose, onAddToCart, adding }
                           }`}>
                             {isSelected && <Check className="size-3 text-white stroke-[3]" />}
                           </div>
-                          <span className="text-[12px] font-medium text-[var(--text-primary)]">
+                          <span className="text-fs-12 font-medium text-[var(--text-primary)]">
                             {option.label}
                           </span>
                         </div>
                         {option.price_delta > 0 && (
-                          <span className="text-[11px] font-semibold text-orange-500">
+                          <span className="text-fs-11 font-semibold text-orange-500">
                             +{option.price_delta.toLocaleString()} XAF
                           </span>
                         )}
@@ -163,7 +163,7 @@ export default function OptionPickerModal({ meal, onClose, onAddToCart, adding }
                   })}
                 </div>
                 {group.is_required && (selections[group.name] || []).length < (group.min_select || 1) && (
-                  <p className="mt-1.5 text-[10px] text-orange-500 font-medium">
+                  <p className="mt-1.5 text-fs-10 text-orange-500 font-medium">
                     Please select at least {group.min_select || 1} option
                   </p>
                 )}
@@ -175,7 +175,7 @@ export default function OptionPickerModal({ meal, onClose, onAddToCart, adding }
         {/* Quantity + Add footer */}
         <div className="shrink-0 border-t border-[var(--glass-border)] px-4 py-4 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[12px] font-semibold text-[var(--text-primary)]">Quantity</span>
+            <span className="text-fs-12 font-semibold text-[var(--text-primary)]">Quantity</span>
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setQuantity(q => Math.max(1, q - 1))}
@@ -183,7 +183,7 @@ export default function OptionPickerModal({ meal, onClose, onAddToCart, adding }
               >
                 <Minus className="size-3.5" />
               </button>
-              <span className="text-[14px] font-bold text-[var(--text-primary)] w-5 text-center">
+              <span className="text-fs-14 font-bold text-[var(--text-primary)] w-5 text-center">
                 {quantity}
               </span>
               <button
@@ -198,7 +198,7 @@ export default function OptionPickerModal({ meal, onClose, onAddToCart, adding }
           <button
             onClick={handleAdd}
             disabled={!canAdd || adding}
-            className={`w-full flex items-center justify-between rounded-xl px-4 py-3.5 text-[13px] font-bold font-[Poppins] transition-all ${
+            className={`w-full flex items-center justify-between rounded-xl px-4 py-3.5 text-fs-13 font-bold font-[Poppins] transition-all ${
               canAdd
                 ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/25 active:scale-[0.99]'
                 : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] cursor-not-allowed opacity-60'

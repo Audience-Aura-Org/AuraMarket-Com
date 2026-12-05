@@ -13,7 +13,7 @@ export default function PillTabs({ tabs, value, onChange, label = 'Filter', clas
             role="tab"
             aria-selected={active}
             onClick={() => onChange(tab.value)}
-            className={`inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-[11px] lg:text-[12px] font-semibold transition-colors ${
+            className={`inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-fs-11 lg:text-fs-12 font-semibold transition-colors ${
               active
                 ? 'border-transparent bg-[var(--accent)] text-white shadow-md shadow-[var(--accent)]/25'
                 : 'border-[var(--glass-border)] bg-[var(--bg-primary)]/70 text-[var(--text-secondary)] hover:border-[var(--accent)]/30 hover:text-[var(--accent)]'
@@ -21,7 +21,7 @@ export default function PillTabs({ tabs, value, onChange, label = 'Filter', clas
           >
             {tab.label}
             {tab.count != null && (
-              <span className={`min-w-[20px] rounded-full px-1.5 text-center text-[10px] tabular-nums ${active ? 'bg-white/20' : 'bg-[var(--bg-secondary)]'}`}>
+              <span className={`min-w-[20px] rounded-full px-1.5 text-center text-fs-10 tabular-nums ${active ? 'bg-white/20' : 'bg-[var(--bg-secondary)]'}`}>
                 {tab.count}
               </span>
             )}

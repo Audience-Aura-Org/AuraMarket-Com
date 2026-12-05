@@ -43,7 +43,7 @@ export default function TrendChart({
       <div className={`${height} flex items-center justify-center rounded-[1.5rem] border border-dashed border-[var(--glass-border)] bg-[var(--bg-secondary)]/30 px-6 text-center`}>
         <div className="space-y-1">
           <p className="text-xs font-bold text-[var(--text-primary)]">{emptyTitle}</p>
-          <p className="text-[10px] font-medium text-[var(--text-secondary)] opacity-70">{emptyHint}</p>
+          <p className="text-fs-10 font-medium text-[var(--text-secondary)] opacity-70">{emptyHint}</p>
         </div>
       </div>
     );

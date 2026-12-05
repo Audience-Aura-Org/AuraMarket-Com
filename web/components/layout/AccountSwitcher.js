@@ -48,10 +48,10 @@ export default function AccountSwitcher({ accent = "#3b82f6" }) {
           switch_account
         </span>
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] font-bold tracking-tight text-[var(--text-secondary)] uppercase">
+          <p className="text-fs-11 font-bold tracking-tight text-[var(--text-secondary)] uppercase">
             Accounts
           </p>
-          <p className="text-[12px] font-semibold text-[var(--text-primary)] truncate">
+          <p className="text-fs-12 font-semibold text-[var(--text-primary)] truncate">
             {loading && !count ? "Loading..." : `${count} assigned`}
           </p>
         </div>
@@ -79,16 +79,16 @@ export default function AccountSwitcher({ accent = "#3b82f6" }) {
                   : "person"}
               </span>
               <div className="flex-1 min-w-0">
-                <p className="text-[12px] font-semibold tracking-tight text-[var(--text-secondary)] truncate">
+                <p className="text-fs-12 font-semibold tracking-tight text-[var(--text-secondary)] truncate">
                   {account.name}
                 </p>
                 {account.email && (
-                  <p className="text-[10px] text-[var(--text-secondary)] opacity-60 truncate">
+                  <p className="text-fs-10 text-[var(--text-secondary)] opacity-60 truncate">
                     {account.email}
                   </p>
                 )}
               </div>
-              <span className="text-[9px] font-medium px-1.5 py-0.5 rounded bg-[var(--glass-border)]/30 text-[var(--text-secondary)] uppercase">
+              <span className="text-fs-9 font-medium px-1.5 py-0.5 rounded bg-[var(--glass-border)]/30 text-[var(--text-secondary)] uppercase">
                 {account.role}
               </span>
             </Link>
@@ -96,13 +96,13 @@ export default function AccountSwitcher({ accent = "#3b82f6" }) {
 
           {!loading && count === 0 && (
             <div className="px-3 py-4 text-center">
-              <p className="text-[11px] text-[var(--text-secondary)] opacity-60">
+              <p className="text-fs-11 text-[var(--text-secondary)] opacity-60">
                 {error || "No accounts assigned yet"}
               </p>
               {error && (
                 <button
                   onClick={() => loadAccounts({ force: true })}
-                  className="mt-2 text-[10px] font-semibold text-blue-400 hover:text-blue-300"
+                  className="mt-2 text-fs-10 font-semibold text-blue-400 hover:text-blue-300"
                 >
                   Retry
                 </button>

@@ -102,12 +102,12 @@ export default function DistrictPicker({ selectedZone, onSelect, onClose }) {
             {drillCity && (
               <button
                 onClick={handleBack}
-                className="text-orange-500 text-[12px] font-semibold flex items-center gap-1 mr-1"
+                className="text-orange-500 text-fs-12 font-semibold flex items-center gap-1 mr-1"
               >
                 <ArrowLeft className="size-3.5" /> Cities
               </button>
             )}
-            <h2 className="text-[15px] font-bold text-[var(--text-primary)] font-[Poppins]">
+            <h2 className="text-fs-15 font-bold text-[var(--text-primary)] font-[Poppins]">
               {drillCity ? `${drillCity.name}` : 'Choose your city'}
             </h2>
           </div>
@@ -125,7 +125,7 @@ export default function DistrictPicker({ selectedZone, onSelect, onClose }) {
               placeholder={drillCity ? `Search districts in ${drillCity.name}...` : 'Search city...'}
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full h-9 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-9 pr-3 text-[12px] text-[var(--text-primary)] placeholder:opacity-40 outline-none focus:border-orange-500/40 transition-all"
+              className="w-full h-9 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-9 pr-3 text-fs-12 text-[var(--text-primary)] placeholder:opacity-40 outline-none focus:border-orange-500/40 transition-all"
             />
           </div>
         </div>
@@ -152,11 +152,11 @@ export default function DistrictPicker({ selectedZone, onSelect, onClose }) {
                       <LayoutGrid className="size-4 text-orange-500" />
                     </div>
                     <div>
-                      <p className="text-[13px] font-semibold text-[var(--text-primary)] font-[Poppins]">{city.name}</p>
-                      <p className="text-[10px] text-[var(--text-secondary)]">All restaurants</p>
+                      <p className="text-fs-13 font-semibold text-[var(--text-primary)] font-[Poppins]">{city.name}</p>
+                      <p className="text-fs-10 text-[var(--text-secondary)]">All restaurants</p>
                     </div>
                     {isSelected(city) && (
-                      <span className="ml-auto text-[10px] font-bold text-orange-500">Selected</span>
+                      <span className="ml-auto text-fs-10 font-bold text-orange-500">Selected</span>
                     )}
                   </button>
                   {/* Chevron = drill into districts */}
@@ -170,7 +170,7 @@ export default function DistrictPicker({ selectedZone, onSelect, onClose }) {
                 </div>
               ))}
               {filteredCities.length === 0 && (
-                <p className="text-center py-8 text-[12px] text-[var(--text-secondary)]">No cities found.</p>
+                <p className="text-center py-8 text-fs-12 text-[var(--text-secondary)]">No cities found.</p>
               )}
             </div>
           ) : (
@@ -187,11 +187,11 @@ export default function DistrictPicker({ selectedZone, onSelect, onClose }) {
                   <LayoutGrid className="size-4 text-orange-500" />
                 </div>
                 <div>
-                  <p className="text-[13px] font-semibold text-[var(--text-primary)] font-[Poppins]">All of {drillCity.name}</p>
-                  <p className="text-[10px] text-[var(--text-secondary)]">Show every restaurant in {drillCity.name}</p>
+                  <p className="text-fs-13 font-semibold text-[var(--text-primary)] font-[Poppins]">All of {drillCity.name}</p>
+                  <p className="text-fs-10 text-[var(--text-secondary)]">Show every restaurant in {drillCity.name}</p>
                 </div>
                 {isSelected(drillCity) && (
-                  <span className="ml-auto text-[10px] font-bold text-orange-500">Selected</span>
+                  <span className="ml-auto text-fs-10 font-bold text-orange-500">Selected</span>
                 )}
               </button>
 
@@ -199,7 +199,7 @@ export default function DistrictPicker({ selectedZone, onSelect, onClose }) {
               {filteredDistricts.length > 0 && (
                 <div className="flex items-center gap-2 px-2 py-2">
                   <div className="flex-1 h-px bg-[var(--glass-border)]" />
-                  <span className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-50 whitespace-nowrap">By district</span>
+                  <span className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-50 whitespace-nowrap">By district</span>
                   <div className="flex-1 h-px bg-[var(--glass-border)]" />
                 </div>
               )}
@@ -216,22 +216,22 @@ export default function DistrictPicker({ selectedZone, onSelect, onClose }) {
                     <MapPin className="size-4 text-[var(--text-secondary)]" />
                   </div>
                   <div>
-                    <p className="text-[13px] font-semibold text-[var(--text-primary)] font-[Poppins]">{district.name}</p>
-                    <p className="text-[10px] text-[var(--text-secondary)]">District · {drillCity.name}</p>
+                    <p className="text-fs-13 font-semibold text-[var(--text-primary)] font-[Poppins]">{district.name}</p>
+                    <p className="text-fs-10 text-[var(--text-secondary)]">District · {drillCity.name}</p>
                   </div>
                   {isSelected(district) && (
-                    <span className="ml-auto text-[10px] font-bold text-orange-500">Selected</span>
+                    <span className="ml-auto text-fs-10 font-bold text-orange-500">Selected</span>
                   )}
                 </button>
               ))}
 
               {filteredDistricts.length === 0 && !search && (
-                <p className="text-center py-6 text-[12px] text-[var(--text-secondary)]">
+                <p className="text-center py-6 text-fs-12 text-[var(--text-secondary)]">
                   No districts found in {drillCity.name}.
                 </p>
               )}
               {filteredDistricts.length === 0 && search && (
-                <p className="text-center py-6 text-[12px] text-[var(--text-secondary)]">
+                <p className="text-center py-6 text-fs-12 text-[var(--text-secondary)]">
                   No districts match &ldquo;{search}&rdquo;.
                 </p>
               )}

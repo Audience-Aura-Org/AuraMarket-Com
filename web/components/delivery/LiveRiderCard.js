@@ -49,10 +49,10 @@ export default function LiveRiderCard({ token, code, destination }) {
       {/* Who is coming, like ride-hailing apps: name, vehicle, plate, call. */}
       {who && (
         <div className="flex items-center gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)]/10 text-[14px] font-bold text-[var(--accent)]">{(who.name || 'R')[0].toUpperCase()}</div>
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)]/10 text-fs-14 font-bold text-[var(--accent)]">{(who.name || 'R')[0].toUpperCase()}</div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-bold text-[var(--text-primary)]">{who.name} is delivering</p>
-            <p className="truncate text-[11px] text-[var(--text-secondary)]">{VEHICLE[who.vehicle_type] || 'Rider'}{who.vehicle_plate ? ` · ${who.vehicle_plate}` : ''}</p>
+            <p className="truncate text-fs-13 font-bold text-[var(--text-primary)]">{who.name} is delivering</p>
+            <p className="truncate text-fs-11 text-[var(--text-secondary)]">{VEHICLE[who.vehicle_type] || 'Rider'}{who.vehicle_plate ? ` · ${who.vehicle_plate}` : ''}</p>
           </div>
           {who.phone && (
             <a href={`tel:${who.phone}`} aria-label={`Call ${who.name}`} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Phone className="size-4" /></a>
@@ -62,25 +62,25 @@ export default function LiveRiderCard({ token, code, destination }) {
 
       {eta != null && (
         <div className="flex items-baseline justify-between gap-2 rounded-xl bg-[var(--bg-primary)] px-3 py-2">
-          <p className="text-[12px] font-semibold text-[var(--text-primary)]">{route.heading_to === 'pickup' ? 'Going to pick up your package' : 'On the way to you'}</p>
-          <p className="shrink-0 text-[12px] tabular-nums text-[var(--text-secondary)]">
-            <span className="text-[16px] font-bold text-[var(--accent)]">{eta}</span> min{route.heading_to === 'dropoff' ? ` · ${route.distance_km} km` : ''}
+          <p className="text-fs-12 font-semibold text-[var(--text-primary)]">{route.heading_to === 'pickup' ? 'Going to pick up your package' : 'On the way to you'}</p>
+          <p className="shrink-0 text-fs-12 tabular-nums text-[var(--text-secondary)]">
+            <span className="text-fs-16 font-bold text-[var(--accent)]">{eta}</span> min{route.heading_to === 'dropoff' ? ` · ${route.distance_km} km` : ''}
           </p>
         </div>
       )}
 
       <div className="flex items-center justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-[12px] font-bold text-[var(--text-primary)]">
+        <p className="flex items-center gap-1.5 text-fs-12 font-bold text-[var(--text-primary)]">
           <span className="relative flex size-2">
             {live.live && <span className="absolute inline-flex size-full animate-ping rounded-full bg-blue-500 opacity-60" />}
             <span className={`relative inline-flex size-2 rounded-full ${live.live ? 'bg-blue-600' : 'bg-[var(--text-secondary)]/40'}`} />
           </span>
           <Bike className="size-4" /> {live.live ? 'Rider location' : 'Waiting for the rider’s location'}
         </p>
-        {live.live && <span className="text-[10px] tabular-nums text-[var(--text-secondary)]">Updated {ago(live.rider.at)}</span>}
+        {live.live && <span className="text-fs-10 tabular-nums text-[var(--text-secondary)]">Updated {ago(live.rider.at)}</span>}
       </div>
       {live.live && <LiveMap rider={live.rider} destination={destination || route?.dropoff} route={route} />}
-      {eta != null && <p className="text-[10px] text-[var(--text-secondary)]">Times are estimates from the road network and do not include traffic.</p>}
+      {eta != null && <p className="text-fs-10 text-[var(--text-secondary)]">Times are estimates from the road network and do not include traffic.</p>}
     </div>
   );
 }

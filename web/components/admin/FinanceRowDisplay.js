@@ -5,7 +5,7 @@ import { fmt, formatAdminDate, getGatewayBrand } from '@/utils/adminFinance';
 export function GatewayBrand({ gateway, method, size = 'sm', className = '' }) {
   const brand = getGatewayBrand(gateway || method);
   const sizeClass =
-    size === 'md' ? 'size-7 text-[9px] sm:size-8 sm:text-[10px]' : 'size-5 text-[7px] sm:size-6 sm:text-[8px]';
+    size === 'md' ? 'size-7 text-fs-9 sm:size-8 sm:text-fs-10' : 'size-5 text-fs-7 sm:size-6 sm:text-fs-8';
 
   return (
     <span
@@ -33,12 +33,12 @@ export function AmountDateColumn({
     return (
       <div className={`shrink-0 text-right ${className}`}>
         <p
-          className={`text-[13px] font-semibold leading-tight tabular-nums sm:text-[14px] ${amountClassName}`}
+          className={`text-fs-13 font-semibold leading-tight tabular-nums sm:text-fs-14 ${amountClassName}`}
         >
           {amountLabel}
-          <span className="ml-1 text-[10px] font-medium text-[var(--text-secondary)]">{currencyLabel}</span>
+          <span className="ml-1 text-fs-10 font-medium text-[var(--text-secondary)]">{currencyLabel}</span>
         </p>
-        <p className="mt-0.5 text-[9px] text-[var(--text-secondary)]">
+        <p className="mt-0.5 text-fs-9 text-[var(--text-secondary)]">
           {shortDate} · {timeLabel}
         </p>
       </div>
@@ -48,18 +48,18 @@ export function AmountDateColumn({
   return (
     <div className={`text-right ${className}`}>
       <p
-        className={`text-[14px] font-semibold leading-tight tabular-nums sm:text-[15px] ${amountClassName}`}
+        className={`text-fs-14 font-semibold leading-tight tabular-nums sm:text-fs-15 ${amountClassName}`}
       >
         {amountLabel}
-        <span className="ml-1 text-[10px] font-medium text-[var(--text-secondary)] sm:ml-1.5 sm:text-[11px]">
+        <span className="ml-1 text-fs-10 font-medium text-[var(--text-secondary)] sm:ml-1.5 sm:text-fs-11">
           {currencyLabel}
         </span>
       </p>
-      <p className="mt-0.5 text-[9px] font-medium text-[var(--text-secondary)] sm:mt-1 sm:text-[10px]">
+      <p className="mt-0.5 text-fs-9 font-medium text-[var(--text-secondary)] sm:mt-1 sm:text-fs-10">
         {shortDate}
       </p>
-      <p className="hidden text-[9px] text-[var(--text-secondary)]/75 sm:block">{timeLabel}</p>
-      <p className="text-[8px] text-[var(--text-secondary)]/70 sm:hidden">{timeLabel}</p>
+      <p className="hidden text-fs-9 text-[var(--text-secondary)]/75 sm:block">{timeLabel}</p>
+      <p className="text-fs-8 text-[var(--text-secondary)]/70 sm:hidden">{timeLabel}</p>
     </div>
   );
 }
@@ -80,7 +80,7 @@ export function PartyAvatar({ src, initial, alt = '', size = 'md', badge }) {
         {src ? (
           <img src={src} alt={alt} className="size-full object-cover" />
         ) : (
-          <span className="flex size-full items-center justify-center bg-[var(--bg-secondary)] text-[10px] font-semibold text-[var(--text-secondary)] sm:text-[11px]">
+          <span className="flex size-full items-center justify-center bg-[var(--bg-secondary)] text-fs-10 font-semibold text-[var(--text-secondary)] sm:text-fs-11">
             {initial || '?'}
           </span>
         )}

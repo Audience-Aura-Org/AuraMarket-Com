@@ -93,10 +93,10 @@ export default function MealCard({
             {logoUrl ? (
               <img src={logoUrl} alt={storeName} className="size-full object-cover" loading="lazy" />
             ) : (
-              <span className="text-[10px] font-semibold text-[var(--text-secondary)]">{initial}</span>
+              <span className="text-fs-10 font-semibold text-[var(--text-secondary)]">{initial}</span>
             )}
           </div>
-          <span className="block min-w-0 truncate text-[10px] font-semibold text-[var(--text-primary)] leading-none" title={storeName}>
+          <span className="block min-w-0 truncate text-fs-10 font-semibold text-[var(--text-primary)] leading-none" title={storeName}>
             {storeName}
           </span>
         </div>
@@ -104,7 +104,7 @@ export default function MealCard({
         <button
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleFollow(); }}
           disabled={followLoading}
-          className={`shrink-0 max-w-[72px] overflow-hidden text-ellipsis whitespace-nowrap px-2 md:px-3 py-1 md:py-1.5 rounded-full text-[10px] font-semibold tracking-tight transition-[color,background-color,border-color,box-shadow] duration-150 shadow-sm border ${
+          className={`shrink-0 whitespace-nowrap px-2 md:px-3 py-1 md:py-1.5 rounded-full text-fs-10 font-semibold tracking-tight transition-[color,background-color,border-color,box-shadow] duration-150 shadow-sm border ${
             isFollowing
               ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20'
               : 'bg-[var(--accent)] text-white border-[var(--accent)] hover:brightness-110'
@@ -130,19 +130,19 @@ export default function MealCard({
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${theme.from} 0%, ${theme.to} 100%)` }}>
-            <span className="select-none text-[40px] font-bold leading-none text-white/70">{mealInitial}</span>
+            <span className="select-none text-fs-40 font-bold leading-none text-white/70">{mealInitial}</span>
           </div>
         )}
 
         {isPopular && !unavailable && (
-          <span className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1 rounded-full bg-orange-500 px-2.5 py-1 text-[10px] font-semibold text-white shadow-sm">
+          <span className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1 rounded-full bg-orange-500 px-2.5 py-1 text-fs-10 font-semibold text-white shadow-sm">
             <Star className="size-2.5 fill-white text-white" /> Popular
           </span>
         )}
 
         {unavailable && (
           <div className="absolute inset-0 bg-black/40 flex items-center justify-center z-10">
-            <span className="px-4 py-2 bg-black/70 text-white text-[10px] font-semibold rounded-full">Unavailable</span>
+            <span className="px-4 py-2 bg-black/70 text-white text-fs-10 font-semibold rounded-full">Unavailable</span>
           </div>
         )}
       </div>
@@ -152,7 +152,7 @@ export default function MealCard({
 
         <div className="space-y-0.5 md:space-y-1">
           <h4
-            className={`line-clamp-2 text-[12px] font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors tracking-tight${onSelect && !unavailable ? ' cursor-pointer' : ''}`}
+            className={`line-clamp-2 text-fs-12 font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors tracking-tight${onSelect && !unavailable ? ' cursor-pointer' : ''}`}
             onClick={select}
           >
             {meal.name}
@@ -160,28 +160,28 @@ export default function MealCard({
 
           <div className="flex items-baseline justify-between gap-1">
             <div className="flex min-w-0 flex-wrap items-baseline gap-1.5">
-              <span className="text-[13px] font-bold tabular-nums text-[var(--text-primary)] [overflow-wrap:anywhere]">
+              <span className="text-fs-13 font-bold tabular-nums text-[var(--text-primary)] [overflow-wrap:anywhere]">
                 {meal.price.toLocaleString()}{' '}
-                <span className="text-[10px] font-medium text-[var(--text-secondary)]">XAF</span>
+                <span className="text-fs-10 font-medium text-[var(--text-secondary)]">XAF</span>
               </span>
               {hasOptions && (
-                <span className="shrink-0 rounded-full border border-[var(--glass-border)] px-1.5 py-0.5 text-[9px] font-medium text-[var(--text-secondary)]">
+                <span className="shrink-0 rounded-full border border-[var(--glass-border)] px-1.5 py-0.5 text-fs-9 font-medium text-[var(--text-secondary)]">
                   Customisable
                 </span>
               )}
             </div>
             {meal.rating > 0 && (
-              <span className="flex shrink-0 items-center gap-1 text-[10px] font-semibold text-[var(--text-secondary)]">
+              <span className="flex shrink-0 items-center gap-1 text-fs-10 font-semibold text-[var(--text-secondary)]">
                 <Star className="size-2.5 fill-amber-500 text-amber-500" />
-                <span className="text-[10px]">{meal.rating.toFixed(1)}</span>
+                <span className="text-fs-10">{meal.rating.toFixed(1)}</span>
               </span>
             )}
           </div>
 
           {displayPrepTime && (
-            <span className="flex items-center gap-1 text-[9px] text-[var(--text-secondary)] opacity-70">
+            <span className="flex items-center gap-1 text-fs-9 text-[var(--text-secondary)] opacity-70">
               <Clock className="size-2.5 shrink-0" />
-              <span className="text-[9px]">Ready in {formatPrepTime(displayPrepTime)}</span>
+              <span className="text-fs-9">Ready in {formatPrepTime(displayPrepTime)}</span>
             </span>
           )}
         </div>

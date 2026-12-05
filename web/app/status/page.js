@@ -71,8 +71,8 @@ function StatusPageContent() {
             <Activity className="size-4 text-[var(--accent)]" />
           </div>
           <div>
-            <h1 className="text-[13px] font-bold tracking-tight text-[var(--text-primary)]">Stories</h1>
-            <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-50 tracking-[0.15em]">Live Vendor Updates</p>
+            <h1 className="text-fs-13 font-bold tracking-tight text-[var(--text-primary)]">Stories</h1>
+            <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-50 tracking-[0.15em]">Live Vendor Updates</p>
           </div>
         </div>
       </div>

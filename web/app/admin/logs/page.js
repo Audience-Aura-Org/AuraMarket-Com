@@ -63,7 +63,7 @@ export default function AdminLogsPage() {
               <h2 className="text-lg md:text-xl font-bold text-[var(--text-primary)] tracking-tight">Audit <span className="text-[var(--accent)]">Trail</span></h2>
               <div className="flex items-center gap-2 mt-0.5">
                  <div className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                 <p className="text-[10px] md:text-[11px] lg:text-[12px] font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">System Events</p>
+                 <p className="text-fs-10 md:text-fs-11 lg:text-fs-12 font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">System Events</p>
               </div>
             </div>
           </div>
@@ -78,7 +78,7 @@ export default function AdminLogsPage() {
               <input 
                 type="text" 
                 placeholder="Search logs..." 
-                className="w-full h-11 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-10 pr-4 text-[13px] placeholder:text-[11px] placeholder:font-normal focus:border-[var(--accent)] transition-all outline-none"
+                className="w-full h-11 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-10 pr-4 text-fs-13 placeholder:text-fs-11 placeholder:font-normal focus:border-[var(--accent)] transition-all outline-none"
               />
            </div>
            <button onClick={fetchLogs} className="hidden md:flex size-11 md:size-12 rounded-2xl border border-[var(--glass-border)] hover:bg-[var(--accent)]/10 text-[var(--text-secondary)] items-center justify-center transition-all shadow-sm active:scale-95">
@@ -106,15 +106,15 @@ export default function AdminLogsPage() {
                    
                    <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-1">
-                         <h3 className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-primary)] tracking-tight">{log.action}</h3>
-                         <span className="text-[10px] lg:text-[12px] font-medium text-[var(--text-secondary)] opacity-30 tracking-tight">{log.time}</span>
+                         <h3 className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-primary)] tracking-tight">{log.action}</h3>
+                         <span className="text-fs-10 lg:text-fs-12 font-medium text-[var(--text-secondary)] opacity-30 tracking-tight">{log.time}</span>
                       </div>
                       <p className="text-xs text-[var(--text-secondary)] opacity-60 truncate font-mono">{log.details}</p>
                    </div>
 
                    <div className="hidden md:flex flex-col items-end shrink-0">
-                      <span className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] opacity-30 ">Operator</span>
-                      <span className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-primary)]">{log.user}</span>
+                      <span className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-secondary)] opacity-30 ">Operator</span>
+                      <span className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-primary)]">{log.user}</span>
                    </div>
                  </div>
                );
@@ -129,7 +129,7 @@ export default function AdminLogsPage() {
         />
 
         <div className="text-center pb-20 opacity-20">
-           <p className="text-[11px] lg:text-[12px]  font-semibold tracking-[0.4em] text-[var(--text-secondary)] ">
+           <p className="text-fs-11 lg:text-fs-12  font-semibold tracking-[0.4em] text-[var(--text-secondary)] ">
               Authenticated Governance Logs // Node Aura_Audit_Master
            </p>
         </div>

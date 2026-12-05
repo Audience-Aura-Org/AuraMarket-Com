@@ -200,7 +200,7 @@ function SubscribeContent() {
           >
             <ArrowLeft className="size-5" />
           </button>
-          <div className="rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2 text-[11px] font-semibold text-[var(--text-secondary)]">
+          <div className="rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2 text-fs-11 font-semibold text-[var(--text-secondary)]">
             {roleLabel} {t('subscription.access', 'access')}
           </div>
         </div>
@@ -225,7 +225,7 @@ function SubscribeContent() {
                       })}
                     </p>
                     {activeSubscription?.expires_at && (
-                      <p className="mt-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                      <p className="mt-1 text-fs-11 font-semibold text-emerald-700 dark:text-emerald-300">
                         {t('subscription.expiresOn', 'Expires on {date}', {
                           date: new Date(activeSubscription.expires_at).toLocaleDateString(),
                         })}
@@ -264,17 +264,17 @@ function SubscribeContent() {
                     }`}
                   >
                     {isCurrentPlan && (
-                      <span className="absolute left-4 top-4 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-[10px] font-black uppercase tracking-wide text-emerald-600 dark:text-emerald-300">
+                      <span className="absolute left-4 top-4 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-fs-10 font-black uppercase tracking-wide text-emerald-600 dark:text-emerald-300">
                         {t('subscription.currentPlan', 'Current plan')}
                       </span>
                     )}
                     {String(plan.slug || '').includes('standard') && (
-                      <span className={`absolute right-4 top-4 rounded-full bg-[var(--accent)] px-3 py-1 text-[10px] font-bold text-white ${isCurrentPlan ? 'top-12' : ''}`}>
+                      <span className={`absolute right-4 top-4 rounded-full bg-[var(--accent)] px-3 py-1 text-fs-10 font-bold text-white ${isCurrentPlan ? 'top-12' : ''}`}>
                         {t('subscription.mostPopular', 'Most popular')}
                       </span>
                     )}
                     <div className={`min-w-0 pr-20 ${isCurrentPlan ? 'pt-8' : ''}`}>
-                      <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--accent)]">{planKicker(plan, t)}</p>
+                      <p className="text-fs-11 font-bold uppercase tracking-wide text-[var(--accent)]">{planKicker(plan, t)}</p>
                       <h2 className="mt-1 text-xl font-bold">{t(planTranslationKey(plan, 'name'), plan.name)}</h2>
                       <p className="mt-2 text-sm font-medium leading-6 text-[var(--text-secondary)]">{t(planTranslationKey(plan, 'description'), plan.description)}</p>
                     </div>
@@ -284,14 +284,14 @@ function SubscribeContent() {
                       ) : (
                         <p className="text-2xl font-black">{plan.currency} {Number(plan.price || 0).toLocaleString()}</p>
                       )}
-                      <p className="mt-1 text-[11px] font-semibold text-[var(--text-secondary)]">{planDuration(plan, t)}</p>
+                      <p className="mt-1 text-fs-11 font-semibold text-[var(--text-secondary)]">{planDuration(plan, t)}</p>
                     </div>
                     <div className="mt-5 space-y-2">
                       {(plan.features || []).map((feature, featureIndex) => {
                         const featureText = typeof feature === 'string' ? feature : (feature?.label || feature?.key || '');
                         if (!featureText) return null;
                         return (
-                          <span key={featureIndex} className="flex items-start gap-2 text-[12px] font-semibold leading-5 text-[var(--text-secondary)]">
+                          <span key={featureIndex} className="flex items-start gap-2 text-fs-12 font-semibold leading-5 text-[var(--text-secondary)]">
                             <Check className="mt-0.5 size-3.5 shrink-0 text-emerald-500" />
                             <span>{featureText}</span>
                           </span>
@@ -355,7 +355,7 @@ function SubscribeContent() {
                       <Wallet className="size-5 text-[var(--accent)]" />
                       <div>
                         <p className="text-sm font-bold">{t('subscription.wallet', 'Aura Wallet')}</p>
-                        <p className="text-[11px] text-[var(--text-secondary)]">{Number(walletBalance ?? user?.wallet_balance ?? 0).toLocaleString()} XAF</p>
+                        <p className="text-fs-11 text-[var(--text-secondary)]">{Number(walletBalance ?? user?.wallet_balance ?? 0).toLocaleString()} XAF</p>
                       </div>
                     </button>
                     <button
@@ -366,7 +366,7 @@ function SubscribeContent() {
                       <Smartphone className="size-5 text-[var(--accent)]" />
                       <div>
                         <p className="text-sm font-bold">Mobile Money</p>
-                        <p className="text-[11px] text-[var(--text-secondary)]">MTN or Orange Money: approve the prompt on your phone</p>
+                        <p className="text-fs-11 text-[var(--text-secondary)]">MTN or Orange Money: approve the prompt on your phone</p>
                       </div>
                     </button>
 
@@ -396,8 +396,8 @@ function SubscribeContent() {
                       <span className="font-semibold text-[var(--text-secondary)]">{t(planTranslationKey(selectedPlan, 'name'), selectedPlan.name)}</span>
                       <strong>{Number(selectedPlan.price || 0).toLocaleString()} {selectedPlan.currency}</strong>
                     </div>
-                    <p className="mt-1 text-[11px] font-semibold text-[var(--text-secondary)]">{planDuration(selectedPlan, t)}</p>
-                    <div className="mt-3 flex items-center gap-2 text-[11px] font-semibold text-[var(--text-secondary)]">
+                    <p className="mt-1 text-fs-11 font-semibold text-[var(--text-secondary)]">{planDuration(selectedPlan, t)}</p>
+                    <div className="mt-3 flex items-center gap-2 text-fs-11 font-semibold text-[var(--text-secondary)]">
                       <ShieldCheck className="size-4 text-emerald-500" />
                       {t('subscription.secureCheck', 'Access is checked server-side on every gated request.')}
                     </div>

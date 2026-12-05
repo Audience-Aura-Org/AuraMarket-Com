@@ -59,7 +59,7 @@ export default function Footer() {
                   className="h-full w-full object-contain"
                 />
               </div>
-              <span className="text-[13px] font-bold tracking-tight text-[var(--text-primary)]">
+              <span className="text-fs-13 font-bold tracking-tight text-[var(--text-primary)]">
                 Aura<span className="text-[var(--accent)]">Dime</span>
               </span>
             </button>
@@ -71,7 +71,7 @@ export default function Footer() {
                 <Link
                   key={link.name}
                   href={link.href}
-                  className="text-[11px] font-semibold tracking-wide text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                  className="text-fs-11 font-semibold tracking-wide text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
                 >
                   {link.name}
                 </Link>
@@ -83,7 +83,7 @@ export default function Footer() {
 
         {/* Bottom row */}
         <div className="mt-4 flex items-center justify-center border-t border-[var(--glass-border)]/60 pt-3">
-          <p className="text-[10px] font-medium tracking-wide text-[var(--text-secondary)] opacity-50">
+          <p className="text-fs-10 font-medium tracking-wide text-[var(--text-secondary)] opacity-50">
             &copy; {currentYear} Auradime — auradime.com
           </p>
         </div>

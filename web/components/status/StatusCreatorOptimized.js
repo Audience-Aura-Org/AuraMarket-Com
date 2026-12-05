@@ -598,7 +598,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                 </div>
                 <div className="text-center">
                   <p className="text-xs font-bold text-[var(--text-primary)]">Upload {type === 'image' ? 'Image' : 'Video'}</p>
-                  <p className="text-[10px] text-[var(--text-secondary)] mt-0.5">Max {type === 'image' ? '8MB' : '500MB'}</p>
+                  <p className="text-fs-10 text-[var(--text-secondary)] mt-0.5">Max {type === 'image' ? '8MB' : '500MB'}</p>
                 </div>
               </label>
             )}
@@ -689,7 +689,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                           }`}
                         >
                           {opt.label}
-                          {locked && <span className="text-[9px] block">🔒</span>}
+                          {locked && <span className="text-fs-9 block">🔒</span>}
                         </button>
                       );
                     })}
@@ -706,7 +706,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                     className="w-full h-16 bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-lg p-2 text-xs font-medium outline-none focus:border-[var(--accent)] resize-none"
                     maxLength={150}
                   />
-                  <span className="text-[10px] text-[var(--text-secondary)] opacity-50">{caption.length}/150</span>
+                  <span className="text-fs-10 text-[var(--text-secondary)] opacity-50">{caption.length}/150</span>
                 </div>
 
                 {/* Product Tag */}
@@ -718,7 +718,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                         <img src={typeof linkedProduct.images?.[0] === 'string' ? linkedProduct.images[0] : linkedProduct.images?.[0]?.url} className="size-8 rounded object-cover shrink-0" alt="" />
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-[var(--text-primary)] truncate">{linkedProduct.name}</p>
-                          <p className="text-[10px] text-[var(--accent)]">{linkedProduct.price?.toLocaleString()} XAF</p>
+                          <p className="text-fs-10 text-[var(--accent)]">{linkedProduct.price?.toLocaleString()} XAF</p>
                         </div>
                       </div>
                       <button onClick={() => setLinkedProduct(null)} className="size-6 rounded flex items-center justify-center hover:bg-red-500/10 text-red-500 shrink-0">
@@ -745,7 +745,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                               <img src={typeof p.images?.[0] === 'string' ? p.images[0] : p.images?.[0]?.url} className="size-8 rounded object-cover" alt="" />
                               <div>
                                 <p className="text-xs font-bold text-[var(--text-primary)] truncate">{p.name}</p>
-                                <p className="text-[10px] text-[var(--accent)]">{p.price?.toLocaleString()} XAF</p>
+                                <p className="text-fs-10 text-[var(--accent)]">{p.price?.toLocaleString()} XAF</p>
                               </div>
                             </button>
                           ))}
@@ -761,7 +761,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
           {/* Upload Progress */}
           {loading && uploadPhase && (
             <div className="space-y-1.5">
-              <div className="flex justify-between text-[10px] font-semibold text-[var(--text-secondary)]">
+              <div className="flex justify-between text-fs-10 font-semibold text-[var(--text-secondary)]">
                 <span>{uploadPhase}</span>
               </div>
               <div className="h-1 rounded-full bg-[var(--bg-primary)] overflow-hidden">
@@ -940,7 +940,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                         }`}
                       >
                         {opt.label}
-                        {locked ? <span className="text-[10px] block">🔒 Upgrade</span> : opt.recommended && <span className="text-[10px] block">Best</span>}
+                        {locked ? <span className="text-fs-10 block">🔒 Upgrade</span> : opt.recommended && <span className="text-fs-10 block">Best</span>}
                       </button>
                     );
                   })}
@@ -980,7 +980,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                   className="w-full h-20 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-lg p-3 text-xs font-medium outline-none focus:border-[var(--accent)] resize-none"
                   maxLength={150}
                 />
-                <span className="text-[10px] text-[var(--text-secondary)] opacity-50 text-right block">{caption.length}/150</span>
+                <span className="text-fs-10 text-[var(--text-secondary)] opacity-50 text-right block">{caption.length}/150</span>
               </div>
 
               {/* Product Tag */}
@@ -998,7 +998,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                       <img src={typeof linkedProduct.images?.[0] === 'string' ? linkedProduct.images[0] : linkedProduct.images?.[0]?.url} className="size-10 rounded-lg object-cover" alt="" />
                       <div>
                         <p className="text-xs font-bold text-[var(--text-primary)]">{linkedProduct.name}</p>
-                        <p className="text-[10px] text-[var(--accent)]">{linkedProduct.price?.toLocaleString()} XAF</p>
+                        <p className="text-fs-10 text-[var(--accent)]">{linkedProduct.price?.toLocaleString()} XAF</p>
                       </div>
                     </div>
                     <button onClick={() => setLinkedProduct(null)} className="size-8 rounded flex items-center justify-center hover:bg-red-500/10 text-red-500">
@@ -1028,7 +1028,7 @@ export default function StatusCreator({ onClose, onStatusCreated, initialData = 
                             <img src={typeof p.images?.[0] === 'string' ? p.images[0] : p.images?.[0]?.url} className="size-8 rounded object-cover" alt="" />
                             <div>
                               <p className="text-xs font-bold text-[var(--text-primary)] truncate">{p.name}</p>
-                              <p className="text-[10px] text-[var(--accent)]">{p.price?.toLocaleString()} XAF</p>
+                              <p className="text-fs-10 text-[var(--accent)]">{p.price?.toLocaleString()} XAF</p>
                             </div>
                           </button>
                         ))}

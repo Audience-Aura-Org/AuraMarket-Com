@@ -112,7 +112,7 @@ export default function FloatingUploadBadge() {
       {activeJobs.length > 1 && (
         <span
           style={{
-            fontSize: '9px',
+            fontSize: 'var(--text-fs-9)',
             fontWeight: 600,
             letterSpacing: '0.03em',
             color: 'rgba(134, 239, 172, 0.9)',

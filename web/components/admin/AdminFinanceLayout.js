@@ -47,10 +47,10 @@ function useTheme(theme) {
 }
 
 export const adminSelectClass =
-  'min-h-11 min-w-0 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-[12px] outline-none sm:w-auto sm:min-w-[130px] sm:max-w-[220px] sm:flex-none';
+  'min-h-11 min-w-0 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-fs-12 outline-none sm:w-auto sm:min-w-[130px] sm:max-w-[220px] sm:flex-none';
 
 export const adminInputClass =
-  'min-h-11 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] pl-10 pr-3 text-[12px] outline-none';
+  'min-h-11 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] pl-10 pr-3 text-fs-12 outline-none';
 
 const FINANCE_PAGES = [
   { href: '/admin/escrow', label: 'Escrow & fees', icon: ShieldCheck },
@@ -76,8 +76,8 @@ export function AdminFinanceHeader({ icon: Icon, title, description, badge, onRe
           <div className="flex min-w-0 items-center gap-3">
             {Icon && <span className={styles.headerIcon}><Icon className="size-5" aria-hidden="true" /></span>}
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2"><h1 className="text-base font-bold tracking-tight md:text-xl">{title}</h1>{badge != null && <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-1 text-[10px] font-medium text-[var(--text-secondary)]">{badge}</span>}</div>
-              {description && <p className="mt-1 text-[11px] text-[var(--text-secondary)]">{description}</p>}
+              <div className="flex flex-wrap items-center gap-2"><h1 className="text-base font-bold tracking-tight md:text-xl">{title}</h1>{badge != null && <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-1 text-fs-10 font-medium text-[var(--text-secondary)]">{badge}</span>}</div>
+              {description && <p className="mt-1 text-fs-11 text-[var(--text-secondary)]">{description}</p>}
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -89,7 +89,7 @@ export function AdminFinanceHeader({ icon: Icon, title, description, badge, onRe
       </div>
     </header>
     {showNavigation && <nav aria-label="Financial pages" className={`${styles.navigation} bg-[var(--bg-primary)]/65`}>
-      <div className={styles.navInner}>{FINANCE_PAGES.map(({ href, label, icon: NavIcon }) => <Link key={href} href={href} className={`${styles.navLink} text-[11px]`} aria-current={pathname === href ? 'page' : undefined}><NavIcon className="size-3.5" aria-hidden="true" />{label}</Link>)}</div>
+      <div className={styles.navInner}>{FINANCE_PAGES.map(({ href, label, icon: NavIcon }) => <Link key={href} href={href} className={`${styles.navLink} text-fs-11`} aria-current={pathname === href ? 'page' : undefined}><NavIcon className="size-3.5" aria-hidden="true" />{label}</Link>)}</div>
     </nav>}
   </>;
 }
@@ -100,7 +100,7 @@ export function AdminFinanceBody({ children, className = '' }) {
 
 export function AdminContentTabs({ value, onChange, items, label = 'Page sections' }) {
   return <div role="group" aria-label={label} className={styles.viewTabs}>
-    {items.map(({ id, label: title, icon: Icon }) => <button key={id} type="button" className={`${styles.viewTab} text-[11px]`} aria-pressed={value === id} onClick={() => onChange(id)}>{Icon && <Icon className="size-4" aria-hidden="true" />}{title}</button>)}
+    {items.map(({ id, label: title, icon: Icon }) => <button key={id} type="button" className={`${styles.viewTab} text-fs-11`} aria-pressed={value === id} onClick={() => onChange(id)}>{Icon && <Icon className="size-4" aria-hidden="true" />}{title}</button>)}
   </div>;
 }
 
@@ -129,12 +129,12 @@ export function AdminAlertBanner({ theme = 'withdrawals', children, onAction, ac
       : 'border-indigo-500/30 bg-indigo-500/10';
   return (
     <div className={`flex flex-col gap-2 rounded-2xl border px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-4 ${styles}`}>
-      <div className="text-[11px] font-medium">{children}</div>
+      <div className="text-fs-11 font-medium">{children}</div>
       {onAction && actionLabel && (
         <button
           type="button"
           onClick={onAction}
-          className="shrink-0 rounded-lg bg-[var(--bg-primary)] px-3 py-1.5 text-[10px] font-semibold shadow-sm"
+          className="shrink-0 rounded-lg bg-[var(--bg-primary)] px-3 py-1.5 text-fs-10 font-semibold shadow-sm"
         >
           {actionLabel}
         </button>
@@ -236,10 +236,10 @@ export function AdminFilterPills({
             onClick={() => onChange(id)}
             className={`text-left capitalize transition ${
               isVertical
-                ? `rounded-xl px-3 py-2 text-[11px] font-medium ${
+                ? `rounded-xl px-3 py-2 text-fs-11 font-medium ${
                     active ? t.pillActive : pillInactive
                   }`
-                : `min-h-[40px] shrink-0 snap-start rounded-full px-3.5 py-2 text-[11px] font-medium ${
+                : `min-h-[40px] shrink-0 snap-start rounded-full px-3.5 py-2 text-fs-11 font-medium ${
                     active ? t.pillActive : pillInactive
                   }`
             }`}
@@ -271,7 +271,7 @@ export function AdminFilterButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-3 text-[11px] font-semibold transition sm:h-10 sm:w-auto ${variants[variant]} ${className}`}
+      className={`inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-3 text-fs-11 font-semibold transition sm:h-10 sm:w-auto ${variants[variant]} ${className}`}
     >
       {children}
     </button>
@@ -310,7 +310,7 @@ export function AdminListPanel({
       <div className={styles.panelHeader}>
         <h2 className="text-sm font-semibold tracking-tight">{title}</h2>
         {countLabel != null && (
-          <span className="max-w-[55%] truncate rounded-full bg-[var(--bg-secondary)] px-2 py-0.5 text-[9px] font-medium text-[var(--text-secondary)] sm:max-w-none sm:px-2.5 sm:py-1 sm:text-[10px]">
+          <span className="max-w-[55%] truncate rounded-full bg-[var(--bg-secondary)] px-2 py-0.5 text-fs-9 font-medium text-[var(--text-secondary)] sm:max-w-none sm:px-2.5 sm:py-1 sm:text-fs-10">
             {countLabel}
           </span>
         )}
@@ -350,7 +350,7 @@ export function AdminLedgerTableHeader({ columns = [] }) {
       {columns.map((col) => (
         <span
           key={col}
-          className={`text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)] ${
+          className={`text-fs-10 font-semibold uppercase tracking-wide text-[var(--text-secondary)] ${
             col === 'Amount' || col === 'Status' ? 'text-right' : ''
           }`}
         >
@@ -366,7 +366,7 @@ export function AdminListLoading({ message = 'Loading…', theme = 'transactions
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-20">
       <Loader2 className={`size-8 animate-spin ${color}`} />
-      <p className="text-[11px] text-[var(--text-secondary)]">{message}</p>
+      <p className="text-fs-11 text-[var(--text-secondary)]">{message}</p>
     </div>
   );
 }
@@ -395,7 +395,7 @@ export function AdminSidebarCard({ title, children, theme = 'withdrawals' }) {
   return (
     <div className={`rounded-2xl border bg-[var(--bg-primary)]/95 p-3 ${t.panel}`}>
       {title && (
-        <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+        <p className="mb-2 px-1 text-fs-10 font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
           {title}
         </p>
       )}

@@ -141,12 +141,12 @@ export default function LogisticsDashboard() {
               <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="inline-flex items-center gap-1.5">
                   <span className={`size-1.5 rounded-full ${counts.pending > 0 ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'}`} />
-                  <span className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-70 font-[Poppins]">
+                  <span className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-70 font-[Poppins]">
                     {counts.active} in transit · {counts.pending} awaiting pickup
                   </span>
                 </span>
                 <span className="hidden text-[var(--text-secondary)] opacity-20 sm:inline">·</span>
-                <span className="hidden sm:inline text-[10px] font-medium text-[var(--text-secondary)] opacity-40 font-[Poppins]">
+                <span className="hidden sm:inline text-fs-10 font-medium text-[var(--text-secondary)] opacity-40 font-[Poppins]">
                   {user.name || 'Partner'}
                 </span>
               </div>
@@ -163,14 +163,14 @@ export default function LogisticsDashboard() {
               <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
             <div className="hidden text-right sm:block">
-              <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-40 font-[Poppins]">
+              <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-40 font-[Poppins]">
                 {new Date().toLocaleDateString(undefined, {
                   weekday: 'short',
                   month: 'short',
                   day: 'numeric',
                 })}
               </p>
-              <p className="truncate text-[10px] font-semibold text-[var(--text-secondary)] opacity-50 font-[Poppins]">
+              <p className="truncate text-fs-10 font-semibold text-[var(--text-secondary)] opacity-50 font-[Poppins]">
                 {user.name || 'Partner'}
               </p>
             </div>
@@ -189,7 +189,7 @@ export default function LogisticsDashboard() {
               </div>
               <div className="min-w-0">
                 <h4 className="text-sm font-bold text-amber-500">Subscription required</h4>
-                <p className="mt-1 text-[11px] font-medium leading-relaxed text-[var(--text-secondary)] opacity-85">
+                <p className="mt-1 text-fs-11 font-medium leading-relaxed text-[var(--text-secondary)] opacity-85">
                   Get a logistics partner plan to operate. Our Welcome package starts at 500 XAF.
                 </p>
               </div>
@@ -255,7 +255,7 @@ export default function LogisticsDashboard() {
                 <h2 className="text-sm font-bold tracking-tight md:text-base">
                   Shipment stream
                 </h2>
-                <p className="mt-0.5 text-[10px] font-medium text-[var(--text-secondary)] opacity-70 md:text-[11px]">
+                <p className="mt-0.5 text-fs-10 font-medium text-[var(--text-secondary)] opacity-70 md:text-fs-11">
                   {sortBy === "order_placed"
                     ? "Sorted by customer order date (newest first)."
                     : "Sorted by assignment time (newest first)."}
@@ -270,7 +270,7 @@ export default function LogisticsDashboard() {
                   setSortBy(e.target.value);
                   setPage(1);
                 }}
-                className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-[10px] font-semibold text-[var(--text-primary)] outline-none sm:w-auto sm:min-h-10"
+                className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-fs-10 font-semibold text-[var(--text-primary)] outline-none sm:w-auto sm:min-h-10"
               >
                 <option value="order_placed">Recent orders first</option>
                 <option value="assignment">Recent assignments first</option>
@@ -281,7 +281,7 @@ export default function LogisticsDashboard() {
                   setFilterStatus(e.target.value);
                   setPage(1);
                 }}
-                className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-[10px] font-semibold text-[var(--text-primary)] outline-none sm:w-auto sm:min-h-10"
+                className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-fs-10 font-semibold text-[var(--text-primary)] outline-none sm:w-auto sm:min-h-10"
               >
                 <option value="all">All statuses</option>
                 <option value="pending">Pending</option>
@@ -300,7 +300,7 @@ export default function LogisticsDashboard() {
                   setShipmentType(e.target.value);
                   setPage(1);
                 }}
-                className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-[10px] font-semibold text-[var(--text-primary)] outline-none sm:w-auto sm:min-h-10"
+                className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-fs-10 font-semibold text-[var(--text-primary)] outline-none sm:w-auto sm:min-h-10"
               >
                 <option value="all">All shipments</option>
                 <option value="marketplace">Marketplace orders</option>
@@ -309,7 +309,7 @@ export default function LogisticsDashboard() {
               <button
                 type="button"
                 onClick={() => router.push("/logistics/manifests")}
-                className="inline-flex min-h-11 w-full touch-manipulation items-center justify-center gap-1.5 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-3 text-[10px] font-semibold text-[var(--accent)] sm:w-auto sm:min-h-10"
+                className="inline-flex min-h-11 w-full touch-manipulation items-center justify-center gap-1.5 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-3 text-fs-10 font-semibold text-[var(--accent)] sm:w-auto sm:min-h-10"
               >
                 Full ledger <ChevronRight className="size-3.5" />
               </button>
@@ -319,7 +319,7 @@ export default function LogisticsDashboard() {
           {loading && shipments.length === 0 ? (
             <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 py-12">
               <Loader2 className="size-8 animate-spin text-[var(--accent)] opacity-60" />
-              <p className="text-[11px] font-medium text-[var(--text-secondary)]">
+              <p className="text-fs-11 font-medium text-[var(--text-secondary)]">
                 Loading shipments…
               </p>
             </div>
@@ -328,7 +328,7 @@ export default function LogisticsDashboard() {
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)] opacity-45 md:text-[11px]">
+                    <tr className="text-fs-10 font-semibold uppercase tracking-wide text-[var(--text-secondary)] opacity-45 md:text-fs-11">
                       <th className="pb-3 pr-3">Tracking</th>
                       <th className="pb-3 pr-3">Items</th>
                       <th className="pb-3 pr-3">Destination</th>
@@ -395,40 +395,40 @@ export default function LogisticsDashboard() {
                           className="group hover:bg-white/[0.02]"
                         >
                           <td className="py-3 pr-3 align-top">
-                            <p className="font-mono text-[11px] font-semibold tracking-tight">
+                            <p className="font-mono text-fs-11 font-semibold tracking-tight">
                               {s.tracking_code || "—"}
                             </p>
-                            <p className="text-[10px] font-medium opacity-40">
+                            <p className="text-fs-10 font-medium opacity-40">
                               {isP2P ? typeLabel : `#${s._id?.slice(-8).toUpperCase()}`}
                             </p>
                           </td>
                           <td className="max-w-[220px] py-3 pr-3 align-top">
-                            <p className="line-clamp-2 text-[11px] leading-snug text-[var(--text-primary)]">
+                            <p className="line-clamp-2 text-fs-11 leading-snug text-[var(--text-primary)]">
                               {itemsSummary}
                             </p>
                             {itemsCount ? (
-                              <p className="mt-0.5 text-[10px] font-medium text-[var(--text-secondary)] opacity-55">
+                              <p className="mt-0.5 text-fs-10 font-medium text-[var(--text-secondary)] opacity-55">
                                 {itemsCount}
                               </p>
                             ) : null}
                           </td>
                           <td className="py-3 pr-3 align-top">
-                            <p className="truncate text-[11px] font-semibold">
+                            <p className="truncate text-fs-11 font-semibold">
                               {dest.main}
                             </p>
                             {dest.sub ? (
-                              <p className="truncate text-[10px] opacity-50">
+                              <p className="truncate text-fs-10 opacity-50">
                                 {dest.sub}
                               </p>
                             ) : null}
                           </td>
-                          <td className="whitespace-nowrap py-3 pr-3 align-top text-[11px] text-[var(--text-secondary)]">
+                          <td className="whitespace-nowrap py-3 pr-3 align-top text-fs-11 text-[var(--text-secondary)]">
                             {dateStr}
                           </td>
                           <td className="py-3 pr-3 align-top">
                             <div className="flex flex-col gap-1">
-                              <p className="font-mono text-[11px] font-semibold tabular-nums">{fee}</p>
-                              <span className={`inline-flex text-[9px] font-semibold px-2 py-0.5 rounded-full w-fit ${
+                              <p className="font-mono text-fs-11 font-semibold tabular-nums">{fee}</p>
+                              <span className={`inline-flex text-fs-9 font-semibold px-2 py-0.5 rounded-full w-fit ${
                                 s.payment_status === 'paid'
                                   ? 'bg-emerald-500/15 text-emerald-600'
                                   : s.payment_status === 'pending'
@@ -441,7 +441,7 @@ export default function LogisticsDashboard() {
                           </td>
                           <td className="py-3 pr-3 align-top">
                             <span
-                              className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-tight ${
+                              className={`inline-flex rounded-full px-2.5 py-0.5 text-fs-10 font-semibold tracking-tight ${
                                 s.status === "delivered"
                                   ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                                   : s.status === "pending"
@@ -474,7 +474,7 @@ export default function LogisticsDashboard() {
                                   `/logistics/tracking?shipment=${s._id}`
                                 )
                               }
-                              className="inline-flex items-center gap-1 rounded-lg border border-[var(--glass-border)] bg-[var(--bg-primary)] px-2 py-1 text-[10px] font-semibold opacity-80 transition hover:border-[var(--accent)]/40 hover:opacity-100"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[var(--glass-border)] bg-[var(--bg-primary)] px-2 py-1 text-fs-10 font-semibold opacity-80 transition hover:border-[var(--accent)]/40 hover:opacity-100"
                             >
                               View <ChevronRight className="size-3.5" />
                             </button>
@@ -517,10 +517,10 @@ export default function LogisticsDashboard() {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="font-mono text-[11px] font-semibold">
+                          <p className="font-mono text-fs-11 font-semibold">
                             {s.tracking_code}
                           </p>
-                          <p className="text-[10px] opacity-45">
+                          <p className="text-fs-10 opacity-45">
                             {isP2P ? typeLabel : `#${s._id?.slice(-8).toUpperCase()}`}
                           </p>
                         </div>
@@ -531,36 +531,36 @@ export default function LogisticsDashboard() {
                               `/logistics/tracking?shipment=${s._id}`
                             )
                           }
-                          className="min-h-11 shrink-0 touch-manipulation rounded-xl border border-[var(--glass-border)] px-3 py-2 text-[11px] font-semibold"
+                          className="min-h-11 shrink-0 touch-manipulation rounded-xl border border-[var(--glass-border)] px-3 py-2 text-fs-11 font-semibold"
                         >
                           Open
                         </button>
                       </div>
                       <div className="border-t border-[var(--glass-border)] pt-3">
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)] opacity-50">
+                        <p className="text-fs-10 font-semibold uppercase tracking-wide text-[var(--text-secondary)] opacity-50">
                           {isP2P ? "Package" : "Items"}
                         </p>
-                        <p className="mt-1 text-[12px] font-medium leading-snug">
+                        <p className="mt-1 text-fs-12 font-medium leading-snug">
                           {itemsSummary}
                         </p>
                       </div>
                       <div className="flex items-start gap-2 border-t border-[var(--glass-border)] pt-3">
                         <MapPin className="mt-0.5 size-4 shrink-0 text-[var(--accent)]" />
                         <div className="min-w-0">
-                          <p className="text-[12px] font-semibold">{dest.main}</p>
+                          <p className="text-fs-12 font-semibold">{dest.main}</p>
                           {dest.sub ? (
-                            <p className="text-[10px] opacity-55">{dest.sub}</p>
+                            <p className="text-fs-10 opacity-55">{dest.sub}</p>
                           ) : null}
                         </div>
                       </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--glass-border)] pt-3 text-[11px]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--glass-border)] pt-3 text-fs-11">
                         <div className="flex flex-col gap-1">
                           <span className="font-mono font-semibold tabular-nums">
                             {typeof s.price === "number"
                               ? `${s.price.toLocaleString()} XAF`
                               : "—"}
                           </span>
-                          <span className={`text-[9px] font-semibold px-2 py-0.5 rounded-full w-fit ${
+                          <span className={`text-fs-9 font-semibold px-2 py-0.5 rounded-full w-fit ${
                             s.payment_status === 'paid'
                               ? 'bg-emerald-500/15 text-emerald-600'
                               : s.payment_status === 'pending'
@@ -571,7 +571,7 @@ export default function LogisticsDashboard() {
                           </span>
                         </div>
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          className={`rounded-full px-2 py-0.5 text-fs-10 font-semibold ${
                             s.status === "delivered"
                               ? "bg-emerald-500/10 text-emerald-600"
                               : s.status === "pending"
@@ -604,7 +604,7 @@ export default function LogisticsDashboard() {
               {shipments.length === 0 && !loading ? (
                 <div className="py-14 text-center">
                   <Package className="mx-auto mb-3 size-10 opacity-25" />
-                  <p className="text-[12px] font-medium text-[var(--text-secondary)] opacity-70">
+                  <p className="text-fs-12 font-medium text-[var(--text-secondary)] opacity-70">
                     No shipments match this filter.
                   </p>
                 </div>
@@ -613,7 +613,7 @@ export default function LogisticsDashboard() {
               {/* Pagination */}
               {total > 0 ? (
                 <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-[var(--glass-border)] pt-6 sm:flex-row">
-                  <p className="text-[11px] font-medium text-[var(--text-secondary)] opacity-70 tabular-nums">
+                  <p className="text-fs-11 font-medium text-[var(--text-secondary)] opacity-70 tabular-nums">
                     Showing {(page - 1) * PAGE_SIZE + 1}–
                     {Math.min(page * PAGE_SIZE, total)} of {total}
                   </p>
@@ -622,11 +622,11 @@ export default function LogisticsDashboard() {
                       type="button"
                       disabled={page <= 1 || loading}
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-[11px] font-semibold transition enabled:hover:bg-[var(--bg-secondary)] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-fs-11 font-semibold transition enabled:hover:bg-[var(--bg-secondary)] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <ChevronLeft className="size-4" /> Previous
                     </button>
-                    <span className="min-w-[4rem] text-center font-mono text-[11px] font-semibold opacity-70 tabular-nums">
+                    <span className="min-w-[4rem] text-center font-mono text-fs-11 font-semibold opacity-70 tabular-nums">
                       {page} / {pages}
                     </span>
                     <button
@@ -635,7 +635,7 @@ export default function LogisticsDashboard() {
                       onClick={() =>
                         setPage((p) => (p < pages ? p + 1 : p))
                       }
-                      className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-[11px] font-semibold transition enabled:hover:bg-[var(--bg-secondary)] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-fs-11 font-semibold transition enabled:hover:bg-[var(--bg-secondary)] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       Next <ChevronRight className="size-4" />
                     </button>

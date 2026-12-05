@@ -36,7 +36,7 @@ const STATUS_CFG = {
 function FieldInput({ label, children }) {
   return (
     <div>
-      <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
+      <label className="block text-fs-11 font-medium text-[var(--text-secondary)]">
         <span className="mb-2 block">{label}</span>
         {children}
       </label>
@@ -45,7 +45,7 @@ function FieldInput({ label, children }) {
 }
 
 const inputClass =
-  `${financeStyles.control} text-[12px]`;
+  `${financeStyles.control} text-fs-12`;
 
 export default function AdminTreasuryPage() {
   const router = useRouter();
@@ -189,7 +189,7 @@ export default function AdminTreasuryPage() {
         icon={Landmark}
         title="Treasury"
         description="Send direct payouts and follow their progress across gateways."
-        actions={<button type="button" aria-label="New payout" className={`${financeStyles.primaryButton} text-[11px]`} onClick={() => setView('payout')}><Send className="size-4" /><span className="hidden sm:inline">New payout</span></button>}
+        actions={<button type="button" aria-label="New payout" className={`${financeStyles.primaryButton} text-fs-11`} onClick={() => setView('payout')}><Send className="size-4" /><span className="hidden sm:inline">New payout</span></button>}
         onRefresh={handleRefresh}
         loading={loading}
       />
@@ -208,7 +208,7 @@ export default function AdminTreasuryPage() {
           {/* ── Left: Payout Form (sticky on desktop) ── */}
           <section hidden={view !== 'payout'} className={`${financeStyles.panel} mx-auto max-w-3xl`}>
             <div className={financeStyles.panelHeader}>
-              <p className="text-[12px] font-semibold flex items-center gap-2">
+              <p className="text-fs-12 font-semibold flex items-center gap-2">
                 <Send className="size-4 text-amber-600" /> New Payout
               </p>
             </div>
@@ -220,14 +220,14 @@ export default function AdminTreasuryPage() {
                     key={gw}
                     type="button"
                     onClick={() => setForm(f => ({ ...f, gateway: gw }))}
-                    className={`flex-1 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider border transition-all ${
+                    className={`flex-1 py-2.5 rounded-xl text-fs-11 font-bold uppercase tracking-wider border transition-all ${
                       form.gateway === gw
                         ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
                         : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-[var(--glass-border)] hover:border-amber-500/30'
                     }`}
                   >
                     {gw === 'eversend' ? 'Eversend' : 'PawaPay'}
-                    <span className="block text-[9px] font-normal opacity-70 mt-0.5">
+                    <span className="block text-fs-9 font-normal opacity-70 mt-0.5">
                       Min: {gw === 'eversend' ? '1,000' : '100'} XAF
                     </span>
                   </button>
@@ -269,14 +269,14 @@ export default function AdminTreasuryPage() {
                 </FieldInput>
               </div>
               <FieldInput label="Note (optional)">
-                <textarea value={form.note} onChange={e => setForm(f => ({ ...f, note: e.target.value }))} placeholder="Purpose of payout..." rows={2} className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2 text-[12px] outline-none focus:border-amber-500/45 resize-none transition-colors" />
+                <textarea value={form.note} onChange={e => setForm(f => ({ ...f, note: e.target.value }))} placeholder="Purpose of payout..." rows={2} className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2 text-fs-12 outline-none focus:border-amber-500/45 resize-none transition-colors" />
               </FieldInput>
 
               <button
                 type="button"
                 onClick={handleSubmit}
                 disabled={submitting}
-                className="w-full h-11 rounded-xl bg-amber-600 text-white text-[12px] font-bold uppercase tracking-wider hover:bg-amber-700 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+                className="w-full h-11 rounded-xl bg-amber-600 text-white text-fs-12 font-bold uppercase tracking-wider hover:bg-amber-700 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
               >
                 {submitting ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
                 {submitting ? 'Processing...' : 'Execute Payout'}
@@ -289,7 +289,7 @@ export default function AdminTreasuryPage() {
             {/* Title bar */}
             <div className={financeStyles.panelHeader}>
               <h2 className="text-sm font-semibold">Payout History</h2>
-              <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+              <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-0.5 text-fs-10 font-medium text-[var(--text-secondary)]">
                 {historyTotal} total
               </span>
             </div>
@@ -318,7 +318,7 @@ export default function AdminTreasuryPage() {
                   type="button"
                   onClick={handleRecheck}
                   disabled={rechecking}
-                  className="h-10 px-3 rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-600 text-[11px] font-bold hover:bg-amber-500/20 disabled:opacity-50 transition-all flex items-center gap-2 shrink-0"
+                  className="h-10 px-3 rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-600 text-fs-11 font-bold hover:bg-amber-500/20 disabled:opacity-50 transition-all flex items-center gap-2 shrink-0"
                 >
                   <RefreshCw className={`size-3.5 ${rechecking ? 'animate-spin' : ''}`} />
                   {rechecking ? 'Syncing...' : 'Sync Status'}
@@ -330,7 +330,7 @@ export default function AdminTreasuryPage() {
             {loading ? (
               <div className="flex flex-col items-center justify-center gap-3 py-20">
                 <Loader2 className="size-8 animate-spin text-amber-600" />
-                <p className="text-[11px] text-[var(--text-secondary)]">Loading payouts...</p>
+                <p className="text-fs-11 text-[var(--text-secondary)]">Loading payouts...</p>
               </div>
             ) : history.length === 0 ? (
               <div className="px-6 py-20 text-center">

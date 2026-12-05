@@ -90,7 +90,7 @@ export default function ProductCard({ product, layout = "grid", onOpenChat = nul
             borderRadius: '16px',
             background: '#333',
             color: '#fff',
-            fontSize: '12px',
+            fontSize: 'var(--text-fs-12)',
             fontWeight: 'bold'
           },
         });
@@ -109,7 +109,7 @@ export default function ProductCard({ product, layout = "grid", onOpenChat = nul
       toast(`Minimum order: ${minimumAmount.toLocaleString()} XAF for ${storeName}. Add ${needed.toLocaleString()} XAF more to cart first.`, {
         icon: '⚠️',
         duration: 4000,
-        style: { borderRadius: '16px', background: '#333', color: '#fff', fontSize: '12px', fontWeight: 'bold' },
+        style: { borderRadius: '16px', background: '#333', color: '#fff', fontSize: 'var(--text-fs-12)', fontWeight: 'bold' },
       });
       return;
     }
@@ -143,7 +143,7 @@ export default function ProductCard({ product, layout = "grid", onOpenChat = nul
         toast(`Minimum order: ${minimumAmount.toLocaleString()} XAF for ${storeName}. Add more items to cart first.`, {
           icon: '⚠️',
           duration: 4000,
-          style: { borderRadius: '16px', background: '#333', color: '#fff', fontSize: '12px', fontWeight: 'bold' },
+          style: { borderRadius: '16px', background: '#333', color: '#fff', fontSize: 'var(--text-fs-12)', fontWeight: 'bold' },
         });
         setIsVariantModalOpen(false);
         return;
@@ -170,7 +170,7 @@ export default function ProductCard({ product, layout = "grid", onOpenChat = nul
             borderRadius: '16px',
             background: '#333',
             color: '#fff',
-            fontSize: '12px',
+            fontSize: 'var(--text-fs-12)',
             fontWeight: 'bold'
           },
         });
@@ -243,38 +243,38 @@ export default function ProductCard({ product, layout = "grid", onOpenChat = nul
                     </div>
                     <span
                       translate="no"
-                      className="block min-w-0 truncate text-[10px] font-semibold text-[var(--text-secondary)] tracking-normal"
+                      className="block min-w-0 truncate text-fs-10 font-semibold text-[var(--text-secondary)] tracking-normal"
                       title={vendor_id?.store_name || t('common.verifiedVendor')}
                     >
                       {vendor_id?.store_name || t('common.verifiedVendor')}
                     </span>
                   </Link>
                   {user?._id !== vendorUserId && (
-                    <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleFollow(); }} disabled={followLoading} className={`shrink-0 whitespace-nowrap text-[10px] font-semibold tracking-tight ${isFollowing ? 'text-emerald-500' : 'text-[var(--text-secondary)] hover:text-[var(--accent)]'}`}>
+                    <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleFollow(); }} disabled={followLoading} className={`shrink-0 whitespace-nowrap text-fs-10 font-semibold tracking-tight ${isFollowing ? 'text-emerald-500' : 'text-[var(--text-secondary)] hover:text-[var(--accent)]'}`}>
                       {isFollowing ? t('common.following') : `+ ${t('common.follow')}`}
                     </button>
                   )}
                </div>
 
               <Link href={productHref} className="block">
-                <h3 translate="no" className="line-clamp-2 text-[12px] font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors" title={name}>{name}</h3>
+                <h3 translate="no" className="line-clamp-2 text-fs-12 font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors" title={name}>{name}</h3>
               </Link>
               <div className="flex flex-wrap items-center gap-2">
                 <div className="flex min-w-0 flex-wrap items-baseline gap-2">
-                  <p className="text-[13px] font-bold tabular-nums text-[var(--text-primary)] [overflow-wrap:anywhere]">
+                  <p className="text-fs-13 font-bold tabular-nums text-[var(--text-primary)] [overflow-wrap:anywhere]">
                     {isPriceRange
                     ? <>{minVariantPrice.toLocaleString()} {'\u2013'} <wbr />{maxVariantPrice.toLocaleString()}</>
                     : displayPrice?.toLocaleString()}{' '}
-                  <span className="text-[10px] font-medium text-[var(--text-secondary)]">XAF</span>
+                  <span className="text-fs-10 font-medium text-[var(--text-secondary)]">XAF</span>
                   </p>
                   {!isPriceRange && isOnSale && displayOriginalPrice && (
-                    <span className="text-[10px] font-semibold text-[var(--text-secondary)] line-through tabular-nums [overflow-wrap:anywhere]">{displayOriginalPrice?.toLocaleString()}</span>
+                    <span className="text-fs-10 font-semibold text-[var(--text-secondary)] line-through tabular-nums [overflow-wrap:anywhere]">{displayOriginalPrice?.toLocaleString()}</span>
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-[var(--text-secondary)]">
-                   <span className="flex items-center gap-1 text-[10px]"><ShoppingCart className="size-3.5 text-emerald-500" /> {t('product.soldCount', '{count} sold', { count: product.purchase_count || 0 })}</span>
+                   <span className="flex items-center gap-1 text-fs-10"><ShoppingCart className="size-3.5 text-emerald-500" /> {t('product.soldCount', '{count} sold', { count: product.purchase_count || 0 })}</span>
                   {deliveryTime && (
-                     <span className="flex items-center gap-1 text-[9px] opacity-70"><Clock className="size-2.5 text-[var(--text-secondary)]" /> Delivery in {deliveryTime}</span>
+                     <span className="flex items-center gap-1 text-fs-9 opacity-70"><Clock className="size-2.5 text-[var(--text-secondary)]" /> Delivery in {deliveryTime}</span>
                    )}
                 </div>
               </div>
@@ -288,7 +288,7 @@ export default function ProductCard({ product, layout = "grid", onOpenChat = nul
                 disabled={addingToCart || (!product.has_variants && product.stock <= 0)}
                 title={t('product.addToCart', 'Add to cart')}
                 aria-label={t('product.addToCart', 'Add to cart')}
-                className="h-9 rounded-xl sm:rounded-2xl bg-[var(--accent)] text-white flex items-center justify-center gap-1.5 text-[10px] font-semibold shadow-sm shadow-[var(--accent)]/20 hover:brightness-110 transition-[color,background-color,border-color,box-shadow] duration-150 disabled:opacity-30 disabled:cursor-not-allowed"
+                className="h-9 rounded-xl sm:rounded-2xl bg-[var(--accent)] text-white flex items-center justify-center gap-1.5 text-fs-10 font-semibold shadow-sm shadow-[var(--accent)]/20 hover:brightness-110 transition-[color,background-color,border-color,box-shadow] duration-150 disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 <Plus strokeWidth={3} className={`size-4 shrink-0 ${addingToCart ? 'animate-spin' : ''}`} />
               </button>
@@ -340,7 +340,7 @@ export default function ProductCard({ product, layout = "grid", onOpenChat = nul
               </div>
                <span
                  translate="no"
-                 className="block min-w-0 truncate text-[10px] font-semibold text-[var(--text-primary)] leading-none"
+                 className="block min-w-0 truncate text-fs-10 font-semibold text-[var(--text-primary)] leading-none"
                  title={vendor_id?.store_name || t('common.verifiedNode')}
                >
                  {vendor_id?.store_name || t('common.verifiedNode')}
@@ -349,7 +349,7 @@ export default function ProductCard({ product, layout = "grid", onOpenChat = nul
            </Link>
            
            {user?._id !== vendorUserId && (
-              <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleFollow(); }} disabled={followLoading} className={`shrink-0 max-w-[72px] overflow-hidden text-ellipsis whitespace-nowrap px-2 md:px-3 py-1 md:py-1.5 rounded-full text-[10px] font-semibold tracking-tight transition-[color,background-color,border-color,box-shadow] duration-150 shadow-sm border ${isFollowing ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' : 'bg-[var(--accent)] text-white border-[var(--accent)] hover:brightness-110'}`}>
+              <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleFollow(); }} disabled={followLoading} className={`shrink-0 whitespace-nowrap px-2 md:px-3 py-1 md:py-1.5 rounded-full text-fs-10 font-semibold tracking-tight transition-[color,background-color,border-color,box-shadow] duration-150 shadow-sm border ${isFollowing ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' : 'bg-[var(--accent)] text-white border-[var(--accent)] hover:brightness-110'}`}>
                  {isFollowing ? t('common.following') : `+ ${t('common.follow')}`}
               </button>
            )}
@@ -369,20 +369,20 @@ export default function ProductCard({ product, layout = "grid", onOpenChat = nul
           {/* Sale badge */}
           {isOnSale && (
             <div className="absolute top-2.5 left-2.5 z-20 flex items-center gap-1 rounded-full bg-rose-500 px-2.5 py-1 shadow-sm">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-white">
+              <span className="text-fs-10 font-semibold uppercase tracking-wide text-white">
                 {discountPercent > 0 ? `-${discountPercent}%` : '%'}
               </span>
             </div>
           )}
           {!inStock && (
             <div className="absolute inset-0 bg-black/40 flex items-center justify-center z-10">
-              <span className="px-4 py-2 bg-red-500 text-white text-[10px] font-semibold tracking-tight rounded-full shadow-sm">{t('common.outOfStock')}</span>
+              <span className="px-4 py-2 bg-red-500 text-white text-fs-10 font-semibold tracking-tight rounded-full shadow-sm">{t('common.outOfStock')}</span>
             </div>
           )}
           <button aria-label="Wishlist" onClick={handleWishlist} disabled={wishlistLoading} className={`absolute top-2.5 right-2.5 size-9 rounded-full flex items-center justify-center transition-[color,background-color,border-color,box-shadow] duration-150 border shadow-sm z-20 ${wishlisted ? 'bg-red-500 text-white border-red-500' : 'bg-black/60 text-white border-white/10 hover:bg-red-500'}`}>
             <Heart className={`size-3.5 ${wishlisted ? 'fill-current' : ''}`} />
           </button>
-          <Link href={storeHref} onClick={e => e.stopPropagation()} className="absolute bottom-3 left-1/2 -translate-x-1/2 w-[90%] bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-xl min-h-9 py-2 flex items-center justify-center gap-2 text-[var(--text-primary)] text-[10px] font-semibold tracking-tight opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 z-20">
+          <Link href={storeHref} onClick={e => e.stopPropagation()} className="absolute bottom-3 left-1/2 -translate-x-1/2 w-[90%] bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-xl min-h-9 py-2 flex items-center justify-center gap-2 text-[var(--text-primary)] text-fs-10 font-semibold tracking-tight opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 z-20">
             <Compass className="size-3" /> {t('common.store')}
           </Link>
         </div>
@@ -390,30 +390,30 @@ export default function ProductCard({ product, layout = "grid", onOpenChat = nul
         <div className="p-3 sm:p-4 flex flex-col flex-1 gap-2 md:gap-3">
           <div className="space-y-0.5 md:space-y-1">
             <Link href={productHref} className="block">
-              <h3 translate="no" className="line-clamp-2 text-[12px] font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors tracking-tight" title={name}>{name}</h3>
+              <h3 translate="no" className="line-clamp-2 text-fs-12 font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors tracking-tight" title={name}>{name}</h3>
             </Link>
             <div className="flex flex-wrap items-baseline justify-between gap-1">
               <div className="flex flex-1 flex-wrap items-baseline gap-1.5 min-w-0">
-                <span className="text-[13px] font-bold tabular-nums text-[var(--text-primary)] [overflow-wrap:anywhere]">
+                <span className="text-fs-13 font-bold tabular-nums text-[var(--text-primary)] [overflow-wrap:anywhere]">
                   {isPriceRange
                     ? <>{minVariantPrice.toLocaleString()} {'\u2013'} <wbr />{maxVariantPrice.toLocaleString()}</>
                     : displayPrice?.toLocaleString()}{' '}
-                  <span className="text-[10px] font-medium text-[var(--text-secondary)]">XAF</span>
+                  <span className="text-fs-10 font-medium text-[var(--text-secondary)]">XAF</span>
                 </span>
                 {!isPriceRange && isOnSale && displayOriginalPrice && (
-                  <span className="text-[10px] font-semibold text-[var(--text-secondary)] line-through tabular-nums [overflow-wrap:anywhere]">{displayOriginalPrice?.toLocaleString()}</span>
+                  <span className="text-fs-10 font-semibold text-[var(--text-secondary)] line-through tabular-nums [overflow-wrap:anywhere]">{displayOriginalPrice?.toLocaleString()}</span>
                 )}
               </div>
               <div className="flex items-center gap-1 opacity-70 shrink-0">
                 <Star className="size-2.5 fill-[var(--accent)] text-[var(--accent)]" />
-                {displayRating && <span className="text-[10px] font-semibold text-[var(--text-secondary)]">{displayRating}</span>}
+                {displayRating && <span className="text-fs-10 font-semibold text-[var(--text-secondary)]">{displayRating}</span>}
               </div>
             </div>
           </div>
           {deliveryTime && (
-            <span className="flex items-center gap-1 text-[9px] font-normal text-[var(--text-secondary)] opacity-70">
+            <span className="flex items-center gap-1 text-fs-9 font-normal text-[var(--text-secondary)] opacity-70">
               <Clock className="size-2.5 text-[var(--text-secondary)] shrink-0" />
-              <span className="truncate text-[9px]">Delivery in {deliveryTime}</span>
+              <span className="truncate text-fs-9">Delivery in {deliveryTime}</span>
             </span>
           )}
           {/* 3 equal-size action buttons — Add to Cart is primary */}
@@ -424,7 +424,7 @@ export default function ProductCard({ product, layout = "grid", onOpenChat = nul
               disabled={addingToCart || !purchasable}
               title={t('product.addToCart', 'Add to cart')}
               aria-label={t('product.addToCart', 'Add to cart')}
-              className="h-9 rounded-lg md:rounded-xl bg-[var(--accent)] text-white flex items-center justify-center gap-1 text-[10px] font-semibold shadow-sm shadow-[var(--accent)]/25 hover:brightness-110 transition-[color,background-color,border-color,box-shadow] duration-150 disabled:opacity-30 disabled:cursor-not-allowed px-1"
+              className="h-9 rounded-lg md:rounded-xl bg-[var(--accent)] text-white flex items-center justify-center gap-1 text-fs-10 font-semibold shadow-sm shadow-[var(--accent)]/25 hover:brightness-110 transition-[color,background-color,border-color,box-shadow] duration-150 disabled:opacity-30 disabled:cursor-not-allowed px-1"
             >
               <Plus strokeWidth={3} className={`size-3 md:size-3.5 shrink-0 ${addingToCart ? 'animate-spin' : ''}`} />
             </button>

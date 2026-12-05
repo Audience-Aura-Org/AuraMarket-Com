@@ -272,8 +272,8 @@ export default function PWAInit() {
           <img src="/icon-512.png" alt="" className="size-full rounded-lg object-cover" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-bold tracking-tight">Get the Auradime app</p>
-          <p className="mt-1 text-[12px] leading-5 text-[var(--text-secondary)]">
+          <p className="text-fs-14 font-bold tracking-tight">Get the Auradime app</p>
+          <p className="mt-1 text-fs-12 leading-5 text-[var(--text-secondary)]">
             Install from this browser or download the Android APK.
           </p>
         </div>
@@ -284,7 +284,7 @@ export default function PWAInit() {
           <Link
             href="/install"
             onClick={dismissInstallPrompt}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-3 text-[12px] font-bold text-[var(--bg-primary)] transition hover:bg-[var(--accent)] hover:text-white"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-3 text-fs-12 font-bold text-[var(--bg-primary)] transition hover:bg-[var(--accent)] hover:text-white"
           >
             <Smartphone className="size-4" />
             Install Guide
@@ -293,7 +293,7 @@ export default function PWAInit() {
           <button
             type="button"
             onClick={handleInstallWebApp}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-3 text-[12px] font-bold text-[var(--bg-primary)] transition hover:bg-[var(--accent)]"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-3 text-fs-12 font-bold text-[var(--bg-primary)] transition hover:bg-[var(--accent)]"
           >
             <Smartphone className="size-4" />
             Install
@@ -303,7 +303,7 @@ export default function PWAInit() {
           href={APK_DOWNLOAD_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-3 text-[12px] font-bold text-white transition hover:brightness-110"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-3 text-fs-12 font-bold text-white transition hover:brightness-110"
         >
           <Download className="size-4" />
           Android
@@ -311,7 +311,7 @@ export default function PWAInit() {
       </div>
 
       {installMessage && (
-        <p className="mt-2 text-[11px] font-medium text-[var(--text-secondary)]">
+        <p className="mt-2 text-fs-11 font-medium text-[var(--text-secondary)]">
           {installMessage}
         </p>
       )}

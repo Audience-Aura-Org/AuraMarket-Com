@@ -17,7 +17,7 @@ import { FIELD, LABEL, SMALL_BUTTON } from '@/lib/formStyles';
 
 // Google Maps when a key is configured, else the free MapLibre map.
 const PinMap = withMapFallback(() => import('./google/GooglePinMap'), () => import('./PinMap'),
-  () => <div className="flex h-56 items-center justify-center rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[11px] text-[var(--text-secondary)] sm:h-64">Loading map…</div>);
+  () => <div className="flex h-56 items-center justify-center rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-fs-11 text-[var(--text-secondary)] sm:h-64">Loading map…</div>);
 
 const KIND_LABEL = { quartier: 'Quartier', district: 'District', city: 'City', region: 'Region', place: 'Landmark' };
 const placeLine = (r) => [r.quartier, r.district, r.city].filter((v, i, a) => v && a.indexOf(v) === i && v !== r.name).join(' · ');
@@ -160,8 +160,8 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
                 <button type="button" role="option" aria-selected="false" onClick={() => choose(r)} className="flex w-full items-start gap-2.5 px-3.5 py-2.5 text-left hover:bg-[var(--accent)]/5">
                   {r.kind === 'place' ? <Landmark className="mt-0.5 size-4 shrink-0 text-[var(--accent)]" /> : r.kind === 'quartier' ? <MapPin className="mt-0.5 size-4 shrink-0 text-[var(--accent)]" /> : <Building2 className="mt-0.5 size-4 shrink-0 text-[var(--text-secondary)]" />}
                   <span className="min-w-0">
-                    <span className="block truncate text-[12px] font-semibold text-[var(--text-primary)]">{r.name}</span>
-                    <span className="block truncate text-[10px] text-[var(--text-secondary)]">{r.address || <>{r.place_kind === 'street' ? 'Street' : KIND_LABEL[r.kind]}{placeLine(r) ? ` · ${placeLine(r)}` : ''}</>}</span>
+                    <span className="block truncate text-fs-12 font-semibold text-[var(--text-primary)]">{r.name}</span>
+                    <span className="block truncate text-fs-10 text-[var(--text-secondary)]">{r.address || <>{r.place_kind === 'street' ? 'Street' : KIND_LABEL[r.kind]}{placeLine(r) ? ` · ${placeLine(r)}` : ''}</>}</span>
                   </span>
                 </button>
               </li>
@@ -185,12 +185,12 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
 
       {choices.length > 0 && (
         <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-3">
-          <p className="mb-2 text-[11px] font-medium text-[var(--text-primary)]">
+          <p className="mb-2 text-fs-11 font-medium text-[var(--text-primary)]">
             {resolution.reason === 'far_from_known_quartiers' ? 'This spot is outside the quartiers we know well. Which quartier is it in?' : 'Which quartier is this spot in?'}
           </p>
           <div className="flex flex-wrap gap-1.5">
             {choices.map((z) => (
-              <button key={z.zone_id} type="button" onClick={() => { applyZone(z); setResolution(null); }} className="min-h-9 rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-[11px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]">
+              <button key={z.zone_id} type="button" onClick={() => { applyZone(z); setResolution(null); }} className="min-h-9 rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-fs-11 font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]">
                 {z.name}{z.city ? <span className="font-normal text-[var(--text-secondary)]"> · {z.city}</span> : null}
               </button>
             ))}
@@ -199,9 +199,9 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
       )}
 
       {value.zone_id && (
-        <p className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+        <p className="flex items-center gap-1.5 text-fs-11 text-[var(--text-secondary)]">
           <Check className="size-3.5 shrink-0 text-emerald-500" aria-hidden="true" />
-          <span className="text-[11px]">{value.place_name ? <span className="font-semibold text-[var(--text-primary)]">{value.place_name} · </span> : null}<span className="font-semibold text-[var(--text-primary)]">{value.quartier}</span>{value.city ? ` · ${value.city}` : ''}{value.location ? ' · exact spot pinned' : ''}</span>
+          <span className="text-fs-11">{value.place_name ? <span className="font-semibold text-[var(--text-primary)]">{value.place_name} · </span> : null}<span className="font-semibold text-[var(--text-primary)]">{value.quartier}</span>{value.city ? ` · ${value.city}` : ''}{value.location ? ' · exact spot pinned' : ''}</span>
           {value.location && <button type="button" aria-label="Remove pin" onClick={() => update({ location: null })} className="ml-1 rounded-full p-1 hover:bg-[var(--accent)]/10"><X className="size-3" /></button>}
         </p>
       )}
@@ -213,7 +213,7 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
         aria-label={`${label}: address description (optional)`}
         className={FIELD}
       />
-      {error && <p role="alert" className="text-[11px] text-rose-600">{error}</p>}
+      {error && <p role="alert" className="text-fs-11 text-rose-600">{error}</p>}
     </div>
   );
 }

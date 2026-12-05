@@ -236,10 +236,10 @@ export default function LogisticsPricingPage() {
 
         {/* With distance pricing the quartier list is not used: keep it folded away. */}
         {pricingMode === "distance" && (
-          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] p-3 text-[12px] text-[var(--text-secondary)]">
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] p-3 text-fs-12 text-[var(--text-secondary)]">
             <p className="min-w-0 flex-1">Fees come from the road distance between the exact pickup and drop-off spots. Your old quartier price list is kept in case you switch back.</p>
             <button type="button" onClick={() => setShowOldPrices((v) => !v)} aria-expanded={showOldPrices}
-              className="min-h-10 shrink-0 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3.5 text-[12px] font-semibold text-[var(--text-primary)]">
+              className="min-h-10 shrink-0 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3.5 text-fs-12 font-semibold text-[var(--text-primary)]">
               {showOldPrices ? "Hide quartier prices" : "Show quartier prices"}
             </button>
           </div>
@@ -257,11 +257,11 @@ export default function LogisticsPricingPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10">
             <div className="space-y-6 lg:col-span-4">
               <div className="glass-panel space-y-6 rounded-[32px] border border-[var(--glass-border)] bg-[var(--bg-primary)]/40 p-6 lg:rounded-[40px] lg:p-8">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)] opacity-45">
+                <p className="text-fs-10 font-semibold uppercase tracking-wide text-[var(--text-secondary)] opacity-45">
                   Cities: {regionCount}
                 </p>
                 <div className="space-y-2">
-                  <label className="ml-1 text-[10px] font-semibold tracking-tight text-[var(--text-secondary)] opacity-50">
+                  <label className="ml-1 text-fs-10 font-semibold tracking-tight text-[var(--text-secondary)] opacity-50">
                     City
                   </label>
                   <select
@@ -290,7 +290,7 @@ export default function LogisticsPricingPage() {
                   );
                   return districtOpts.length > 0 ? (
                     <div className="space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
-                      <label className="ml-1 text-[10px] font-semibold tracking-tight text-[var(--text-secondary)] opacity-50">
+                      <label className="ml-1 text-fs-10 font-semibold tracking-tight text-[var(--text-secondary)] opacity-50">
                         District
                       </label>
                       <select
@@ -318,7 +318,7 @@ export default function LogisticsPricingPage() {
                 })() && (
                   <div className="animate-in space-y-4 fade-in slide-in-from-top-2 duration-300">
                     <div className="flex items-center justify-between px-1">
-                      <label className="text-[10px] font-semibold tracking-tight text-[var(--text-secondary)] opacity-40">
+                      <label className="text-fs-10 font-semibold tracking-tight text-[var(--text-secondary)] opacity-40">
                         Target zones
                       </label>
                       <div className="flex gap-3">
@@ -335,14 +335,14 @@ export default function LogisticsPricingPage() {
                                 .map((z) => z.name)
                             )
                           }
-                          className="text-[10px] font-semibold tracking-tight text-[var(--accent)] transition-opacity hover:opacity-100"
+                          className="text-fs-10 font-semibold tracking-tight text-[var(--accent)] transition-opacity hover:opacity-100"
                         >
                           Select all
                         </button>
                         <button
                           type="button"
                           onClick={() => setSelectedQuartiers([])}
-                          className="text-[10px] font-semibold tracking-tight text-rose-500 transition-opacity hover:opacity-100"
+                          className="text-fs-10 font-semibold tracking-tight text-rose-500 transition-opacity hover:opacity-100"
                         >
                           Clear
                         </button>
@@ -383,7 +383,7 @@ export default function LogisticsPricingPage() {
                                 : "border-transparent hover:bg-[var(--bg-primary)]/40"
                             }`}
                           >
-                            <span className="text-[10px] font-semibold tracking-tight lg:text-xs">
+                            <span className="text-fs-10 font-semibold tracking-tight lg:text-xs">
                               {z.name}
                             </span>
                             {selectedQuartiers.includes(z.name) && (
@@ -395,7 +395,7 @@ export default function LogisticsPricingPage() {
                   </div>
                 )}
                 <div className="space-y-2">
-                  <label className="ml-1 text-[10px] font-semibold tracking-tight text-[var(--text-secondary)] opacity-50">
+                  <label className="ml-1 text-fs-10 font-semibold tracking-tight text-[var(--text-secondary)] opacity-50">
                     Base fee
                   </label>
                   <div className="relative">
@@ -405,7 +405,7 @@ export default function LogisticsPricingPage() {
                       onChange={(e) => setNewPrice(e.target.value)}
                       className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] py-3.5 pl-6 pr-16 text-xs font-semibold outline-none transition-all lg:rounded-2xl lg:py-4"
                     />
-                    <span className="absolute right-6 top-1/2 -translate-y-1/2 text-[10px] font-semibold tracking-tight opacity-30">
+                    <span className="absolute right-6 top-1/2 -translate-y-1/2 text-fs-10 font-semibold tracking-tight opacity-30">
                       XAF
                     </span>
                   </div>
@@ -432,17 +432,17 @@ export default function LogisticsPricingPage() {
                         setSearchTerm(e.target.value);
                         setCurrentPage(1);
                       }}
-                      className="w-full border-none bg-transparent text-[13px] placeholder:text-[11px] placeholder:font-normal font-semibold tracking-tight outline-none"
+                      className="w-full border-none bg-transparent text-fs-13 placeholder:text-fs-11 placeholder:font-normal font-semibold tracking-tight outline-none"
                     />
                   </div>
-                  <p className="text-[10px] font-semibold tracking-[0.2em] opacity-40">
+                  <p className="text-fs-10 font-semibold tracking-[0.2em] opacity-40">
                     {profile.quartier_prices.length} active
                   </p>
                 </div>
                 {tableSelections.length > 0 && (
                   <div className="animate-in flex flex-col gap-4 border-b border-[var(--glass-border)] bg-[var(--accent)]/10 p-3 duration-500 slide-in-from-top-4 md:flex-row md:items-center md:justify-between lg:p-5">
                     <div className="flex flex-1 flex-wrap items-center gap-4">
-                      <label className="whitespace-nowrap text-[10px] font-semibold opacity-40">
+                      <label className="whitespace-nowrap text-fs-10 font-semibold opacity-40">
                         Bulk rate:
                       </label>
                       <input
@@ -457,14 +457,14 @@ export default function LogisticsPricingPage() {
                       <button
                         type="button"
                         onClick={handleBulkUpdatePrice}
-                        className="flex-1 rounded-xl bg-[var(--accent)] px-6 py-2.5 text-[10px] font-semibold text-white shadow-lg transition-all hover:scale-[1.02] md:flex-none"
+                        className="flex-1 rounded-xl bg-[var(--accent)] px-6 py-2.5 text-fs-10 font-semibold text-white shadow-lg transition-all hover:scale-[1.02] md:flex-none"
                       >
                         Apply
                       </button>
                       <button
                         type="button"
                         onClick={handleBulkDelete}
-                        className="flex-1 rounded-xl bg-rose-500/10 px-6 py-2.5 text-[10px] font-semibold text-rose-600 transition-all hover:bg-rose-500 hover:text-white md:flex-none"
+                        className="flex-1 rounded-xl bg-rose-500/10 px-6 py-2.5 text-fs-10 font-semibold text-rose-600 transition-all hover:bg-rose-500 hover:text-white md:flex-none"
                       >
                         Remove
                       </button>
@@ -509,10 +509,10 @@ export default function LogisticsPricingPage() {
                               )}
                           </div>
                         </th>
-                        <th className="px-6 py-3 text-[10px] font-semibold tracking-[0.2em] opacity-30 lg:px-8 lg:py-4">
+                        <th className="px-6 py-3 text-fs-10 font-semibold tracking-[0.2em] opacity-30 lg:px-8 lg:py-4">
                           Transit zone
                         </th>
-                        <th className="px-6 py-3 text-[10px] font-semibold tracking-[0.2em] opacity-30 lg:px-8 lg:py-4">
+                        <th className="px-6 py-3 text-fs-10 font-semibold tracking-[0.2em] opacity-30 lg:px-8 lg:py-4">
                           Operational fee
                         </th>
                         <th className="px-6 py-3 text-right lg:px-8 lg:py-4" />
@@ -573,7 +573,7 @@ export default function LogisticsPricingPage() {
                                 }
                                 className="w-20 rounded-lg border border-transparent bg-[var(--bg-secondary)]/30 px-3 py-2 font-mono text-xs font-bold text-indigo-600 outline-none shadow-inner transition-all hover:border-[var(--glass-border)] focus:border-[var(--accent)] lg:w-28 lg:text-sm"
                               />
-                              <span className="text-[10px] font-semibold opacity-20">
+                              <span className="text-fs-10 font-semibold opacity-20">
                                 XAF
                               </span>
                             </div>

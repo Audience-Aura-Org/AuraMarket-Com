@@ -18,7 +18,7 @@ function Field({ name, label, errors, hint, children }) {
     <label htmlFor={`product-${name}`} className={styles.fieldLabel}>{label}</label>
     {children}
     {errors[name] ? <p id={`error-${name}`} className={styles.error}>{errors[name]}</p>
-      : hint && <p className="mt-2 text-[10px] leading-relaxed text-[var(--text-secondary)]">{hint}</p>}
+      : hint && <p className="mt-2 text-fs-10 leading-relaxed text-[var(--text-secondary)]">{hint}</p>}
   </div>;
 }
 
@@ -154,7 +154,7 @@ export default function ProductEditor({ productId, editing = false }) {
   const inputProps = (key) => ({
     id: `product-${key}`, name: key, value: form[key],
     onChange: (event) => changeField(key, event.target.value),
-    className: `${styles.input} text-[12px]`,
+    className: `${styles.input} text-fs-12`,
     'aria-invalid': Boolean(errors[key]), 'aria-describedby': errors[key] ? `error-${key}` : undefined,
   });
 
@@ -275,12 +275,12 @@ export default function ProductEditor({ productId, editing = false }) {
   return <div className={styles.page}>
     <ProductPageHeader title={title} description={editing ? 'Update the details customers see in your store.' : 'Bring something new to your store.'} onBack={leaveEditor} backDisabled={busy}>
       <button type="submit" form="product-editor" className={styles.button} disabled={busy || fetching || !ready || Boolean(createdProduct)}>
-        {saving ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}<span className="text-[11px]">{submitLabel}</span>
+        {saving ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}<span className="text-fs-11">{submitLabel}</span>
       </button>
     </ProductPageHeader>
     {fetching ? <div className="mx-auto max-w-[1600px] space-y-5 p-4 md:p-8" aria-label="Loading product" aria-busy="true"><div className="h-32 animate-pulse rounded-[2rem] bg-[var(--bg-primary)]" /><div className="h-96 animate-pulse rounded-[2rem] bg-[var(--bg-primary)]" /></div> :
       <form id="product-editor" noValidate onSubmit={handleSubmit} className="mx-auto max-w-[1600px] space-y-5 px-4 py-5 pb-32 sm:px-6 md:px-8 md:py-7">
-        {(submitError || Object.values(errors).some(Boolean)) && <div ref={errorRef} tabIndex={-1} role="alert" className="rounded-2xl border border-rose-500/25 bg-rose-500/10 p-4 text-[12px] text-rose-600 dark:text-rose-300">
+        {(submitError || Object.values(errors).some(Boolean)) && <div ref={errorRef} tabIndex={-1} role="alert" className="rounded-2xl border border-rose-500/25 bg-rose-500/10 p-4 text-fs-12 text-rose-600 dark:text-rose-300">
           <p className="flex items-center gap-2 font-semibold"><AlertCircle className="size-4 shrink-0" />{submitError || 'Check the highlighted fields before continuing.'}</p>
           {!submitError && <ul className="mt-2 list-disc space-y-1 pl-6">{Object.entries(errors).filter(([, message]) => message).map(([key, message]) => <li key={key}><a href={`#product-${key}`}>{message}</a></li>)}</ul>}
         </div>}
@@ -298,7 +298,7 @@ export default function ProductEditor({ productId, editing = false }) {
               {images.length > 0 && <div className="mb-4 grid grid-cols-3 gap-3 sm:grid-cols-5">{images.map((image, index) => <div key={`${image.url}-${index}`} className="relative min-w-0">
                 <img src={image.url} alt={`Product image ${index + 1}`} className="aspect-square w-full rounded-2xl border border-[var(--glass-border)] object-cover" />
                 <button type="button" aria-label={`Remove image ${index + 1}`} onClick={() => { setImages((previous) => previous.filter((_, i) => i !== index)); dirtyRef.current = true; }} className="absolute right-1 top-1 rounded-full bg-black/70 p-1.5 text-white"><X className="size-3" /></button>
-                {index === 0 && <span className="absolute bottom-1 left-1 rounded-full bg-[var(--bg-primary)] px-2 py-0.5 text-[9px] font-medium">Cover</span>}
+                {index === 0 && <span className="absolute bottom-1 left-1 rounded-full bg-[var(--bg-primary)] px-2 py-0.5 text-fs-9 font-medium">Cover</span>}
                 <div className="mt-1 flex justify-center gap-2">
                   <button type="button" aria-label={`Move image ${index + 1} earlier`} disabled={index === 0 || images[index - 1]?.existing !== image.existing} onClick={() => { setImages((previous) => { const next = [...previous]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; return next; }); dirtyRef.current = true; }} className="rounded-lg p-1 disabled:opacity-25"><ChevronLeft className="size-3.5" /></button>
                   <button type="button" aria-label={`Move image ${index + 1} later`} disabled={index === images.length - 1 || images[index + 1]?.existing !== image.existing} onClick={() => { setImages((previous) => { const next = [...previous]; [next[index], next[index + 1]] = [next[index + 1], next[index]]; return next; }); dirtyRef.current = true; }} className="rounded-lg p-1 disabled:opacity-25"><ChevronRight className="size-3.5" /></button>
@@ -307,13 +307,13 @@ export default function ProductEditor({ productId, editing = false }) {
               <input ref={fileRef} type="file" accept="image/*" multiple className="sr-only" aria-label="Upload product images" onChange={(event) => addImages(event.target.files)} />
               {images.length < MAX_PRODUCT_IMAGES && <button type="button" className={styles.dropzone} onClick={() => fileRef.current?.click()} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); addImages(event.dataTransfer.files); }}>
                 {preparing ? <Loader2 className="size-6 animate-spin text-[var(--accent)]" /> : <ImagePlus className="size-6 text-[var(--accent)]" />}
-                <span className="text-[12px] font-semibold">{preparing ? 'Preparing images...' : 'Choose images or drop them here'}</span><span className="text-[10px] text-[var(--text-secondary)]">Up to 5 MB per image after optimization · {images.length}/{MAX_PRODUCT_IMAGES} added</span>
+                <span className="text-fs-12 font-semibold">{preparing ? 'Preparing images...' : 'Choose images or drop them here'}</span><span className="text-fs-10 text-[var(--text-secondary)]">Up to 5 MB per image after optimization · {images.length}/{MAX_PRODUCT_IMAGES} added</span>
               </button>}
               {errors.images && <p className={styles.error}>{errors.images}</p>}
             </ProductSection>
             <ProductSection icon={Layers3} title="Pricing & inventory" description="Set one price or offer options such as size and color.">
               <div className="mb-5 flex gap-2 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] p-1.5">
-                {[{ value: false, label: 'Simple product' }, { value: true, label: 'With variants' }].map((option) => <button key={option.label} type="button" aria-pressed={hasVariants === option.value} className={`flex-1 rounded-xl px-3 py-3 text-[11px] font-semibold transition ${hasVariants === option.value ? 'bg-[var(--bg-primary)] text-[var(--accent)] shadow-sm' : 'text-[var(--text-secondary)]'}`} onClick={() => { setHasVariants(option.value); dirtyRef.current = true; }}>{option.label}</button>)}
+                {[{ value: false, label: 'Simple product' }, { value: true, label: 'With variants' }].map((option) => <button key={option.label} type="button" aria-pressed={hasVariants === option.value} className={`flex-1 rounded-xl px-3 py-3 text-fs-11 font-semibold transition ${hasVariants === option.value ? 'bg-[var(--bg-primary)] text-[var(--accent)] shadow-sm' : 'text-[var(--text-secondary)]'}`} onClick={() => { setHasVariants(option.value); dirtyRef.current = true; }}>{option.label}</button>)}
               </div>
               {!hasVariants ? <div className="grid gap-4 sm:grid-cols-3">
                 <Field name="price" label="Price (XAF) *" errors={errors}><input {...inputProps('price')} type="number" min="1" step="1" inputMode="numeric" placeholder="0" /></Field>
@@ -321,17 +321,17 @@ export default function ProductEditor({ productId, editing = false }) {
                 <Field name="stock" label="Stock quantity *" errors={errors}><input {...inputProps('stock')} type="number" min="0" step="1" inputMode="numeric" placeholder="0" /></Field>
               </div> : <div id="product-variants" className="space-y-4">
                 {variantTypes.map((type, index) => <div key={index} className="space-y-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/50 p-4">
-                  <div className="flex items-center gap-2"><label className="min-w-0 flex-1"><span className={styles.fieldLabel}>Attribute {index + 1}</span><input className={`${styles.input} text-[12px]`} key={type.name} defaultValue={type.name} aria-label={`Attribute ${index + 1} name`} placeholder="e.g. Size or Color" onBlur={(event) => renameAttribute(index, event.target.value)} /></label><button type="button" className={`${styles.iconButton} mt-6`} aria-label={`Remove attribute ${index + 1}`} onClick={() => { updateAttributes(variantTypes.filter((_, i) => i !== index)); setOptionInputs({}); }}><X className="size-4" /></button></div>
+                  <div className="flex items-center gap-2"><label className="min-w-0 flex-1"><span className={styles.fieldLabel}>Attribute {index + 1}</span><input className={`${styles.input} text-fs-12`} key={type.name} defaultValue={type.name} aria-label={`Attribute ${index + 1} name`} placeholder="e.g. Size or Color" onBlur={(event) => renameAttribute(index, event.target.value)} /></label><button type="button" className={`${styles.iconButton} mt-6`} aria-label={`Remove attribute ${index + 1}`} onClick={() => { updateAttributes(variantTypes.filter((_, i) => i !== index)); setOptionInputs({}); }}><X className="size-4" /></button></div>
                   <div className="flex flex-wrap gap-2">{type.options.map((option) => <span key={option} className={`${styles.pill} bg-[var(--bg-primary)] text-[var(--accent)]`}>{option}
                     {type.name.trim().toLowerCase() === 'color' && <input type="color" aria-label={`Color swatch for ${option}`} value={type.metadata?.[option] || '#000000'} onChange={(event) => { setVariantTypes((previous) => previous.map((attribute, i) => i === index ? { ...attribute, metadata: { ...attribute.metadata, [option]: event.target.value } } : attribute)); dirtyRef.current = true; }} className="size-5 rounded border-0 bg-transparent p-0" />}
                     <button type="button" aria-label={`Remove ${option} option`} onClick={() => updateAttributes(variantTypes.map((attribute, i) => i === index ? { ...attribute, options: attribute.options.filter((value) => value !== option) } : attribute))}><X className="size-3" /></button></span>)}</div>
-                  <div className="flex gap-2"><input className={`${styles.input} text-[12px]`} value={optionInputs[index] || ''} aria-label={`New option for attribute ${index + 1}`} placeholder="Add an option, e.g. Medium" onChange={(event) => setOptionInputs((previous) => ({ ...previous, [index]: event.target.value }))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addOption(index); } }} /><button type="button" aria-label={`Add option to attribute ${index + 1}`} className={styles.iconButton} onClick={() => addOption(index)}><Plus className="size-4" /></button></div>
+                  <div className="flex gap-2"><input className={`${styles.input} text-fs-12`} value={optionInputs[index] || ''} aria-label={`New option for attribute ${index + 1}`} placeholder="Add an option, e.g. Medium" onChange={(event) => setOptionInputs((previous) => ({ ...previous, [index]: event.target.value }))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addOption(index); } }} /><button type="button" aria-label={`Add option to attribute ${index + 1}`} className={styles.iconButton} onClick={() => addOption(index)}><Plus className="size-4" /></button></div>
                 </div>)}
                 <button type="button" className={styles.secondaryButton} onClick={() => { setVariantTypes((previous) => [...previous, { name: '', options: [], metadata: {} }]); dirtyRef.current = true; }}><Plus className="size-4" />Add attribute</button>
-                {skuVariants.length > 0 && <div><p className="mb-3 text-[11px] font-medium text-[var(--text-secondary)]">{skuVariants.length} variant{skuVariants.length !== 1 ? 's' : ''} · Set a price and stock for each combination.</p>
+                {skuVariants.length > 0 && <div><p className="mb-3 text-fs-11 font-medium text-[var(--text-secondary)]">{skuVariants.length} variant{skuVariants.length !== 1 ? 's' : ''} · Set a price and stock for each combination.</p>
                   {skuVariants.map((variant, index) => { const label = Object.values(variant.combination).join(' / '); return <div key={JSON.stringify(variant.combination)} className={styles.variantRow}>
-                    <p className="break-words text-[12px] font-medium">{label}</p>
-                    {[['price', 'Price (XAF)'], ['sale_price', 'Sale (XAF)'], ['stock', 'Stock']].map(([key, fieldLabel]) => <label key={key}><span className="mb-1 block text-[10px] text-[var(--text-secondary)]">{fieldLabel}</span><input type="number" min={key === 'stock' ? 0 : 1} step="1" inputMode="numeric" aria-label={`${label} ${fieldLabel}`} value={variant[key] ?? ''} placeholder={key === 'sale_price' ? 'Optional' : '0'} className={`${styles.input} text-[12px]`} onChange={(event) => { setSkuVariants((previous) => previous.map((item, i) => i === index ? { ...item, [key]: event.target.value } : item)); dirtyRef.current = true; }} /></label>)}
+                    <p className="break-words text-fs-12 font-medium">{label}</p>
+                    {[['price', 'Price (XAF)'], ['sale_price', 'Sale (XAF)'], ['stock', 'Stock']].map(([key, fieldLabel]) => <label key={key}><span className="mb-1 block text-fs-10 text-[var(--text-secondary)]">{fieldLabel}</span><input type="number" min={key === 'stock' ? 0 : 1} step="1" inputMode="numeric" aria-label={`${label} ${fieldLabel}`} value={variant[key] ?? ''} placeholder={key === 'sale_price' ? 'Optional' : '0'} className={`${styles.input} text-fs-12`} onChange={(event) => { setSkuVariants((previous) => previous.map((item, i) => i === index ? { ...item, [key]: event.target.value } : item)); dirtyRef.current = true; }} /></label>)}
                   </div>; })}
                 </div>}
                 {errors.variants && <p className={styles.error}>{errors.variants}</p>}
@@ -341,29 +341,29 @@ export default function ProductEditor({ productId, editing = false }) {
           <div className="min-w-0 space-y-5">
             <ProductSection icon={Tag} title="Organization" description="Make your product easy to discover.">
               <div className="space-y-5">
-                <div id="product-category"><p className={styles.fieldLabel}>Category *</p>{form.category && <p className="mb-2 text-[11px] font-medium text-[var(--accent)]">Selected: {form.category}</p>}<CategoryPicker value={form.category} onChange={(value) => changeField('category', value)} appliesTo="retail" />{errors.category && <p className={styles.error}>{errors.category}</p>}</div>
+                <div id="product-category"><p className={styles.fieldLabel}>Category *</p>{form.category && <p className="mb-2 text-fs-11 font-medium text-[var(--accent)]">Selected: {form.category}</p>}<CategoryPicker value={form.category} onChange={(value) => changeField('category', value)} appliesTo="retail" />{errors.category && <p className={styles.error}>{errors.category}</p>}</div>
                 <div><label htmlFor="product-tags" className={styles.fieldLabel}>Tags</label><div className="mb-3 flex flex-wrap gap-2">{tags.map((tag) => <span key={tag} className={`${styles.pill} text-[var(--accent)]`}>{tag}<button type="button" aria-label={`Remove tag ${tag}`} onClick={() => { setTags((previous) => previous.filter((value) => value !== tag)); dirtyRef.current = true; }}><X className="size-3" /></button></span>)}</div>
-                  <div className="flex gap-2"><input id="product-tags" value={tagInput} onChange={(event) => setTagInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addTag(); } }} className={`${styles.input} text-[12px]`} placeholder="e.g. Handmade" /><button type="button" className={styles.iconButton} onClick={addTag} aria-label="Add tag"><Plus className="size-4" /></button></div>
+                  <div className="flex gap-2"><input id="product-tags" value={tagInput} onChange={(event) => setTagInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addTag(); } }} className={`${styles.input} text-fs-12`} placeholder="e.g. Handmade" /><button type="button" className={styles.iconButton} onClick={addTag} aria-label="Add tag"><Plus className="size-4" /></button></div>
                 </div>
               </div>
             </ProductSection>
             <ProductSection icon={Truck} title="Shipping size" description="Choose the size that best fits this product.">
               <div className="space-y-2">{[{ value: 'small', title: 'Standard parcel', detail: 'Fits a 40 × 30 × 20 cm box. Eligible for intercity delivery.' }, { value: 'oversize', title: 'Large or bulky', detail: 'Too large for a standard parcel. Local delivery only.' }].map((option) => <label key={option.value} className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 ${parcelClass === option.value ? 'border-[var(--accent)]/35 bg-[var(--accent)]/5' : 'border-[var(--glass-border)]'}`}>
-                <input type="radio" name="parcel_class" value={option.value} checked={parcelClass === option.value} onChange={() => { setParcelClass(option.value); dirtyRef.current = true; }} className="mt-1 accent-[var(--accent)]" /><span><span className="block text-[12px] font-medium">{option.title}</span><span className="mt-1 block text-[10px] leading-relaxed text-[var(--text-secondary)]">{option.detail}</span></span>
+                <input type="radio" name="parcel_class" value={option.value} checked={parcelClass === option.value} onChange={() => { setParcelClass(option.value); dirtyRef.current = true; }} className="mt-1 accent-[var(--accent)]" /><span><span className="block text-fs-12 font-medium">{option.title}</span><span className="mt-1 block text-fs-10 leading-relaxed text-[var(--text-secondary)]">{option.detail}</span></span>
               </label>)}</div>
             </ProductSection>
             <ProductSection icon={Package} title="Listing preview" description="A quick look before you publish.">
               {images[0] ? <img src={images[0].url} alt="Listing cover preview" className="mb-4 aspect-[4/3] w-full rounded-2xl object-cover" /> : <div className="mb-4 flex aspect-[4/3] items-center justify-center rounded-2xl bg-[var(--bg-secondary)]"><Package className="size-10 text-[var(--text-secondary)] opacity-30" /></div>}
-              <p className="text-[10px] text-[var(--text-secondary)]">{form.category || 'Your category'}</p><p className="mt-1 break-words text-sm font-semibold">{form.name || 'Your product name'}</p><p className="mt-3 text-lg font-bold tabular-nums">{hasVariants ? 'From ' : ''}{displayPrice.toLocaleString()} <span className="text-[11px] font-medium text-[var(--text-secondary)]">XAF</span></p><p className="mt-1 text-[11px] text-[var(--text-secondary)]">{totalStock} in stock{hasVariants ? ` · ${skuVariants.length} variants` : ''}</p>
+              <p className="text-fs-10 text-[var(--text-secondary)]">{form.category || 'Your category'}</p><p className="mt-1 break-words text-sm font-semibold">{form.name || 'Your product name'}</p><p className="mt-3 text-lg font-bold tabular-nums">{hasVariants ? 'From ' : ''}{displayPrice.toLocaleString()} <span className="text-fs-11 font-medium text-[var(--text-secondary)]">XAF</span></p><p className="mt-1 text-fs-11 text-[var(--text-secondary)]">{totalStock} in stock{hasVariants ? ` · ${skuVariants.length} variants` : ''}</p>
             </ProductSection>
-            {!editing && draftSaved && <p className="flex items-start gap-2 px-2 text-[10px] leading-relaxed text-[var(--text-secondary)]"><Save className="mt-0.5 size-3.5 shrink-0" />Text details are saved as a draft on this device. Add images again if you leave this page.</p>}
+            {!editing && draftSaved && <p className="flex items-start gap-2 px-2 text-fs-10 leading-relaxed text-[var(--text-secondary)]"><Save className="mt-0.5 size-3.5 shrink-0" />Text details are saved as a draft on this device. Add images again if you leave this page.</p>}
           </div>
         </fieldset>
         <div className={styles.submitBar}><button type="button" className={styles.secondaryButton} onClick={leaveEditor} disabled={saving}>Cancel</button><button type="submit" className={styles.button} disabled={busy || !ready || Boolean(createdProduct)}>{saving ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}{submitLabel}</button></div>
       </form>}
     {createdProduct && <div ref={dialogRef} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-5 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="published-title">
       <div className={`${styles.panel} w-full max-w-sm !bg-[var(--bg-primary)] text-center`}>
-        <span className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500"><Check className="size-7" /></span><h2 id="published-title" className="text-lg font-bold">Your product is published</h2><p className="mt-2 text-[12px] leading-relaxed text-[var(--text-secondary)]">Share it as a story so your followers can discover it.</p>
+        <span className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500"><Check className="size-7" /></span><h2 id="published-title" className="text-lg font-bold">Your product is published</h2><p className="mt-2 text-fs-12 leading-relaxed text-[var(--text-secondary)]">Share it as a story so your followers can discover it.</p>
         <div className="mt-6 flex flex-col gap-3"><button type="button" autoFocus disabled={postingStory} onClick={postStory} className={styles.button}>{postingStory ? 'Posting story...' : 'Share as a story'}</button><Link href={paths.list} className={styles.secondaryButton}>Back to products</Link></div>
       </div>
     </div>}

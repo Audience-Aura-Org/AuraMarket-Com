@@ -38,7 +38,7 @@ export default function GlobalLogisticsPage() {
   if (user?.role === "logistics") {
     return (
       <div className="flex min-h-[50vh] items-center justify-center bg-[var(--bg-secondary)]">
-        <p className="text-[12px] font-medium text-[var(--text-secondary)]">
+        <p className="text-fs-12 font-medium text-[var(--text-secondary)]">
           Opening logistics dashboard&hellip;
         </p>
       </div>
@@ -82,7 +82,7 @@ export default function GlobalLogisticsPage() {
 
         <div className="rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/60 p-6 md:p-8">
           <h2 className="text-lg font-bold tracking-tight">Get started</h2>
-          <p className="mt-2 max-w-lg text-[12px] leading-relaxed text-[var(--text-secondary)] opacity-85">
+          <p className="mt-2 max-w-lg text-fs-12 leading-relaxed text-[var(--text-secondary)] opacity-85">
             Vendors choose logistics at checkout; your firm receives shipment
             tickets, updates statuses, and gets paid the shipping fee when
             delivery completes on partner-managed orders.
@@ -90,13 +90,13 @@ export default function GlobalLogisticsPage() {
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link
               href="/login?from=logistics"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-6 py-2.5 text-[11px] font-semibold text-white shadow-lg shadow-[var(--accent)]/20 transition hover:opacity-95"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-6 py-2.5 text-fs-11 font-semibold text-white shadow-lg shadow-[var(--accent)]/20 transition hover:opacity-95"
             >
               Partner sign in <ChevronRight className="size-4" />
             </Link>
             <Link
               href="/shop"
-              className="inline-flex min-h-11 items-center justify-center rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-6 py-2.5 text-[11px] font-semibold transition hover:border-[var(--accent)]/30"
+              className="inline-flex min-h-11 items-center justify-center rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-6 py-2.5 text-fs-11 font-semibold transition hover:border-[var(--accent)]/30"
             >
               Browse marketplace
             </Link>
@@ -110,8 +110,8 @@ export default function GlobalLogisticsPage() {
           >
             <MessageCircle className="size-5 text-[var(--accent)]" />
             <div>
-              <p className="text-[12px] font-bold">Message hub</p>
-              <p className="text-[10px] font-medium text-[var(--text-secondary)] opacity-60">
+              <p className="text-fs-12 font-bold">Message hub</p>
+              <p className="text-fs-10 font-medium text-[var(--text-secondary)] opacity-60">
                 After sign-in &mdash; relay comms
               </p>
             </div>
@@ -122,8 +122,8 @@ export default function GlobalLogisticsPage() {
           >
             <Network className="size-5 text-[var(--accent)]" />
             <div>
-              <p className="text-[12px] font-bold">Relay nodes</p>
-              <p className="text-[10px] font-medium text-[var(--text-secondary)] opacity-60">
+              <p className="text-fs-12 font-bold">Relay nodes</p>
+              <p className="text-fs-10 font-medium text-[var(--text-secondary)] opacity-60">
                 Zone registry
               </p>
             </div>

@@ -203,38 +203,38 @@ export default function LogisticsMessagesHubPage() {
         <div className="flex items-center gap-1 rounded-xl bg-[var(--bg-secondary)]/50 p-1 border border-[var(--glass-border)]/30">
           <button
             onClick={() => { setTab('shipment'); setActiveThread(null); setActiveOrderThread(null); }}
-            className={`flex-1 rounded-lg py-2.5 text-[11px] font-bold tracking-tight transition-all ${
+            className={`flex-1 rounded-lg py-2.5 text-fs-11 font-bold tracking-tight transition-all ${
               tab === 'shipment' ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[var(--text-secondary)]'
             }`}
           >
             <div className="flex items-center justify-center gap-1.5">
               <Package className="size-3.5" />
               <span className="hidden sm:inline">Shipment</span> Msgs
-              {threads.length > 0 && tab !== 'shipment' && <span className="size-4 rounded-full bg-[var(--accent)]/20 text-[var(--accent)] text-[9px] font-bold flex items-center justify-center">{threads.length}</span>}
+              {threads.length > 0 && tab !== 'shipment' && <span className="size-5 rounded-full bg-[var(--accent)]/20 text-[var(--accent)] text-fs-9 font-bold flex items-center justify-center">{threads.length}</span>}
             </div>
           </button>
           <button
             onClick={() => { setTab('order'); setActiveThread(null); setActiveOrderThread(null); }}
-            className={`flex-1 rounded-lg py-2.5 text-[11px] font-bold tracking-tight transition-all ${
+            className={`flex-1 rounded-lg py-2.5 text-fs-11 font-bold tracking-tight transition-all ${
               tab === 'order' ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[var(--text-secondary)]'
             }`}
           >
             <div className="flex items-center justify-center gap-1.5">
               <MessageCircle className="size-3.5" />
               Order Msgs
-              {orderThreads.length > 0 && tab !== 'order' && <span className="size-4 rounded-full bg-emerald-500/20 text-emerald-600 text-[9px] font-bold flex items-center justify-center">{orderThreads.length}</span>}
+              {orderThreads.length > 0 && tab !== 'order' && <span className="size-5 rounded-full bg-emerald-500/20 text-emerald-600 text-fs-9 font-bold flex items-center justify-center">{orderThreads.length}</span>}
             </div>
           </button>
           <button
             onClick={() => { setTab('chat'); setActiveThread(null); setActiveOrderThread(null); }}
-            className={`flex-1 rounded-lg py-2.5 text-[11px] font-bold tracking-tight transition-all ${
+            className={`flex-1 rounded-lg py-2.5 text-fs-11 font-bold tracking-tight transition-all ${
               tab === 'chat' ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[var(--text-secondary)]'
             }`}
           >
             <div className="flex items-center justify-center gap-1.5">
               <Inbox className="size-3.5" />
               Chat
-              {unreadMessages > 0 && tab !== 'chat' && <span className="size-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">{unreadMessages}</span>}
+              {unreadMessages > 0 && tab !== 'chat' && <span className="size-5 rounded-full bg-rose-500 text-white text-fs-9 font-bold flex items-center justify-center">{unreadMessages}</span>}
             </div>
           </button>
         </div>
@@ -252,11 +252,11 @@ export default function LogisticsMessagesHubPage() {
                   </button>
                   <div className="flex-1 min-w-0">
                     <p className="font-mono text-xs font-bold text-[var(--accent)]">{activeThread.shipment.tracking_code}</p>
-                    <p className="text-[10px] text-[var(--text-secondary)]/50 truncate">
+                    <p className="text-fs-10 text-[var(--text-secondary)]/50 truncate">
                       {addr(activeThread.shipment.pickup_address)} → {addr(activeThread.shipment.delivery_address)}
                     </p>
                   </div>
-                  <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md capitalize ${STATUS_COLORS[activeThread.shipment.status] || ''}`}>
+                  <span className={`text-fs-9 font-bold px-2 py-0.5 rounded-md capitalize ${STATUS_COLORS[activeThread.shipment.status] || ''}`}>
                     {activeThread.shipment.status?.replace(/_/g, ' ')}
                   </span>
                 </div>
@@ -264,7 +264,7 @@ export default function LogisticsMessagesHubPage() {
                 {/* Messages */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-2.5 max-h-[400px]">
                   {activeThread.messages?.length === 0 ? (
-                    <p className="text-[11px] text-[var(--text-secondary)]/40 text-center py-10">No messages yet</p>
+                    <p className="text-fs-11 text-[var(--text-secondary)]/40 text-center py-10">No messages yet</p>
                   ) : activeThread.messages?.map((msg, i) => {
                     const isMe = msg.sender_role === 'logistics';
                     return (
@@ -275,13 +275,13 @@ export default function LogisticsMessagesHubPage() {
                             : 'bg-[var(--bg-primary)] border border-[var(--glass-border)]/30 rounded-bl-md'
                         }`}>
                           <div className="flex items-center gap-2 mb-1">
-                            <p className={`text-[10px] font-bold ${isMe ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'}`}>
+                            <p className={`text-fs-10 font-bold ${isMe ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'}`}>
                               {msg.sender_name || 'Unknown'}
                             </p>
-                            <span className="text-[8px] text-[var(--text-secondary)]/30 capitalize">{msg.sender_role}</span>
+                            <span className="text-fs-8 text-[var(--text-secondary)]/30 capitalize">{msg.sender_role}</span>
                           </div>
-                          <p className="text-[11px] text-[var(--text-primary)] leading-relaxed break-words">{msg.text}</p>
-                          <p className="text-[8px] text-[var(--text-secondary)]/30 mt-1 text-right">{new Date(msg.timestamp).toLocaleString()}</p>
+                          <p className="text-fs-11 text-[var(--text-primary)] leading-relaxed break-words">{msg.text}</p>
+                          <p className="text-fs-8 text-[var(--text-secondary)]/30 mt-1 text-right">{new Date(msg.timestamp).toLocaleString()}</p>
                         </div>
                       </div>
                     );
@@ -312,7 +312,7 @@ export default function LogisticsMessagesHubPage() {
               <div>
                 <div className="border-b border-[var(--glass-border)] px-4 py-4 md:px-6">
                   <p className="text-xs font-bold text-[var(--text-primary)]">Shipment Conversations</p>
-                  <p className="text-[10px] text-[var(--text-secondary)]/50 mt-0.5">{threads.length} active thread{threads.length !== 1 ? 's' : ''}</p>
+                  <p className="text-fs-10 text-[var(--text-secondary)]/50 mt-0.5">{threads.length} active thread{threads.length !== 1 ? 's' : ''}</p>
                 </div>
                 <div className="p-3 md:p-4">
                   {loading ? (
@@ -321,7 +321,7 @@ export default function LogisticsMessagesHubPage() {
                     <div className="py-16 text-center">
                       <MessageCircle className="size-8 mx-auto mb-3 text-[var(--text-secondary)]/20" />
                       <p className="text-xs text-[var(--text-secondary)]/50">No shipment messages yet</p>
-                      <p className="text-[10px] text-[var(--text-secondary)]/30 mt-1">Messages will appear here when customers or recipients send messages on their shipments</p>
+                      <p className="text-fs-10 text-[var(--text-secondary)]/30 mt-1">Messages will appear here when customers or recipients send messages on their shipments</p>
                     </div>
                   ) : (
                     <div className="space-y-2">
@@ -340,25 +340,25 @@ export default function LogisticsMessagesHubPage() {
                               </div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between gap-2">
-                                  <p className="font-mono text-[11px] font-bold text-[var(--accent)]">{s.tracking_code}</p>
-                                  <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded-md capitalize shrink-0 ${STATUS_COLORS[s.status] || ''}`}>
+                                  <p className="font-mono text-fs-11 font-bold text-[var(--accent)]">{s.tracking_code}</p>
+                                  <span className={`text-fs-8 font-bold px-1.5 py-0.5 rounded-md capitalize shrink-0 ${STATUS_COLORS[s.status] || ''}`}>
                                     {s.status?.replace(/_/g, ' ')}
                                   </span>
                                 </div>
-                                <p className="text-[10px] text-[var(--text-secondary)]/50 mt-0.5 truncate">
+                                <p className="text-fs-10 text-[var(--text-secondary)]/50 mt-0.5 truncate">
                                   {addr(s.pickup_address)} → {addr(s.delivery_address)}
                                 </p>
                                 {lastMsg && (
                                   <div className="mt-1.5 flex items-center gap-1.5">
                                     <User className="size-2.5 text-[var(--text-secondary)]/30 shrink-0" />
-                                    <p className="text-[10px] text-[var(--text-secondary)] truncate">
+                                    <p className="text-fs-10 text-[var(--text-secondary)] truncate">
                                       <span className="font-semibold">{lastMsg.sender_name}:</span> {lastMsg.text}
                                     </p>
                                   </div>
                                 )}
                                 <div className="flex items-center gap-2 mt-1">
-                                  <span className="text-[9px] text-[var(--text-secondary)]/30">{thread.messages?.length || 0} messages</span>
-                                  {lastMsg && <span className="text-[9px] text-[var(--text-secondary)]/30">{new Date(lastMsg.timestamp).toLocaleDateString()}</span>}
+                                  <span className="text-fs-9 text-[var(--text-secondary)]/30">{thread.messages?.length || 0} messages</span>
+                                  {lastMsg && <span className="text-fs-9 text-[var(--text-secondary)]/30">{new Date(lastMsg.timestamp).toLocaleDateString()}</span>}
                                 </div>
                               </div>
                             </div>
@@ -386,18 +386,18 @@ export default function LogisticsMessagesHubPage() {
                     <p className="text-xs font-bold text-[var(--text-primary)]">
                       Order #{String(activeOrderThread.order._id).slice(-8).toUpperCase()}
                     </p>
-                    <p className="text-[10px] text-[var(--text-secondary)]/50 truncate">
+                    <p className="text-fs-10 text-[var(--text-secondary)]/50 truncate">
                       {activeOrderThread.order.vendor_id?.store_name || 'Vendor'} · {activeOrderThread.order.customer_id?.name || 'Customer'}
                     </p>
                   </div>
-                  <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md capitalize ${STATUS_COLORS[activeOrderThread.order.order_status] || 'bg-gray-500/10 text-gray-600'}`}>
+                  <span className={`text-fs-9 font-bold px-2 py-0.5 rounded-md capitalize ${STATUS_COLORS[activeOrderThread.order.order_status] || 'bg-gray-500/10 text-gray-600'}`}>
                     {activeOrderThread.order.order_status?.replace(/_/g, ' ')}
                   </span>
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-4 space-y-2.5 max-h-[400px]">
                   {activeOrderThread.messages?.length === 0 ? (
-                    <p className="text-[11px] text-[var(--text-secondary)]/40 text-center py-10">No messages yet</p>
+                    <p className="text-fs-11 text-[var(--text-secondary)]/40 text-center py-10">No messages yet</p>
                   ) : activeOrderThread.messages?.map((msg, i) => {
                     const isMe = msg.sender_role === 'logistics';
                     const roleColors = {
@@ -412,13 +412,13 @@ export default function LogisticsMessagesHubPage() {
                             : 'bg-[var(--bg-primary)] border border-[var(--glass-border)]/30 rounded-bl-md'
                         }`}>
                           <div className="flex items-center gap-2 mb-1">
-                            <p className={`text-[10px] font-bold ${isMe ? 'text-[var(--accent)]' : roleColors[msg.sender_role] || 'text-[var(--text-primary)]'}`}>
+                            <p className={`text-fs-10 font-bold ${isMe ? 'text-[var(--accent)]' : roleColors[msg.sender_role] || 'text-[var(--text-primary)]'}`}>
                               {msg.sender_name || 'Unknown'}
                             </p>
-                            <span className="text-[8px] text-[var(--text-secondary)]/30 capitalize">{msg.sender_role}</span>
+                            <span className="text-fs-8 text-[var(--text-secondary)]/30 capitalize">{msg.sender_role}</span>
                           </div>
-                          <p className="text-[11px] text-[var(--text-primary)] leading-relaxed break-words">{msg.text}</p>
-                          <p className="text-[8px] text-[var(--text-secondary)]/30 mt-1 text-right">{new Date(msg.timestamp).toLocaleString()}</p>
+                          <p className="text-fs-11 text-[var(--text-primary)] leading-relaxed break-words">{msg.text}</p>
+                          <p className="text-fs-8 text-[var(--text-secondary)]/30 mt-1 text-right">{new Date(msg.timestamp).toLocaleString()}</p>
                         </div>
                       </div>
                     );
@@ -447,7 +447,7 @@ export default function LogisticsMessagesHubPage() {
               <div>
                 <div className="border-b border-[var(--glass-border)] px-4 py-4 md:px-6">
                   <p className="text-xs font-bold text-[var(--text-primary)]">Order Conversations</p>
-                  <p className="text-[10px] text-[var(--text-secondary)]/50 mt-0.5">{orderThreads.length} thread{orderThreads.length !== 1 ? 's' : ''} with messages</p>
+                  <p className="text-fs-10 text-[var(--text-secondary)]/50 mt-0.5">{orderThreads.length} thread{orderThreads.length !== 1 ? 's' : ''} with messages</p>
                 </div>
                 <div className="p-3 md:p-4">
                   {loading ? (
@@ -456,7 +456,7 @@ export default function LogisticsMessagesHubPage() {
                     <div className="py-16 text-center">
                       <MessageCircle className="size-8 mx-auto mb-3 text-[var(--text-secondary)]/20" />
                       <p className="text-xs text-[var(--text-secondary)]/50">No order messages yet</p>
-                      <p className="text-[10px] text-[var(--text-secondary)]/30 mt-1">Messages will appear here when buyers or vendors send messages on orders you handle</p>
+                      <p className="text-fs-10 text-[var(--text-secondary)]/30 mt-1">Messages will appear here when buyers or vendors send messages on orders you handle</p>
                     </div>
                   ) : (
                     <div className="space-y-2">
@@ -475,27 +475,27 @@ export default function LogisticsMessagesHubPage() {
                               </div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between gap-2">
-                                  <p className="text-[11px] font-bold text-[var(--text-primary)]">
+                                  <p className="text-fs-11 font-bold text-[var(--text-primary)]">
                                     Order #{String(o._id).slice(-8).toUpperCase()}
                                   </p>
-                                  <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded-md capitalize shrink-0 ${STATUS_COLORS[o.order_status] || 'bg-gray-500/10 text-gray-600'}`}>
+                                  <span className={`text-fs-8 font-bold px-1.5 py-0.5 rounded-md capitalize shrink-0 ${STATUS_COLORS[o.order_status] || 'bg-gray-500/10 text-gray-600'}`}>
                                     {o.order_status?.replace(/_/g, ' ')}
                                   </span>
                                 </div>
-                                <p className="text-[10px] text-[var(--text-secondary)]/50 mt-0.5 truncate">
+                                <p className="text-fs-10 text-[var(--text-secondary)]/50 mt-0.5 truncate">
                                   {o.vendor_id?.store_name || 'Vendor'} · {o.customer_id?.name || 'Customer'}
                                 </p>
                                 {lastMsg && (
                                   <div className="mt-1.5 flex items-center gap-1.5">
                                     <User className="size-2.5 text-[var(--text-secondary)]/30 shrink-0" />
-                                    <p className="text-[10px] text-[var(--text-secondary)] truncate">
+                                    <p className="text-fs-10 text-[var(--text-secondary)] truncate">
                                       <span className="font-semibold">{lastMsg.sender_name}:</span> {lastMsg.text}
                                     </p>
                                   </div>
                                 )}
                                 <div className="flex items-center gap-2 mt-1">
-                                  <span className="text-[9px] text-[var(--text-secondary)]/30">{thread.messageCount || 0} messages</span>
-                                  {lastMsg && <span className="text-[9px] text-[var(--text-secondary)]/30">{new Date(lastMsg.timestamp).toLocaleDateString()}</span>}
+                                  <span className="text-fs-9 text-[var(--text-secondary)]/30">{thread.messageCount || 0} messages</span>
+                                  {lastMsg && <span className="text-fs-9 text-[var(--text-secondary)]/30">{new Date(lastMsg.timestamp).toLocaleDateString()}</span>}
                                 </div>
                               </div>
                             </div>
@@ -514,14 +514,14 @@ export default function LogisticsMessagesHubPage() {
         {tab === 'chat' && (
           <section className="rounded-[2rem] border border-[var(--glass-border)] bg-[var(--bg-primary)]/70 shadow-sm md:backdrop-blur-xl p-4 sm:p-6 md:p-10">
             <h2 className="text-sm font-bold tracking-tight md:text-base">Open messaging</h2>
-            <p className="mt-2 max-w-xl text-[11px] leading-relaxed text-[var(--text-secondary)] opacity-85 md:text-[12px]">
+            <p className="mt-2 max-w-xl text-fs-11 leading-relaxed text-[var(--text-secondary)] opacity-85 md:text-fs-12">
               Use the same chat overlay as the rest of Auradime. Your session stays inside the logistics workspace so you can jump back to manifests or tracking anytime.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <button
                 type="button"
                 onClick={() => openChat(null, null, null, false)}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-8 py-3 text-[11px] font-semibold uppercase tracking-wide text-white shadow-lg shadow-[var(--accent)]/25 transition hover:opacity-95 active:scale-[0.99]"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-8 py-3 text-fs-11 font-semibold uppercase tracking-wide text-white shadow-lg shadow-[var(--accent)]/25 transition hover:opacity-95 active:scale-[0.99]"
               >
                 <Inbox className="size-4" />
                 Open message overlay

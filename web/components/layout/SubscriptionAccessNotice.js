@@ -164,11 +164,11 @@ export default function SubscriptionAccessNotice({ disabled = false }) {
           <div className="min-w-0 space-y-0.5">
             <div className="flex min-w-0 items-center gap-2">
               <p className="truncate text-sm font-bold tracking-tight sm:text-base">{title}</p>
-              <span className={`hidden rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wide sm:inline-flex ${colors.badge}`}>
+              <span className={`hidden rounded-full px-2 py-0.5 text-fs-9 font-black uppercase tracking-wide sm:inline-flex ${colors.badge}`}>
                 {badge}
               </span>
             </div>
-            <p className="line-clamp-2 max-w-2xl text-[11px] font-medium leading-relaxed tracking-tight text-[var(--text-secondary)] opacity-70 sm:text-xs">
+            <p className="line-clamp-2 max-w-2xl text-fs-11 font-medium leading-relaxed tracking-tight text-[var(--text-secondary)] opacity-70 sm:text-xs">
               {detail}
             </p>
           </div>

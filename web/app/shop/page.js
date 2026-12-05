@@ -338,7 +338,7 @@ function ShopContent() {
                 onChange={e => setSearch(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') { setPage(1); pageRef.current = 1; setHasMore(true); fetchProducts(1, true); } }}
                 style={{ touchAction: 'manipulation' }}
-                className="min-h-[56px] lg:min-h-[60px] w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-full py-2.5 pl-5 pr-12 text-[12px] font-semibold placeholder:text-[10px] placeholder:font-normal outline-none transition-[color,background-color,border-color,box-shadow] duration-150 placeholder:text-[var(--text-secondary)]/50 focus:border-[var(--accent)]/50 focus:ring-4 focus:ring-[var(--accent)]/5"
+                className="min-h-[56px] lg:min-h-[60px] w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-full py-2.5 pl-5 pr-12 text-fs-12 font-semibold placeholder:text-fs-10 placeholder:font-normal outline-none transition-[color,background-color,border-color,box-shadow] duration-150 placeholder:text-[var(--text-secondary)]/50 focus:border-[var(--accent)]/50 focus:ring-4 focus:ring-[var(--accent)]/5"
               />
               <button 
                 onClick={() => { setPage(1); pageRef.current = 1; setHasMore(true); fetchProducts(1, true); }}
@@ -354,13 +354,13 @@ function ShopContent() {
                {isCategoriesLoading && currentLevel.length === 0 ? null : (
                 <>
                  {breadcrumb.length > 0 ? (
-                   <button onClick={() => handleBreadcrumbClick(-1)} className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[10px] aura-cat-chip font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-[color,background-color,border-color,box-shadow] duration-150">
+                   <button onClick={() => handleBreadcrumbClick(-1)} className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-fs-10 aura-cat-chip font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-[color,background-color,border-color,box-shadow] duration-150">
                      <Home className="size-3.5" /> {t('common.market')}
                    </button>
                  ) : (
                     <button 
                       onClick={() => { setActiveCategoryId(null); setActiveCategoryName('All'); }}
-                      className={`shrink-0 px-4 py-2 md:px-5 md:py-2.5 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-[10px] aura-cat-chip font-semibold tracking-tight shadow-sm ${activeCategoryName === 'All' ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] border-[var(--text-primary)]' : 'border-[var(--glass-border)] bg-transparent text-[var(--text-secondary)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]'}`}
+                      className={`shrink-0 px-4 py-2 md:px-5 md:py-2.5 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-fs-10 aura-cat-chip font-semibold tracking-tight shadow-sm ${activeCategoryName === 'All' ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] border-[var(--text-primary)]' : 'border-[var(--glass-border)] bg-transparent text-[var(--text-secondary)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]'}`}
                     >
                       {t('common.all')}
                     </button>
@@ -371,7 +371,7 @@ function ShopContent() {
                       <ChevronRight className="size-3 text-[var(--glass-border)]" />
                        <button 
                         onClick={() => handleBreadcrumbClick(idx)} 
-                        className={`px-4 py-2 md:px-5 md:py-2.5 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-[10px] aura-cat-chip font-semibold tracking-tight shadow-sm ${idx === breadcrumb.length - 1 && currentLevel.length === 0 ? 'bg-[var(--accent)] text-white border-[var(--accent)]' : 'border-[var(--glass-border)] bg-transparent text-[var(--text-secondary)] hover:border-[var(--text-primary)]'}`}
+                        className={`px-4 py-2 md:px-5 md:py-2.5 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-fs-10 aura-cat-chip font-semibold tracking-tight shadow-sm ${idx === breadcrumb.length - 1 && currentLevel.length === 0 ? 'bg-[var(--accent)] text-white border-[var(--accent)]' : 'border-[var(--glass-border)] bg-transparent text-[var(--text-secondary)] hover:border-[var(--text-primary)]'}`}
                       >
                         {label(crumb.name)}
                       </button>
@@ -387,7 +387,7 @@ function ShopContent() {
                          if (cat.children && cat.children.length > 0) handleCategoryClick(cat);
                          else { setActiveCategoryId(cat._id); setActiveCategoryName(cat.name); }
                        }}
-                       className={`shrink-0 px-4 py-2 md:px-5 md:py-2.5 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-[10px] aura-cat-chip font-semibold tracking-tight shadow-sm ${activeCategoryId === cat._id ? 'bg-[var(--accent)] text-white border-[var(--accent)]' : 'border-[var(--glass-border)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-primary)] text-[var(--text-primary)]'}`}
+                       className={`shrink-0 px-4 py-2 md:px-5 md:py-2.5 rounded-full border transition-[color,background-color,border-color,box-shadow] duration-150 text-fs-10 aura-cat-chip font-semibold tracking-tight shadow-sm ${activeCategoryId === cat._id ? 'bg-[var(--accent)] text-white border-[var(--accent)]' : 'border-[var(--glass-border)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-primary)] text-[var(--text-primary)]'}`}
                     >
                       {label(cat.name)}
                     </button>
@@ -428,7 +428,7 @@ function ShopContent() {
 
                   <div className="flex-1 min-w-0 w-full space-y-3">
                     <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
-                      <h1 className="text-[12px] font-semibold tracking-normal text-[var(--text-primary)] ">
+                      <h1 className="text-fs-12 font-semibold tracking-normal text-[var(--text-primary)] ">
                         {activeVendor.vendor_id?.store_name}
                       </h1>
                       {activeVendor.vendor_id?.verified && (
@@ -442,7 +442,7 @@ function ShopContent() {
                       <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-[var(--accent)]/5 border border-[var(--accent)]/10 shadow-sm group hover:bg-[var(--accent)]/10 transition-[color,background-color,border-color,box-shadow] duration-150">
                         <Star className="size-3.5 text-[var(--accent)] fill-[var(--accent)]/20 transition-[color,background-color,border-color,box-shadow] duration-150" />
                         {Number(activeVendor.vendor_id?.rating || 0) > 0 && (
-                          <span className="text-[10px] font-semibold text-[var(--text-primary)]">
+                          <span className="text-fs-10 font-semibold text-[var(--text-primary)]">
                             {Number(activeVendor.vendor_id.rating).toFixed(1)}
                           </span>
                         )}
@@ -450,15 +450,15 @@ function ShopContent() {
 
                       <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] shadow-sm group hover:border-[var(--accent)]/30 transition-[color,background-color,border-color,box-shadow] duration-150">
                         <Users className="size-3.5 text-[var(--accent)] transition-[color,background-color,border-color,box-shadow] duration-150" />
-                        <span className="text-[10px] font-semibold text-[var(--text-primary)]">
+                        <span className="text-fs-10 font-semibold text-[var(--text-primary)]">
                           {activeVendor.vendor_id?.follower_count ? (activeVendor.vendor_id.follower_count >= 1000 ? (activeVendor.vendor_id.follower_count / 1000).toFixed(1) + 'k' : activeVendor.vendor_id.follower_count) : '0'}
                         </span>
-                        <span className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-80">{t('common.network')}</span>
+                        <span className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-80">{t('common.network')}</span>
                       </div>
 
                       <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 shadow-sm">
                         <ShieldCheck className="size-3.5 text-emerald-600" />
-                        <span className="text-[10px] font-semibold text-emerald-600 tracking-tight">{t('common.verifiedVendor')}</span>
+                        <span className="text-fs-10 font-semibold text-emerald-600 tracking-tight">{t('common.verifiedVendor')}</span>
                       </div>
                     </div>
                   </div>
@@ -470,7 +470,7 @@ function ShopContent() {
                         store_name: activeVendor.vendor_id?.store_name,
                         branding: { logo: activeVendor.logo || activeVendor.vendor_id?.user_id?.branding?.logo }
                       })}
-                      className="h-10 md:h-11 px-6 rounded-xl bg-[var(--bg-primary)] border border-[var(--glass-border)] text-[var(--text-primary)] font-semibold text-[10px] tracking-tight hover:bg-[var(--bg-secondary)] hover:border-[var(--accent)]/30 transition-[color,background-color,border-color,box-shadow] duration-150 shadow-sm flex-1 md:flex-none"
+                      className="h-10 md:h-11 px-6 rounded-xl bg-[var(--bg-primary)] border border-[var(--glass-border)] text-[var(--text-primary)] font-semibold text-fs-10 tracking-tight hover:bg-[var(--bg-secondary)] hover:border-[var(--accent)]/30 transition-[color,background-color,border-color,box-shadow] duration-150 shadow-sm flex-1 md:flex-none"
                     >
                       {t('common.contact')}
                     </button>
@@ -490,11 +490,11 @@ function ShopContent() {
                   return (
                     <div className={`mt-3 rounded-2xl border px-3 py-2.5 transition-colors duration-150 ${met ? 'border-emerald-500/25 bg-emerald-500/5' : 'border-amber-500/25 bg-amber-500/5'}`}>
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className={`text-[10px] font-semibold tracking-tight flex items-center gap-1 ${met ? 'text-emerald-600' : 'text-amber-600'}`}>
+                        <span className={`text-fs-10 font-semibold tracking-tight flex items-center gap-1 ${met ? 'text-emerald-600' : 'text-amber-600'}`}>
                           {met ? null : <AlertTriangle className="size-3 shrink-0" />}
                           {met ? 'Minimum order met' : `Add ${(minimum - subtotal).toLocaleString()} XAF to meet min. order`}
                         </span>
-                        <span className={`text-[10px] font-semibold font-mono ${met ? 'text-emerald-600' : 'text-amber-600'}`}>
+                        <span className={`text-fs-10 font-semibold font-mono ${met ? 'text-emerald-600' : 'text-amber-600'}`}>
                           {subtotal.toLocaleString()} / {minimum.toLocaleString()} XAF
                         </span>
                       </div>
@@ -516,12 +516,12 @@ function ShopContent() {
           <div className="px-3 md:px-6 lg:px-12 py-1.5 md:py-3 border-b border-[var(--glass-border)] flex flex-wrap items-center justify-between gap-2 md:gap-3 bg-[var(--bg-secondary)]">
             
             <div className="flex items-center gap-2 md:gap-3 min-w-0">
-              <h3 className="text-[12px] font-semibold text-[var(--text-primary)] tracking-tight truncate">
+              <h3 className="text-fs-12 font-semibold text-[var(--text-primary)] tracking-tight truncate">
                 {activeCategoryName === 'All' ? t('common.globalMarket') : label(activeCategoryName)}
               </h3>
               <Link
                 href="/discovery?tab=vendors"
-                className="shrink-0 hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)]/30 transition-colors"
+                className="shrink-0 hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] text-fs-10 font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)]/30 transition-colors"
               >
                 <Store className="size-3" /> Vendors
               </Link>
@@ -533,7 +533,7 @@ function ShopContent() {
               <div className="relative dropdown-container">
                 <button 
                   onClick={() => { setIsPriceOpen(!isPriceOpen); setIsSortOpen(false); }}
-                  className="flex items-center gap-1 md:gap-1.5 px-2 md:px-3 py-1 md:py-1.5 rounded-lg md:rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] hover:border-[var(--text-secondary)] transition-[color,background-color,border-color,box-shadow] duration-150 text-[10px] font-semibold tracking-tight shadow-sm"
+                  className="flex items-center gap-1 md:gap-1.5 px-2 md:px-3 py-1 md:py-1.5 rounded-lg md:rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] hover:border-[var(--text-secondary)] transition-[color,background-color,border-color,box-shadow] duration-150 text-fs-10 font-semibold tracking-tight shadow-sm"
                 >
                   {t('common.price')}
                   <ChevronRight className={`size-2.5 md:size-3 text-[var(--text-secondary)] transition-[color,background-color,border-color,box-shadow] duration-150 ${isPriceOpen ? 'rotate-90' : ''}`} />
@@ -541,11 +541,11 @@ function ShopContent() {
                 
                 {isPriceOpen && (
                   <div className="absolute right-0 top-full mt-2 w-56 bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-3xl shadow-sm overflow-hidden py-2 z-50 animate-in fade-in slide-in-from-top-2">
-                     <button onClick={() => {setActivePrice(null); setIsPriceOpen(false);}} className={`w-full text-left px-5 py-3 text-[10px] font-semibold tracking-tight transition-colors hover:bg-[var(--bg-secondary)] flex items-center justify-between ${!activePrice ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`}>
+                     <button onClick={() => {setActivePrice(null); setIsPriceOpen(false);}} className={`w-full text-left px-5 py-3 text-fs-10 font-semibold tracking-tight transition-colors hover:bg-[var(--bg-secondary)] flex items-center justify-between ${!activePrice ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`}>
                        {t('common.anyPrice')} {!activePrice && <Check className="size-3.5" />}
                      </button>
                      {PRICE_RANGES.map(range => (
-                       <button key={range.id} onClick={() => {setActivePrice(range.id); setIsPriceOpen(false);}} className={`w-full text-left px-5 py-3 text-[10px] font-semibold tracking-tight transition-colors hover:bg-[var(--bg-secondary)] flex items-center justify-between ${activePrice === range.id ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`}>
+                       <button key={range.id} onClick={() => {setActivePrice(range.id); setIsPriceOpen(false);}} className={`w-full text-left px-5 py-3 text-fs-10 font-semibold tracking-tight transition-colors hover:bg-[var(--bg-secondary)] flex items-center justify-between ${activePrice === range.id ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`}>
                          {t(`price.${range.id.replace(/-/g, '').replace('under5000', 'under5000').replace('500010000', '5000to10000').replace('1000050000', '10000to50000').replace('over50000', 'over50000')}`, range.name)} {activePrice === range.id && <Check className="size-3.5" />}
                        </button>
                      ))}
@@ -557,7 +557,7 @@ function ShopContent() {
               <div className="relative dropdown-container">
                 <button 
                   onClick={() => { setIsSortOpen(!isSortOpen); setIsPriceOpen(false); }}
-                  className="flex items-center gap-1 md:gap-1.5 px-2 md:px-3 py-1 md:py-1.5 rounded-lg md:rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] hover:border-[var(--text-secondary)] transition-[color,background-color,border-color,box-shadow] duration-150 text-[10px] font-semibold tracking-tight shadow-sm"
+                  className="flex items-center gap-1 md:gap-1.5 px-2 md:px-3 py-1 md:py-1.5 rounded-lg md:rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] hover:border-[var(--text-secondary)] transition-[color,background-color,border-color,box-shadow] duration-150 text-fs-10 font-semibold tracking-tight shadow-sm"
                 >
                   {t('common.sort')}
                   <ChevronRight className={`size-2.5 md:size-3 text-[var(--text-secondary)] transition-[color,background-color,border-color,box-shadow] duration-150 ${isSortOpen ? '-rotate-90' : 'rotate-90'}`} />
@@ -566,7 +566,7 @@ function ShopContent() {
                 {isSortOpen && (
                   <div className="absolute right-0 top-full mt-2 w-56 bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-3xl shadow-sm overflow-hidden py-2 z-50 animate-in fade-in slide-in-from-top-2">
                      {SORT_OPTIONS.map(opt => (
-                       <button key={opt.value} onClick={() => {setSortBy(opt.value); setIsSortOpen(false);}} className={`w-full text-left px-5 py-3 text-[10px] font-semibold tracking-tight transition-colors hover:bg-[var(--bg-secondary)] flex items-center justify-between ${sortBy === opt.value ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`}>
+                       <button key={opt.value} onClick={() => {setSortBy(opt.value); setIsSortOpen(false);}} className={`w-full text-left px-5 py-3 text-fs-10 font-semibold tracking-tight transition-colors hover:bg-[var(--bg-secondary)] flex items-center justify-between ${sortBy === opt.value ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`}>
                          {opt.label}
                          {sortBy === opt.value && <Check className="size-3.5" />}
                        </button>
@@ -597,12 +597,12 @@ function ShopContent() {
                 <div className="flex items-center justify-between mb-4 px-1">
                   <div className="flex items-center gap-2">
                     <div className="size-2 rounded-full bg-[var(--accent)] animate-pulse" />
-                    <h3 className="text-[12px] font-semibold uppercase tracking-normal text-[var(--text-secondary)]">
+                    <h3 className="text-fs-12 font-semibold uppercase tracking-normal text-[var(--text-secondary)]">
                       {t('search.matchingStores', 'Matching Stores')}
                     </h3>
                   </div>
                   {vendorsLoading && (
-                    <span className="text-[10px] font-semibold text-[var(--text-secondary)]/50 tracking-tight">Searching…</span>
+                    <span className="text-fs-10 font-semibold text-[var(--text-secondary)]/50 tracking-tight">Searching…</span>
                   )}
                 </div>
                 
@@ -639,25 +639,25 @@ function ShopContent() {
                           <div className="pt-5 pb-3 px-4 flex-1 flex flex-col justify-between">
                             <div>
                               <div className="flex items-center gap-1">
-                                <h4 className="font-semibold text-[12px] text-[var(--text-primary)] truncate group-hover:text-[var(--accent)] transition-colors leading-tight">
+                                <h4 className="font-semibold text-fs-12 text-[var(--text-primary)] truncate group-hover:text-[var(--accent)] transition-colors leading-tight">
                                   {vendor.store_name}
                                 </h4>
                                 {vendor.verified && (
                                   <svg className="size-3 text-[var(--accent)] shrink-0 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
                                 )}
                               </div>
-                              <p className="text-[10px] font-semibold text-[var(--text-secondary)] truncate mt-0.5 leading-snug">
+                              <p className="text-fs-10 font-semibold text-[var(--text-secondary)] truncate mt-0.5 leading-snug">
                                 {vendor.description || 'No store description'}
                               </p>
                             </div>
                             
                             {/* Stats */}
-                            <div className="mt-3 flex items-center justify-between text-[10px] font-semibold text-[var(--text-secondary)] tracking-normal">
-                              <span className="flex items-center gap-0.5 text-[10px] tabular-nums">
+                            <div className="mt-3 flex items-center justify-between text-fs-10 font-semibold text-[var(--text-secondary)] tracking-normal">
+                              <span className="flex items-center gap-0.5 text-fs-10 tabular-nums">
                                 <svg className="size-3 text-amber-400 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
                                 {Number(vendor.rating || 0) > 0 ? Number(vendor.rating).toFixed(1) : 'New'}
                               </span>
-                              <span className="text-[10px] tabular-nums">
+                              <span className="text-fs-10 tabular-nums">
                                 {vendor.follower_count || 0} followers
                               </span>
                             </div>
@@ -687,8 +687,8 @@ function ShopContent() {
                 <div className="size-20 md:size-24 bg-[var(--accent)]/5 rounded-full flex items-center justify-center mx-auto mb-8 text-[var(--text-secondary)]/50">
                   <Search className="size-8 md:size-10" />
                 </div>
-                <h2 className="text-[12px] font-semibold text-[var(--text-primary)] mb-2">{t('common.noProductsFound')}</h2>
-                <p className="text-[var(--text-secondary)] font-semibold text-[12px] px-6">
+                <h2 className="text-fs-12 font-semibold text-[var(--text-primary)] mb-2">{t('common.noProductsFound')}</h2>
+                <p className="text-[var(--text-secondary)] font-semibold text-fs-12 px-6">
                   {t('common.noMatches')}
                 </p>
                 <button
@@ -699,7 +699,7 @@ function ShopContent() {
                     setActivePrice(null);
                     setSearch('');
                   }}
-                  className="mt-10 px-8 py-3 bg-[var(--accent)] text-white font-semibold text-[10px] tracking-normal rounded-full shadow-sm shadow-[var(--accent)]/20 "
+                  className="mt-10 px-8 py-3 bg-[var(--accent)] text-white font-semibold text-fs-10 tracking-normal rounded-full shadow-sm shadow-[var(--accent)]/20 "
                 >
                   {t('common.resetFilters')}
                 </button>
@@ -727,7 +727,7 @@ function ShopContent() {
 
                 {/* End of catalogue */}
                 {!hasMore && !loadingMore && products.length > 0 && (
-                  <p className="text-center text-[10px] font-semibold text-[var(--text-secondary)]/40 tracking-normal uppercase py-8">
+                  <p className="text-center text-fs-10 font-semibold text-[var(--text-secondary)]/40 tracking-normal uppercase py-8">
                     All products loaded
                   </p>
                 )}

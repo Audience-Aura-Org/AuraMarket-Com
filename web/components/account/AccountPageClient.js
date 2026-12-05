@@ -489,9 +489,9 @@ export default function AccountPageClient() {
   }, [user?._id, user?.role]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fontSizeOptions = [
-    { value: FONT_SIZES.sm, label: 'S', helper: 'Compact', size: '87.5%' },
-    { value: FONT_SIZES.md, label: 'M', helper: 'Default', size: '90%', badge: 'Default' },
-    { value: FONT_SIZES.lg, label: 'L', helper: 'Large', size: '115%' },
+    { value: FONT_SIZES.sm, label: 'S', helper: 'Compact', size: '90%' },
+    { value: FONT_SIZES.md, label: 'M', helper: 'Default', size: '100%', badge: 'Default' },
+    { value: FONT_SIZES.lg, label: 'L', helper: 'Large', size: '112%' },
     { value: FONT_SIZES.xl, label: 'XL', helper: 'Extra Large', size: '125%' },
   ];
 
@@ -717,20 +717,20 @@ export default function AccountPageClient() {
                       </label>
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[11px] font-bold text-[var(--text-primary)] truncate leading-tight">
+                      <p className="text-fs-11 font-bold text-[var(--text-primary)] truncate leading-tight">
                         {user?.name || 'Aura User'}
                       </p>
                       {brandingStatus ? (
-                        <p className="text-[10px] font-semibold text-[var(--accent)]">{brandingStatus}</p>
+                        <p className="text-fs-10 font-semibold text-[var(--accent)]">{brandingStatus}</p>
                       ) : (
-                        <p className="text-[10px] text-[var(--text-secondary)] opacity-50">Tap avatar to update photo</p>
+                        <p className="text-fs-10 text-[var(--text-secondary)] opacity-50">Tap avatar to update photo</p>
                       )}
                     </div>
                   </div>
 
                   <div className="space-y-3">
                     <div className="flex items-center gap-3 px-1 md:px-2">
-                      <h3 className="text-[11px] font-semibold tracking-tight text-[var(--accent)]">{t('settings.identity')}</h3>
+                      <h3 className="text-fs-11 font-semibold tracking-tight text-[var(--accent)]">{t('settings.identity')}</h3>
                       <div className="h-px flex-1 bg-gradient-to-r from-[var(--glass-border)] to-transparent" />
                     </div>
 
@@ -764,7 +764,7 @@ export default function AccountPageClient() {
 
                         {/* Username */}
                         <div className="space-y-1">
-                          <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] ml-1">Username</label>
+                          <label className="text-fs-11 font-bold uppercase tracking-wider text-[var(--text-secondary)] ml-1">Username</label>
                           <div className="flex items-center gap-2">
                             <div className="relative flex-1">
                               <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[var(--text-secondary)]/50">
@@ -774,7 +774,7 @@ export default function AccountPageClient() {
                                 type="text"
                                 value={userData.username}
                                 disabled
-                                className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/50 pl-9 pr-4 py-3 text-[13px] font-medium outline-none text-[var(--text-secondary)] cursor-default"
+                                className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/50 pl-9 pr-4 py-3 text-fs-13 font-medium outline-none text-[var(--text-secondary)] cursor-default"
                               />
                             </div>
                             {userData.username && (
@@ -792,7 +792,7 @@ export default function AccountPageClient() {
                               </button>
                             )}
                           </div>
-                          <p className="text-[10px] text-[var(--text-secondary)] ml-1 opacity-70">
+                          <p className="text-fs-10 text-[var(--text-secondary)] ml-1 opacity-70">
                             Auto-generated username. Tap copy to share.
                           </p>
                         </div>
@@ -804,14 +804,14 @@ export default function AccountPageClient() {
                                 <Type className="size-4" />
                               </div>
                               <div className="min-w-0">
-                                <p className="text-[12px] font-bold tracking-tight text-[var(--text-primary)]">Typography</p>
-                                <p className="text-[11px] font-semibold leading-snug text-[var(--text-secondary)] opacity-70">Font size applies across the app. Default font is Poppins.</p>
+                                <p className="text-fs-12 font-bold tracking-tight text-[var(--text-primary)]">Typography</p>
+                                <p className="text-fs-11 font-semibold leading-snug text-[var(--text-secondary)] opacity-70">Font size applies across the app. Default font is Poppins.</p>
                               </div>
                             </div>
                             <button
                               type="button"
                               onClick={handleFontReset}
-                              className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-[11px] font-semibold text-[var(--text-secondary)] transition hover:border-[var(--accent)]/40 hover:text-[var(--accent)]"
+                              className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-fs-11 font-semibold text-[var(--text-secondary)] transition hover:border-[var(--accent)]/40 hover:text-[var(--accent)]"
                             >
                               <RefreshCw className="size-3.5" />
                               Reset
@@ -819,7 +819,7 @@ export default function AccountPageClient() {
                           </div>
 
                           <div className="space-y-2">
-                            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--text-secondary)]">Font Size</p>
+                            <p className="text-fs-10 font-black uppercase tracking-[0.18em] text-[var(--text-secondary)]">Font Size</p>
                             <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
                               {fontSizeOptions.map((option) => {
                                 const selected = currentFontSize === option.value;
@@ -828,7 +828,7 @@ export default function AccountPageClient() {
                                     key={option.value}
                                     type="button"
                                     onClick={() => handleFontSizeChange(option.value)}
-                                    className={`relative flex min-h-[58px] flex-col items-center justify-center rounded-2xl border px-3 py-2 text-center transition ${
+                                    className={`relative flex min-h-[72px] flex-col items-center justify-center rounded-2xl border px-3 pb-2 pt-4 text-center transition ${
                                       selected
                                         ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)] shadow-sm shadow-[var(--accent)]/10'
                                         : 'border-[var(--glass-border)] bg-[var(--bg-primary)]/60 text-[var(--text-secondary)] hover:border-[var(--accent)]/35 hover:text-[var(--accent)]'
@@ -836,20 +836,20 @@ export default function AccountPageClient() {
                                     aria-pressed={selected}
                                   >
                                     {option.badge && selected && (
-                                      <span className="absolute -top-2 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[8px] font-black uppercase tracking-wide text-white">
+                                      <span className="absolute -top-3.5 rounded-full bg-[var(--accent)] px-2 py-0.5 text-fs-8 font-black uppercase tracking-wide text-white">
                                         {option.badge}
                                       </span>
                                     )}
-                                    <span className="flex items-center gap-1 text-[15px] font-black leading-none">
+                                    <span className="flex items-center gap-1 text-fs-15 font-black leading-none">
                                       {selected && <Check className="size-3" />}
                                       {option.label}
                                     </span>
-                                    <span className="mt-1 text-[9px] font-bold leading-none opacity-70">{option.helper}</span>
+                                    <span className="mt-1 text-fs-9 font-bold leading-none opacity-70">{option.helper}</span>
                                   </button>
                                 );
                               })}
                             </div>
-                            <div className="grid grid-cols-2 gap-2 md:grid-cols-4 px-1 text-[10px] font-semibold text-[var(--text-secondary)] opacity-60">
+                            <div className="grid grid-cols-2 gap-2 md:grid-cols-4 px-1 text-fs-10 font-semibold text-[var(--text-secondary)] opacity-60">
                               {fontSizeOptions.map((option) => (
                                 <span key={option.value} className="text-center">{option.size}</span>
                               ))}
@@ -863,14 +863,14 @@ export default function AccountPageClient() {
                               <Globe2 className="size-4" />
                             </div>
                             <div className="min-w-0">
-                              <p className="text-[12px] font-bold tracking-tight text-[var(--text-primary)]">{t('settings.language')}</p>
-                              <p className="text-[11px] font-semibold leading-snug text-[var(--text-secondary)] opacity-70">{t('settings.languageHelp')}</p>
+                              <p className="text-fs-12 font-bold tracking-tight text-[var(--text-primary)]">{t('settings.language')}</p>
+                              <p className="text-fs-11 font-semibold leading-snug text-[var(--text-secondary)] opacity-70">{t('settings.languageHelp')}</p>
                             </div>
                           </div>
                           <select
                             value={language}
                             onChange={(event) => handleLanguageChange(event.target.value)}
-                            className="h-10 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-4 text-[13px] md:text-[14px] font-semibold text-[var(--text-primary)] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/15"
+                            className="h-10 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-4 text-fs-13 md:text-fs-14 font-semibold text-[var(--text-primary)] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/15"
                           >
                             {languages.map((item) => (
                               <option key={item.code} value={item.code}>
@@ -891,7 +891,7 @@ export default function AccountPageClient() {
                                 <p className="text-sm font-bold tracking-tight text-[var(--text-primary)]">
                                   {user?.role === 'logistics' ? 'Home / Base Address' : 'Delivery Address'}
                                 </p>
-                                <p className="text-[11px] font-semibold leading-snug text-[var(--text-secondary)] opacity-70">
+                                <p className="text-fs-11 font-semibold leading-snug text-[var(--text-secondary)] opacity-70">
                                   {user?.role === 'logistics'
                                     ? 'Your base location used for wallet payments and zone matching.'
                                     : 'Your default delivery location for wallet-based checkout.'}
@@ -924,7 +924,7 @@ export default function AccountPageClient() {
                                 },
                               }))}
                             />
-                            <p className="text-[11px] text-[var(--text-secondary)]">Delivery addresses you use are kept under <a href="/profile?tab=addresses" className="font-semibold text-[var(--accent)]">Addresses</a> (up to 5).</p>
+                            <p className="text-fs-11 text-[var(--text-secondary)]">Delivery addresses you use are kept under <a href="/profile?tab=addresses" className="font-semibold text-[var(--accent)]">Addresses</a> (up to 5).</p>
                           </div>
                         )}
 
@@ -934,7 +934,7 @@ export default function AccountPageClient() {
                           className="relative w-full flex items-center justify-center p-3 md:p-4 rounded-2xl bg-[var(--bg-secondary)]/40 border border-[var(--glass-border)] hover:bg-[var(--accent)] hover:text-white group transition-all duration-300 overflow-hidden hover:-translate-y-0.5 hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed mt-4"
                         >
                           <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--accent)]/0 rounded-full blur-2xl group-hover:bg-white/20 transition-all duration-500" />
-                          <span className="relative z-10 text-[11px] font-semibold tracking-tight transition-colors">
+                          <span className="relative z-10 text-fs-11 font-semibold tracking-tight transition-colors">
                             {profileSaving ? t('settings.saving') : t('settings.saveIdentity')}
                           </span>
                         </button>
@@ -959,7 +959,7 @@ export default function AccountPageClient() {
               {activeTab === 'security' && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 px-1 md:px-2">
-                    <h3 className="text-[11px] font-semibold tracking-tight text-[var(--accent)]">Security Matrix</h3>
+                    <h3 className="text-fs-11 font-semibold tracking-tight text-[var(--accent)]">Security Matrix</h3>
                     <div className="h-px flex-1 bg-gradient-to-r from-[var(--glass-border)] to-transparent" />
                   </div>
 
@@ -974,7 +974,7 @@ export default function AccountPageClient() {
                           </div>
                           <div className="text-left">
                             <p className="text-sm  font-bold tracking-tight text-[var(--text-primary)]">Passwordless Session</p>
-                            <p className="text-[11px] font-semibold text-[var(--text-secondary)] opacity-60">Your account uses email OTP verification. New devices verify again; this device stays trusted.</p>
+                            <p className="text-fs-11 font-semibold text-[var(--text-secondary)] opacity-60">Your account uses email OTP verification. New devices verify again; this device stays trusted.</p>
                           </div>
                         </div>
                       </div>
@@ -987,7 +987,7 @@ export default function AccountPageClient() {
               {activeTab === 'close-account' && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 px-1 md:px-2">
-                    <h3 className="text-[11px] font-semibold tracking-tight text-rose-500">Close Account</h3>
+                    <h3 className="text-fs-11 font-semibold tracking-tight text-rose-500">Close Account</h3>
                     <div className="h-px flex-1 bg-gradient-to-r from-rose-500/20 to-transparent" />
                   </div>
 
@@ -1010,7 +1010,7 @@ export default function AccountPageClient() {
               {activeTab === 'store' && user?.role === 'vendor' && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 px-1 md:px-2">
-                    <h3 className="text-[11px] font-semibold tracking-tight text-[var(--accent)]">Storefront Architecture</h3>
+                    <h3 className="text-fs-11 font-semibold tracking-tight text-[var(--accent)]">Storefront Architecture</h3>
                     <div className="h-px flex-1 bg-gradient-to-r from-[var(--glass-border)] to-transparent" />
                   </div>
 
@@ -1077,7 +1077,7 @@ export default function AccountPageClient() {
                       <div className="space-y-3">
                         <div className="flex items-center gap-4">
                           <MapPin className="size-4 text-[var(--accent)]" />
-                          <h4 className="text-[11px] font-semibold tracking-tight text-[var(--text-secondary)]">
+                          <h4 className="text-fs-11 font-semibold tracking-tight text-[var(--text-secondary)]">
                             {storeData.vendor_type === 'restaurant' ? 'Restaurant Location' : 'Store Pickup Address Configuration'}
                           </h4>
                         </div>
@@ -1110,7 +1110,7 @@ export default function AccountPageClient() {
                             }))}
                           />
                           {!storeData.pickup_address.location && (
-                            <p className="mt-1.5 text-[11px] font-semibold text-amber-600">Search your store's place or street so riders find you, then save.</p>
+                            <p className="mt-1.5 text-fs-11 font-semibold text-amber-600">Search your store's place or street so riders find you, then save.</p>
                           )}
                         </div>
 
@@ -1124,7 +1124,7 @@ export default function AccountPageClient() {
                         <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--accent)]/0 rounded-full blur-2xl group-hover:bg-white/20 transition-all duration-500" />
                         <div className="relative z-10 flex items-center gap-3">
                           {loading && <RefreshCw className="size-4 animate-spin" />}
-                          <span className="text-[11px] font-semibold tracking-tight transition-colors">
+                          <span className="text-fs-11 font-semibold tracking-tight transition-colors">
                             {loading ? 'Updating storefront...' : 'Commit store configuration'}
                           </span>
                         </div>
@@ -1137,7 +1137,7 @@ export default function AccountPageClient() {
               {activeTab === 'kyc' && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 px-1 md:px-2">
-                    <h3 className="text-[11px] font-semibold tracking-tight text-[var(--accent)]">Identity Validation</h3>
+                    <h3 className="text-fs-11 font-semibold tracking-tight text-[var(--accent)]">Identity Validation</h3>
                     <div className="h-px flex-1 bg-gradient-to-r from-[var(--glass-border)] to-transparent" />
                   </div>
 
@@ -1160,8 +1160,8 @@ export default function AccountPageClient() {
                               <ShieldAlert className="size-6 text-rose-500" />
                             </div>
                             <div>
-                              <p className="text-[11px]font-semibold tracking-tight text-rose-500">Verification denied</p>
-                              <p className="text-[11px]font-medium text-[var(--text-secondary)] opacity-60 mt-1">Your submitted document was denied. Update the details below and submit again for review.</p>
+                              <p className="text-fs-11font-semibold tracking-tight text-rose-500">Verification denied</p>
+                              <p className="text-fs-11font-medium text-[var(--text-secondary)] opacity-60 mt-1">Your submitted document was denied. Update the details below and submit again for review.</p>
                             </div>
                           </div>
 
@@ -1174,11 +1174,11 @@ export default function AccountPageClient() {
                           />
 
                           <div>
-                            <label className="block text-[11px]font-semibold tracking-tight text-[var(--text-secondary)] mb-2 px-1">Credential Type</label>
+                            <label className="block text-fs-11font-semibold tracking-tight text-[var(--text-secondary)] mb-2 px-1">Credential Type</label>
                             <select
                               value={kycData.id_type}
                               onChange={(e) => setKycData({...kycData, id_type: e.target.value})}
-                              className="w-full bg-[var(--bg-secondary)]/40 border border-[var(--glass-border)] rounded-[1.5rem] px-5 py-3 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20 transition-all text-[var(--text-primary)]"
+                              className="w-full bg-[var(--bg-secondary)]/40 border border-[var(--glass-border)] rounded-[1.5rem] px-5 py-3 text-fs-13 font-medium focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20 transition-all text-[var(--text-primary)]"
                             >
                               <option value="national_id">National Identification</option>
                               <option value="passport">Passport</option>
@@ -1208,7 +1208,7 @@ export default function AccountPageClient() {
                             <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--accent)]/0 rounded-full blur-2xl group-hover:bg-white/20 transition-all duration-500" />
                             <div className="relative z-10 flex items-center gap-3">
                               {kycLoading && <RefreshCw className="size-4 animate-spin" />}
-                              <span className="text-[11px] font-semibold tracking-tight transition-colors">
+                              <span className="text-fs-11 font-semibold tracking-tight transition-colors">
                                 {kycLoading ? 'Submitting credentials...' : 'Resubmit verification'}
                               </span>
                             </div>
@@ -1222,7 +1222,7 @@ export default function AccountPageClient() {
                                 <Clock className="size-6 text-amber-500 animate-pulse" />
                               </div>
                               <div>
-                                <p className="text-[11px]font-semibold tracking-tight text-amber-500">Verification pending</p>
+                                <p className="text-fs-11font-semibold tracking-tight text-amber-500">Verification pending</p>
                                 <p className="text-sm text-amber-500/60 font-medium">Your documents are under review. We will update this page once a decision is made.</p>
                               </div>
                             </div>
@@ -1238,11 +1238,11 @@ export default function AccountPageClient() {
                             />
 
                             <div>
-                              <label className="block text-[11px] font-semibold tracking-tight  text-[var(--text-secondary)] mb-2 px-1">Credential Type</label>
+                              <label className="block text-fs-11 font-semibold tracking-tight  text-[var(--text-secondary)] mb-2 px-1">Credential Type</label>
                               <select
                                 value={kycData.id_type}
                                 onChange={(e) => setKycData({...kycData, id_type: e.target.value})}
-                                className="w-full bg-[var(--bg-secondary)]/40 border border-[var(--glass-border)] rounded-[1.5rem] px-5 py-3 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20 transition-all text-[var(--text-primary)]"
+                                className="w-full bg-[var(--bg-secondary)]/40 border border-[var(--glass-border)] rounded-[1.5rem] px-5 py-3 text-fs-13 font-medium focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20 transition-all text-[var(--text-primary)]"
                               >
                                 <option value="national_id">National Identification</option>
                                 <option value="passport">Global Passport</option>
@@ -1262,19 +1262,19 @@ export default function AccountPageClient() {
                           <div className="space-y-3">
                             <div className="flex items-center gap-4">
                               <Camera className="size-4 text-[var(--accent)]" />
-                              <h4 className="text-[11px] font-semibold tracking-tight  text-[var(--text-secondary)]">Biometric Scans</h4>
+                              <h4 className="text-fs-11 font-semibold tracking-tight  text-[var(--text-secondary)]">Biometric Scans</h4>
                             </div>
                             
                                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
                               <div className="space-y-3">
-                                <p className="text-[11px] font-semibold tracking-tight  text-[var(--text-secondary)] opacity-50 px-1">Primary Face (Front)</p>
+                                <p className="text-fs-11 font-semibold tracking-tight  text-[var(--text-secondary)] opacity-50 px-1">Primary Face (Front)</p>
                                 <label className="relative group block w-full aspect-video border-2 border-dashed border-[var(--glass-border)] rounded-[2rem] cursor-pointer hover:border-[var(--accent)]/50 transition-all overflow-hidden bg-[var(--bg-secondary)]/30">
                                   {kycData.file_url_front ? (
                                     <img src={kycData.file_url_front} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />
                                   ) : (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
                                       <Camera className="size-8 text-[var(--glass-border)] group-hover:scale-110 group-hover:text-[var(--accent)] transition-all" />
-                                      <span className="text-[11px] font-semibold text-[var(--glass-border)] tracking-normal">Initialize Scan</span>
+                                      <span className="text-fs-11 font-semibold text-[var(--glass-border)] tracking-normal">Initialize Scan</span>
                                     </div>
                                   )}
                                   <input type="file" className="hidden" onChange={(e) => handleBrandingFileUpload('kyc_front', e.target.files?.[0])} />
@@ -1282,14 +1282,14 @@ export default function AccountPageClient() {
                               </div>
                               
                               <div className="space-y-3">
-                                <p className="text-[11px] font-semibold tracking-tight  text-[var(--text-secondary)] opacity-50 px-1">Secondary Face (Back)</p>
+                                <p className="text-fs-11 font-semibold tracking-tight  text-[var(--text-secondary)] opacity-50 px-1">Secondary Face (Back)</p>
                                 <label className="relative group block w-full aspect-video border-2 border-dashed border-[var(--glass-border)] rounded-[2rem] cursor-pointer hover:border-[var(--accent)]/50 transition-all overflow-hidden bg-[var(--bg-secondary)]/30">
                                   {kycData.file_url_back ? (
                                     <img src={kycData.file_url_back} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />
                                   ) : (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
                                       <Camera className="size-8 text-[var(--glass-border)] group-hover:scale-110 group-hover:text-[var(--accent)] transition-all" />
-                                      <span className="text-[11px] font-semibold text-[var(--glass-border)] tracking-normal">Initialize Scan</span>
+                                      <span className="text-fs-11 font-semibold text-[var(--glass-border)] tracking-normal">Initialize Scan</span>
                                     </div>
                                   )}
                                   <input type="file" className="hidden" onChange={(e) => handleBrandingFileUpload('kyc_back', e.target.files?.[0])} />
@@ -1306,7 +1306,7 @@ export default function AccountPageClient() {
                             <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--accent)]/0 rounded-full blur-2xl group-hover:bg-white/20 transition-all duration-500" />
                             <div className="relative z-10 flex items-center gap-3">
                               {kycLoading && <RefreshCw className="size-4 animate-spin" />}
-                              <span className="text-[11px] font-semibold tracking-tight transition-colors">
+                              <span className="text-fs-11 font-semibold tracking-tight transition-colors">
                                 {kycLoading ? 'Encrypting credentials...' : 'Submit for validation'}
                               </span>
                             </div>
@@ -1321,7 +1321,7 @@ export default function AccountPageClient() {
               {activeTab === 'network' && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 px-1 md:px-2">
-                    <h3 className="text-[11px] font-semibold tracking-tight text-[var(--accent)]">Followed Vendors</h3>
+                    <h3 className="text-fs-11 font-semibold tracking-tight text-[var(--accent)]">Followed Vendors</h3>
                     <div className="h-px flex-1 bg-gradient-to-r from-[var(--glass-border)] to-transparent" />
                   </div>
 
@@ -1336,7 +1336,7 @@ export default function AccountPageClient() {
                       ) : followedVendors.length === 0 ? (
                         <div className="bg-gradient-to-br from-[var(--bg-secondary)]/10 to-transparent border border-[var(--glass-border)] rounded-[2rem] p-12 text-center shadow-inner">
                           <Users className="size-12 text-[var(--accent)] opacity-40 mx-auto mb-4" />
-                          <p className="text-[11px] font-semibold tracking-tight  text-[var(--text-secondary)]">No Followed Vendors</p>
+                          <p className="text-fs-11 font-semibold tracking-tight  text-[var(--text-secondary)]">No Followed Vendors</p>
                         </div>
                       ) : (
                         <>
@@ -1373,25 +1373,25 @@ export default function AccountPageClient() {
                                     <ShieldCheck className="size-3.5 text-blue-500" />
                                   </div>
                                   
-                                  <div className="flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/20 text-[var(--accent)] text-[11px] font-semibold tracking-tight w-fit mx-auto ">
+                                  <div className="flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/20 text-[var(--accent)] text-fs-11 font-semibold tracking-tight w-fit mx-auto ">
                                     <Star className="size-2.5 fill-current" />
                                     {Number(vendor.vendor_id?.rating || 0) > 0 && Number(vendor.vendor_id.rating).toFixed(1)}
                                   </div>
 
-                                  <p className="text-[11px] font-semibold text-[var(--text-secondary)] opacity-60  tracking-tighter">
+                                  <p className="text-fs-11 font-semibold text-[var(--text-secondary)] opacity-60  tracking-tighter">
                                     {vendor.vendor_id?.follower_count || 0} Followers
                                   </p>
                                 </div>
 
                                 <div className="mt-6 pt-4 border-t border-[var(--glass-border)] w-full flex items-center justify-between">
                                   <div className="flex flex-col items-start gap-1">
-                                    <span className="text-[10px] font-semibold text-[var(--text-secondary)]/40 tracking-tight">Status</span>
+                                    <span className="text-fs-10 font-semibold text-[var(--text-secondary)]/40 tracking-tight">Status</span>
                                     {(() => {
                                       const vu = vendor.vendor_id?.user_id;
                                       const isOnline = vu?.is_online && vu?.last_seen && (Date.now() - new Date(vu.last_seen).getTime() < 90000);
                                       if (isOnline) {
                                         return (
-                                          <span className="text-[11px] font-semibold text-emerald-500 flex items-center gap-1">
+                                          <span className="text-fs-11 font-semibold text-emerald-500 flex items-center gap-1">
                                             <div className="size-1 rounded-full bg-emerald-500 animate-pulse"></div> Online
                                           </span>
                                         );
@@ -1406,7 +1406,7 @@ export default function AccountPageClient() {
                                         else label = `${Math.floor(diff / 86400)}d ago`;
                                       }
                                       return (
-                                        <span className="text-[11px] font-semibold text-[var(--text-secondary)]/60 flex items-center gap-1">
+                                        <span className="text-fs-11 font-semibold text-[var(--text-secondary)]/60 flex items-center gap-1">
                                           <div className="size-1 rounded-full bg-[var(--text-secondary)]/40"></div> {label}
                                         </span>
                                       );
@@ -1440,7 +1440,7 @@ export default function AccountPageClient() {
               {activeTab === 'audience' && user?.role === 'vendor' && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 px-1 md:px-2">
-                    <h3 className="text-[11px] font-semibold tracking-tight text-[var(--accent)]">Store Audience</h3>
+                    <h3 className="text-fs-11 font-semibold tracking-tight text-[var(--accent)]">Store Audience</h3>
                     <div className="h-px flex-1 bg-gradient-to-r from-[var(--glass-border)] to-transparent" />
                   </div>
 
@@ -1455,7 +1455,7 @@ export default function AccountPageClient() {
                       ) : audience.length === 0 ? (
                         <div className="bg-gradient-to-br from-[var(--bg-secondary)]/10 to-transparent border border-[var(--glass-border)] rounded-[2rem] p-12 text-center shadow-inner">
                           <Users className="size-12 text-[var(--accent)] opacity-40 mx-auto mb-4" />
-                          <p className="text-[11px] font-semibold tracking-tight  text-[var(--text-secondary)]">No Followers Yet</p>
+                          <p className="text-fs-11 font-semibold tracking-tight  text-[var(--text-secondary)]">No Followers Yet</p>
                         </div>
                       ) : (
                         <>
@@ -1468,7 +1468,7 @@ export default function AccountPageClient() {
                                 </div>
                                 <div className="flex-1 min-w-0">
                                   <p className="text-xs  font-bold tracking-tight truncate text-[var(--text-primary)]">{follower.user_id?.name}</p>
-                                  <p className="text-[11px] font-semibold text-[var(--text-secondary)] opacity-60  tracking-tighter">Synchronized {new Date(follower.createdAt).toLocaleDateString()}</p>
+                                  <p className="text-fs-11 font-semibold text-[var(--text-secondary)] opacity-60  tracking-tighter">Synchronized {new Date(follower.createdAt).toLocaleDateString()}</p>
                                 </div>
                               </div>
                             </div>
@@ -1493,7 +1493,7 @@ export default function AccountPageClient() {
               {activeTab === 'notifications' && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 px-1 md:px-2">
-                    <h3 className="text-[11px] font-semibold tracking-tight text-[var(--accent)]">Signal Parameters</h3>
+                    <h3 className="text-fs-11 font-semibold tracking-tight text-[var(--accent)]">Signal Parameters</h3>
                     <div className="h-px flex-1 bg-gradient-to-r from-[var(--glass-border)] to-transparent" />
                   </div>
 
@@ -1506,18 +1506,18 @@ export default function AccountPageClient() {
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center gap-2">
                             <Bell className="size-4 text-[var(--accent)]" />
-                            <span className="text-[12px] font-bold text-[var(--text-primary)]">Push Notifications</span>
+                            <span className="text-fs-12 font-bold text-[var(--text-primary)]">Push Notifications</span>
                           </div>
                           {pushPermission === 'denied' && (
-                            <span className="text-[9px] font-black uppercase tracking-wide px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/15">Blocked in browser</span>
+                            <span className="text-fs-9 font-black uppercase tracking-wide px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/15">Blocked in browser</span>
                           )}
                           {pushPermission === 'default' && (
-                            <button type="button" onClick={requestPushPermission} className="text-[9px] font-black uppercase tracking-wide px-2.5 py-1 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20 hover:bg-[var(--accent)]/20 transition-colors">
+                            <button type="button" onClick={requestPushPermission} className="text-fs-9 font-black uppercase tracking-wide px-2.5 py-1 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20 hover:bg-[var(--accent)]/20 transition-colors">
                               Enable
                             </button>
                           )}
                           {pushPermission === 'granted' && (
-                            <span className="text-[9px] font-black uppercase tracking-wide px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/15">Active</span>
+                            <span className="text-fs-9 font-black uppercase tracking-wide px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/15">Active</span>
                           )}
                         </div>
                         <div className="space-y-1 pl-2">
@@ -1534,7 +1534,7 @@ export default function AccountPageClient() {
                       <div>
                         <div className="flex items-center gap-2 mb-3">
                           <Mail className="size-4 text-[var(--accent)]" />
-                          <span className="text-[12px] font-bold text-[var(--text-primary)]">Email Notifications</span>
+                          <span className="text-fs-12 font-bold text-[var(--text-primary)]">Email Notifications</span>
                         </div>
                         <div className="space-y-1 pl-2">
                           <NotificationToggle label="Order updates" active={notifPrefs.email_orders} onChange={(v) => saveNotifPref('email_orders', v)} />
@@ -1568,7 +1568,7 @@ export default function AccountPageClient() {
                         <div className="px-4 md:px-8 lg:px-12 py-6">
                           <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/40 p-12 text-center shadow-inner">
                             <Heart className="mx-auto mb-4 size-12 text-[var(--accent)] opacity-40" />
-                            <p className="text-[11px] font-semibold tracking-tight text-[var(--text-secondary)]">Your wishlist is empty</p>
+                            <p className="text-fs-11 font-semibold tracking-tight text-[var(--text-secondary)]">Your wishlist is empty</p>
                           </div>
                         </div>
                       </div>
@@ -1578,9 +1578,9 @@ export default function AccountPageClient() {
                         {savedMeals.length > 0 && (
                           <div className="space-y-3">
                             <div className="flex items-center gap-3 px-1 md:px-2">
-                              <h3 className="text-[11px] font-semibold tracking-tight text-orange-400">Saved Meals</h3>
+                              <h3 className="text-fs-11 font-semibold tracking-tight text-orange-400">Saved Meals</h3>
                               <div className="h-px flex-1 bg-gradient-to-r from-orange-500/30 to-transparent" />
-                              <span className="text-[10px] font-bold text-[var(--text-secondary)] opacity-50">{savedMeals.length}</span>
+                              <span className="text-fs-10 font-bold text-[var(--text-secondary)] opacity-50">{savedMeals.length}</span>
                             </div>
                             <div className="overflow-hidden rounded-[2rem] border border-[var(--glass-border)] bg-[var(--bg-secondary)] md:rounded-[3rem]">
                               <div className="px-4 md:px-8 lg:px-12 py-6">
@@ -1598,9 +1598,9 @@ export default function AccountPageClient() {
                         {savedProducts.length > 0 && (
                           <div className="space-y-3">
                             <div className="flex items-center gap-3 px-1 md:px-2">
-                              <h3 className="text-[11px] font-semibold tracking-tight text-[var(--accent)]">Saved Products</h3>
+                              <h3 className="text-fs-11 font-semibold tracking-tight text-[var(--accent)]">Saved Products</h3>
                               <div className="h-px flex-1 bg-gradient-to-r from-[var(--glass-border)] to-transparent" />
-                              <span className="text-[10px] font-bold text-[var(--text-secondary)] opacity-50">{savedProducts.length}</span>
+                              <span className="text-fs-10 font-bold text-[var(--text-secondary)] opacity-50">{savedProducts.length}</span>
                             </div>
                             <div className="overflow-hidden rounded-[2rem] border border-[var(--glass-border)] bg-[var(--bg-secondary)] md:rounded-[3rem]">
                               <div className="px-4 md:px-8 lg:px-12 py-6">
@@ -1646,7 +1646,7 @@ function DeleteAccountPanel({ deleteConfirm, setDeleteConfirm, deleteStatus, del
         </div>
         <div className="text-left">
           <p className="text-sm font-bold tracking-tight text-rose-500">Close Account</p>
-          <p className="text-[11px]font-semibold text-[var(--text-secondary)] opacity-70">
+          <p className="text-fs-11font-semibold text-[var(--text-secondary)] opacity-70">
             Deletes your profile, tokens, carts, messages, listings, follows, notifications, and account-linked records. This cannot be undone.
           </p>
         </div>
@@ -1656,11 +1656,11 @@ function DeleteAccountPanel({ deleteConfirm, setDeleteConfirm, deleteStatus, del
         value={deleteConfirm}
         onChange={(e) => setDeleteConfirm(e.target.value.toUpperCase())}
         placeholder={`Type ${confirmationWord} to confirm`}
-        className="w-full bg-[var(--bg-primary)]/70 border border-rose-500/20 rounded-2xl px-4 py-3 text-[13px] md:text-[14px] font-semibold outline-none focus:ring-2 focus:ring-rose-500/30"
+        className="w-full bg-[var(--bg-primary)]/70 border border-rose-500/20 rounded-2xl px-4 py-3 text-fs-13 md:text-fs-14 font-semibold outline-none focus:ring-2 focus:ring-rose-500/30"
       />
 
       {deleteStatus && (
-        <div className="text-[11px] font-semibold text-center px-4 py-2 rounded-lg bg-rose-500/10 text-rose-500">
+        <div className="text-fs-11 font-semibold text-center px-4 py-2 rounded-lg bg-rose-500/10 text-rose-500">
           {deleteStatus}
         </div>
       )}
@@ -1687,17 +1687,17 @@ function BrandingUploadCard({ title, description, image, field, uploading, onUpl
         ) : (
           <div className="flex flex-col items-center gap-2 text-[var(--text-secondary)] opacity-35">
             <Camera className="size-8" />
-            <span className="text-[11px] font-bold tracking-tight">No {field}</span>
+            <span className="text-fs-11 font-bold tracking-tight">No {field}</span>
           </div>
         )}
       </div>
       <div className="space-y-1">
         <p className="text-sm font-bold tracking-tight text-[var(--text-primary)]">{title}</p>
-        <p className="text-[11px] font-semibold leading-relaxed text-[var(--text-secondary)] opacity-60">{description}</p>
+        <p className="text-fs-11 font-semibold leading-relaxed text-[var(--text-secondary)] opacity-60">{description}</p>
       </div>
       <label className="block">
         <input type="file" accept="image/*" className="hidden" onChange={(e) => onUpload(field, e.target.files?.[0])} />
-        <div className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] text-[11px] font-bold tracking-tight text-[var(--text-primary)] transition-all hover:border-[var(--accent)]/50 hover:text-[var(--accent)]">
+        <div className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] text-fs-11 font-bold tracking-tight text-[var(--text-primary)] transition-all hover:border-[var(--accent)]/50 hover:text-[var(--accent)]">
           {uploading ? <RefreshCw className="size-3.5 animate-spin" /> : <Camera className="size-3.5" />}
           {uploading ? 'Uploading...' : `Upload ${title}`}
         </div>
@@ -1714,7 +1714,7 @@ function KycUploadCard({ title, image, field, uploading, onUpload }) {
       ) : (
         <div className="text-center p-6">
           {uploading ? <RefreshCw className="size-8 mx-auto mb-3 text-[var(--accent)] animate-spin" /> : <Camera className="size-8 mx-auto mb-3 text-[var(--accent)] opacity-40" />}
-          <p className="text-[11px]font-semibold tracking-tight text-[var(--text-secondary)]">{uploading ? 'Uploading...' : title}</p>
+          <p className="text-fs-11font-semibold tracking-tight text-[var(--text-secondary)]">{uploading ? 'Uploading...' : title}</p>
         </div>
       )}
       <input type="file" accept="image/*" className="hidden" onChange={(e) => onUpload(field, e.target.files?.[0])} />
@@ -1725,7 +1725,7 @@ function KycUploadCard({ title, image, field, uploading, onUpload }) {
 function FormField({ label, value, onChange, icon: Icon, placeholder, disabled = false, textarea = false, type = "text" }) {
   return (
     <div>
-      <label className="block text-[12px] font-semibold mb-1.5 text-[var(--text-secondary)]">{label}</label>
+      <label className="block text-fs-12 font-semibold mb-1.5 text-[var(--text-secondary)]">{label}</label>
       {textarea ? (
         <textarea
           value={value ?? ""}
@@ -1733,7 +1733,7 @@ function FormField({ label, value, onChange, icon: Icon, placeholder, disabled =
           placeholder={placeholder}
           disabled={disabled}
           rows={4}
-          className="w-full bg-[var(--bg-secondary)]/50 border border-[var(--glass-border)] rounded-[1.5rem] px-4 py-2 text-[13px] md:text-[14px] font-medium text-[var(--text-primary)] placeholder:text-[13px] placeholder:font-normal focus:outline-none focus:border-[var(--accent)]/50 resize-none disabled:opacity-50"
+          className="w-full bg-[var(--bg-secondary)]/50 border border-[var(--glass-border)] rounded-[1.5rem] px-4 py-2 text-fs-13 md:text-fs-14 font-medium text-[var(--text-primary)] placeholder:text-fs-13 placeholder:font-normal focus:outline-none focus:border-[var(--accent)]/50 resize-none disabled:opacity-50"
         />
       ) : (
         <input
@@ -1742,7 +1742,7 @@ function FormField({ label, value, onChange, icon: Icon, placeholder, disabled =
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           disabled={disabled}
-          className="w-full bg-[var(--bg-secondary)]/50 border border-[var(--glass-border)] rounded-[1.5rem] px-4 py-2 text-[13px] md:text-[14px] font-medium text-[var(--text-primary)] placeholder:text-[13px] placeholder:font-normal focus:outline-none focus:border-[var(--accent)]/50 disabled:opacity-50"
+          className="w-full bg-[var(--bg-secondary)]/50 border border-[var(--glass-border)] rounded-[1.5rem] px-4 py-2 text-fs-13 md:text-fs-14 font-medium text-[var(--text-primary)] placeholder:text-fs-13 placeholder:font-normal focus:outline-none focus:border-[var(--accent)]/50 disabled:opacity-50"
         />
       )}
     </div>
@@ -1752,12 +1752,12 @@ function FormField({ label, value, onChange, icon: Icon, placeholder, disabled =
 function FormSelect({ label, value, onChange, options, icon: Icon, placeholder, disabled = false }) {
   return (
     <div>
-      <label className="block text-[12px] font-semibold mb-1.5 text-[var(--text-secondary)]">{label}</label>
+      <label className="block text-fs-12 font-semibold mb-1.5 text-[var(--text-secondary)]">{label}</label>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
-        className="w-full bg-[var(--bg-secondary)]/50 border border-[var(--glass-border)] rounded-[1.5rem] px-4 py-2 text-[13px] md:text-[14px] font-medium text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]/50 disabled:opacity-50 appearance-none"
+        className="w-full bg-[var(--bg-secondary)]/50 border border-[var(--glass-border)] rounded-[1.5rem] px-4 py-2 text-fs-13 md:text-fs-14 font-medium text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]/50 disabled:opacity-50 appearance-none"
       >
         <option value="">{placeholder}</option>
         {options.map(opt => (
@@ -1773,7 +1773,7 @@ function NotificationToggle({ label, icon: Icon, active, onChange }) {
     <div className="flex items-center justify-between py-2.5 px-3 hover:bg-[var(--bg-secondary)] rounded-2xl transition-colors">
       <div className="flex items-center gap-2.5">
         {Icon && <Icon className="size-4 text-[var(--accent)]" />}
-        <p className="font-medium text-[12px] text-[var(--text-primary)]">{label}</p>
+        <p className="font-medium text-fs-12 text-[var(--text-primary)]">{label}</p>
       </div>
       <button
         type="button"
@@ -1823,7 +1823,7 @@ function InstallAppTab() {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-3 px-1 md:px-2">
-        <h3 className="text-[11px] font-semibold tracking-tight text-[var(--accent)]">
+        <h3 className="text-fs-11 font-semibold tracking-tight text-[var(--accent)]">
           App Installation Portal
         </h3>
         <div className="h-px flex-1 bg-gradient-to-r from-[var(--glass-border)] to-transparent" />

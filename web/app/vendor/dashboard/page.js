@@ -273,12 +273,12 @@ export default function VendorDashboard() {
                      <div className={`size-1.5 rounded-full ${subscriptionDotClass} animate-pulse`} />
                      <Link
                        href="/subscribe?role=vendor"
-                       className="text-[10px] lg:text-xs font-semibold text-[var(--text-secondary)] tracking-tight opacity-60 transition-colors hover:text-[var(--accent)] hover:opacity-100 font-[Poppins]"
+                       className="text-fs-10 lg:text-xs font-semibold text-[var(--text-secondary)] tracking-tight opacity-60 transition-colors hover:text-[var(--accent)] hover:opacity-100 font-[Poppins]"
                      >
                        {subscriptionLabel}
                      </Link>
                      <span className="hidden sm:inline text-[var(--text-secondary)] opacity-20">·</span>
-                     <span className="hidden sm:inline text-[10px] lg:text-xs font-medium text-[var(--text-secondary)] opacity-40 font-[Poppins]">{user?.name || 'Vendor'}</span>
+                     <span className="hidden sm:inline text-fs-10 lg:text-xs font-medium text-[var(--text-secondary)] opacity-40 font-[Poppins]">{user?.name || 'Vendor'}</span>
                   </div>
                 </div>
               </div>
@@ -294,14 +294,14 @@ export default function VendorDashboard() {
                 <Link href="/profile?tab=store" className="hidden md:flex items-center gap-3 pl-3 border-l border-[var(--glass-border)]/30">
                    <div className="text-right">
                      <p className="text-xs lg:text-sm font-bold text-[var(--text-primary)] tracking-tight font-[Poppins]">{user?.name || 'Vendor'}</p>
-                     <p className="text-[10px] lg:text-xs font-semibold text-[var(--accent)]/60 tracking-tight font-[Poppins]">Store Info</p>
+                     <p className="text-fs-10 lg:text-xs font-semibold text-[var(--accent)]/60 tracking-tight font-[Poppins]">Store Info</p>
                    </div>
                    <div className="size-9 rounded-full bg-gradient-to-tr from-[var(--accent)] to-green-800 p-0.5 shadow-lg shadow-[var(--accent)]/10 hover:scale-105 transition-all">
                      <div className="size-full rounded-full bg-[var(--bg-primary)] flex items-center justify-center overflow-hidden">
                        {user?.avatar ? (
                          <img src={user.avatar} className="size-full object-cover" alt={user.name} />
                        ) : (
-                         <span className="text-[10px] font-bold text-[var(--text-primary)] uppercase font-[Poppins]">
+                         <span className="text-fs-10 font-bold text-[var(--text-primary)] uppercase font-[Poppins]">
                            {user?.name?.[0] || 'V'}
                          </span>
                        )}
@@ -331,7 +331,7 @@ export default function VendorDashboard() {
                    <p className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
                      {error.toLowerCase().includes('onboarding') || error.toLowerCase().includes('profile not found') ? 'Onboarding Required' : 'Security Alert'}
                    </p>
-                   <p className="text-[11px] lg:text-[13px] font-medium opacity-50 tracking-tight leading-relaxed max-w-md">
+                   <p className="text-fs-11 lg:text-fs-13 font-medium opacity-50 tracking-tight leading-relaxed max-w-md">
                      {error.toLowerCase().includes('onboarding') || error.toLowerCase().includes('profile not found') 
                        ? 'Your vendor profile is incomplete. Finish setup to access the marketplace and start selling.' 
                        : `Security verification required: ${error}`}
@@ -381,22 +381,22 @@ export default function VendorDashboard() {
                   <div className="flex items-center justify-center md:justify-start gap-2">
                     <h3 className="text-sm lg:text-base font-bold text-[var(--text-primary)] tracking-tighter">{t('dashboard.storiesManager', 'Signal Center')}</h3>
                     {signalCount !== null && (
-                      <span className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold border ${signalCount > 0 ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500' : 'bg-[var(--bg-secondary)] border-[var(--glass-border)] text-[var(--text-secondary)]'}`}>
+                      <span className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-fs-9 font-bold border ${signalCount > 0 ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500' : 'bg-[var(--bg-secondary)] border-[var(--glass-border)] text-[var(--text-secondary)]'}`}>
                         <span className={`size-1.5 rounded-full ${signalCount > 0 ? 'bg-emerald-500 animate-pulse' : 'bg-[var(--text-secondary)] opacity-40'}`} />
                         {signalCount > 0 ? `${signalCount} live` : 'No live signals'}
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] lg:text-[13px] text-[var(--text-secondary)] font-semibold opacity-60 tracking-tight mt-0.5">{t('dashboard.storiesManagerSub', 'Broadcast updates · Engage followers · Drive sales')}</p>
+                  <p className="text-fs-11 lg:text-fs-13 text-[var(--text-secondary)] font-semibold opacity-60 tracking-tight mt-0.5">{t('dashboard.storiesManagerSub', 'Broadcast updates · Engage followers · Drive sales')}</p>
                 </div>
               </div>
               {/* Actions */}
               <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-                <Link href="/vendor/products/add" className="flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3 bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-[var(--text-primary)] rounded-full text-[12px] font-semibold tracking-tight hover:border-[var(--accent)]/50 transition-all">
+                <Link href="/vendor/products/add" className="flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3 bg-[var(--bg-secondary)] border border-[var(--glass-border)] text-[var(--text-primary)] rounded-full text-fs-12 font-semibold tracking-tight hover:border-[var(--accent)]/50 transition-all">
                   <PlusSquare className="size-4" />
                   Add Product
                 </Link>
-                <Link href="/vendor/stories" className="flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3 bg-[var(--accent)] text-white rounded-full text-[12px] font-semibold tracking-tight shadow-lg shadow-[var(--accent)]/25 hover:scale-105 active:scale-95 transition-all">
+                <Link href="/vendor/stories" className="flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3 bg-[var(--accent)] text-white rounded-full text-fs-12 font-semibold tracking-tight shadow-lg shadow-[var(--accent)]/25 hover:scale-105 active:scale-95 transition-all">
                   <Sparkles className="size-4" />
                   Open Signal Center
                 </Link>
@@ -411,11 +411,11 @@ export default function VendorDashboard() {
               <div className="flex justify-between items-center mb-6">
                 <div>
                   <h3 className="text-sm lg:text-base font-bold text-[var(--text-primary)] tracking-tighter">{t('dashboard.salesGrowth', 'Sales Growth')}</h3>
-                  <p className="text-[10px] lg:text-[12px] text-[var(--text-secondary)] font-semibold opacity-50 tracking-tight">{t('dashboard.monthlyRevenueTrends', 'Monthly revenue trends')}</p>
+                  <p className="text-fs-10 lg:text-fs-12 text-[var(--text-secondary)] font-semibold opacity-50 tracking-tight">{t('dashboard.monthlyRevenueTrends', 'Monthly revenue trends')}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   {/* Real growth % badge */}
-                  <div className={`flex items-center gap-1 px-3 py-1.5 rounded-full border text-[10px] font-bold tracking-tight ${
+                  <div className={`flex items-center gap-1 px-3 py-1.5 rounded-full border text-fs-10 font-bold tracking-tight ${
                     isGrowthPositive
                       ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
                       : 'bg-rose-500/10 border-rose-500/20 text-rose-400'
@@ -423,7 +423,7 @@ export default function VendorDashboard() {
                     <span>{isGrowthPositive ? '▲' : '▼'}</span>
                     <span>{Math.abs(growthPct)}% vs last month</span>
                   </div>
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)]/80 text-[10px] font-medium text-[var(--text-secondary)] opacity-80">
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)]/80 text-fs-10 font-medium text-[var(--text-secondary)] opacity-80">
                     <span className="size-1.5 shrink-0 rounded-full bg-[var(--accent)] opacity-80" /> {t('dashboard.liveAnalysis', 'Live analysis')}
                   </div>
                 </div>
@@ -443,7 +443,7 @@ export default function VendorDashboard() {
             <div className="glass-panel rounded-[2rem] p-6 flex flex-col border border-[var(--glass-border)] bg-[var(--bg-primary)]/50">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-sm  font-bold text-[var(--text-primary)]  tracking-tighter">{t('dashboard.recentActivity', 'Recent Activity')}</h3>
-                <Link href="/vendor/orders" className="text-[var(--accent)] text-[11px] lg:text-[13px]  font-semibold tracking-tight hover:underline">View All</Link>
+                <Link href="/vendor/orders" className="text-[var(--accent)] text-fs-11 lg:text-fs-13  font-semibold tracking-tight hover:underline">View All</Link>
               </div>
             <div className="space-y-5 flex-1">
                 {orders.slice(0, 5).map((order, i) => (
@@ -457,7 +457,7 @@ export default function VendorDashboard() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm  font-bold text-[var(--text-primary)] truncate tracking-tighter">{getOrderProductName(order)}</p>
-                      <p className="text-[11px] lg:text-[13px]  font-semibold tracking-tight text-[var(--text-secondary)] opacity-40">
+                      <p className="text-fs-11 lg:text-fs-13  font-semibold tracking-tight text-[var(--text-secondary)] opacity-40">
                         #{order._id?.slice(-5) || i} • {order.createdAt ? new Date(order.createdAt).toLocaleTimeString() : '—'}
                       </p>
                     </div>
@@ -467,7 +467,7 @@ export default function VendorDashboard() {
                 {orders.length === 0 && (
                   <div className="flex-1 flex flex-col items-center justify-center text-[var(--text-secondary)] opacity-30 py-10 text-center">
                     <Inbox className="mb-2 size-10" />
-                    <p className="text-[11px] font-bold tracking-[0.2em] uppercase">{t('dashboard.noActivity', 'No Activity')}</p>
+                    <p className="text-fs-11 font-bold tracking-[0.2em] uppercase">{t('dashboard.noActivity', 'No Activity')}</p>
                   </div>
                 )}
               </div>
@@ -483,7 +483,7 @@ export default function VendorDashboard() {
                   <button
                     key={f}
                     onClick={() => setOrderFilter(f)}
-                    className={`text-[10px] lg:text-[12px] px-4 py-1.5 rounded-full font-semibold tracking-tight whitespace-nowrap uppercase transition-all font-[Poppins] ${
+                    className={`text-fs-10 lg:text-fs-12 px-4 py-1.5 rounded-full font-semibold tracking-tight whitespace-nowrap uppercase transition-all font-[Poppins] ${
                       orderFilter === f
                         ? 'bg-[var(--accent)] text-white shadow-md shadow-[var(--accent)]/20'
                         : 'text-[var(--text-secondary)] hover:bg-[var(--accent)]/5'
@@ -499,7 +499,7 @@ export default function VendorDashboard() {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left">
                 <thead>
-                  <tr className="text-[11px] lg:text-[13px] font-semibold tracking-tight text-[var(--text-secondary)] bg-[var(--bg-secondary)]/50 uppercase">
+                  <tr className="text-fs-11 lg:text-fs-13 font-semibold tracking-tight text-[var(--text-secondary)] bg-[var(--bg-secondary)]/50 uppercase">
                     <th className="px-6 py-4">Product</th>
                     <th className="px-6 py-4">Order ID</th>
                     <th className="px-6 py-4">Customer</th>
@@ -531,7 +531,7 @@ export default function VendorDashboard() {
                         <td className="px-6 py-4 text-xs text-[var(--text-secondary)] font-mono">#{order._id?.slice(-6) || i}</td>
                         <td className="px-6 py-4 text-sm text-[var(--text-primary)]">{order.customer_id?.name || '—'}</td>
                         <td className="px-6 py-4">
-                          <span className={`inline-flex items-center gap-1.5 py-1 px-3 rounded-full text-[10px] lg:text-[12px] font-semibold tracking-tight capitalize border ${statusStyles[status] || statusStyles.processing}`}>
+                          <span className={`inline-flex items-center gap-1.5 py-1 px-3 rounded-full text-fs-10 lg:text-fs-12 font-semibold tracking-tight capitalize border ${statusStyles[status] || statusStyles.processing}`}>
                             <span className="size-1.5 rounded-full bg-current animate-pulse" />
                             {status}
                           </span>
@@ -550,7 +550,7 @@ export default function VendorDashboard() {
               {orders.length === 0 && (
                 <div className="px-6 py-20 flex flex-col items-center justify-center text-[var(--text-secondary)] opacity-20 text-center">
                   <BarChart3 className="mb-4 size-14" />
-                  <p className="text-[11px] font-bold tracking-[0.4em] uppercase">No orders yet</p>
+                  <p className="text-fs-11 font-bold tracking-[0.4em] uppercase">No orders yet</p>
                 </div>
               )}
             </div>
@@ -577,16 +577,16 @@ export default function VendorDashboard() {
                         </div>
                         <div>
                           <p className="text-sm font-bold text-[var(--text-primary)] truncate max-w-[180px]">{getOrderProductName(order)}</p>
-                          <p className="text-[10px] font-mono text-[var(--text-secondary)] opacity-40">#{order._id?.slice(-6) || i}</p>
+                          <p className="text-fs-10 font-mono text-[var(--text-secondary)] opacity-40">#{order._id?.slice(-6) || i}</p>
                         </div>
                       </div>
-                      <span className={`inline-flex items-center gap-1.5 py-1 px-3 rounded-full text-[9px] font-semibold tracking-tight capitalize border ${statusStyles[status] || statusStyles.processing}`}>
+                      <span className={`inline-flex items-center gap-1.5 py-1 px-3 rounded-full text-fs-9 font-semibold tracking-tight capitalize border ${statusStyles[status] || statusStyles.processing}`}>
                         <span className="size-1 rounded-full bg-current animate-pulse" />
                         {status}
                       </span>
                     </div>
                     <div className="flex items-center justify-between pt-2 border-t border-[var(--glass-border)]/30">
-                       <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-60">{order.customer_id?.name || 'Unknown Customer'}</p>
+                       <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-60">{order.customer_id?.name || 'Unknown Customer'}</p>
                        <p className="text-sm font-bold text-[var(--text-primary)] tabular-nums">{order.total_amount ? `${Number(order.total_amount).toLocaleString()} XAF` : '—'}</p>
                     </div>
                   </div>
@@ -595,7 +595,7 @@ export default function VendorDashboard() {
               {orders.length === 0 && (
                 <div className="p-20 flex flex-col items-center justify-center text-[var(--text-secondary)] opacity-20 text-center">
                   <BarChart3 className="mb-4 size-12" />
-                  <p className="text-[11px] font-bold tracking-[0.3em] uppercase">No orders yet</p>
+                  <p className="text-fs-11 font-bold tracking-[0.3em] uppercase">No orders yet</p>
                 </div>
               )}
             </div>

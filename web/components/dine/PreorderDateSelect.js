@@ -43,7 +43,7 @@ export default function PreorderDateSelect({ meal, dates: providedDates, value, 
   useEffect(() => { if (!month || month < firstMonth || month > lastMonth) setMonth(selected ? monthKey(selected) : firstMonth); }, [firstMonth, lastMonth, month, selected]);
 
   if (!dates.length || !month) {
-    return <p role="status" className={`flex items-center gap-2 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 py-3 text-[11px] text-[var(--text-secondary)] ${className}`}>
+    return <p role="status" className={`flex items-center gap-2 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 py-3 text-fs-11 text-[var(--text-secondary)] ${className}`}>
       <CalendarClock className="size-4 shrink-0" aria-hidden="true" />No preorder dates available
     </p>;
   }
@@ -55,19 +55,19 @@ export default function PreorderDateSelect({ meal, dates: providedDates, value, 
         <button type="button" className={navButton} onClick={() => setMonth(shiftMonth(month, -1))} disabled={month <= firstMonth} aria-label="Previous month">
           <ChevronLeft className="size-4" />
         </button>
-        <p className="text-[12px] font-semibold capitalize text-[var(--text-primary)]" aria-live="polite">{label(`${month}-01`, { month: 'long', year: 'numeric' })}</p>
+        <p className="text-fs-12 font-semibold capitalize text-[var(--text-primary)]" aria-live="polite">{label(`${month}-01`, { month: 'long', year: 'numeric' })}</p>
         <button type="button" className={navButton} onClick={() => setMonth(shiftMonth(month, 1))} disabled={month >= lastMonth} aria-label="Next month">
           <ChevronRight className="size-4" />
         </button>
       </div>
 
       <div className="grid grid-cols-7 gap-1 text-center">
-        {WEEKDAYS.map((day, i) => <span key={i} className="pb-1 text-[10px] font-medium text-[var(--text-secondary)]">{day}</span>)}
+        {WEEKDAYS.map((day, i) => <span key={i} className="pb-1 text-fs-10 font-medium text-[var(--text-secondary)]">{day}</span>)}
         {monthDays(month).map((key, i) => {
           if (!key) return <span key={`blank-${i}`} />;
           const day = Number(key.slice(8));
           if (!eligible.has(key)) {
-            return <span key={key} className="flex h-10 items-center justify-center text-[11px] text-[var(--text-secondary)] opacity-35">{day}</span>;
+            return <span key={key} className="flex h-10 items-center justify-center text-fs-11 text-[var(--text-secondary)] opacity-35">{day}</span>;
           }
           const isSelected = key === selected;
           return (
@@ -77,7 +77,7 @@ export default function PreorderDateSelect({ meal, dates: providedDates, value, 
               onClick={() => onChange(key)}
               aria-pressed={isSelected}
               aria-label={label(key, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-              className={`flex h-10 items-center justify-center rounded-xl text-[12px] font-semibold tabular-nums transition-colors ${
+              className={`flex h-10 items-center justify-center rounded-xl text-fs-12 font-semibold tabular-nums transition-colors ${
                 isSelected
                   ? 'bg-[var(--accent)] text-white shadow-sm shadow-[var(--accent)]/30'
                   : 'border border-[var(--accent)]/25 bg-[var(--accent)]/5 text-[var(--text-primary)] hover:bg-[var(--accent)]/15'
@@ -89,11 +89,11 @@ export default function PreorderDateSelect({ meal, dates: providedDates, value, 
         })}
       </div>
 
-      <p className="mt-3 flex items-center gap-1.5 border-t border-[var(--glass-border)] pt-2.5 text-[11px] text-[var(--text-secondary)]">
+      <p className="mt-3 flex items-center gap-1.5 border-t border-[var(--glass-border)] pt-2.5 text-fs-11 text-[var(--text-secondary)]">
         <CalendarClock className="size-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
         {selected
-          ? <span className="text-[11px] font-semibold text-[var(--text-primary)]">{label(selected, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
-          : <span className="text-[11px]">Choose an available date ({dates.length} open)</span>}
+          ? <span className="text-fs-11 font-semibold text-[var(--text-primary)]">{label(selected, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+          : <span className="text-fs-11">Choose an available date ({dates.length} open)</span>}
       </p>
     </div>
   );

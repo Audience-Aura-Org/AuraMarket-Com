@@ -44,7 +44,7 @@ export const ProfileContent = memo(({ user, onSelectTab }) => {
             </div>
             
             <div className="min-w-0 w-full space-y-3 relative z-10">
-              <h2 className="text-[12px] font-semibold text-[var(--text-primary)] tracking-normal break-words">{user?.name || 'Aura User'}</h2>
+              <h2 className="text-fs-12 font-semibold text-[var(--text-primary)] tracking-normal break-words">{user?.name || 'Aura User'}</h2>
             </div>
         </div>
 
@@ -63,8 +63,8 @@ export const ProfileContent = memo(({ user, onSelectTab }) => {
               </div>
               
               <div className="flex-1 text-left z-10 min-w-0">
-                <h3 className="text-[12px] font-semibold text-[var(--text-primary)] tracking-normal truncate">{item.label}</h3>
-                <p className="text-[10px] text-[var(--text-secondary)] opacity-80 tracking-tight mt-0.5 truncate">{item.desc}</p>
+                <h3 className="text-fs-12 font-semibold text-[var(--text-primary)] tracking-normal truncate">{item.label}</h3>
+                <p className="text-fs-10 text-[var(--text-secondary)] opacity-80 tracking-tight mt-0.5 truncate">{item.desc}</p>
               </div>
               
               <div className="size-8 rounded-full bg-[var(--text-primary)]/5 flex items-center justify-center group-hover:opacity-100 transition-[color,background-color,border-color,box-shadow] duration-150 z-10 shrink-0">
@@ -93,7 +93,7 @@ export const OrdersContent = memo(({ user }) => {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="h-full overflow-y-auto px-4 py-6">
       <div className="max-w-xl mx-auto space-y-4">
-        <h3 className="text-[12px] font-semibold text-[var(--text-primary)] tracking-normal mb-4">Frequency History</h3>
+        <h3 className="text-fs-12 font-semibold text-[var(--text-primary)] tracking-normal mb-4">Frequency History</h3>
         
         {loading ? (
           [...Array(3)].map((_, i) => <div key={i} className="h-24 w-full rounded-3xl bg-[var(--bg-primary)] animate-pulse" />)
@@ -109,15 +109,15 @@ export const OrdersContent = memo(({ user }) => {
                    <Package className="size-5 text-[var(--accent)] opacity-80 group-hover:opacity-100 transition-[color,background-color,border-color,box-shadow] duration-150" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-semibold text-[var(--text-primary)]">#{order._id.slice(-6).toUpperCase()}</p>
-                  <p className="text-[10px] text-[var(--text-secondary)] opacity-80 tracking-tight">{new Date(order.createdAt).toLocaleDateString()}</p>
+                  <p className="text-fs-10 font-semibold text-[var(--text-primary)]">#{order._id.slice(-6).toUpperCase()}</p>
+                  <p className="text-fs-10 text-[var(--text-secondary)] opacity-80 tracking-tight">{new Date(order.createdAt).toLocaleDateString()}</p>
                 </div>
               </div>
               <div className="flex items-center gap-6">
                 <div className="text-right">
-                  <p className="text-[13px] font-bold tabular-nums [overflow-wrap:anywhere]">{order.total_amount?.toLocaleString() || order.total?.toLocaleString()} XAF</p>
+                  <p className="text-fs-13 font-bold tabular-nums [overflow-wrap:anywhere]">{order.total_amount?.toLocaleString() || order.total?.toLocaleString()} XAF</p>
                   <div className="flex items-center gap-1.5 justify-end mt-1">
-                    <span className="text-[10px] font-semibold tracking-tight text-emerald-400">{order.order_status || order.status}</span>
+                    <span className="text-fs-10 font-semibold tracking-tight text-emerald-400">{order.order_status || order.status}</span>
                     <CheckCircle2 className="size-3 text-emerald-400" />
                   </div>
                 </div>
@@ -128,7 +128,7 @@ export const OrdersContent = memo(({ user }) => {
         ) : (
           <div className="flex flex-col items-center justify-center p-12 text-[var(--text-secondary)]">
             <ShoppingBag className="size-10 mb-4 opacity-10" />
-            <p className="text-[10px] font-semibold tracking-tight opacity-80">No Order Records</p>
+            <p className="text-fs-10 font-semibold tracking-tight opacity-80">No Order Records</p>
           </div>
         )}
       </div>
@@ -151,7 +151,7 @@ export const WishlistContent = memo(({ user }) => {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="h-full overflow-y-auto">
       <div className="px-4 md:px-8 lg:px-12 py-6">
-        <h3 className="mb-6 text-[12px] font-semibold tracking-tight text-[var(--text-primary)]">Saved items</h3>
+        <h3 className="mb-6 text-fs-12 font-semibold tracking-tight text-[var(--text-primary)]">Saved items</h3>
         {loading ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 md:gap-4">
             {[...Array(6)].map((_, i) => (
@@ -167,7 +167,7 @@ export const WishlistContent = memo(({ user }) => {
         ) : (
           <div className="flex flex-col items-center justify-center p-12">
             <Heart className="mb-4 size-10 text-[var(--accent)] opacity-10" />
-            <p className="text-[10px] font-semibold tracking-tight text-[var(--text-secondary)] opacity-80 ">No saved items yet</p>
+            <p className="text-fs-10 font-semibold tracking-tight text-[var(--text-secondary)] opacity-80 ">No saved items yet</p>
           </div>
         )}
       </div>

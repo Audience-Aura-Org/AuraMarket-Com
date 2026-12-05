@@ -116,7 +116,7 @@ export default function AdminDisputes() {
                    <div className="size-12 rounded-2xl bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center border border-[var(--accent)]/20 shadow-inner"><Scale className="w-6 h-6" /></div>
                    <div>
                       <h2 className="text-xl md:text-2xl font-bold tracking-tight">Case Inspection</h2>
-                      <p className="text-[10px] md:text-[11px] font-bold text-[var(--accent)] tracking-[0.3em] uppercase opacity-60 mt-1">Arbitration Protocol // #{selectedCase._id.slice(-6).toUpperCase()}</p>
+                      <p className="text-fs-10 md:text-fs-11 font-bold text-[var(--accent)] tracking-[0.3em] uppercase opacity-60 mt-1">Arbitration Protocol // #{selectedCase._id.slice(-6).toUpperCase()}</p>
                    </div>
                 </div>
                 <button onClick={() => setSelectedCase(null)} className="p-2 rounded-xl hover:bg-[var(--bg-secondary)] transition-all text-[var(--text-secondary)]"><XCircle className="w-6 h-6" /></button>
@@ -126,12 +126,12 @@ export default function AdminDisputes() {
                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
                     {/* Argument Section */}
                     <div className="space-y-6">
-                       <h3 className="text-[10px] font-bold text-[var(--text-secondary)] tracking-[0.3em] uppercase opacity-40 flex items-center gap-2">
+                       <h3 className="text-fs-10 font-bold text-[var(--text-secondary)] tracking-[0.3em] uppercase opacity-40 flex items-center gap-2">
                           <AlertCircle className="w-3.5 h-3.5" /> Customer Argumentation
                        </h3>
                        <div className="bg-[var(--bg-secondary)]/40 p-6 rounded-[2rem] border border-[var(--glass-border)] backdrop-blur-xl">
-                          <p className="text-[13px] font-bold text-[var(--text-primary)] mb-3 tracking-tight capitalize">{selectedCase.reason}</p>
-                          <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed opacity-70">{selectedCase.description}</p>
+                          <p className="text-fs-13 font-bold text-[var(--text-primary)] mb-3 tracking-tight capitalize">{selectedCase.reason}</p>
+                          <p className="text-fs-11 text-[var(--text-secondary)] leading-relaxed opacity-70">{selectedCase.description}</p>
                        </div>
                        
                        {selectedCase.evidence_urls?.length > 0 ? (
@@ -145,21 +145,21 @@ export default function AdminDisputes() {
                        ) : (
                          <div className="py-12 border-2 border-dashed border-[var(--glass-border)] rounded-[2rem] text-center opacity-10">
                             <Database className="size-8 mx-auto mb-3" />
-                            <p className="text-[10px] font-bold tracking-widest uppercase">Evidence Void</p>
+                            <p className="text-fs-10 font-bold tracking-widest uppercase">Evidence Void</p>
                          </div>
                        )}
                     </div>
 
                     {/* Logistics Verification */}
                     <div className="space-y-6">
-                       <h3 className="text-[10px] font-bold text-[var(--text-secondary)] tracking-[0.3em] uppercase opacity-40 flex items-center gap-2">
+                       <h3 className="text-fs-10 font-bold text-[var(--text-secondary)] tracking-[0.3em] uppercase opacity-40 flex items-center gap-2">
                           <ShieldCheck className="w-3.5 h-3.5" /> Network Proof Verify
                        </h3>
                        
                        {fetchingCase ? (
                           <div className="flex flex-col items-center justify-center py-20 gap-4">
                              <Loader2 className="w-8 h-8 animate-spin text-[var(--accent)]" />
-                             <p className="text-[10px] font-bold tracking-widest text-[var(--text-secondary)] uppercase">Synchronizing Items...</p>
+                             <p className="text-fs-10 font-bold tracking-widest text-[var(--text-secondary)] uppercase">Synchronizing Items...</p>
                           </div>
                        ) : caseShipment?.proof_of_delivery?.image_url ? (
                          <div className="space-y-4">
@@ -169,16 +169,16 @@ export default function AdminDisputes() {
                             <div className="bg-emerald-500/5 p-5 rounded-2xl border border-emerald-500/10">
                                <div className="flex items-center gap-2 mb-2">
                                   <div className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                  <p className="text-[10px] font-bold tracking-widest text-emerald-600 uppercase">Operational Proof Log</p>
+                                  <p className="text-fs-10 font-bold tracking-widest text-emerald-600 uppercase">Operational Proof Log</p>
                                </div>
-                               <p className="text-[11px] font-bold text-[var(--text-primary)]">Recipient: <span className="text-[var(--accent)]">{caseShipment.proof_of_delivery.receiver_name || 'Verified Signatory'}</span></p>
-                               <p className="text-[10px] text-[var(--text-secondary)] mt-1.5 opacity-60 leading-normal italic">"{caseShipment.proof_of_delivery.note || 'No additional courier telemetry recorded.'}"</p>
+                               <p className="text-fs-11 font-bold text-[var(--text-primary)]">Recipient: <span className="text-[var(--accent)]">{caseShipment.proof_of_delivery.receiver_name || 'Verified Signatory'}</span></p>
+                               <p className="text-fs-10 text-[var(--text-secondary)] mt-1.5 opacity-60 leading-normal italic">"{caseShipment.proof_of_delivery.note || 'No additional courier telemetry recorded.'}"</p>
                             </div>
                          </div>
                        ) : (
                          <div className="py-20 border-2 border-dashed border-[var(--glass-border)] rounded-[2rem] flex flex-col items-center justify-center px-10 text-center bg-[var(--bg-secondary)]/20 opacity-20 group">
                             <Scale className="w-10 h-10 mb-4 group-hover:rotate-12 transition-transform duration-500" />
-                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] leading-relaxed">
+                            <p className="text-fs-10 font-bold uppercase tracking-[0.2em] leading-relaxed">
                                {caseShipment ? 'Logistics proof pending upload' : 'No network shipment matched to node'}
                             </p>
                          </div>
@@ -193,8 +193,8 @@ export default function AdminDisputes() {
                        {selectedCase.initiator_id?.avatar ? <img src={selectedCase.initiator_id?.avatar} className="size-full object-cover" /> : <User className="size-5 opacity-40" />}
                     </div>
                     <div>
-                      <p className="text-[12px] font-bold tracking-tight text-[var(--text-primary)] leading-none mb-1">{selectedCase.initiator_id?.name}</p>
-                      <p className="text-[10px] font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-tighter">{selectedCase.initiator_id?.email}</p>
+                      <p className="text-fs-12 font-bold tracking-tight text-[var(--text-primary)] leading-none mb-1">{selectedCase.initiator_id?.name}</p>
+                      <p className="text-fs-10 font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-tighter">{selectedCase.initiator_id?.email}</p>
                     </div>
                  </div>
 
@@ -202,13 +202,13 @@ export default function AdminDisputes() {
                     {selectedCase.initiator_id?._id && selectedCase.initiator_id?.verification_status !== 'verified' && (
                       <Link
                         href={`/admin/users?verification=held&search=${encodeURIComponent(selectedCase.initiator_id.email || '')}`}
-                        className="h-14 px-5 rounded-2xl border border-amber-500/25 bg-amber-500/10 text-amber-500 font-bold text-[10px] tracking-[0.16em] uppercase transition-all hover:bg-amber-500 hover:text-white active:scale-95 flex items-center justify-center gap-2"
+                        className="h-14 px-5 rounded-2xl border border-amber-500/25 bg-amber-500/10 text-amber-500 font-bold text-fs-10 tracking-[0.16em] uppercase transition-all hover:bg-amber-500 hover:text-white active:scale-95 flex items-center justify-center gap-2"
                       >
                         Request KYC
                       </Link>
                     )}
                     {selectedCase.status === 'resolved' ? (
-                      <div className="w-full md:w-auto px-8 py-4 rounded-2xl bg-emerald-500 text-white font-bold text-[10px] tracking-[0.2em] uppercase shadow-lg shadow-emerald-500/20 text-center">
+                      <div className="w-full md:w-auto px-8 py-4 rounded-2xl bg-emerald-500 text-white font-bold text-fs-10 tracking-[0.2em] uppercase shadow-lg shadow-emerald-500/20 text-center">
                          {selectedCase.resolution_type?.replace('_', ' ')} Executed
                       </div>
                     ) : (
@@ -216,14 +216,14 @@ export default function AdminDisputes() {
                         <button 
                           onClick={() => handleResolve(selectedCase._id, 'full_refund')} 
                           disabled={actioning === selectedCase._id}
-                          className="flex-1 md:flex-none h-14 px-8 rounded-2xl bg-rose-500 text-white font-bold text-[10px] tracking-[0.2em] uppercase shadow-lg shadow-rose-500/20 hover:bg-rose-600 transition-all active:scale-95 flex items-center justify-center gap-3"
+                          className="flex-1 md:flex-none h-14 px-8 rounded-2xl bg-rose-500 text-white font-bold text-fs-10 tracking-[0.2em] uppercase shadow-lg shadow-rose-500/20 hover:bg-rose-600 transition-all active:scale-95 flex items-center justify-center gap-3"
                         >
                            {actioning === selectedCase._id ? <Loader2 className="w-4 h-4 animate-spin" /> : <XCircle className="w-4 h-4" />} Refund
                         </button>
                         <button 
                            onClick={() => handleResolve(selectedCase._id, 'release_payment')} 
                            disabled={actioning === selectedCase._id}
-                           className="flex-1 md:flex-none h-14 px-8 rounded-2xl bg-emerald-500 text-white font-bold text-[10px] tracking-[0.2em] uppercase shadow-lg shadow-emerald-500/20 hover:bg-emerald-600 transition-all active:scale-95 flex items-center justify-center gap-3"
+                           className="flex-1 md:flex-none h-14 px-8 rounded-2xl bg-emerald-500 text-white font-bold text-fs-10 tracking-[0.2em] uppercase shadow-lg shadow-emerald-500/20 hover:bg-emerald-600 transition-all active:scale-95 flex items-center justify-center gap-3"
                         >
                            {actioning === selectedCase._id ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />} Release
                         </button>
@@ -246,7 +246,7 @@ export default function AdminDisputes() {
               <h2 className="text-lg md:text-xl font-bold text-[var(--text-primary)] tracking-tight">Dispute <span className="text-[var(--accent)]">Tribunal</span></h2>
               <div className="flex items-center gap-2 mt-0.5">
                  <div className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                 <p className="text-[10px] md:text-[11px] lg:text-[12px] font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">Arbitration Master</p>
+                 <p className="text-fs-10 md:text-fs-11 lg:text-fs-12 font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">Arbitration Master</p>
               </div>
             </div>
           </div>
@@ -261,7 +261,7 @@ export default function AdminDisputes() {
                 <button 
                   key={label}
                   onClick={() => { setActiveTab(label); setCurrentPage(1); }} 
-                  className={`px-3 md:px-4 py-1.5 rounded-xl text-[10px] lg:text-[12px] font-semibold tracking-tight transition-all uppercase ${activeTab === label ? 'bg-[var(--accent)] text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] opacity-40'}`}
+                  className={`px-3 md:px-4 py-1.5 rounded-xl text-fs-10 lg:text-fs-12 font-semibold tracking-tight transition-all uppercase ${activeTab === label ? 'bg-[var(--accent)] text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] opacity-40'}`}
                 >
                   {label}
                 </button>
@@ -303,7 +303,7 @@ export default function AdminDisputes() {
                <h3 className="text-xs font-bold text-[var(--text-primary)] tracking-[0.2em] flex items-center gap-3 uppercase">
                   <Database className="size-4 text-[var(--accent)]" /> Platform Dispute Ledger Protocol
                </h3>
-               <p className="hidden md:block text-[10px] font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-[0.3em]">Arbitration Queue Synchronized</p>
+               <p className="hidden md:block text-fs-10 font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-[0.3em]">Arbitration Queue Synchronized</p>
             </div>
 
             <div className="p-4 md:p-8">
@@ -328,31 +328,31 @@ export default function AdminDisputes() {
                            <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between mb-3">
                                  <div className="flex items-center gap-3">
-                                    <span className="text-[11px] font-bold text-[var(--text-primary)] tracking-tight uppercase">Case Node #{d._id.slice(-6).toUpperCase()}</span>
-                                    <span className={`px-2 py-0.5 rounded-lg text-[9px] font-bold tracking-widest border uppercase ${statusBg} ${statusColor} ${statusColor.replace('text-', 'border-')}/20`}>
+                                    <span className="text-fs-11 font-bold text-[var(--text-primary)] tracking-tight uppercase">Case Node #{d._id.slice(-6).toUpperCase()}</span>
+                                    <span className={`px-2 py-0.5 rounded-lg text-fs-9 font-bold tracking-widest border uppercase ${statusBg} ${statusColor} ${statusColor.replace('text-', 'border-')}/20`}>
                                        {d.status}
                                     </span>
                                  </div>
-                                 <div className="flex items-center gap-2 text-[9px] font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-widest">
+                                 <div className="flex items-center gap-2 text-fs-9 font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-widest">
                                     <Clock className="w-3 h-3" /> {new Date(d.createdAt).toLocaleDateString()}
                                  </div>
                               </div>
                               <div className="space-y-1">
-                                 <p className="text-[13px] font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors capitalize truncate">{d.reason}</p>
-                                 <p className="text-[11px] text-[var(--text-secondary)] opacity-60 truncate leading-relaxed">{d.description}</p>
+                                 <p className="text-fs-13 font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors capitalize truncate">{d.reason}</p>
+                                 <p className="text-fs-11 text-[var(--text-secondary)] opacity-60 truncate leading-relaxed">{d.description}</p>
                               </div>
                            </div>
 
                            <div className="flex items-center justify-between md:flex-col md:items-end md:justify-center gap-4 pt-5 md:pt-0 border-t md:border-t-0 border-[var(--glass-border)]/50">
                               <div className="text-left md:text-right">
-                                 <p className="text-xl font-bold tabular-nums text-[var(--text-primary)] tracking-tighter">{(d.order_id?.total_amount || 0).toLocaleString()} <span className="text-[10px] opacity-30 ml-1 font-mono">XAF</span></p>
-                                 <p className="text-[9px] font-bold text-[var(--text-secondary)] opacity-20 uppercase tracking-[0.2em] mt-0.5">Asset Value</p>
+                                 <p className="text-xl font-bold tabular-nums text-[var(--text-primary)] tracking-tighter">{(d.order_id?.total_amount || 0).toLocaleString()} <span className="text-fs-10 opacity-30 ml-1 font-mono">XAF</span></p>
+                                 <p className="text-fs-9 font-bold text-[var(--text-secondary)] opacity-20 uppercase tracking-[0.2em] mt-0.5">Asset Value</p>
                               </div>
                               <div className="flex items-center gap-3 bg-[var(--bg-secondary)]/40 p-2 rounded-xl border border-[var(--glass-border)]">
                                  <div className="size-7 rounded-lg overflow-hidden border border-[var(--glass-border)] shadow-sm shrink-0">
                                     {d.initiator_id?.avatar ? <img src={d.initiator_id.avatar} className="size-full object-cover" /> : <User className="size-full p-1 opacity-20" />}
                                  </div>
-                                 <p className="hidden lg:block text-[10px] font-bold text-[var(--text-secondary)] opacity-60 uppercase tracking-tighter max-w-[80px] truncate">{d.initiator_id?.name || 'Party'}</p>
+                                 <p className="hidden lg:block text-fs-10 font-bold text-[var(--text-secondary)] opacity-60 uppercase tracking-tighter max-w-[80px] truncate">{d.initiator_id?.name || 'Party'}</p>
                               </div>
                            </div>
                         </div>

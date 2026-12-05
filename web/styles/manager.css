@@ -68,50 +68,36 @@
   background: var(--bg-secondary);
   color: var(--text-primary);
   font-family: var(--aura-font-family, inherit);
-  font-size: 16px;
+  font-size: calc(14px * var(--fs-k));
   line-height: normal;
 }
 
-/*
- * Font sizes. The app's global rules (html[data-font-size] …, specificity
- * 0,2,2) resize untagged elements and any class containing "text-".
- * Every manager font-size rule uses the prefix
- *   :is(html[data-font-size] body, html) .manager-ui   → 0,2,2 + own part
- * so the neutraliser and the scale share one specificity and source order
- * (scale after neutraliser) decides. Embedded pages are excluded.
- */
-:is(html[data-font-size] body, html) .manager-ui :where(p, span, a, li, label, td, th, dt, dd, button, input, textarea, select, div, h1, h2, h3, h4):not(.m-embedded *) {
-  font-size: inherit;
+/* Type uses the app-wide scale (globals.css "Type scale"): the m-fs-N classes below
+   are the manager's names for the same on-screen sizes. Headings carry their own class. */
+@layer base {
+  .manager-ui :where(h1, h2, h3, h4):not(.m-embedded *) { font-size: inherit; }
 }
 
-/* ── Type scale (× the user's S/M/L/XL text preference) ───
-   m-fs-N is the nominal size N; the px below are the app's zoom-compensated
-   values for text-[Npx] (globals.css), so manager text renders at the same
-   on-screen size as other routes: tablet/desktop values (0.7-compensated,
-   as globals.css applies them above 640px), then phone values (0.8 zoom). */
-.manager-ui { --m-fs-10: 13px; --m-fs-11: 14px; --m-fs-12: 15px; --m-fs-13: 15px; --m-fs-15: 17px; --m-fs-20: 26px; --m-fs-28: 37px; }
-@media (max-width: 640px) {
-  .manager-ui { --m-fs-10: 12px; --m-fs-11: 13px; --m-fs-12: 14px; --m-fs-13: 15px; --m-fs-15: 17px; --m-fs-20: 24px; --m-fs-28: 30px; }
-}
-.manager-ui { font-size: calc(var(--m-fs-13) * var(--aura-text-scale, 1)); }
+.manager-ui { --m-fs-10: 10.5px; --m-fs-11: 11.5px; --m-fs-12: 12px; --m-fs-13: 13px; --m-fs-15: 15px; --m-fs-20: 19px; --m-fs-28: 24px; }
+.manager-ui { font-size: calc(var(--m-fs-13) * var(--fs-k)); }
 
-:is(html[data-font-size] body, html) .manager-ui .m-fs-10 { font-size: calc(var(--m-fs-10) * var(--aura-text-scale, 1)); }
-:is(html[data-font-size] body, html) .manager-ui .m-fs-11 { font-size: calc(var(--m-fs-11) * var(--aura-text-scale, 1)); }
+:is(html[data-font-size] body, html) .manager-ui .m-fs-10 { font-size: calc(var(--m-fs-10) * var(--fs-k)); }
+:is(html[data-font-size] body, html) .manager-ui .m-fs-11 { font-size: calc(var(--m-fs-11) * var(--fs-k)); }
 :is(html[data-font-size] body, html) .manager-ui .m-fs-12,
-:is(html[data-font-size] body, html) .manager-ui .m-eyebrow { font-size: calc(var(--m-fs-12) * var(--aura-text-scale, 1)); }
+:is(html[data-font-size] body, html) .manager-ui .m-eyebrow { font-size: calc(var(--m-fs-12) * var(--fs-k)); }
 :is(html[data-font-size] body, html) .manager-ui .m-fs-13,
 :is(html[data-font-size] body, html) .manager-ui .m-input,
-:is(html[data-font-size] body, html) .manager-ui .m-btn { font-size: calc(var(--m-fs-13) * var(--aura-text-scale, 1)); }
-:is(html[data-font-size] body, html) .manager-ui .m-fs-15 { font-size: calc(var(--m-fs-15) * var(--aura-text-scale, 1)); }
-:is(html[data-font-size] body, html) .manager-ui .m-fs-20 { font-size: calc(var(--m-fs-20) * var(--aura-text-scale, 1)); }
-:is(html[data-font-size] body, html) .manager-ui .m-fs-28 { font-size: calc(var(--m-fs-28) * var(--aura-text-scale, 1)); }
-:is(html[data-font-size] body, html) .manager-ui .m-fs-20-28 { font-size: calc(var(--m-fs-20) * var(--aura-text-scale, 1)); }
-:is(html[data-font-size] body, html) .manager-ui .m-fs-13-15 { font-size: calc(var(--m-fs-13) * var(--aura-text-scale, 1)); }
-:is(html[data-font-size] body, html) .manager-ui .m-fs-15-13 { font-size: calc(var(--m-fs-15) * var(--aura-text-scale, 1)); }
+:is(html[data-font-size] body, html) .manager-ui .m-btn { font-size: calc(var(--m-fs-13) * var(--fs-k)); }
+:is(html[data-font-size] body, html) .manager-ui .m-fs-15 { font-size: calc(var(--m-fs-15) * var(--fs-k)); }
+:is(html[data-font-size] body, html) .manager-ui .m-fs-20 { font-size: calc(var(--m-fs-20) * var(--fs-k)); }
+:is(html[data-font-size] body, html) .manager-ui .m-fs-28 { font-size: calc(var(--m-fs-28) * var(--fs-k)); }
+:is(html[data-font-size] body, html) .manager-ui .m-fs-20-28 { font-size: calc(var(--m-fs-20) * var(--fs-k)); }
+:is(html[data-font-size] body, html) .manager-ui .m-fs-13-15 { font-size: calc(var(--m-fs-13) * var(--fs-k)); }
+:is(html[data-font-size] body, html) .manager-ui .m-fs-15-13 { font-size: calc(var(--m-fs-15) * var(--fs-k)); }
 @media (min-width: 768px) {
-  :is(html[data-font-size] body, html) .manager-ui .m-fs-20-28 { font-size: calc(var(--m-fs-28) * var(--aura-text-scale, 1)); }
-  :is(html[data-font-size] body, html) .manager-ui .m-fs-13-15 { font-size: calc(var(--m-fs-15) * var(--aura-text-scale, 1)); }
-  :is(html[data-font-size] body, html) .manager-ui .m-fs-15-13 { font-size: calc(var(--m-fs-13) * var(--aura-text-scale, 1)); }
+  :is(html[data-font-size] body, html) .manager-ui .m-fs-20-28 { font-size: calc(var(--m-fs-28) * var(--fs-k)); }
+  :is(html[data-font-size] body, html) .manager-ui .m-fs-13-15 { font-size: calc(var(--m-fs-15) * var(--fs-k)); }
+  :is(html[data-font-size] body, html) .manager-ui .m-fs-15-13 { font-size: calc(var(--m-fs-13) * var(--fs-k)); }
 }
 
 /* ── Surfaces ───────────────────────────────────────────── */

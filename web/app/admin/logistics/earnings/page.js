@@ -55,7 +55,7 @@ export default function AdminLogisticsEarningsPage() {
   return (
     <AdminFinancePage theme="earnings">
       <AdminFinanceHeader icon={DollarSign} title="Earnings report" description="All-time merchant sales and logistics settlement totals." onRefresh={load} loading={loading}
-        actions={<button type="button" aria-label="Export CSV" onClick={exportReport} className={`${financeStyles.button} text-[11px]`}><Download className="size-4" /><span className="hidden sm:inline">Export CSV</span></button>} />
+        actions={<button type="button" aria-label="Export CSV" onClick={exportReport} className={`${financeStyles.button} text-fs-11`}><Download className="size-4" /><span className="hidden sm:inline">Export CSV</span></button>} />
       <AdminFinanceBody>
         {/* KPI Stats */}
         {(() => {
@@ -78,22 +78,22 @@ export default function AdminLogisticsEarningsPage() {
            <div className={`${financeStyles.panel} p-5 md:p-6 space-y-5`}>
               <div className="flex items-center justify-between px-2">
                  <h2 className="text-xs  font-bold  tracking-[0.3em] text-[var(--text-secondary)] opacity-40">Merchant sales</h2>
-                 <span className="text-[11px] lg:text-[12px]  font-semibold text-[var(--accent)] ">{vendors.length} Live</span>
+                 <span className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--accent)] ">{vendors.length} Live</span>
               </div>
               <div className="space-y-2">
                  {vendors.map((v) => (
                     <div key={v._id?._id || v._id} className="p-4 rounded-2xl bg-[var(--bg-primary)]/40 border border-[var(--glass-border)] hover:border-[var(--accent)]/30 transition-all flex items-center justify-between group">
                        <div className="flex items-center gap-4">
-                          <div className="size-9 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] flex items-center justify-center text-[var(--text-secondary)]  font-semibold text-[10px] lg:text-[12px] group-hover:bg-[var(--accent)] group-hover:text-white transition-all">
+                          <div className="size-9 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] flex items-center justify-center text-[var(--text-secondary)]  font-semibold text-fs-10 lg:text-fs-12 group-hover:bg-[var(--accent)] group-hover:text-white transition-all">
                              {v._id?.store_name?.[0] || 'V'}
                           </div>
                           <div>
                              <h3 className="text-xs  font-bold text-[var(--text-primary)]  truncate w-32">{v.store_name || "Unknown Merchant"}</h3>
-                             <p className="text-[10px] lg:text-[12px] font-medium text-[var(--text-secondary)] opacity-40 tracking-tight">{v.total_orders || 0} completed orders</p>
+                             <p className="text-fs-10 lg:text-fs-12 font-medium text-[var(--text-secondary)] opacity-40 tracking-tight">{v.total_orders || 0} completed orders</p>
                           </div>
                        </div>
                        <div className="text-right">
-                          <p className="text-xs  font-bold text-[var(--text-primary)] font-mono">{(v.gross_sales || 0).toLocaleString()} <span className="text-[10px] lg:text-[12px] opacity-20">XAF</span></p>
+                          <p className="text-xs  font-bold text-[var(--text-primary)] font-mono">{(v.gross_sales || 0).toLocaleString()} <span className="text-fs-10 lg:text-fs-12 opacity-20">XAF</span></p>
                           <div className="h-1 w-16 bg-white/5 rounded-full mt-1 overflow-hidden">
                              <div className="h-full bg-[var(--accent)]" style={{ width: `${totalRev > 0 ? (v.gross_sales / totalRev) * 100 : 0}%` }} />
                           </div>
@@ -108,22 +108,22 @@ export default function AdminLogisticsEarningsPage() {
            <div className={`${financeStyles.panel} p-5 md:p-6 space-y-5`}>
               <div className="flex items-center justify-between px-2">
                  <h2 className="text-xs  font-bold  tracking-[0.3em] text-[var(--text-secondary)] opacity-40">Logistics Partners</h2>
-                 <span className="text-[11px] lg:text-[12px]  font-semibold text-indigo-500 ">{partners.length} Active</span>
+                 <span className="text-fs-11 lg:text-fs-12  font-semibold text-indigo-500 ">{partners.length} Active</span>
               </div>
               <div className="space-y-2">
                  {partners.map((p) => (
                     <div key={p._id?._id || p._id} className="p-4 rounded-2xl bg-[var(--bg-primary)]/40 border border-[var(--glass-border)] hover:border-indigo-500/30 transition-all flex items-center justify-between group">
                        <div className="flex items-center gap-4">
-                          <div className="size-9 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] flex items-center justify-center text-[var(--text-secondary)]  font-semibold text-[10px] lg:text-[12px] group-hover:bg-indigo-500 group-hover:text-white transition-all">
+                          <div className="size-9 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] flex items-center justify-center text-[var(--text-secondary)]  font-semibold text-fs-10 lg:text-fs-12 group-hover:bg-indigo-500 group-hover:text-white transition-all">
                              {p._id?.company_name?.[0] || 'L'}
                           </div>
                           <div>
                              <h3 className="text-xs  font-bold text-[var(--text-primary)]  truncate w-32">{p.company_name || "Unknown Partner"}</h3>
-                             <p className="text-[10px] lg:text-[12px] font-medium text-[var(--text-secondary)] opacity-40 tracking-tight">{p.total_shipments || 0} shipments</p>
+                             <p className="text-fs-10 lg:text-fs-12 font-medium text-[var(--text-secondary)] opacity-40 tracking-tight">{p.total_shipments || 0} shipments</p>
                           </div>
                        </div>
                        <div className="text-right">
-                          <p className="text-xs  font-bold text-[var(--text-primary)] font-mono">{(p.total_shipping_value || 0).toLocaleString()} <span className="text-[10px] lg:text-[12px] opacity-20">XAF</span></p>
+                          <p className="text-xs  font-bold text-[var(--text-primary)] font-mono">{(p.total_shipping_value || 0).toLocaleString()} <span className="text-fs-10 lg:text-fs-12 opacity-20">XAF</span></p>
                           <div className="h-1 w-16 bg-white/5 rounded-full mt-1 overflow-hidden">
                              <div className="h-full bg-indigo-500" style={{ width: `${totalShip > 0 ? (p.total_shipping_value / totalShip) * 100 : 0}%` }} />
                           </div>
@@ -144,7 +144,7 @@ function EmptyState({ label }) {
    return (
       <div className="py-12 border border-dashed border-[var(--glass-border)] rounded-2xl flex flex-col items-center justify-center opacity-20">
          <Zap className="size-6 mb-3" />
-         <p className="text-[11px] lg:text-[12px]  font-semibold tracking-tight">No active {label} detected</p>
+         <p className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight">No active {label} detected</p>
       </div>
    );
 }

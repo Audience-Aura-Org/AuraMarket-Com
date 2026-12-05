@@ -1139,16 +1139,16 @@ export default function StatusViewer({ initialStatuses, initialStoryId, onClose,
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <p className="text-[14px]  font-bold text-white tracking-tight drop-shadow group-hover:underline">{storeName}</p>
-                <span className="text-[10px] lg:text-[12px] text-white/50  font-semibold">{ago(story.createdAt)}</span>
+                <p className="text-fs-14  font-bold text-white tracking-tight drop-shadow group-hover:underline">{storeName}</p>
+                <span className="text-fs-10 lg:text-fs-12 text-white/50  font-semibold">{ago(story.createdAt)}</span>
               </div>
               <div className="flex items-center gap-2 mt-0.5">
-                <span className="text-[11px] lg:text-[12px]  font-semibold text-[var(--accent)]">{story.category || 'Moment'}</span>
+                <span className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--accent)]">{story.category || 'Moment'}</span>
                 {(() => {
                   const endingSoon = getEndingSoonInfo(story);
                   if (!endingSoon) return null;
                   return (
-                    <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/25 border border-red-500/30 text-red-400 text-[10px] font-bold uppercase tracking-wider animate-pulse">
+                    <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/25 border border-red-500/30 text-red-400 text-fs-10 font-bold uppercase tracking-wider animate-pulse">
                       <Clock className="size-3" />
                       <span>{endingSoon}</span>
                     </span>
@@ -1216,11 +1216,11 @@ export default function StatusViewer({ initialStatuses, initialStoryId, onClose,
                       })()}
                     </div>
                     <div className="text-left min-w-0">
-                      <p className="text-[12px]  font-semibold text-white truncate leading-tight tracking-tight">
+                      <p className="text-fs-12  font-semibold text-white truncate leading-tight tracking-tight">
                         {story.linked_product.name || 'View Product'}
                       </p>
                       {story.linked_product.price && (
-                        <p className="text-[11px] lg:text-[12px]  font-semibold text-[var(--accent)] mt-0.5">
+                        <p className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--accent)] mt-0.5">
                           {story.linked_product.price?.toLocaleString()} XAF
                         </p>
                       )}
@@ -1236,7 +1236,7 @@ export default function StatusViewer({ initialStatuses, initialStoryId, onClose,
             {/* Caption */}
             {story.caption && (
               <div className="pointer-events-auto px-1 py-1">
-                <p className="text-[14px] md:text-[15px] text-white/95 font-medium leading-relaxed drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] line-clamp-4">
+                <p className="text-fs-14 md:text-fs-15 text-white/95 font-medium leading-relaxed drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] line-clamp-4">
                   {story.caption}
                 </p>
               </div>
@@ -1263,7 +1263,7 @@ export default function StatusViewer({ initialStatuses, initialStoryId, onClose,
                   }}
                   onKeyDown={e => { if (e.key === 'Enter' && replyText.trim()) { e.preventDefault(); handleSendReply(); } }}
                   placeholder="Reply to story..."
-                  className="w-full h-12 rounded-full bg-white/10 backdrop-blur-xl border border-white/15 px-5 pr-12 text-[13px] text-white placeholder:text-[11px] placeholder:font-normal placeholder:text-white/40 outline-none focus:border-[var(--accent)]/60 focus:bg-white/15 transition-all shadow-inner touch-auto"
+                  className="w-full h-12 rounded-full bg-white/10 backdrop-blur-xl border border-white/15 px-5 pr-12 text-fs-13 text-white placeholder:text-fs-11 placeholder:font-normal placeholder:text-white/40 outline-none focus:border-[var(--accent)]/60 focus:bg-white/15 transition-all shadow-inner touch-auto"
                 />
                 <button
                   onClick={handleSendReply}
@@ -1293,9 +1293,9 @@ export default function StatusViewer({ initialStatuses, initialStoryId, onClose,
             <div className="flex items-center justify-between px-1 opacity-40 pt-2">
               <div className="flex items-center gap-1.5 text-white">
                 <Eye className="size-3" />
-                <span className="text-[11px] lg:text-[12px]  font-semibold  tracking-tighter">{story.views_count || 0}</span>
+                <span className="text-fs-11 lg:text-fs-12  font-semibold  tracking-tighter">{story.views_count || 0}</span>
               </div>
-              <span className="text-[11px] lg:text-[12px]  font-semibold text-white  tracking-tighter">
+              <span className="text-fs-11 lg:text-fs-12  font-semibold text-white  tracking-tighter">
                 {storyIdx + 1} / {totalInGroup}
                 {totalVendors > 1 && <span className="opacity-50"> · V {vendorIdx + 1}/{totalVendors}</span>}
               </span>

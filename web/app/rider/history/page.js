@@ -19,7 +19,7 @@ const ICON = {
 };
 const LABEL = { delivered: "Delivered", failed: "Couldn't deliver", cancelled: "Cancelled" };
 const xaf = (n) => `${Number(n || 0).toLocaleString()} XAF`;
-const FIELD = "min-h-10 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]";
+const FIELD = "min-h-10 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-fs-12 text-[var(--text-primary)] outline-none focus:border-[var(--accent)]";
 
 export default function RiderHistoryPage() {
   const router = useRouter();
@@ -54,13 +54,13 @@ export default function RiderHistoryPage() {
       <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1" role="tablist" aria-label="Outcome">
         {OUTCOMES.map(([key, label]) => (
           <button key={key || "all"} type="button" role="tab" aria-selected={outcome === key} onClick={() => setOutcome(key)}
-            className={`min-h-9 shrink-0 rounded-full px-4 text-[12px] font-semibold ${outcome === key ? "bg-[var(--accent)] text-white" : "border border-[var(--glass-border)] text-[var(--text-secondary)]"}`}>{label}</button>
+            className={`min-h-9 shrink-0 rounded-full px-4 text-fs-12 font-semibold ${outcome === key ? "bg-[var(--accent)] text-white" : "border border-[var(--glass-border)] text-[var(--text-secondary)]"}`}>{label}</button>
         ))}
       </div>
       {/* iOS gives date fields a wide minimum width: let them shrink to their column. */}
       <div className="grid grid-cols-2 gap-2">
-        <label className="block min-w-0 space-y-1 text-[11px] text-[var(--text-secondary)]">From<input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className={`${FIELD} block w-full min-w-0 max-w-full appearance-none`} /></label>
-        <label className="block min-w-0 space-y-1 text-[11px] text-[var(--text-secondary)]">To<input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className={`${FIELD} block w-full min-w-0 max-w-full appearance-none`} /></label>
+        <label className="block min-w-0 space-y-1 text-fs-11 text-[var(--text-secondary)]">From<input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className={`${FIELD} block w-full min-w-0 max-w-full appearance-none`} /></label>
+        <label className="block min-w-0 space-y-1 text-fs-11 text-[var(--text-secondary)]">To<input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className={`${FIELD} block w-full min-w-0 max-w-full appearance-none`} /></label>
       </div>
 
       {loading && !items.length ? (
@@ -68,8 +68,8 @@ export default function RiderHistoryPage() {
       ) : items.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-[var(--glass-border)] px-6 py-12 text-center">
           <PackageOpen className="size-8 text-[var(--text-secondary)] opacity-40" />
-          <p className="text-[13px] font-semibold">No deliveries here</p>
-          <p className="text-[11px] text-[var(--text-secondary)]">{outcome || from || to ? "Try another filter or dates." : "Finished deliveries will appear here."}</p>
+          <p className="text-fs-13 font-semibold">No deliveries here</p>
+          <p className="text-fs-11 text-[var(--text-secondary)]">{outcome || from || to ? "Try another filter or dates." : "Finished deliveries will appear here."}</p>
         </div>
       ) : (
         <ul className="divide-y divide-[var(--glass-border)] rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-primary)]">
@@ -77,15 +77,15 @@ export default function RiderHistoryPage() {
             <li key={d.id} className="flex items-start gap-3 px-4 py-3">
               <span className="mt-0.5">{ICON[d.outcome]}</span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[12px] font-semibold">{d.from || "Pickup"} → {d.to || "Delivery"}</p>
-                <p className="text-[10px] tabular-nums text-[var(--text-secondary)]">
+                <p className="truncate text-fs-12 font-semibold">{d.from || "Pickup"} → {d.to || "Delivery"}</p>
+                <p className="text-fs-10 tabular-nums text-[var(--text-secondary)]">
                   {LABEL[d.outcome]} · {d.tracking_code} · {new Date(d.completed_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                 </p>
-                {d.cash_collected > 0 && <p className="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-amber-700"><Banknote className="size-3" /> Collected {xaf(d.cash_collected)}</p>}
+                {d.cash_collected > 0 && <p className="mt-0.5 flex items-center gap-1 text-fs-10 font-semibold text-amber-700"><Banknote className="size-3" /> Collected {xaf(d.cash_collected)}</p>}
               </div>
               <div className="shrink-0 text-right">
-                {d.earned != null && <p className={`text-[12px] font-bold tabular-nums ${d.earned > 0 ? "text-emerald-600" : "text-[var(--text-secondary)]"}`}>+{xaf(d.earned)}</p>}
-                {d.delivery_fee != null && <p className="text-[10px] tabular-nums text-[var(--text-secondary)]">Fee {xaf(d.delivery_fee)}</p>}
+                {d.earned != null && <p className={`text-fs-12 font-bold tabular-nums ${d.earned > 0 ? "text-emerald-600" : "text-[var(--text-secondary)]"}`}>+{xaf(d.earned)}</p>}
+                {d.delivery_fee != null && <p className="text-fs-10 tabular-nums text-[var(--text-secondary)]">Fee {xaf(d.delivery_fee)}</p>}
               </div>
             </li>
           ))}
@@ -93,7 +93,7 @@ export default function RiderHistoryPage() {
       )}
 
       {hasMore && (
-        <button type="button" disabled={loading} onClick={() => load(items[items.length - 1]?.id)} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--glass-border)] text-[12px] font-semibold disabled:opacity-50">
+        <button type="button" disabled={loading} onClick={() => load(items[items.length - 1]?.id)} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--glass-border)] text-fs-12 font-semibold disabled:opacity-50">
           {loading && <Loader2 className="size-4 animate-spin" />} Load more
         </button>
       )}

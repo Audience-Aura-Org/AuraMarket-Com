@@ -78,7 +78,7 @@ function ProgressBar({ status }) {
           return (
             <div key={s} className="flex flex-col items-center gap-1">
               <div className={`size-2 rounded-full transition-all ${reached ? 'bg-[var(--accent)]' : 'bg-[var(--glass-border)]/50'}`} />
-              <span className={`text-[7px] font-bold tracking-tight ${reached ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]/30'}`}>
+              <span className={`text-fs-7 font-bold tracking-tight ${reached ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]/30'}`}>
                 {STATUS_CONFIG[s]?.label?.split(' ')[0]}
               </span>
             </div>
@@ -227,9 +227,9 @@ function ShipmentDetail({ shipmentId, onBack }) {
               {shipment.tracking_code}
               {copied ? <Check className="size-3 text-emerald-500" /> : <Copy className="size-3 opacity-40" />}
             </button>
-            {isP2P && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-violet-500/10 text-violet-600">P2P</span>}
+            {isP2P && <span className="text-fs-9 font-bold px-1.5 py-0.5 rounded-md bg-violet-500/10 text-violet-600">P2P</span>}
           </div>
-          <p className="text-[10px] text-[var(--text-secondary)]/50 mt-0.5">{isP2P ? 'Peer-to-peer delivery' : shipment.type === 'agency' ? 'Agency package' : 'Marketplace order'}</p>
+          <p className="text-fs-10 text-[var(--text-secondary)]/50 mt-0.5">{isP2P ? 'Peer-to-peer delivery' : shipment.type === 'agency' ? 'Agency package' : 'Marketplace order'}</p>
         </div>
         <button onClick={() => { fetchShipment(); fetchMessages(); }} className="size-10 rounded-xl border border-[var(--glass-border)]/50 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent)] active:scale-95 transition-all shrink-0">
           <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} />
@@ -244,11 +244,11 @@ function ShipmentDetail({ shipmentId, onBack }) {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-base font-bold text-[var(--text-primary)]">{config.label}</p>
-            <p className="text-[10px] text-[var(--text-secondary)]/50">{shipment.status.replace(/_/g, ' ')} since {new Date(shipment.shipment_logs?.[shipment.shipment_logs.length - 1]?.timestamp || shipment.updatedAt).toLocaleString()}</p>
+            <p className="text-fs-10 text-[var(--text-secondary)]/50">{shipment.status.replace(/_/g, ' ')} since {new Date(shipment.shipment_logs?.[shipment.shipment_logs.length - 1]?.timestamp || shipment.updatedAt).toLocaleString()}</p>
           </div>
           <div className="text-right shrink-0">
             <p className="text-sm font-bold text-[var(--text-primary)]">{shipment.price?.toLocaleString()} XAF</p>
-            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md inline-block mt-0.5 ${
+            <span className={`text-fs-9 font-bold px-1.5 py-0.5 rounded-md inline-block mt-0.5 ${
               shipment.payment_status === 'paid' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-amber-500/10 text-amber-600'
             }`}>{shipment.payment_status === 'paid' ? 'Paid' : 'Unpaid'}</span>
           </div>
@@ -279,7 +279,7 @@ function ShipmentDetail({ shipmentId, onBack }) {
                     key={t}
                     onClick={() => needsConfirm ? setPendingStatus(t) : updateStatus(t)}
                     disabled={updating}
-                    className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-bold transition-all active:scale-95 disabled:opacity-40 ${tColors.badge} hover:opacity-80`}
+                    className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-fs-11 font-bold transition-all active:scale-95 disabled:opacity-40 ${tColors.badge} hover:opacity-80`}
                   >
                     <tc.icon className="size-3.5" />
                     {tc.label}
@@ -292,7 +292,7 @@ function ShipmentDetail({ shipmentId, onBack }) {
           {/* Confirmation form for delivered/failed/cancelled */}
           {pendingStatus && (
             <div className="space-y-2.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--glass-border)]/30 p-3.5">
-              <p className="text-[11px] font-bold text-[var(--text-primary)]">
+              <p className="text-fs-11 font-bold text-[var(--text-primary)]">
                 Confirm: <span className="capitalize text-[var(--accent)]">{pendingStatus.replace(/_/g, ' ')}</span>
               </p>
 
@@ -355,25 +355,25 @@ function ShipmentDetail({ shipmentId, onBack }) {
         </div>
         {isP2P && shipment.package_details ? (
           <div className="flex flex-wrap gap-2">
-            <span className="text-[10px] font-semibold bg-[var(--bg-primary)] border border-[var(--glass-border)]/30 rounded-lg px-2.5 py-1.5 capitalize">{shipment.package_details.category}</span>
-            <span className="text-[10px] font-semibold bg-[var(--bg-primary)] border border-[var(--glass-border)]/30 rounded-lg px-2.5 py-1.5 capitalize">{shipment.package_details.weight_tier?.replace('_', ' ')}</span>
+            <span className="text-fs-10 font-semibold bg-[var(--bg-primary)] border border-[var(--glass-border)]/30 rounded-lg px-2.5 py-1.5 capitalize">{shipment.package_details.category}</span>
+            <span className="text-fs-10 font-semibold bg-[var(--bg-primary)] border border-[var(--glass-border)]/30 rounded-lg px-2.5 py-1.5 capitalize">{shipment.package_details.weight_tier?.replace('_', ' ')}</span>
             {shipment.package_details.declared_value > 0 && (
-              <span className="text-[10px] font-semibold bg-[var(--bg-primary)] border border-[var(--glass-border)]/30 rounded-lg px-2.5 py-1.5">{shipment.package_details.declared_value?.toLocaleString()} XAF</span>
+              <span className="text-fs-10 font-semibold bg-[var(--bg-primary)] border border-[var(--glass-border)]/30 rounded-lg px-2.5 py-1.5">{shipment.package_details.declared_value?.toLocaleString()} XAF</span>
             )}
             {shipment.package_details.description && (
-              <p className="w-full text-[10px] text-[var(--text-secondary)]/60 mt-1">{shipment.package_details.description}</p>
+              <p className="w-full text-fs-10 text-[var(--text-secondary)]/60 mt-1">{shipment.package_details.description}</p>
             )}
           </div>
         ) : order ? (
           <div className="space-y-1.5">
-            <p className="text-[11px] text-[var(--text-secondary)]">{summarizeLineItems(order)}</p>
-            <div className="flex flex-wrap gap-3 text-[10px]">
+            <p className="text-fs-11 text-[var(--text-secondary)]">{summarizeLineItems(order)}</p>
+            <div className="flex flex-wrap gap-3 text-fs-10">
               {order.total_amount && <span className="font-semibold">Total: {order.total_amount?.toLocaleString()} XAF</span>}
               {order.shipping_fee && <span className="text-[var(--text-secondary)]/60">Shipping: {order.shipping_fee?.toLocaleString()} XAF</span>}
             </div>
           </div>
         ) : (
-          <p className="text-[11px] text-[var(--text-secondary)]/40">No details available</p>
+          <p className="text-fs-11 text-[var(--text-secondary)]/40">No details available</p>
         )}
       </div>
 
@@ -381,26 +381,26 @@ function ShipmentDetail({ shipmentId, onBack }) {
       {isP2P && (
         <div className="grid grid-cols-2 gap-2.5">
           <div className="rounded-xl border border-[var(--glass-border)]/30 bg-[var(--bg-secondary)]/30 p-3">
-            <p className="text-[9px] font-bold text-emerald-600 uppercase tracking-wider mb-1.5">Sender</p>
+            <p className="text-fs-9 font-bold text-emerald-600 uppercase tracking-wider mb-1.5">Sender</p>
             {(shipment.booked_by || shipment.guest_booker) ? (
               <>
                 <p className="text-xs font-bold text-[var(--text-primary)] truncate">{(shipment.booked_by || shipment.guest_booker)?.name || '—'}</p>
                 {(shipment.booked_by || shipment.guest_booker)?.phone && (
-                  <p className="text-[10px] text-[var(--text-secondary)]/50 truncate mt-0.5">{(shipment.booked_by || shipment.guest_booker).phone}</p>
+                  <p className="text-fs-10 text-[var(--text-secondary)]/50 truncate mt-0.5">{(shipment.booked_by || shipment.guest_booker).phone}</p>
                 )}
               </>
-            ) : <p className="text-[11px] text-[var(--text-secondary)]/30">—</p>}
+            ) : <p className="text-fs-11 text-[var(--text-secondary)]/30">—</p>}
           </div>
           <div className="rounded-xl border border-[var(--glass-border)]/30 bg-[var(--bg-secondary)]/30 p-3">
-            <p className="text-[9px] font-bold text-rose-600 uppercase tracking-wider mb-1.5">Recipient</p>
+            <p className="text-fs-9 font-bold text-rose-600 uppercase tracking-wider mb-1.5">Recipient</p>
             {shipment.other_party?.name ? (
               <>
                 <p className="text-xs font-bold text-[var(--text-primary)] truncate">{shipment.other_party.name}</p>
                 {shipment.other_party.phone && (
-                  <p className="text-[10px] text-[var(--text-secondary)]/50 truncate mt-0.5">{shipment.other_party.phone}</p>
+                  <p className="text-fs-10 text-[var(--text-secondary)]/50 truncate mt-0.5">{shipment.other_party.phone}</p>
                 )}
               </>
-            ) : <p className="text-[11px] text-[var(--text-secondary)]/30">—</p>}
+            ) : <p className="text-fs-11 text-[var(--text-secondary)]/30">—</p>}
           </div>
         </div>
       )}
@@ -413,9 +413,9 @@ function ShipmentDetail({ shipmentId, onBack }) {
           )}
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold text-[var(--text-primary)] truncate">{shipment.vendor_id.store_name}</p>
-            {shipment.vendor_id.phone && <p className="text-[10px] text-[var(--text-secondary)]/50">{shipment.vendor_id.phone}</p>}
+            {shipment.vendor_id.phone && <p className="text-fs-10 text-[var(--text-secondary)]/50">{shipment.vendor_id.phone}</p>}
           </div>
-          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-blue-500/10 text-blue-600">Vendor</span>
+          <span className="text-fs-9 font-bold px-1.5 py-0.5 rounded-md bg-blue-500/10 text-blue-600">Vendor</span>
         </div>
       )}
 
@@ -429,7 +429,7 @@ function ShipmentDetail({ shipmentId, onBack }) {
             <MessageCircle className="size-4 text-[var(--accent)]" />
             <h4 className="text-xs font-bold text-[var(--text-primary)]">Messages</h4>
             {messages.length > 0 && (
-              <span className="size-5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] text-[10px] font-bold flex items-center justify-center">{messages.length}</span>
+              <span className="size-5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] text-fs-10 font-bold flex items-center justify-center">{messages.length}</span>
             )}
           </div>
           <ChevronDown className={`size-4 text-[var(--text-secondary)]/40 transition-transform ${showMessages ? 'rotate-180' : ''}`} />
@@ -438,14 +438,14 @@ function ShipmentDetail({ shipmentId, onBack }) {
           <div className="px-4 pb-4 border-t border-[var(--glass-border)]/20">
             <div className="space-y-2 mb-3 max-h-72 overflow-y-auto pt-3">
               {messages.length === 0 ? (
-                <p className="text-[11px] text-[var(--text-secondary)]/40 text-center py-6">No messages yet — start the conversation</p>
+                <p className="text-fs-11 text-[var(--text-secondary)]/40 text-center py-6">No messages yet — start the conversation</p>
               ) : messages.map((msg, i) => (
                 <div key={i} className="rounded-xl bg-[var(--bg-primary)] p-3">
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <p className="text-[10px] font-bold text-[var(--text-primary)]">{msg.sender_name || 'Unknown'}</p>
-                    <p className="text-[8px] text-[var(--text-secondary)]/40 shrink-0">{new Date(msg.timestamp).toLocaleString()}</p>
+                    <p className="text-fs-10 font-bold text-[var(--text-primary)]">{msg.sender_name || 'Unknown'}</p>
+                    <p className="text-fs-8 text-[var(--text-secondary)]/40 shrink-0">{new Date(msg.timestamp).toLocaleString()}</p>
                   </div>
-                  <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed break-words">{msg.text}</p>
+                  <p className="text-fs-11 text-[var(--text-secondary)] leading-relaxed break-words">{msg.text}</p>
                 </div>
               ))}
               <div ref={messagesEndRef} />
@@ -480,7 +480,7 @@ function ShipmentDetail({ shipmentId, onBack }) {
             <div className="flex items-center gap-2">
               <Clock className="size-4 text-[var(--accent)]" />
               <h4 className="text-xs font-bold text-[var(--text-primary)]">Timeline</h4>
-              <span className="text-[10px] text-[var(--text-secondary)]/40">{shipment.shipment_logs.length} events</span>
+              <span className="text-fs-10 text-[var(--text-secondary)]/40">{shipment.shipment_logs.length} events</span>
             </div>
             <ChevronDown className={`size-4 text-[var(--text-secondary)]/40 transition-transform ${showTimeline ? 'rotate-180' : ''}`} />
           </button>
@@ -498,12 +498,12 @@ function ShipmentDetail({ shipmentId, onBack }) {
                     </div>
                     <div className="flex-1 min-w-0 pb-1">
                       <div className="flex items-center justify-between gap-2">
-                        <p className={`text-[10px] font-bold capitalize ${isFirst ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]/50'}`}>
+                        <p className={`text-fs-10 font-bold capitalize ${isFirst ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]/50'}`}>
                           {log.status?.replace(/_/g, ' ')}
                         </p>
-                        <p className="text-[8px] text-[var(--text-secondary)]/40 shrink-0">{new Date(log.timestamp).toLocaleString()}</p>
+                        <p className="text-fs-8 text-[var(--text-secondary)]/40 shrink-0">{new Date(log.timestamp).toLocaleString()}</p>
                       </div>
-                      {log.note && <p className="text-[9px] text-[var(--text-secondary)]/40 mt-0.5">{log.note}</p>}
+                      {log.note && <p className="text-fs-9 text-[var(--text-secondary)]/40 mt-0.5">{log.note}</p>}
                     </div>
                   </div>
                 );
@@ -520,7 +520,7 @@ function ShipmentDetail({ shipmentId, onBack }) {
             <CheckCircle2 className="size-4 text-emerald-500" />
             <h4 className="text-xs font-bold text-emerald-600">Proof of Delivery</h4>
           </div>
-          <div className="space-y-1 text-[11px]">
+          <div className="space-y-1 text-fs-11">
             {shipment.proof_of_delivery.receiver_name && <p className="text-[var(--text-secondary)]">Received by: <strong className="text-[var(--text-primary)]">{shipment.proof_of_delivery.receiver_name}</strong></p>}
             {shipment.proof_of_delivery.note && <p className="text-[var(--text-secondary)]">Note: {shipment.proof_of_delivery.note}</p>}
             <p className="text-emerald-600 font-semibold">{new Date(shipment.proof_of_delivery.timestamp).toLocaleString()}</p>
@@ -536,7 +536,7 @@ function ShipmentDetail({ shipmentId, onBack }) {
             <AlertTriangle className="size-4 text-rose-500" />
             <h4 className="text-xs font-bold text-rose-600">Failure Reason</h4>
           </div>
-          <p className="text-[11px] text-rose-600">{shipment.failure_reason}</p>
+          <p className="text-fs-11 text-rose-600">{shipment.failure_reason}</p>
         </div>
       )}
     </div>
@@ -648,7 +648,7 @@ function TrackingContent() {
           <select
             value={sortBy}
             onChange={(e) => { setSortBy(e.target.value); setPage(1); }}
-            className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-[11px] font-semibold outline-none sm:w-auto sm:min-h-10"
+            className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-fs-11 font-semibold outline-none sm:w-auto sm:min-h-10"
           >
             <option value="order_placed">Recent orders first</option>
             <option value="assignment">Recent assignments first</option>
@@ -656,7 +656,7 @@ function TrackingContent() {
           <select
             value={filterStatus}
             onChange={(e) => { setFilterStatus(e.target.value); setPage(1); }}
-            className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-[11px] font-semibold outline-none sm:w-auto sm:min-h-10"
+            className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-fs-11 font-semibold outline-none sm:w-auto sm:min-h-10"
           >
             <option value="all">All statuses</option>
             <option value="pending">Pending</option>
@@ -673,7 +673,7 @@ function TrackingContent() {
 
         <section className="overflow-hidden rounded-[2rem] border border-[var(--glass-border)] bg-[var(--bg-primary)]/70 shadow-sm md:backdrop-blur-xl">
           <div className="border-b border-[var(--glass-border)] px-4 py-4 md:px-8">
-            <p className="font-mono text-[10px] font-semibold text-[var(--text-secondary)] opacity-50">
+            <p className="font-mono text-fs-10 font-semibold text-[var(--text-secondary)] opacity-50">
               {total} log{total === 1 ? "" : "s"} · page {page}/{pages || 1}
             </p>
           </div>
@@ -684,7 +684,7 @@ function TrackingContent() {
                 <Loader2 className="size-8 animate-spin text-[var(--accent)] opacity-50" />
               </div>
             ) : shipments.length === 0 ? (
-              <p className="py-16 text-center text-[12px] font-medium text-[var(--text-secondary)] opacity-60">
+              <p className="py-16 text-center text-fs-12 font-medium text-[var(--text-secondary)] opacity-60">
                 No shipment activity for this filter.
               </p>
             ) : (
@@ -707,19 +707,19 @@ function TrackingContent() {
                     >
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-center gap-2">
-                          <p className="font-mono text-[12px] font-bold text-[var(--accent)]">{s.tracking_code}</p>
-                          {isP2P && <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-md bg-violet-500/10 text-violet-600">P2P</span>}
+                          <p className="font-mono text-fs-12 font-bold text-[var(--accent)]">{s.tracking_code}</p>
+                          {isP2P && <span className="text-fs-8 font-bold px-1.5 py-0.5 rounded-md bg-violet-500/10 text-violet-600">P2P</span>}
                         </div>
-                        <p className="text-[11px] text-[var(--text-secondary)] opacity-70">
+                        <p className="text-fs-11 text-[var(--text-secondary)] opacity-70">
                           {isP2P ? addr(s.pickup_address) + ' → ' + addr(s.delivery_address) : (dest.main + (dest.sub ? ` · ${dest.sub}` : ''))}
                         </p>
-                        {!isP2P && <p className="line-clamp-2 text-[11px] text-[var(--text-secondary)]">{summarizeLineItems(order)}</p>}
-                        {isP2P && s.package_details && <p className="text-[10px] text-[var(--text-secondary)]/60 capitalize">{s.package_details.category} · {s.package_details.weight_tier?.replace('_', ' ')}</p>}
-                        <p className="text-[10px] font-medium opacity-45">{isP2P ? 'Booked' : 'Order placed'} {placed}</p>
+                        {!isP2P && <p className="line-clamp-2 text-fs-11 text-[var(--text-secondary)]">{summarizeLineItems(order)}</p>}
+                        {isP2P && s.package_details && <p className="text-fs-10 text-[var(--text-secondary)]/60 capitalize">{s.package_details.category} · {s.package_details.weight_tier?.replace('_', ' ')}</p>}
+                        <p className="text-fs-10 font-medium opacity-45">{isP2P ? 'Booked' : 'Order placed'} {placed}</p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-[11px] font-bold text-[var(--text-primary)]">{s.price?.toLocaleString()} XAF</span>
-                        <span className={`rounded-lg border px-2.5 py-1 text-[10px] font-semibold capitalize ${sColors.badge}`}>
+                        <span className="text-fs-11 font-bold text-[var(--text-primary)]">{s.price?.toLocaleString()} XAF</span>
+                        <span className={`rounded-lg border px-2.5 py-1 text-fs-10 font-semibold capitalize ${sColors.badge}`}>
                           {(s.status || "").replace(/_/g, " ")}
                         </span>
                       </div>
@@ -732,17 +732,17 @@ function TrackingContent() {
 
           {total > 0 && (
             <div className="flex flex-col items-center justify-between gap-3 border-t border-[var(--glass-border)] px-4 py-5 md:flex-row md:px-8">
-              <p className="text-[11px] font-medium text-[var(--text-secondary)] opacity-70">
+              <p className="text-fs-11 font-medium text-[var(--text-secondary)] opacity-70">
                 Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, total)} of {total}
               </p>
               <div className="flex items-center gap-2">
                 <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-[11px] font-semibold transition enabled:hover:bg-[var(--bg-secondary)] disabled:opacity-40">
+                  className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-fs-11 font-semibold transition enabled:hover:bg-[var(--bg-secondary)] disabled:opacity-40">
                   <ChevronLeft className="size-4" /> Prev
                 </button>
-                <span className="min-w-[4rem] text-center font-mono text-[11px] opacity-70">{page} / {pages || 1}</span>
+                <span className="min-w-[4rem] text-center font-mono text-fs-11 opacity-70">{page} / {pages || 1}</span>
                 <button type="button" disabled={page >= pages || loading} onClick={() => setPage((p) => (p < pages ? p + 1 : p))}
-                  className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-[11px] font-semibold transition enabled:hover:bg-[var(--bg-secondary)] disabled:opacity-40">
+                  className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-[var(--glass-border)] px-3 py-2 text-fs-11 font-semibold transition enabled:hover:bg-[var(--bg-secondary)] disabled:opacity-40">
                   Next <ChevronRight className="size-4" />
                 </button>
               </div>

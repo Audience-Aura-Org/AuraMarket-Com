@@ -102,14 +102,14 @@ export default function AdminDashboard() {
               </div>
               <div>
                 <h1 className="text-base md:text-lg font-bold tracking-tight font-[Poppins]">{t('admin.platformCommand', 'Platform Command')}</h1>
-                <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-40 tracking-tight font-[Poppins]">{t('admin.globalHub', 'Global Administrative Hub')}</p>
+                <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-40 tracking-tight font-[Poppins]">{t('admin.globalHub', 'Global Administrative Hub')}</p>
               </div>
             </div>
             <div className="flex items-center gap-2 md:gap-3">
                {updatedAt && (
                  <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/5 border border-emerald-500/10">
                     <div className="size-1.5 rounded-full bg-emerald-500" />
-                    <span className="text-[10px] font-semibold text-emerald-500 font-[Poppins]">
+                    <span className="text-fs-10 font-semibold text-emerald-500 font-[Poppins]">
                       {t('admin.updated', 'Updated')} {updatedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                  </div>
@@ -145,9 +145,9 @@ export default function AdminDashboard() {
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold tracking-tight">{t('admin.adminEarnings', 'Admin Earnings')}</h2>
-              <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-60">{t('admin.incomeSplit', 'Platform income split by source.')}</p>
+              <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-60">{t('admin.incomeSplit', 'Platform income split by source.')}</p>
             </div>
-            <Link href="/admin/transactions" className="rounded-full border border-[var(--glass-border)] px-3 py-1.5 text-[10px] font-bold text-[var(--accent)]">
+            <Link href="/admin/transactions" className="rounded-full border border-[var(--glass-border)] px-3 py-1.5 text-fs-10 font-bold text-[var(--accent)]">
               {t('admin.viewLedger', 'View Ledger')}
             </Link>
           </div>
@@ -170,8 +170,8 @@ export default function AdminDashboard() {
           <section className="lg:col-span-2 bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-3xl md:rounded-[2.5rem] p-5 md:p-8 shadow-sm">
              <div className="flex items-center justify-between mb-6 md:mb-8">
                 <div>
-                  <h3 className="text-[10px] md:text-[12px] font-semibold tracking-[0.2em] opacity-40 uppercase">{t('admin.operationalEntities', 'Operational Entities')}</h3>
-                  <p className="text-[10px] md:text-[11px] lg:text-[12px] font-semibold text-[var(--text-secondary)] opacity-30 mt-1">{t('admin.managementMatrix', 'High-Density Management Matrix')}</p>
+                  <h3 className="text-fs-10 md:text-fs-12 font-semibold tracking-[0.2em] opacity-40 uppercase">{t('admin.operationalEntities', 'Operational Entities')}</h3>
+                  <p className="text-fs-10 md:text-fs-11 lg:text-fs-12 font-semibold text-[var(--text-secondary)] opacity-30 mt-1">{t('admin.managementMatrix', 'High-Density Management Matrix')}</p>
                 </div>
                 <Zap className="size-4 opacity-20 hidden sm:block" />
              </div>
@@ -188,8 +188,8 @@ export default function AdminDashboard() {
                       <item.icon className="size-4" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[11px] lg:text-[12px] font-semibold truncate uppercase tracking-tight">{item.title}</p>
-                      <p className="text-[10px] lg:text-[11px] font-semibold text-[var(--text-secondary)] opacity-40">{item.desc}</p>
+                      <p className="text-fs-11 lg:text-fs-12 font-semibold truncate uppercase tracking-tight">{item.title}</p>
+                      <p className="text-fs-10 lg:text-fs-11 font-semibold text-[var(--text-secondary)] opacity-40">{item.desc}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-xs font-bold font-mono">{item.count}</p>
@@ -202,9 +202,9 @@ export default function AdminDashboard() {
                 <div className="mb-2.5 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <div className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[var(--text-secondary)] opacity-50">Ops Signals</p>
+                    <p className="text-fs-10 font-black uppercase tracking-[0.22em] text-[var(--text-secondary)] opacity-50">Ops Signals</p>
                   </div>
-                  <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.18em] text-emerald-500">Live</span>
+                  <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-fs-9 font-bold uppercase tracking-[0.18em] text-emerald-500">Live</span>
                 </div>
                 <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/50 divide-y divide-[var(--glass-border)] overflow-hidden">
                   {[
@@ -221,12 +221,12 @@ export default function AdminDashboard() {
                           <item.icon className="size-3" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-[11px] font-bold text-[var(--text-primary)] leading-tight">{item.title}</p>
-                          <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-45 leading-tight">{item.desc}</p>
+                          <p className="text-fs-11 font-bold text-[var(--text-primary)] leading-tight">{item.title}</p>
+                          <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-45 leading-tight">{item.desc}</p>
                         </div>
                         <div className="text-right shrink-0">
-                          <p className="text-[12px] font-bold tabular-nums text-[var(--text-primary)]">{item.count}</p>
-                          <p className={`text-[9px] font-bold uppercase tracking-[0.12em] ${textColor}`}>{item.signal}</p>
+                          <p className="text-fs-12 font-bold tabular-nums text-[var(--text-primary)]">{item.count}</p>
+                          <p className={`text-fs-9 font-bold uppercase tracking-[0.12em] ${textColor}`}>{item.signal}</p>
                         </div>
                       </Link>
                     );
@@ -238,18 +238,18 @@ export default function AdminDashboard() {
           {/* System Security & Logs */}
           <section className="lg:col-span-1 space-y-6">
              <div className="bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-[2rem] md:rounded-[2.5rem] p-5 md:p-8 shadow-sm">
-                <h3 className="text-[11px] lg:text-[12px] font-semibold tracking-[0.3em] opacity-40 mb-6 md:mb-8">Security Terminal</h3>
+                <h3 className="text-fs-11 lg:text-fs-12 font-semibold tracking-[0.3em] opacity-40 mb-6 md:mb-8">Security Terminal</h3>
                 <div className="space-y-4">
                    <div className="p-5 rounded-3xl bg-[var(--bg-secondary)]/50 border border-[var(--glass-border)] group hover:border-[var(--accent)]/30 transition-all">
                       <div className="mb-4 flex items-center justify-between gap-4">
                         <div className="size-11 rounded-2xl border border-[var(--accent)]/20 bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center">
                           <Terminal className="size-5" />
                         </div>
-                        <span className="rounded-full bg-amber-500/10 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-amber-500">KYC Gate</span>
+                        <span className="rounded-full bg-amber-500/10 px-3 py-1 text-fs-9 font-bold uppercase tracking-[0.16em] text-amber-500">KYC Gate</span>
                       </div>
                       <h4 className="text-base font-bold tracking-tight mb-1">Authorization Layer</h4>
-                      <p className="text-[12px] font-semibold text-[var(--text-secondary)] opacity-60 leading-relaxed mb-5">Request user verification, review pending KYC, and restore access after approval.</p>
-                      <Link href="/admin/users?verification=held" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-white transition-all hover:brightness-110 active:scale-[0.98] sm:w-auto">
+                      <p className="text-fs-12 font-semibold text-[var(--text-secondary)] opacity-60 leading-relaxed mb-5">Request user verification, review pending KYC, and restore access after approval.</p>
+                      <Link href="/admin/users?verification=held" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-4 py-3 text-fs-11 font-bold uppercase tracking-[0.14em] text-white transition-all hover:brightness-110 active:scale-[0.98] sm:w-auto">
                         Access Firewall <ChevronRight className="size-3" />
                       </Link>
                    </div>
@@ -258,12 +258,12 @@ export default function AdminDashboard() {
 
              <div className="bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-[2.5rem] p-8 shadow-sm">
                 <div className="flex items-center justify-between mb-8">
-                  <h3 className="text-[11px] lg:text-[12px]  font-semibold  tracking-[0.3em] opacity-40">System Pulse</h3>
-                  <Link href="/admin/logs" className="text-[11px] lg:text-[12px]  font-semibold text-[var(--accent)] tracking-tight hover:underline">View All</Link>
+                  <h3 className="text-fs-11 lg:text-fs-12  font-semibold  tracking-[0.3em] opacity-40">System Pulse</h3>
+                  <Link href="/admin/logs" className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--accent)] tracking-tight hover:underline">View All</Link>
                 </div>
                 <div className="space-y-6">
                    {recentEvents && recentEvents.length === 0 && (
-                     <p className="text-[11px] lg:text-[12px] font-medium text-[var(--text-secondary)] opacity-60">No admin activity recorded yet.</p>
+                     <p className="text-fs-11 lg:text-fs-12 font-medium text-[var(--text-secondary)] opacity-60">No admin activity recorded yet.</p>
                    )}
                    {(recentEvents || []).map((e, i) => ({
                      title: String(e.action || 'event').replace(/_/g, ' '),
@@ -274,9 +274,9 @@ export default function AdminDashboard() {
                      <div key={i} className="flex gap-4 group">
                         <div className={`w-1 rounded-full transition-all ${LOG_RAIL_STYLES[log.color] || LOG_RAIL_STYLES.blue}`} />
                         <div>
-                          <p className="text-[11px] lg:text-[12px] font-semibold tracking-tight capitalize">{log.title}</p>
-                          <p className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] opacity-40 mt-0.5">{log.desc}</p>
-                          <span className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] opacity-20 mt-2 block tracking-tight">{log.time}</span>
+                          <p className="text-fs-11 lg:text-fs-12 font-semibold tracking-tight capitalize">{log.title}</p>
+                          <p className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-secondary)] opacity-40 mt-0.5">{log.desc}</p>
+                          <span className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-secondary)] opacity-20 mt-2 block tracking-tight">{log.time}</span>
                         </div>
                      </div>
                    ))}

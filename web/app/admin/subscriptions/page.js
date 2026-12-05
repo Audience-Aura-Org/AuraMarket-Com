@@ -64,7 +64,7 @@ const defaultPlan = {
   is_active: true,
 };
 
-const fieldClass = 'h-11 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 text-[13px] font-semibold text-[var(--text-primary)] placeholder:text-[11px] placeholder:font-normal outline-none transition focus:border-[var(--accent)]';
+const fieldClass = 'h-11 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 text-fs-13 font-semibold text-[var(--text-primary)] placeholder:text-fs-11 placeholder:font-normal outline-none transition focus:border-[var(--accent)]';
 
 const money = (value, currency = 'XAF') => `${Number(value || 0).toLocaleString()} ${currency}`;
 const shortDate = (value) => {
@@ -295,7 +295,7 @@ export default function AdminSubscriptionsPage() {
   return (
     <AdminFinancePage theme="subscriptions">
       <AdminFinanceHeader icon={CreditCard} title="Subscriptions" description="Manage subscribers, packages, and access rules." onRefresh={load} loading={loading}
-        actions={<button type="button" aria-label="New plan" onClick={resetForm} className={`${financeStyles.primaryButton} text-[11px]`}><Plus className="size-4" /><span className="hidden sm:inline">New plan</span></button>} />
+        actions={<button type="button" aria-label="New plan" onClick={resetForm} className={`${financeStyles.primaryButton} text-fs-11`}><Plus className="size-4" /><span className="hidden sm:inline">New plan</span></button>} />
       <AdminFinanceBody>
         <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {(() => {
@@ -326,14 +326,14 @@ export default function AdminSubscriptionsPage() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={t('common.search', 'Search')}
-                  className="h-10 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] pl-9 pr-3 text-[11px] placeholder:text-[11px] placeholder:font-normal font-semibold outline-none focus:border-[var(--accent)]"
+                  className="h-10 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] pl-9 pr-3 text-fs-11 placeholder:text-fs-11 placeholder:font-normal font-semibold outline-none focus:border-[var(--accent)]"
                 />
               </div>
-              <select aria-label="Subscriber role" value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} className="h-10 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-[12px] font-semibold outline-none">
+              <select aria-label="Subscriber role" value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} className="h-10 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-fs-12 font-semibold outline-none">
                 <option value="all">{t('common.allRoles', 'All roles')}</option>
                 {ROLE_OPTIONS.map((role) => <option key={role} value={role}>{label(role)}</option>)}
               </select>
-              <select aria-label="Subscription status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-10 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-[12px] font-semibold outline-none">
+              <select aria-label="Subscription status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-10 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-fs-12 font-semibold outline-none">
                 {STATUS_OPTIONS.map((status) => <option key={status} value={status}>{status === 'all' ? t('common.all', 'All') : label(status)}</option>)}
               </select>
             </div>
@@ -448,7 +448,7 @@ function Panel({ title, description, action, children, flush = false }) {
       <div className={`${flush ? financeStyles.panelHeader : 'mb-5'} flex min-w-0 flex-col gap-4 xl:flex-row xl:items-start xl:justify-between`}>
         <div className="min-w-0">
           <h2 className="text-sm font-semibold tracking-tight">{title}</h2>
-          {description && <p className="mt-1 max-w-3xl text-[11px] leading-relaxed text-[var(--text-secondary)]">{description}</p>}
+          {description && <p className="mt-1 max-w-3xl text-fs-11 leading-relaxed text-[var(--text-secondary)]">{description}</p>}
         </div>
         {action && <div className="min-w-0 max-w-full xl:shrink-0">{action}</div>}
       </div>
@@ -472,7 +472,7 @@ function RoleGateCard({ role, enabled, graceDays, onToggle, onGraceChange, onGra
         </button>
       </div>
       <label className="mt-4 block">
-        <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+        <span className="text-fs-11 font-bold uppercase tracking-wide text-[var(--text-secondary)]">
           {t('subscription.graceDays', 'Grace days')}
         </span>
         <input
@@ -481,7 +481,7 @@ function RoleGateCard({ role, enabled, graceDays, onToggle, onGraceChange, onGra
           value={graceDays}
           onChange={(event) => onGraceChange(event.target.value)}
           onBlur={(event) => onGraceBlur(event.target.value)}
-          className="mt-1 h-10 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-[13px] font-bold outline-none focus:border-[var(--accent)]"
+          className="mt-1 h-10 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-fs-13 font-bold outline-none focus:border-[var(--accent)]"
         />
       </label>
     </div>
@@ -496,7 +496,7 @@ function PlanCard({ plan, onEdit, onToggle, onDelete, t, label }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-bold leading-tight">{plan.name}</h3>
-            <span className={`rounded-full px-2 py-1 text-[10px] font-bold ${plan.is_active ? 'bg-emerald-500/10 text-emerald-600' : 'bg-red-500/10 text-red-500'}`}>
+            <span className={`rounded-full px-2 py-1 text-fs-10 font-bold ${plan.is_active ? 'bg-emerald-500/10 text-emerald-600' : 'bg-red-500/10 text-red-500'}`}>
               {plan.is_active ? t('common.active', 'Active') : t('common.hidden', 'Hidden')}
             </span>
           </div>
@@ -509,7 +509,7 @@ function PlanCard({ plan, onEdit, onToggle, onDelete, t, label }) {
 
       <div className="mt-4 rounded-2xl bg-[var(--bg-primary)] p-3">
         <p className="text-2xl font-bold tracking-tight">{money(plan.price, plan.currency)}</p>
-        <div className="mt-2 flex flex-wrap gap-2 text-[10px] font-bold text-[var(--text-secondary)]">
+        <div className="mt-2 flex flex-wrap gap-2 text-fs-10 font-bold text-[var(--text-secondary)]">
           <span className="rounded-full bg-[var(--bg-secondary)] px-2 py-1">{label(plan.billing_cycle || 'one_time')}</span>
           {Number(plan.duration_days || 0) > 0 && <span className="rounded-full bg-[var(--bg-secondary)] px-2 py-1">{plan.duration_days} {t('subscription.days', 'days')}</span>}
           {plan.contact_required && <span className="rounded-full bg-[var(--bg-secondary)] px-2 py-1">{t('subscription.contactOnly', 'Contact-only package')}</span>}
@@ -518,7 +518,7 @@ function PlanCard({ plan, onEdit, onToggle, onDelete, t, label }) {
 
       <div className="mt-4 flex flex-wrap gap-2">
         {(plan.roles || []).map((role) => (
-          <span key={role} className="rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] px-2.5 py-1 text-[10px] font-bold capitalize text-[var(--text-secondary)]">
+          <span key={role} className="rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] px-2.5 py-1 text-fs-10 font-bold capitalize text-[var(--text-secondary)]">
             {label(role)}
           </span>
         ))}
@@ -603,7 +603,7 @@ function PlanStudio({ id, planForm, setPlanForm, editingPlanId, resetForm, saveP
           </button>
         </div>
         <div>
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-[var(--text-secondary)]">{t('common.roles', 'Roles')}</p>
+          <p className="mb-2 text-fs-11 font-bold uppercase tracking-wide text-[var(--text-secondary)]">{t('common.roles', 'Roles')}</p>
           <div className="flex flex-wrap gap-2">
             {ROLE_OPTIONS.map((role) => {
               const checked = planForm.roles.includes(role);
@@ -624,7 +624,7 @@ function PlanStudio({ id, planForm, setPlanForm, editingPlanId, resetForm, saveP
           </div>
         </div>
         <div>
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-[var(--text-secondary)]">Features</p>
+          <p className="mb-2 text-fs-11 font-bold uppercase tracking-wide text-[var(--text-secondary)]">Features</p>
           <FeatureBuilder
             features={planForm.features}
             roles={planForm.roles}
@@ -681,7 +681,7 @@ function ManualActivationPanel({ manualActivation, setManualActivation, plans, a
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <label>
-            <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+            <span className="text-fs-11 font-bold uppercase tracking-wide text-[var(--text-secondary)]">
               {t('subscription.startDate', 'Start date')}
             </span>
             <input
@@ -692,7 +692,7 @@ function ManualActivationPanel({ manualActivation, setManualActivation, plans, a
             />
           </label>
           <label>
-            <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+            <span className="text-fs-11 font-bold uppercase tracking-wide text-[var(--text-secondary)]">
               {t('subscription.expiryDate', 'Expiry date')}
             </span>
             <input
@@ -814,7 +814,7 @@ function FeatureBuilder({ features, roles = [], onChange }) {
     <div className="space-y-4 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] p-4">
       {groups.map((group) => (
         <div key={group}>
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)]">{group}</p>
+          <p className="mb-2 text-fs-10 font-bold uppercase tracking-widest text-[var(--text-secondary)]">{group}</p>
           <div className="space-y-2">
             {relevantCatalog.filter((c) => c.group === group).map((catalog) => {
               const included = !!featureMap[catalog.key];
@@ -831,7 +831,7 @@ function FeatureBuilder({ features, roles = [], onChange }) {
                   >
                     {included && <Check className="size-3" />}
                   </button>
-                  <p className={`min-w-0 flex-1 text-[11px] font-semibold ${included ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
+                  <p className={`min-w-0 flex-1 text-fs-11 font-semibold ${included ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
                     {included && current ? current.label : catalog.makeLabel(catalog.defaultValue)}
                   </p>
                   {included && catalog.type === 'number' && !catalog.options && (
@@ -840,14 +840,14 @@ function FeatureBuilder({ features, roles = [], onChange }) {
                       min="1"
                       value={current?.value ?? catalog.defaultValue}
                       onChange={(e) => updateValue(catalog, Math.max(1, Number(e.target.value) || 1))}
-                      className="h-8 w-20 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-2 text-center text-[12px] font-bold outline-none focus:border-[var(--accent)]"
+                      className="h-8 w-20 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-2 text-center text-fs-12 font-bold outline-none focus:border-[var(--accent)]"
                     />
                   )}
                   {included && catalog.type === 'number' && catalog.options && (
                     <select
                       value={current?.value ?? catalog.defaultValue}
                       onChange={(e) => updateValue(catalog, Number(e.target.value))}
-                      className="h-8 rounded-xl border border-[var(--accent)]/30 bg-[var(--bg-primary)] px-2 text-[12px] font-bold outline-none focus:border-[var(--accent)]"
+                      className="h-8 rounded-xl border border-[var(--accent)]/30 bg-[var(--bg-primary)] px-2 text-fs-12 font-bold outline-none focus:border-[var(--accent)]"
                     >
                       {catalog.options.map((opt) => (
                         <option key={opt} value={opt}>{opt} {opt === 1 ? 'day' : 'days'}</option>
@@ -858,7 +858,7 @@ function FeatureBuilder({ features, roles = [], onChange }) {
                     <button
                       type="button"
                       onClick={() => updateValue(catalog, !current?.value)}
-                      className={`flex h-8 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-[11px] font-bold transition ${current?.value ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600' : 'border-red-500/20 bg-red-500/10 text-red-500'}`}
+                      className={`flex h-8 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-fs-11 font-bold transition ${current?.value ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600' : 'border-red-500/20 bg-red-500/10 text-red-500'}`}
                     >
                       {current?.value ? <CheckCircle2 className="size-3.5" /> : <XCircle className="size-3.5" />}
                       {current?.value ? 'Yes' : 'No'}

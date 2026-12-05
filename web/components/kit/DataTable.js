@@ -63,7 +63,7 @@ export default function DataTable({ columns, rows, rowKey, onRowClick, initialSo
                 key={col.key}
                 scope="col"
                 aria-sort={sort?.key === col.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
-                className={`${align(col)} whitespace-nowrap border-b border-[var(--glass-border)] px-4 py-3 text-[10px] lg:text-[11px] font-semibold text-[var(--text-secondary)] first:pl-6 last:pr-6 ${col.className || ''}`}
+                className={`${align(col)} whitespace-nowrap border-b border-[var(--glass-border)] px-4 py-3 text-fs-10 lg:text-fs-11 font-semibold text-[var(--text-secondary)] first:pl-6 last:pr-6 ${col.className || ''}`}
               >
                 {col.sortable ? (
                   <button type="button" onClick={() => toggleSort(col)}
@@ -89,7 +89,7 @@ export default function DataTable({ columns, rows, rowKey, onRowClick, initialSo
             >
               {columns.map((col) => (
                 <td key={col.key}
-                  className={`${align(col)} border-b border-[var(--glass-border)] px-4 py-3.5 text-[11px] lg:text-[13px] text-[var(--text-primary)] first:pl-6 last:pr-6 ${col.align === 'right' ? 'tabular-nums' : ''} ${col.className || ''}`}>
+                  className={`${align(col)} border-b border-[var(--glass-border)] px-4 py-3.5 text-fs-11 lg:text-fs-13 text-[var(--text-primary)] first:pl-6 last:pr-6 ${col.align === 'right' ? 'tabular-nums' : ''} ${col.className || ''}`}>
                   {cell(col, row)}
                 </td>
               ))}
@@ -109,10 +109,10 @@ export default function DataTable({ columns, rows, rowKey, onRowClick, initialSo
               className={`flex min-h-[64px] items-center gap-3 px-4 py-3.5 ${interactive ? 'active:bg-[var(--accent)]/[0.06]' : ''}`}
             >
               <div className="min-w-0 flex-1">
-                {pick('primary').map((col) => <div key={col.key} className="truncate text-[13px] font-semibold text-[var(--text-primary)]">{cell(col, row)}</div>)}
-                {pick('secondary').map((col) => <div key={col.key} className="truncate text-[11px] text-[var(--text-secondary)]">{cell(col, row)}</div>)}
+                {pick('primary').map((col) => <div key={col.key} className="truncate text-fs-13 font-semibold text-[var(--text-primary)]">{cell(col, row)}</div>)}
+                {pick('secondary').map((col) => <div key={col.key} className="truncate text-fs-11 text-[var(--text-secondary)]">{cell(col, row)}</div>)}
               </div>
-              {pick('meta').map((col) => <div key={col.key} className="shrink-0 text-right text-[12px] font-semibold tabular-nums">{cell(col, row)}</div>)}
+              {pick('meta').map((col) => <div key={col.key} className="shrink-0 text-right text-fs-12 font-semibold tabular-nums">{cell(col, row)}</div>)}
               {interactive && <ChevronRight size={16} className="shrink-0 text-[var(--text-secondary)] opacity-60" aria-hidden="true" />}
             </div>
           </li>

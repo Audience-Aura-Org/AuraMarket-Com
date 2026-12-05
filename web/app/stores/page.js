@@ -85,7 +85,7 @@ function StoresDirectoryContent() {
                 value={search}
                 onChange={e => { setSearch(e.target.value); setPage(1); }}
                 placeholder={t('store.searchPlaceholder', 'Search stores...')}
-                className="w-full bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-2xl py-3 pl-12 pr-4 text-[11px] placeholder:text-[11px] placeholder:font-normal font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/50 focus:outline-none focus:border-[var(--accent)]/50 transition-all shadow-sm"
+                className="w-full bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-2xl py-3 pl-12 pr-4 text-fs-11 placeholder:text-fs-11 placeholder:font-normal font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/50 focus:outline-none focus:border-[var(--accent)]/50 transition-all shadow-sm"
               />
             </div>
             <motion.button
@@ -104,19 +104,19 @@ function StoresDirectoryContent() {
               animate={{ opacity: 1, y: 0 }}
               className="flex flex-wrap items-center gap-3 pt-2"
             >
-              <span className="text-[11px] font-semibold text-[var(--text-secondary)] opacity-60">Rating:</span>
+              <span className="text-fs-11 font-semibold text-[var(--text-secondary)] opacity-60">Rating:</span>
               {[{ key: 'all', label: 'All' }, { key: '4+', label: '4★+' }, { key: '4.5+', label: '4.5★+' }].map(({ key, label }) => (
                 <button
                   key={key}
                   onClick={() => { setRatingFilter(key); setPage(1); }}
-                  className={`rounded-full px-3 py-1 text-[11px] font-medium border transition ${ratingFilter === key ? 'bg-[var(--accent)]/10 border-[var(--accent)]/40 text-[var(--accent)]' : 'border-[var(--glass-border)] text-[var(--text-secondary)]'}`}
+                  className={`rounded-full px-3 py-1 text-fs-11 font-medium border transition ${ratingFilter === key ? 'bg-[var(--accent)]/10 border-[var(--accent)]/40 text-[var(--accent)]' : 'border-[var(--glass-border)] text-[var(--text-secondary)]'}`}
                 >
                   {label}
                 </button>
               ))}
               <button
                 onClick={() => { setVerifiedFilter((v) => !v); setPage(1); }}
-                className={`rounded-full px-3 py-1 text-[11px] font-medium border transition flex items-center gap-1 ${verifiedFilter ? 'bg-blue-500/10 border-blue-400/40 text-blue-500' : 'border-[var(--glass-border)] text-[var(--text-secondary)]'}`}
+                className={`rounded-full px-3 py-1 text-fs-11 font-medium border transition flex items-center gap-1 ${verifiedFilter ? 'bg-blue-500/10 border-blue-400/40 text-blue-500' : 'border-[var(--glass-border)] text-[var(--text-secondary)]'}`}
               >
                 <ShieldCheck className="size-3" /> Verified only
               </button>
@@ -203,8 +203,8 @@ function StoresDirectoryContent() {
 
                     <div className="mt-auto pt-4 border-t border-[var(--glass-border)] w-full flex items-center justify-between">
                       <div className="flex flex-col items-start">
-                         <span className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-secondary)]/50 tracking-tight">{t('common.status', 'Status')}</span>
-                         <span className="text-[11px] lg:text-[12px]  font-semibold text-emerald-500 flex items-center gap-1.5">
+                         <span className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-secondary)]/50 tracking-tight">{t('common.status', 'Status')}</span>
+                         <span className="text-fs-11 lg:text-fs-12  font-semibold text-emerald-500 flex items-center gap-1.5">
                             <div className="size-1.5 rounded-full bg-emerald-500 animate-pulse"></div> {t('common.active', 'Active')}
                          </span>
                       </div>

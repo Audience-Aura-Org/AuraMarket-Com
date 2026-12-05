@@ -38,7 +38,7 @@ export function LogisticsSubpageHeader({
               {tag ? (
                 <span className="inline-flex items-center gap-1.5">
                   <span className="size-1.5 animate-pulse rounded-full bg-emerald-500" />
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)] opacity-50">
+                  <span className="text-fs-10 font-semibold uppercase tracking-wide text-[var(--text-secondary)] opacity-50">
                     {tag}
                   </span>
                 </span>
@@ -48,7 +48,7 @@ export function LogisticsSubpageHeader({
                   <span className="hidden text-[var(--text-secondary)] opacity-30 sm:inline">
                     ·
                   </span>
-                  <span className="line-clamp-3 text-[10px] font-medium text-[var(--text-secondary)] opacity-60 sm:line-clamp-none">
+                  <span className="line-clamp-3 text-fs-10 font-medium text-[var(--text-secondary)] opacity-60 sm:line-clamp-none">
                     {hint}
                   </span>
                 </>
@@ -82,10 +82,10 @@ export function LogisticsShortcutsRow({ links }) {
             <item.icon className="size-5 sm:size-6" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] sm:text-[12px] font-bold tracking-tight text-[var(--text-primary)]">
+            <p className="text-fs-10 sm:text-fs-12 font-bold tracking-tight text-[var(--text-primary)]">
               {item.label}
             </p>
-            <p className="hidden sm:block text-[10px] font-medium text-[var(--text-secondary)] opacity-60 mt-0.5">
+            <p className="hidden sm:block text-fs-10 font-medium text-[var(--text-secondary)] opacity-60 mt-0.5">
               {item.sub}
             </p>
           </div>

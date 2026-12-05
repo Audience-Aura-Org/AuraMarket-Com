@@ -52,35 +52,35 @@ export default function AssignRiderPanel({ shipment, onChanged, inline = false }
 
   return (
     <div className={`space-y-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-3 ${inline ? "" : "mx-4 mt-3 md:mx-8"}`}>
-      <p className="flex items-center gap-2 text-[12px] font-semibold text-[var(--text-primary)]"><Bike className="size-4 text-[var(--accent)]" /> Rider</p>
+      <p className="flex items-center gap-2 text-fs-12 font-semibold text-[var(--text-primary)]"><Bike className="size-4 text-[var(--accent)]" /> Rider</p>
 
       {data.live ? (
         <div className="flex items-center gap-3 rounded-xl bg-[var(--bg-secondary)] p-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[12px] font-semibold">{data.live.status === "accepted" ? `${liveName} is carrying this delivery` : `Waiting for ${liveName} to accept`}</p>
-            <p className="text-[10px] text-[var(--text-secondary)]">{data.live.status === "offered" ? `Offer expires in ${secondsLeft(data.live.expires_at)} s` : `Accepted ${new Date(data.live.responded_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}{data.live.mode === "auto" ? " · chosen automatically" : ""}</p>
+            <p className="truncate text-fs-12 font-semibold">{data.live.status === "accepted" ? `${liveName} is carrying this delivery` : `Waiting for ${liveName} to accept`}</p>
+            <p className="text-fs-10 text-[var(--text-secondary)]">{data.live.status === "offered" ? `Offer expires in ${secondsLeft(data.live.expires_at)} s` : `Accepted ${new Date(data.live.responded_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}{data.live.mode === "auto" ? " · chosen automatically" : ""}</p>
           </div>
           <button type="button" onClick={cancel} disabled={!!busy} aria-label="Cancel rider offer" className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-rose-600 disabled:opacity-50"><X className="size-4" /></button>
         </div>
       ) : (
         <>
           {suggested && (
-            <p className="flex items-center gap-1.5 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 px-3 py-2 text-[11px]">
+            <p className="flex items-center gap-1.5 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 px-3 py-2 text-fs-11">
               <Sparkles className="size-3.5 shrink-0 text-[var(--accent)]" /> Suggested: <span className="font-semibold">{suggested.name}</span> · {data.suggested.reason}
             </p>
           )}
           {data.riders.length === 0 ? (
-            <p className="text-[11px] text-[var(--text-secondary)]">You have no active riders yet. Invite them from the Riders page.</p>
+            <p className="text-fs-11 text-[var(--text-secondary)]">You have no active riders yet. Invite them from the Riders page.</p>
           ) : (
             <ul className="space-y-1.5">
               {data.riders.map((r) => (
                 <li key={r.id} className={`flex items-center gap-3 rounded-xl border border-[var(--glass-border)] p-2.5 ${r.eligible ? "" : "opacity-50"}`}>
                   <span className={`size-2 shrink-0 rounded-full ${r.availability === "online" ? "bg-emerald-500" : r.availability === "busy" ? "bg-amber-500" : "bg-slate-400"}`} aria-hidden="true" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[12px] font-semibold">{r.rank ? `${r.rank}. ` : ""}{r.name}</p>
-                    <p className="text-[10px] text-[var(--text-secondary)]">{AVAIL[r.availability] || r.availability}{r.reason ? ` · ${r.reason}` : ""}</p>
+                    <p className="truncate text-fs-12 font-semibold">{r.rank ? `${r.rank}. ` : ""}{r.name}</p>
+                    <p className="text-fs-10 text-[var(--text-secondary)]">{AVAIL[r.availability] || r.availability}{r.reason ? ` · ${r.reason}` : ""}</p>
                   </div>
-                  <button type="button" disabled={!!busy} onClick={() => offer(r)} className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-xl bg-[var(--accent)] px-3 text-[11px] font-semibold text-white disabled:opacity-40">
+                  <button type="button" disabled={!!busy} onClick={() => offer(r)} className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-xl bg-[var(--accent)] px-3 text-fs-11 font-semibold text-white disabled:opacity-40">
                     {busy === `Offered to ${r.name}.` ? <Loader2 className="size-3.5 animate-spin" /> : "Offer"}
                   </button>
                 </li>

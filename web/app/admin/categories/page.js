@@ -189,13 +189,13 @@ export default function AdminCategories() {
               onChange={e => setEditName(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') handleUpdate(); if (e.key === 'Escape') cancelEdit(); }}
               autoFocus
-              className="flex-1 h-8 bg-[var(--bg-secondary)] border border-[var(--accent)] rounded-lg px-3 text-[12px] font-semibold outline-none capitalize"
+              className="flex-1 h-8 bg-[var(--bg-secondary)] border border-[var(--accent)] rounded-lg px-3 text-fs-12 font-semibold outline-none capitalize"
             />
           ) : (
-            <span className="flex-1 text-[12px] sm:text-[13px] font-semibold text-[var(--text-primary)] capitalize truncate min-w-0">
+            <span className="flex-1 text-fs-12 sm:text-fs-13 font-semibold text-[var(--text-primary)] capitalize truncate min-w-0">
               {cat.name}
               {hasChildren && (
-                <span className="ml-1.5 text-[10px] font-bold text-[var(--text-secondary)] opacity-30">
+                <span className="ml-1.5 text-fs-10 font-bold text-[var(--text-secondary)] opacity-30">
                   {cat.children.length}
                 </span>
               )}
@@ -272,9 +272,9 @@ export default function AdminCategories() {
       {/* ── Header ──────────────────────────────────────────────────────── */}
       <header className="sticky top-0 md:top-16 lg:top-0 z-40 bg-[var(--bg-primary)]/90 backdrop-blur-xl border-b border-[var(--glass-border)] px-4 sm:px-6 lg:px-10 h-16 flex items-center gap-3 shrink-0">
         <div className="flex-1 min-w-0">
-          <h2 className="text-[15px] font-bold text-[var(--text-primary)] tracking-tight">Categories</h2>
+          <h2 className="text-fs-15 font-bold text-[var(--text-primary)] tracking-tight">Categories</h2>
           {!loading && (
-            <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest">
+            <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest">
               {total} {total === 1 ? 'category' : 'categories'}
             </p>
           )}
@@ -292,7 +292,7 @@ export default function AdminCategories() {
         <button
           type="button"
           onClick={() => openAdd(null)}
-          className="flex items-center gap-1.5 h-9 px-4 bg-[var(--accent)] text-white rounded-xl text-[12px] font-bold shadow-sm shadow-[var(--accent)]/20 hover:brightness-110 active:scale-95 transition-all shrink-0"
+          className="flex items-center gap-1.5 h-9 px-4 bg-[var(--accent)] text-white rounded-xl text-fs-12 font-bold shadow-sm shadow-[var(--accent)]/20 hover:brightness-110 active:scale-95 transition-all shrink-0"
         >
           <Plus className="size-4" />
           <span className="hidden sm:inline">Add Category</span>
@@ -311,7 +311,7 @@ export default function AdminCategories() {
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder="Search categories…"
-              className="w-full h-10 bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-xl pl-10 pr-4 text-[13px] font-medium outline-none focus:border-[var(--accent)]/50 transition-all"
+              className="w-full h-10 bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-xl pl-10 pr-4 text-fs-13 font-medium outline-none focus:border-[var(--accent)]/50 transition-all"
             />
             {query && (
               <button
@@ -341,12 +341,12 @@ export default function AdminCategories() {
             {loading ? (
               <div className="py-16 flex items-center justify-center gap-2 text-[var(--text-secondary)] opacity-30">
                 <RefreshCw className="size-4 animate-spin" />
-                <span className="text-[12px] font-semibold">Loading…</span>
+                <span className="text-fs-12 font-semibold">Loading…</span>
               </div>
             ) : filtered.length === 0 ? (
               <div className="py-20 flex flex-col items-center gap-3 opacity-30">
                 <Folder className="size-10" />
-                <p className="text-[11px] font-bold uppercase tracking-widest">
+                <p className="text-fs-11 font-bold uppercase tracking-widest">
                   {query ? 'No matches found' : 'No categories yet'}
                 </p>
               </div>
@@ -402,7 +402,7 @@ function AddForm({ value, onChange, onSubmit, onCancel, depth, placeholder }) {
         onChange={e => onChange(e.target.value)}
         onKeyDown={e => { if (e.key === 'Enter') onSubmit(); if (e.key === 'Escape') onCancel(); }}
         placeholder={placeholder}
-        className="flex-1 h-8 bg-[var(--bg-primary)] border border-[var(--accent)]/40 rounded-lg px-3 text-[12px] font-semibold outline-none focus:border-[var(--accent)] transition-all capitalize placeholder:opacity-30 min-w-0"
+        className="flex-1 h-8 bg-[var(--bg-primary)] border border-[var(--accent)]/40 rounded-lg px-3 text-fs-12 font-semibold outline-none focus:border-[var(--accent)] transition-all capitalize placeholder:opacity-30 min-w-0"
       />
       <button
         type="button"

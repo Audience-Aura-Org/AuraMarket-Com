@@ -28,10 +28,10 @@ export default function RiderInviteBanner() {
     <div role="status" className="fixed inset-x-3 z-[140] mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-[#0a050a] p-3 text-white shadow-2xl sm:bottom-6" style={{ bottom: 'calc(80px + env(safe-area-inset-bottom, 0px))' }}>
       <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10"><Bike className="size-5" /></div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[13px] font-semibold">{rider.agency?.name || 'A delivery agency'} invited you to deliver</p>
-        <p className="text-[11px] text-white/70">Accept to start receiving deliveries.</p>
+        <p className="truncate text-fs-13 font-semibold">{rider.agency?.name || 'A delivery agency'} invited you to deliver</p>
+        <p className="text-fs-11 text-white/70">Accept to start receiving deliveries.</p>
       </div>
-      <Link href="/rider" onClick={hide} className="flex min-h-10 shrink-0 items-center rounded-xl bg-[#15803d] px-4 text-[12px] font-semibold">View</Link>
+      <Link href="/rider" onClick={hide} className="flex min-h-10 shrink-0 items-center rounded-xl bg-[#15803d] px-4 text-fs-12 font-semibold">View</Link>
       <button type="button" onClick={hide} aria-label="Later" className="flex size-9 shrink-0 items-center justify-center rounded-full text-white/60"><X className="size-4" /></button>
     </div>
   );

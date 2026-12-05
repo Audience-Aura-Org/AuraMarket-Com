@@ -336,10 +336,10 @@ export default function MealDetailModal({ meal, onClose }) {
                 {meal.restaurant_logo_url ? (
                   <img src={meal.restaurant_logo_url} alt={meal.restaurant_name} className="size-full object-cover" />
                 ) : (
-                  <span className="text-[10px] font-semibold text-[var(--text-secondary)]">{initial}</span>
+                  <span className="text-fs-10 font-semibold text-[var(--text-secondary)]">{initial}</span>
                 )}
               </div>
-              <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-[var(--text-secondary)] group-hover/vendor:text-[var(--accent)] transition-colors">
+              <span className="min-w-0 flex-1 truncate text-fs-11 font-semibold text-[var(--text-secondary)] group-hover/vendor:text-[var(--accent)] transition-colors">
                 {meal.restaurant_name}
               </span>
               <ChevronRight className="size-3 shrink-0 text-[var(--text-secondary)]" />
@@ -347,21 +347,21 @@ export default function MealDetailModal({ meal, onClose }) {
 
             {/* Meal name + price + rating in one compact block */}
             <div className="flex items-start justify-between gap-3">
-              <h2 className="text-[17px] font-bold text-[var(--text-primary)] font-[Poppins] leading-snug flex-1">
+              <h2 className="text-fs-17 font-bold text-[var(--text-primary)] font-[Poppins] leading-snug flex-1">
                 {meal.name}
               </h2>
               <div className="shrink-0 text-right">
-                <div className="text-[18px] font-bold tabular-nums text-[var(--text-primary)] leading-tight">
+                <div className="text-fs-18 font-bold tabular-nums text-[var(--text-primary)] leading-tight">
                   {meal.price.toLocaleString()}
-                  <span className="ml-0.5 text-[11px] font-medium text-[var(--text-secondary)]">XAF</span>
+                  <span className="ml-0.5 text-fs-11 font-medium text-[var(--text-secondary)]">XAF</span>
                   {totalDelta > 0 && (
-                    <span className="block text-[10px] text-[var(--text-secondary)] font-medium">base</span>
+                    <span className="block text-fs-10 text-[var(--text-secondary)] font-medium">base</span>
                   )}
                 </div>
                 {meal.rating > 0 && (
                   <div className="flex items-center gap-1 justify-end mt-0.5">
                     <Star className="size-3 fill-[var(--accent)] text-[var(--accent)]" />
-                    <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                    <span className="text-fs-11 font-semibold text-[var(--text-secondary)]">
                       {meal.rating.toFixed(1)}
                     </span>
                   </div>
@@ -371,7 +371,7 @@ export default function MealDetailModal({ meal, onClose }) {
 
             {/* Prep time */}
             {prepTime && (
-              <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+              <div className="flex items-center gap-1.5 text-fs-11 text-[var(--text-secondary)]">
                 <Clock className="size-3 text-[var(--accent)] shrink-0" />
                 Ready in {formatPrepTime(prepTime)}
               </div>
@@ -379,7 +379,7 @@ export default function MealDetailModal({ meal, onClose }) {
 
             {/* Description */}
             {description && (
-              <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed border-t border-[var(--glass-border)] pt-3">
+              <p className="text-fs-12 text-[var(--text-secondary)] leading-relaxed border-t border-[var(--glass-border)] pt-3">
                 {description}
               </p>
             )}
@@ -387,16 +387,16 @@ export default function MealDetailModal({ meal, onClose }) {
             {/* ── Closed restaurant → forced pre-order with date picker ── */}
             {!loadingProduct && restaurantClosed && (
               <div className="border-t border-[var(--glass-border)] pt-3 space-y-2.5">
-                <div className="flex items-center gap-2 rounded-xl bg-orange-500/10 border border-orange-500/20 px-3 py-2 text-[11px] font-semibold text-orange-600">
+                <div className="flex items-center gap-2 rounded-xl bg-orange-500/10 border border-orange-500/20 px-3 py-2 text-fs-11 font-semibold text-orange-600">
                   <CalendarClock className="size-4 shrink-0" />
                   Restaurant is closed — Pre-order for a specific date
                 </div>
                 <div>
-                  <label className="mb-2 block text-[12px] font-medium text-[var(--text-primary)]">
+                  <label className="mb-2 block text-fs-12 font-medium text-[var(--text-primary)]">
                     {preOrderDateLocked ? 'Available on' : 'Select date'} <span className="text-orange-500">*</span>
                   </label>
                   {preOrderDateLocked ? (
-                    <div className="flex min-h-11 items-center gap-2 rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 px-3 py-2.5 text-[12px] font-semibold text-[var(--text-primary)]">
+                    <div className="flex min-h-11 items-center gap-2 rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 px-3 py-2.5 text-fs-12 font-semibold text-[var(--text-primary)]">
                       <CalendarClock className="size-3.5 text-[var(--accent)] shrink-0" />
                       {new Date(mealAvailableDate + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
                     </div>
@@ -413,7 +413,7 @@ export default function MealDetailModal({ meal, onClose }) {
               if (!m) return null;
               const { Icon } = m;
               return (
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)] border-t border-[var(--glass-border)] pt-3">
+                <div className="flex items-center gap-1.5 text-fs-11 font-semibold text-[var(--text-secondary)] border-t border-[var(--glass-border)] pt-3">
                   <Icon className="size-3.5 text-[var(--accent)] shrink-0" />
                   {m.label}
                 </div>
@@ -423,7 +423,7 @@ export default function MealDetailModal({ meal, onClose }) {
             {/* Order mode picker — only shown when multiple modes are available and restaurant is open */}
             {!loadingProduct && !restaurantClosed && availableModes.length > 1 && (
               <div className="border-t border-[var(--glass-border)] pt-3 space-y-2">
-                <p className="text-[12px] font-medium text-[var(--text-primary)]">
+                <p className="text-fs-12 font-medium text-[var(--text-primary)]">
                   Order Mode <span className="text-orange-500">*</span>
                 </p>
                 <div className="grid grid-cols-2 gap-2">
@@ -432,7 +432,7 @@ export default function MealDetailModal({ meal, onClose }) {
                       key={value}
                       type="button"
                       onClick={() => { setBookingType(value); if (value !== 'pre_order') setPreOrderDate(''); }}
-                      className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2.5 text-[11px] font-semibold transition-colors duration-150 ${
+                      className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2.5 text-fs-11 font-semibold transition-colors duration-150 ${
                         bookingType === value
                           ? 'border-[var(--accent)]/50 bg-[var(--accent)]/10 text-[var(--accent)]'
                           : 'border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]'
@@ -450,11 +450,11 @@ export default function MealDetailModal({ meal, onClose }) {
             {/* Pre-order date picker — when user manually selects pre_order while restaurant is open */}
             {!loadingProduct && !restaurantClosed && isPreOrder && (
               <div className="space-y-1.5">
-                <label className="block text-[12px] font-medium text-[var(--text-primary)]">
+                <label className="block text-fs-12 font-medium text-[var(--text-primary)]">
                   {preOrderDateLocked ? 'Available on' : 'Schedule for'} <span className="text-orange-500">*</span>
                 </label>
                 {preOrderDateLocked ? (
-                  <div className="flex min-h-11 items-center gap-2 rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 px-3 py-2.5 text-[12px] font-semibold text-[var(--text-primary)]">
+                  <div className="flex min-h-11 items-center gap-2 rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 px-3 py-2.5 text-fs-12 font-semibold text-[var(--text-primary)]">
                     <CalendarClock className="size-3.5 text-[var(--accent)] shrink-0" />
                     {new Date(mealAvailableDate + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
                   </div>
@@ -476,10 +476,10 @@ export default function MealDetailModal({ meal, onClose }) {
                 {optionGroups.map(group => (
                   <div key={group.name} className="pt-3">
                     <div className="flex items-center justify-between mb-2.5">
-                      <h3 className="text-[12px] font-semibold text-[var(--text-primary)]">
+                      <h3 className="text-fs-12 font-semibold text-[var(--text-primary)]">
                         {group.name}
                       </h3>
-                      <span className={`text-[10px] rounded-full px-2 py-0.5 font-medium ${
+                      <span className={`text-fs-10 rounded-full px-2 py-0.5 font-medium ${
                         group.is_required
                           ? 'bg-orange-500/10 text-orange-500'
                           : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)]'
@@ -517,12 +517,12 @@ export default function MealDetailModal({ meal, onClose }) {
                               }`}>
                                 {isSelected && <Check className="size-3 text-white stroke-[3]" />}
                               </div>
-                              <span className="text-[12px] font-medium text-[var(--text-primary)]">
+                              <span className="text-fs-12 font-medium text-[var(--text-primary)]">
                                 {option.label}
                               </span>
                             </div>
                             {option.price_delta > 0 && (
-                              <span className="ml-2 shrink-0 text-[11px] font-semibold tabular-nums text-[var(--text-secondary)]">
+                              <span className="ml-2 shrink-0 text-fs-11 font-semibold tabular-nums text-[var(--text-secondary)]">
                                 +{option.price_delta.toLocaleString()} XAF
                               </span>
                             )}
@@ -532,7 +532,7 @@ export default function MealDetailModal({ meal, onClose }) {
                     </div>
 
                     {group.is_required && (selections[group.name] || []).length < (group.min_select || 1) && (
-                      <p className="mt-1.5 text-[10px] text-orange-500 font-medium">
+                      <p className="mt-1.5 text-fs-10 text-orange-500 font-medium">
                         Please select at least {group.min_select || 1} option
                       </p>
                     )}
@@ -548,7 +548,7 @@ export default function MealDetailModal({ meal, onClose }) {
 
           {/* Quantity stepper */}
           <div className="flex items-center justify-between">
-            <span className="text-[12px] font-semibold text-[var(--text-primary)]">Quantity</span>
+            <span className="text-fs-12 font-semibold text-[var(--text-primary)]">Quantity</span>
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setQuantity(q => Math.max(1, q - 1))}
@@ -556,7 +556,7 @@ export default function MealDetailModal({ meal, onClose }) {
               >
                 <Minus className="size-3.5" />
               </button>
-              <span className="w-6 text-center text-[14px] font-bold tabular-nums text-[var(--text-primary)]">
+              <span className="w-6 text-center text-fs-14 font-bold tabular-nums text-[var(--text-primary)]">
                 {quantity}
               </span>
               <button
@@ -573,7 +573,7 @@ export default function MealDetailModal({ meal, onClose }) {
             <button
               onClick={handleAddToCart}
               disabled={adding || !canOrder}
-              className="flex h-12 items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[12px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]/40 hover:text-[var(--accent)] transition-colors duration-150 disabled:opacity-50"
+              className="flex h-12 items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-fs-12 font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]/40 hover:text-[var(--accent)] transition-colors duration-150 disabled:opacity-50"
             >
               <ShoppingBag className="size-4 shrink-0" />
               {adding ? 'Adding\u2026' : 'Add to cart'}
@@ -581,7 +581,7 @@ export default function MealDetailModal({ meal, onClose }) {
             <button
               onClick={handleBuyNow}
               disabled={adding || !canOrder}
-              className="flex h-12 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] text-white text-[12px] font-semibold tabular-nums shadow-sm shadow-[var(--accent)]/25 hover:brightness-110 transition-[filter] duration-150 disabled:opacity-50"
+              className="flex h-12 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] text-white text-fs-12 font-semibold tabular-nums shadow-sm shadow-[var(--accent)]/25 hover:brightness-110 transition-[filter] duration-150 disabled:opacity-50"
             >
               <Zap className="size-4 shrink-0 fill-white" />
               {totalDelta > 0 || quantity > 1

@@ -309,7 +309,7 @@ export default function AdminUsersPage() {
               <h2 className="text-lg md:text-xl font-bold text-[var(--text-primary)] tracking-tight">Identity <span className="text-[var(--accent)]">Matrix</span></h2>
               <div className="flex items-center gap-2 mt-0.5">
                  <div className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                 <p className="text-[10px] md:text-[11px] lg:text-[12px] font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">Global Directory</p>
+                 <p className="text-fs-10 md:text-fs-11 lg:text-fs-12 font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">Global Directory</p>
               </div>
             </div>
           </div>
@@ -323,7 +323,7 @@ export default function AdminUsersPage() {
               {['all', 'customer', 'vendor', 'manager', 'admin'].map(r => (
                 <button
                   key={r} onClick={() => setRoleFilter(r)}
-                  className={`px-3 md:px-4 py-1.5 rounded-xl text-[10px] lg:text-[12px] font-semibold tracking-tight transition-all uppercase whitespace-nowrap ${roleFilter === r ? 'bg-[var(--accent)] text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] opacity-40'}`}
+                  className={`px-3 md:px-4 py-1.5 rounded-xl text-fs-10 lg:text-fs-12 font-semibold tracking-tight transition-all uppercase whitespace-nowrap ${roleFilter === r ? 'bg-[var(--accent)] text-white shadow-lg' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] opacity-40'}`}
                 >
                   {r}
                 </button>
@@ -343,7 +343,7 @@ export default function AdminUsersPage() {
               <input
                 type="text"
                 placeholder="Search identity..."
-                className="w-full h-12 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl pl-11 pr-4 text-[13px] placeholder:text-[11px] placeholder:font-normal font-semibold tracking-tight text-[var(--text-primary)] outline-none focus:border-[var(--accent)]/50 transition-all"
+                className="w-full h-12 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl pl-11 pr-4 text-fs-13 placeholder:text-fs-11 placeholder:font-normal font-semibold tracking-tight text-[var(--text-primary)] outline-none focus:border-[var(--accent)]/50 transition-all"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') setCurrentPage(1); }}
@@ -351,7 +351,7 @@ export default function AdminUsersPage() {
             </div>
             <button
               onClick={() => setCurrentPage(1)}
-              className="h-12 rounded-2xl bg-[var(--accent)] px-4 text-[11px] font-bold tracking-tight text-white shadow-lg shadow-[var(--accent)]/20 active:scale-95 transition-all"
+              className="h-12 rounded-2xl bg-[var(--accent)] px-4 text-fs-11 font-bold tracking-tight text-white shadow-lg shadow-[var(--accent)]/20 active:scale-95 transition-all"
             >
               Search
             </button>
@@ -360,21 +360,21 @@ export default function AdminUsersPage() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={toggleSelectAll}
-              className="h-10 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-[10px] font-bold tracking-tight text-[var(--text-secondary)] transition-all hover:border-[var(--accent)]/40 hover:text-[var(--text-primary)]"
+              className="h-10 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-fs-10 font-bold tracking-tight text-[var(--text-secondary)] transition-all hover:border-[var(--accent)]/40 hover:text-[var(--text-primary)]"
             >
               {currentUsers.length > 0 && currentUsers.every(u => selectedIds.includes(u._id)) ? 'Clear page' : 'Select page'}
             </button>
             <div className="flex rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] p-1">
               <button
                 onClick={() => setViewMode('cards')}
-                className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[10px] font-bold tracking-tight transition-all ${viewMode === 'cards' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)]'}`}
+                className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-fs-10 font-bold tracking-tight transition-all ${viewMode === 'cards' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)]'}`}
               >
                 <LayoutGrid className="size-3" />
                 Cards
               </button>
               <button
                 onClick={() => setViewMode('table')}
-                className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[10px] font-bold tracking-tight transition-all ${viewMode === 'table' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)]'}`}
+                className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-fs-10 font-bold tracking-tight transition-all ${viewMode === 'table' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)]'}`}
               >
                 <List className="size-3" />
                 Table
@@ -410,14 +410,14 @@ export default function AdminUsersPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-3">
-                        <p className="text-[12px] md:text-sm font-bold tracking-tight truncate text-[var(--text-primary)]">{u.name}</p>
-                        <span className={`px-2 py-0.5 rounded-full text-[9px] md:text-[10px] font-bold tracking-widest border uppercase shrink-0 ${u.role === 'admin' ? 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20' : u.role === 'manager' ? 'bg-sky-500/10 text-sky-500 border-sky-500/20' : u.role === 'vendor' ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' : 'bg-blue-500/10 text-blue-500 border-blue-500/20'}`}>
+                        <p className="text-fs-12 md:text-sm font-bold tracking-tight truncate text-[var(--text-primary)]">{u.name}</p>
+                        <span className={`px-2 py-0.5 rounded-full text-fs-9 md:text-fs-10 font-bold tracking-widest border uppercase shrink-0 ${u.role === 'admin' ? 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20' : u.role === 'manager' ? 'bg-sky-500/10 text-sky-500 border-sky-500/20' : u.role === 'vendor' ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' : 'bg-blue-500/10 text-blue-500 border-blue-500/20'}`}>
                           {u.role}
                         </span>
                         {u.managed_by && (
                           <button
                             onClick={(e) => { e.stopPropagation(); handleUnassignFromManager(u._id, u.name || u.email, u.managed_by.manager_id, u.managed_by.manager_name); }}
-                            className="group/badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-semibold bg-teal-500/10 text-teal-500 border border-teal-500/20 truncate max-w-[160px] shrink-0 hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/20 transition-all cursor-pointer"
+                            className="group/badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-fs-9 font-semibold bg-teal-500/10 text-teal-500 border border-teal-500/20 truncate max-w-[160px] shrink-0 hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/20 transition-all cursor-pointer"
                             title={`Managed by ${u.managed_by.manager_name} — click to unassign`}
                           >
                             <Link2 className="inline size-2.5 group-hover/badge:hidden" />
@@ -427,15 +427,15 @@ export default function AdminUsersPage() {
                           </button>
                         )}
                       </div>
-                      <p className="text-[10px] md:text-[11px] font-semibold text-[var(--text-secondary)] opacity-40 truncate mt-0.5 tracking-tight">{u.email}</p>
+                      <p className="text-fs-10 md:text-fs-11 font-semibold text-[var(--text-secondary)] opacity-40 truncate mt-0.5 tracking-tight">{u.email}</p>
                     </div>
                     
                     <div className="hidden md:flex flex-col items-end">
                        <div className="flex items-center gap-2">
                           <div className={`size-1.5 rounded-full ${u.verification_status === 'verified' ? 'bg-emerald-500 shadow-[0_0_8px_#10b981]' : 'bg-amber-500 shadow-[0_0_8px_#f59e0b]'}`} />
-                          <span className="text-[10px] font-bold tracking-widest opacity-60 uppercase">{u.verification_status || 'Pending'}</span>
+                          <span className="text-fs-10 font-bold tracking-widest opacity-60 uppercase">{u.verification_status || 'Pending'}</span>
                        </div>
-                       <p className="text-[9px] font-bold text-[var(--text-secondary)] opacity-20 mt-0.5 tracking-widest uppercase">Node Status</p>
+                       <p className="text-fs-9 font-bold text-[var(--text-secondary)] opacity-20 mt-0.5 tracking-widest uppercase">Node Status</p>
                     </div>
                   </div>
                   
@@ -443,9 +443,9 @@ export default function AdminUsersPage() {
                      <div className="md:hidden flex flex-col">
                         <div className="flex items-center gap-2">
                            <div className={`size-1.5 rounded-full ${u.verification_status === 'verified' ? 'bg-emerald-500 shadow-[0_0_8px_#10b981]' : 'bg-amber-500 shadow-[0_0_8px_#f59e0b]'}`} />
-                           <span className="text-[10px] font-bold tracking-widest opacity-60 uppercase">{u.verification_status || 'Pending'}</span>
+                           <span className="text-fs-10 font-bold tracking-widest opacity-60 uppercase">{u.verification_status || 'Pending'}</span>
                         </div>
-                        <p className="text-[9px] font-bold text-[var(--text-secondary)] opacity-20 mt-0.5 tracking-widest uppercase">Node Status</p>
+                        <p className="text-fs-9 font-bold text-[var(--text-secondary)] opacity-20 mt-0.5 tracking-widest uppercase">Node Status</p>
                      </div>
                      <div className="flex items-center gap-2 ml-auto">
                         <button onClick={() => handleEditClick(u)} className="size-10 md:size-11 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)]/40 transition-all active:scale-90 shadow-sm">
@@ -492,11 +492,11 @@ export default function AdminUsersPage() {
                               <CheckCircle className="size-3.5" />
                             </button>
                           </th>
-                          <th className="px-4 py-4 text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)] opacity-50">User</th>
-                          <th className="px-4 py-4 text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)] opacity-50">Email</th>
-                          <th className="px-4 py-4 text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)] opacity-50">Role</th>
-                          <th className="px-4 py-4 text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)] opacity-50">Status</th>
-                          <th className="px-4 py-4 text-right text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)] opacity-50">Actions</th>
+                          <th className="px-4 py-4 text-fs-10 font-bold uppercase tracking-widest text-[var(--text-secondary)] opacity-50">User</th>
+                          <th className="px-4 py-4 text-fs-10 font-bold uppercase tracking-widest text-[var(--text-secondary)] opacity-50">Email</th>
+                          <th className="px-4 py-4 text-fs-10 font-bold uppercase tracking-widest text-[var(--text-secondary)] opacity-50">Role</th>
+                          <th className="px-4 py-4 text-fs-10 font-bold uppercase tracking-widest text-[var(--text-secondary)] opacity-50">Status</th>
+                          <th className="px-4 py-4 text-right text-fs-10 font-bold uppercase tracking-widest text-[var(--text-secondary)] opacity-50">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[var(--glass-border)]/60">
@@ -522,14 +522,14 @@ export default function AdminUsersPage() {
                                 <span className="max-w-[220px] truncate text-sm font-bold tracking-tight">{u.name || 'Unnamed user'}</span>
                               </div>
                             </td>
-                            <td className="px-4 py-4 text-[11px] font-semibold text-[var(--text-secondary)]">{u.email}</td>
+                            <td className="px-4 py-4 text-fs-11 font-semibold text-[var(--text-secondary)]">{u.email}</td>
                             <td className="px-4 py-4">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className={`px-2 py-1 rounded-full text-[9px] font-bold tracking-widest border uppercase ${u.role === 'admin' ? 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20' : u.role === 'manager' ? 'bg-sky-500/10 text-sky-500 border-sky-500/20' : u.role === 'vendor' ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' : 'bg-blue-500/10 text-blue-500 border-blue-500/20'}`}>
+                                <span className={`px-2 py-1 rounded-full text-fs-9 font-bold tracking-widest border uppercase ${u.role === 'admin' ? 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20' : u.role === 'manager' ? 'bg-sky-500/10 text-sky-500 border-sky-500/20' : u.role === 'vendor' ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' : 'bg-blue-500/10 text-blue-500 border-blue-500/20'}`}>
                                   {u.role}
                                 </span>
                                 {u.managed_by && (
-                                  <span className="px-2 py-0.5 rounded-full text-[9px] font-semibold bg-teal-500/10 text-teal-500 border border-teal-500/20 truncate max-w-[140px]" title={`Managed by ${u.managed_by.manager_name}`}>
+                                  <span className="px-2 py-0.5 rounded-full text-fs-9 font-semibold bg-teal-500/10 text-teal-500 border border-teal-500/20 truncate max-w-[140px]" title={`Managed by ${u.managed_by.manager_name}`}>
                                     <Link2 className="inline size-2.5 mr-0.5 -mt-px" />{u.managed_by.manager_name}
                                     {u.managers_count > 1 && <span className="ml-0.5 opacity-60">+{u.managers_count - 1}</span>}
                                   </span>
@@ -537,7 +537,7 @@ export default function AdminUsersPage() {
                               </div>
                             </td>
                             <td className="px-4 py-4">
-                              <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)]">
+                              <span className="inline-flex items-center gap-2 text-fs-10 font-bold uppercase tracking-widest text-[var(--text-secondary)]">
                                 <span className={`size-1.5 rounded-full ${u.verification_status === 'verified' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
                                 {u.verification_status || 'Pending'}
                               </span>
@@ -584,7 +584,7 @@ export default function AdminUsersPage() {
               {filteredUsers.length === 0 && (
                  <div className="py-20 text-center border border-dashed border-[var(--glass-border)] rounded-[3rem] opacity-20 flex flex-col items-center justify-center gap-4">
                     <Users className="size-12 opacity-10" />
-                    <p className="text-[10px] font-bold tracking-[0.2em] uppercase">No identity nodes synchronized</p>
+                    <p className="text-fs-10 font-bold tracking-[0.2em] uppercase">No identity nodes synchronized</p>
                  </div>
               )}
            </div>
@@ -601,21 +601,21 @@ export default function AdminUsersPage() {
             className="fixed bottom-36 md:bottom-28 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 items-center justify-between gap-4 rounded-full border border-[var(--accent)]/30 bg-[var(--bg-primary)]/85 px-5 py-4 shadow-[0_25px_60px_rgba(0,0,0,0.4)] backdrop-blur-2xl md:px-8"
           >
             <div className="flex flex-col">
-              <span className="text-[11px] font-semibold tracking-tight text-[var(--accent)]">Batch Selection</span>
+              <span className="text-fs-11 font-semibold tracking-tight text-[var(--accent)]">Batch Selection</span>
               <span className="text-sm font-bold">{selectedIds.length} Identity Nodes</span>
             </div>
 
             <div className="flex items-center gap-2 md:gap-4">
               <button
                 onClick={() => setSelectedIds([])}
-                className="px-4 py-2 rounded-xl text-[11px] font-semibold tracking-tight hover:bg-[var(--bg-secondary)] transition-all"
+                className="px-4 py-2 rounded-xl text-fs-11 font-semibold tracking-tight hover:bg-[var(--bg-secondary)] transition-all"
               >
                 Cancel
               </button>
               {user?.role === 'admin' && (
                 <button
                   onClick={() => openAssignModal(null)}
-                  className="px-5 md:px-7 py-3 rounded-full bg-emerald-500 text-white text-[11px] font-semibold tracking-tight hover:bg-emerald-600 transition-all flex items-center gap-2 shadow-lg shadow-emerald-500/30"
+                  className="px-5 md:px-7 py-3 rounded-full bg-emerald-500 text-white text-fs-11 font-semibold tracking-tight hover:bg-emerald-600 transition-all flex items-center gap-2 shadow-lg shadow-emerald-500/30"
                 >
                   <Link2 className="size-3" />
                   Assign
@@ -624,7 +624,7 @@ export default function AdminUsersPage() {
               <button
                 onClick={handleBulkDelete}
                 disabled={bulkDeleting}
-                className="px-5 md:px-7 py-3 rounded-full bg-rose-500 text-white text-[11px] font-semibold tracking-tight hover:bg-rose-600 transition-all flex items-center gap-2 shadow-lg shadow-rose-500/30 disabled:opacity-50"
+                className="px-5 md:px-7 py-3 rounded-full bg-rose-500 text-white text-fs-11 font-semibold tracking-tight hover:bg-rose-600 transition-all flex items-center gap-2 shadow-lg shadow-rose-500/30 disabled:opacity-50"
               >
                 {bulkDeleting ? <Loader2 className="size-3 animate-spin" /> : <Trash2 className="size-3" />}
                 Purge
@@ -644,7 +644,7 @@ export default function AdminUsersPage() {
                   </div>
                   <div>
                     <h3 className="text-sm md:text-base font-bold tracking-tight">Node Calibrator</h3>
-                    <p className="text-[10px] md:text-[11px] font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest mt-0.5">Surgical Identity Override</p>
+                    <p className="text-fs-10 md:text-fs-11 font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest mt-0.5">Surgical Identity Override</p>
                   </div>
                 </div>
                 <button onClick={() => setEditingUser(null)} className="p-2 rounded-xl hover:bg-[var(--bg-secondary)] transition-all text-[var(--text-secondary)]"><X className="size-5" /></button>
@@ -653,12 +653,12 @@ export default function AdminUsersPage() {
               <form onSubmit={handleEditSubmit} className="space-y-6">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <p className="text-[10px] font-bold tracking-widest opacity-40 uppercase ml-1">Alias</p>
+                    <p className="text-fs-10 font-bold tracking-widest opacity-40 uppercase ml-1">Alias</p>
                     <input type="text" value={editForm.name} onChange={e=>setEditForm(f=>({...f,name:e.target.value}))} className="w-full h-12 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-4 text-xs font-bold outline-none focus:border-[var(--accent)] transition-all shadow-inner" placeholder="Name" />
                   </div>
                   <div className="space-y-2">
-                    <p className="text-[10px] font-bold tracking-widest opacity-40 uppercase ml-1">Matrix Role</p>
-                    <select value={editForm.role} onChange={e=>setEditForm(f=>({...f,role:e.target.value}))} className="w-full h-12 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-4 text-[11px] font-bold tracking-tight outline-none appearance-none cursor-pointer focus:border-[var(--accent)] shadow-inner">
+                    <p className="text-fs-10 font-bold tracking-widest opacity-40 uppercase ml-1">Matrix Role</p>
+                    <select value={editForm.role} onChange={e=>setEditForm(f=>({...f,role:e.target.value}))} className="w-full h-12 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-4 text-fs-11 font-bold tracking-tight outline-none appearance-none cursor-pointer focus:border-[var(--accent)] shadow-inner">
                       <option value="customer">Customer</option>
                       <option value="vendor">Vendor</option>
                       <option value="logistics">Logistics</option>
@@ -669,19 +669,19 @@ export default function AdminUsersPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-[10px] font-bold tracking-widest opacity-40 uppercase ml-1">Identity Email</p>
+                  <p className="text-fs-10 font-bold tracking-widest opacity-40 uppercase ml-1">Identity Email</p>
                   <input type="email" value={editForm.email} onChange={e=>setEditForm(f=>({...f,email:e.target.value}))} className="w-full h-12 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-4 text-xs font-bold outline-none focus:border-[var(--accent)] transition-all shadow-inner" placeholder="email@example.com" />
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-[10px] font-bold tracking-widest opacity-40 uppercase ml-1">Signal Phone</p>
+                  <p className="text-fs-10 font-bold tracking-widest opacity-40 uppercase ml-1">Signal Phone</p>
                   <input type="tel" value={editForm.phone} onChange={e=>setEditForm(f=>({...f,phone:e.target.value}))} className="w-full h-12 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-4 text-xs font-bold outline-none focus:border-[var(--accent)] transition-all shadow-inner" placeholder="+237..." />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <p className="text-[10px] font-bold tracking-widest opacity-40 uppercase ml-1">Node Status</p>
-                    <select value={editForm.verification_status} onChange={e=>setEditForm(f=>({...f,verification_status:e.target.value}))} className="w-full h-12 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-4 text-[11px] font-bold tracking-tight outline-none appearance-none cursor-pointer focus:border-[var(--accent)] shadow-inner">
+                    <p className="text-fs-10 font-bold tracking-widest opacity-40 uppercase ml-1">Node Status</p>
+                    <select value={editForm.verification_status} onChange={e=>setEditForm(f=>({...f,verification_status:e.target.value}))} className="w-full h-12 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-4 text-fs-11 font-bold tracking-tight outline-none appearance-none cursor-pointer focus:border-[var(--accent)] shadow-inner">
                       <option value="unverified">Unverified</option>
                       <option value="held">Verification Required</option>
                       <option value="pending">Pending Review</option>
@@ -691,7 +691,7 @@ export default function AdminUsersPage() {
                   </div>
                   {false && (
                   <div className="space-y-2">
-                    <p className="text-[10px] font-bold tracking-widest opacity-40 uppercase ml-1">Cipher Override</p>
+                    <p className="text-fs-10 font-bold tracking-widest opacity-40 uppercase ml-1">Cipher Override</p>
                     <PasswordInput
                       value={editForm.password}
                       onChange={e => setEditForm(f => ({ ...f, password: e.target.value }))}
@@ -709,7 +709,7 @@ export default function AdminUsersPage() {
                       type="button"
                       onClick={handleRequestVerification}
                       disabled={submitting || editForm.verification_status === 'held'}
-                      className="mb-3 w-full h-12 rounded-2xl border border-amber-500/20 bg-amber-500/10 text-amber-500 font-bold text-[11px] uppercase tracking-[0.16em] transition-all hover:bg-amber-500 hover:text-white disabled:opacity-50"
+                      className="mb-3 w-full h-12 rounded-2xl border border-amber-500/20 bg-amber-500/10 text-amber-500 font-bold text-fs-11 uppercase tracking-[0.16em] transition-all hover:bg-amber-500 hover:text-white disabled:opacity-50"
                     >
                       Request User Verification
                     </button>
@@ -740,7 +740,7 @@ export default function AdminUsersPage() {
                   </div>
                   <div>
                     <h3 className="text-sm md:text-base font-bold tracking-tight">Assign to Manager</h3>
-                    <p className="text-[10px] font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest mt-0.5">
+                    <p className="text-fs-10 font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest mt-0.5">
                       {assignTarget ? assignTarget.name || assignTarget.email : `${selectedIds.length} user${selectedIds.length !== 1 ? 's' : ''}`}
                     </p>
                   </div>
@@ -752,11 +752,11 @@ export default function AdminUsersPage() {
 
               <div className="space-y-5">
                 <div className="space-y-2">
-                  <p className="text-[10px] font-bold tracking-widest opacity-40 uppercase ml-1">Manager</p>
+                  <p className="text-fs-10 font-bold tracking-widest opacity-40 uppercase ml-1">Manager</p>
                   <select
                     value={assignForm.managerId}
                     onChange={(e) => setAssignForm((f) => ({ ...f, managerId: e.target.value }))}
-                    className="w-full h-12 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-4 text-[11px] font-bold tracking-tight outline-none appearance-none cursor-pointer focus:border-emerald-500 shadow-inner"
+                    className="w-full h-12 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-2xl px-4 text-fs-11 font-bold tracking-tight outline-none appearance-none cursor-pointer focus:border-emerald-500 shadow-inner"
                   >
                     <option value="">Select a manager...</option>
                     {managers.map((m) => (
@@ -768,7 +768,7 @@ export default function AdminUsersPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-[10px] font-bold tracking-widest opacity-40 uppercase ml-1">Access Level</p>
+                  <p className="text-fs-10 font-bold tracking-widest opacity-40 uppercase ml-1">Access Level</p>
                   <div className="flex gap-2">
                     {[
                       { value: 'read_only', label: 'View Only', desc: 'Read access only' },
@@ -784,10 +784,10 @@ export default function AdminUsersPage() {
                             : 'border-[var(--glass-border)] hover:border-emerald-500/20'
                         }`}
                       >
-                        <p className={`text-[11px] font-bold ${assignForm.accessLevel === opt.value ? 'text-emerald-500' : 'text-[var(--text-primary)]'}`}>
+                        <p className={`text-fs-11 font-bold ${assignForm.accessLevel === opt.value ? 'text-emerald-500' : 'text-[var(--text-primary)]'}`}>
                           {opt.label}
                         </p>
-                        <p className="text-[9px] text-[var(--text-secondary)] opacity-50 mt-0.5">{opt.desc}</p>
+                        <p className="text-fs-9 text-[var(--text-secondary)] opacity-50 mt-0.5">{opt.desc}</p>
                       </button>
                     ))}
                   </div>

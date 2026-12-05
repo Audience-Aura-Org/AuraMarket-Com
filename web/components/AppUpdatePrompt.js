@@ -51,9 +51,9 @@ export default function AppUpdatePrompt() {
     return (
       <div role="alertdialog" aria-modal="true" aria-labelledby="app-update-title" className="fixed inset-0 z-[300] flex flex-col items-center justify-center gap-4 bg-[#0a050a] px-8 text-center text-white">
         <div className="flex size-16 items-center justify-center rounded-2xl bg-white/10"><Download className="size-8" /></div>
-        <h2 id="app-update-title" className="text-[20px] font-bold">Update Auradime</h2>
-        <p className="max-w-xs text-[13px] text-white/70">This version ({info.installed}) is no longer supported. Install version {info.latest} to keep shopping, chatting and delivering. Your account and data stay.</p>
-        <button type="button" onClick={update} className="min-h-12 w-full max-w-xs rounded-2xl bg-[#15803d] text-[14px] font-semibold">Download update</button>
+        <h2 id="app-update-title" className="text-fs-20 font-bold">Update Auradime</h2>
+        <p className="max-w-xs text-fs-13 text-white/70">This version ({info.installed}) is no longer supported. Install version {info.latest} to keep shopping, chatting and delivering. Your account and data stay.</p>
+        <button type="button" onClick={update} className="min-h-12 w-full max-w-xs rounded-2xl bg-[#15803d] text-fs-14 font-semibold">Download update</button>
       </div>
     );
   }
@@ -61,10 +61,10 @@ export default function AppUpdatePrompt() {
     <div role="status" className="fixed inset-x-3 z-[150] flex items-center gap-3 rounded-2xl bg-[#0a050a] p-3 text-white shadow-2xl" style={{ bottom: 'calc(80px + env(safe-area-inset-bottom, 0px))' }}>
       <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10"><Download className="size-5" /></div>
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-semibold">Update available</p>
-        <p className="text-[11px] text-white/70">Version {info.latest} is ready (you have {info.installed}).</p>
+        <p className="text-fs-13 font-semibold">Update available</p>
+        <p className="text-fs-11 text-white/70">Version {info.latest} is ready (you have {info.installed}).</p>
       </div>
-      <button type="button" onClick={update} className="min-h-10 shrink-0 rounded-xl bg-[#15803d] px-4 text-[12px] font-semibold">Update</button>
+      <button type="button" onClick={update} className="min-h-10 shrink-0 rounded-xl bg-[#15803d] px-4 text-fs-12 font-semibold">Update</button>
       <button type="button" onClick={dismiss} aria-label="Later" className="flex size-9 shrink-0 items-center justify-center rounded-full text-white/60"><X className="size-4" /></button>
     </div>
   );

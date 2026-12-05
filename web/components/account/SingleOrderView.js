@@ -442,7 +442,7 @@ export default function SingleOrderView({ orderId, onBack }) {
   if (loading) return (
     <div className="font-order-detail flex min-h-[40vh] flex-col items-center justify-center gap-4 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/40 px-4 py-14 sm:rounded-3xl sm:px-6 sm:py-16">
       <div className="size-11 rounded-full border-2 border-[var(--accent)]/20 border-t-[var(--accent)] animate-spin" />
-      <p className="text-[11px] font-semibold tracking-wide text-[var(--text-secondary)]">Loading order…</p>
+      <p className="text-fs-11 font-semibold tracking-wide text-[var(--text-secondary)]">Loading order…</p>
     </div>
   );
 
@@ -450,11 +450,11 @@ export default function SingleOrderView({ orderId, onBack }) {
     <div className="font-order-detail flex flex-col items-center justify-center rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/30 px-6 py-16 text-center sm:rounded-3xl sm:px-8 sm:py-20">
       <AlertTriangle className="mb-4 size-11 text-amber-500/80" />
       <h1 className="mb-2 text-xl font-bold tracking-tight text-[var(--text-primary)]">Order not found</h1>
-      <p className="mb-6 max-w-sm text-[12px] text-[var(--text-secondary)]">We couldn&apos;t load this order. It may have been removed or you may not have access.</p>
+      <p className="mb-6 max-w-sm text-fs-12 text-[var(--text-secondary)]">We couldn&apos;t load this order. It may have been removed or you may not have access.</p>
       <button
         type="button"
         onClick={onBack}
-        className="rounded-full bg-[var(--accent)] px-8 py-2.5 text-[11px] font-semibold tracking-tight text-white shadow-lg shadow-[var(--accent)]/25 transition hover:opacity-95"
+        className="rounded-full bg-[var(--accent)] px-8 py-2.5 text-fs-11 font-semibold tracking-tight text-white shadow-lg shadow-[var(--accent)]/25 transition hover:opacity-95"
       >
         Back to orders
       </button>
@@ -733,7 +733,7 @@ export default function SingleOrderView({ orderId, onBack }) {
   const sectionTitle = (text) => (
     <div className="mb-4 flex items-center gap-2">
       <span className="h-4 w-0.5 rounded-full bg-[var(--accent)]" aria-hidden />
-      <h3 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)] opacity-80">
+      <h3 className="text-fs-10 font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)] opacity-80">
         {text}
       </h3>
     </div>
@@ -813,7 +813,7 @@ export default function SingleOrderView({ orderId, onBack }) {
           <button
             type="button"
             onClick={onBack}
-            className="group inline-flex min-h-[44px] items-center gap-2 rounded-xl py-2 text-[11px] font-semibold text-[var(--text-secondary)] transition active:opacity-80 sm:min-h-0 sm:py-1.5 sm:hover:text-[var(--text-primary)]"
+            className="group inline-flex min-h-[44px] items-center gap-2 rounded-xl py-2 text-fs-11 font-semibold text-[var(--text-secondary)] transition active:opacity-80 sm:min-h-0 sm:py-1.5 sm:hover:text-[var(--text-primary)]"
           >
             <span className="flex size-10 items-center justify-center rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] transition group-active:border-[var(--accent)]/40 group-active:text-[var(--accent)] sm:size-8 sm:group-hover:border-[var(--accent)]/40 sm:group-hover:text-[var(--accent)]">
               <ChevronLeft className="size-4" />
@@ -822,17 +822,17 @@ export default function SingleOrderView({ orderId, onBack }) {
           </button>
 
           <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--text-secondary)] opacity-60">
+            <p className="text-fs-10 font-semibold uppercase tracking-[0.2em] text-[var(--text-secondary)] opacity-60">
               Order detail
             </p>
             <h1 className="mt-1 truncate text-2xl font-bold tracking-tighter text-[var(--text-primary)] sm:text-3xl md:text-4xl">
               #{order._id.slice(-8).toUpperCase()}
             </h1>
-            <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-[var(--text-secondary)] sm:text-[11px]">
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-fs-10 text-[var(--text-secondary)] sm:text-fs-11">
               <Clock className="size-3.5 shrink-0 opacity-60" />
               <span className="break-all">{new Date(order.createdAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>
             </p>
-            <div className={`mt-3 inline-flex max-w-full items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${paymentMeta.classes}`}>
+            <div className={`mt-3 inline-flex max-w-full items-center gap-2 rounded-full border px-3 py-1.5 text-fs-10 font-semibold uppercase tracking-[0.14em] ${paymentMeta.classes}`}>
               <CreditCard className="size-3.5 shrink-0" />
               <span className="truncate">{paymentMeta.label}</span>
             </div>
@@ -843,7 +843,7 @@ export default function SingleOrderView({ orderId, onBack }) {
           <button
             type="button"
             onClick={handleDownloadInvoice}
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-[11px] font-semibold text-[var(--text-primary)] transition active:bg-[var(--accent)]/15 sm:min-h-10 sm:flex-initial sm:px-3.5 sm:hover:border-[var(--accent)]/35 sm:hover:bg-[var(--accent)]/10"
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-fs-11 font-semibold text-[var(--text-primary)] transition active:bg-[var(--accent)]/15 sm:min-h-10 sm:flex-initial sm:px-3.5 sm:hover:border-[var(--accent)]/35 sm:hover:bg-[var(--accent)]/10"
           >
             <Printer className="size-3.5 opacity-70" />
             Invoice
@@ -851,7 +851,7 @@ export default function SingleOrderView({ orderId, onBack }) {
           <button
             type="button"
             onClick={handleShareInvoice}
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-[11px] font-semibold text-[var(--text-primary)] transition active:bg-[var(--accent)]/15 sm:min-h-10 sm:flex-initial sm:px-3.5 sm:hover:border-[var(--accent)]/35 sm:hover:bg-[var(--accent)]/10"
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-fs-11 font-semibold text-[var(--text-primary)] transition active:bg-[var(--accent)]/15 sm:min-h-10 sm:flex-initial sm:px-3.5 sm:hover:border-[var(--accent)]/35 sm:hover:bg-[var(--accent)]/10"
           >
             <Share2 className="size-3.5 opacity-70" />
             Share
@@ -861,7 +861,7 @@ export default function SingleOrderView({ orderId, onBack }) {
               type="button"
               onClick={handleReorder}
               disabled={reorderLoading}
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/8 px-3 text-[11px] font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/20 disabled:opacity-60 sm:min-h-10 sm:flex-initial sm:px-3.5 sm:hover:bg-[var(--accent)]/15"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/8 px-3 text-fs-11 font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/20 disabled:opacity-60 sm:min-h-10 sm:flex-initial sm:px-3.5 sm:hover:bg-[var(--accent)]/15"
             >
               {reorderLoading ? <Loader2 className="size-3.5 animate-spin" /> : <RotateCcw className="size-3.5" />}
               {order.fulfilment_type === 'pre_order' ? 'Choose new preorder date' : 'Reorder'}
@@ -871,7 +871,7 @@ export default function SingleOrderView({ orderId, onBack }) {
             className={`col-span-2 hidden min-h-10 items-center justify-center gap-2 rounded-xl border px-3.5 sm:col-span-1 sm:inline-flex ${tone.pill}`}
           >
             <Fingerprint className="size-3.5 shrink-0 opacity-80" />
-            <span className="font-mono text-[11px] font-bold tracking-wide">REF · {order._id.slice(-8).toUpperCase()}</span>
+            <span className="font-mono text-fs-11 font-bold tracking-wide">REF · {order._id.slice(-8).toUpperCase()}</span>
           </div>
         </div>
       </header>
@@ -880,12 +880,12 @@ export default function SingleOrderView({ orderId, onBack }) {
       <section className="space-y-6">
         {/* Status badge + label */}
         <div className="space-y-2">
-          <div className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider ${tone.pill}`}>
+          <div className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-fs-10 font-semibold uppercase tracking-wider ${tone.pill}`}>
             <span className={`size-1.5 rounded-full ${status.color === 'emerald' ? 'bg-emerald-500' : status.color === 'blue' ? 'bg-sky-500' : status.color === 'amber' ? 'bg-amber-500' : status.color === 'rose' ? 'bg-rose-500' : 'bg-indigo-500'} animate-pulse`} />
             {status.label}
           </div>
           {isFoodOrder && (
-            <div className="inline-flex items-center gap-2 rounded-xl border border-orange-500/25 bg-orange-500/10 px-3 py-2 text-[11px] font-semibold text-orange-600 ml-2">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-orange-500/25 bg-orange-500/10 px-3 py-2 text-fs-11 font-semibold text-orange-600 ml-2">
               <span className="size-1.5 rounded-full bg-orange-500 animate-pulse" />
               Kitchen: {FOOD_STATUS_LABELS[order.food_status] || order.food_status?.replace(/_/g, ' ')}
             </div>
@@ -930,7 +930,7 @@ export default function SingleOrderView({ orderId, onBack }) {
             <p className={`text-sm font-bold ${['cancelled', 'refunded'].includes(order.order_status) ? 'text-rose-500' : 'text-[var(--text-primary)]'}`}>
               {status.label}
             </p>
-            <p className="text-[11px] font-medium mt-0.5 text-[var(--text-secondary)] opacity-50">
+            <p className="text-fs-11 font-medium mt-0.5 text-[var(--text-secondary)] opacity-50">
               {order.order_status === 'cancelled' ? 'This order was cancelled'
                 : order.order_status === 'refunded' ? 'This order was refunded'
                 : order.order_status === 'completed' || order.order_status === 'delivered' ? 'Successfully delivered'
@@ -942,16 +942,16 @@ export default function SingleOrderView({ orderId, onBack }) {
         {/* Quick Info Row (matching delivery track page) */}
         <div className="grid grid-cols-3 gap-3">
           <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/20 p-3">
-            <p className="text-[8px] font-bold uppercase tracking-wider text-[var(--text-secondary)] opacity-50">Total</p>
-            <p className="mt-1 text-sm font-black text-[var(--text-primary)]">{(order.total_amount ?? 0).toLocaleString()} <span className="text-[9px] font-bold text-[var(--text-secondary)] opacity-40">XAF</span></p>
+            <p className="text-fs-8 font-bold uppercase tracking-wider text-[var(--text-secondary)] opacity-50">Total</p>
+            <p className="mt-1 text-sm font-black text-[var(--text-primary)]">{(order.total_amount ?? 0).toLocaleString()} <span className="text-fs-9 font-bold text-[var(--text-secondary)] opacity-40">XAF</span></p>
           </div>
           <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/20 p-3">
-            <p className="text-[8px] font-bold uppercase tracking-wider text-[var(--text-secondary)] opacity-50">Shipping</p>
-            <p className="mt-1 text-[12px] font-bold text-[var(--text-primary)]">{(order.shipping_fee ?? 0).toLocaleString()} XAF</p>
+            <p className="text-fs-8 font-bold uppercase tracking-wider text-[var(--text-secondary)] opacity-50">Shipping</p>
+            <p className="mt-1 text-fs-12 font-bold text-[var(--text-primary)]">{(order.shipping_fee ?? 0).toLocaleString()} XAF</p>
           </div>
           <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/20 p-3">
-            <p className="text-[8px] font-bold uppercase tracking-wider text-[var(--text-secondary)] opacity-50">Payment</p>
-            <span className={`inline-flex mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${paymentMeta.classes}`}>{paymentMeta.label}</span>
+            <p className="text-fs-8 font-bold uppercase tracking-wider text-[var(--text-secondary)] opacity-50">Payment</p>
+            <span className={`inline-flex mt-1 px-2 py-0.5 rounded-full text-fs-10 font-bold ${paymentMeta.classes}`}>{paymentMeta.label}</span>
           </div>
         </div>
 
@@ -960,7 +960,7 @@ export default function SingleOrderView({ orderId, onBack }) {
           {/* Food order actions */}
           {isVendor && isFoodOrder && foodNextStatus && (
             <button type="button" onClick={() => handleUpdateFoodStatus(foodNextStatus)} disabled={!!statusUpdating}
-              className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[11px] font-semibold text-white shadow-md transition active:opacity-90 disabled:opacity-60 ${
+              className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-fs-11 font-semibold text-white shadow-md transition active:opacity-90 disabled:opacity-60 ${
                 foodLogisticsOverdue && order.food_status === 'ready' ? 'bg-amber-500' : order.food_status === 'picked_up' ? 'bg-emerald-600' : order.food_status === 'pending_acceptance' ? 'bg-purple-600' : 'bg-orange-500'
               }`}>
               {statusUpdating === foodNextStatus ? <Loader2 className="size-4 animate-spin" /> : <Package className="size-4" />}
@@ -968,32 +968,32 @@ export default function SingleOrderView({ orderId, onBack }) {
             </button>
           )}
           {isVendor && isFoodOrder && !foodNextStatus && order.food_status === 'ready' && (
-            <div className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-blue-500/25 bg-blue-500/10 px-5 py-2.5 text-[11px] font-semibold text-blue-600">
+            <div className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-blue-500/25 bg-blue-500/10 px-5 py-2.5 text-fs-11 font-semibold text-blue-600">
               <Clock className="size-4" /> Awaiting logistics rider
             </div>
           )}
           {/* Retail order actions */}
           {!isFoodOrder && isVendor && order.order_status === 'placed' && logisticsGraceActive && (
             <>
-              <div className="w-full inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-sky-500/25 bg-sky-500/10 px-4 py-2.5 text-[11px] font-medium text-[var(--text-primary)]">
+              <div className="w-full inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-sky-500/25 bg-sky-500/10 px-4 py-2.5 text-fs-11 font-medium text-[var(--text-primary)]">
                 <Clock className="size-4 shrink-0 text-sky-600" />
                 <span>Logistics priority window — manual ship unlocks in <strong>{graceHoursRemaining >= 1 ? `${Math.ceil(graceHoursRemaining)}h` : `${Math.max(1, Math.ceil(graceHoursRemaining * 60))}m`}</strong></span>
               </div>
               <button type="button" onClick={() => handleUpdateStatus('processing')} disabled={!!statusUpdating}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-5 py-2.5 text-[11px] font-semibold text-[var(--text-primary)] transition active:border-[var(--accent)]/40 disabled:opacity-60">
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-5 py-2.5 text-fs-11 font-semibold text-[var(--text-primary)] transition active:border-[var(--accent)]/40 disabled:opacity-60">
                 {statusUpdating === 'processing' ? <Loader2 className="size-4 animate-spin" /> : <Package className="size-4" />} Acknowledge prep
               </button>
             </>
           )}
           {!isFoodOrder && isVendor && order.order_status === 'placed' && !logisticsGraceActive && (
             <button type="button" onClick={() => handleUpdateStatus('processing')} disabled={!!statusUpdating}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-[11px] font-semibold text-white shadow-md shadow-[var(--accent)]/25 transition active:opacity-90 disabled:opacity-60">
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-fs-11 font-semibold text-white shadow-md shadow-[var(--accent)]/25 transition active:opacity-90 disabled:opacity-60">
               {statusUpdating === 'processing' ? <Loader2 className="size-4 animate-spin" /> : <Zap className="size-4" />} Start processing
             </button>
           )}
           {!isFoodOrder && isVendor && order.order_status === 'processing' && (!isLogisticsOrder || !carrierLaunched) && (
             <button type="button" onClick={() => handleUpdateStatus('shipped')} disabled={isProtectedByGracePeriod || !!statusUpdating}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 py-2.5 text-[11px] font-semibold transition ${
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 py-2.5 text-fs-11 font-semibold transition ${
                 isProtectedByGracePeriod ? 'cursor-not-allowed border border-[var(--glass-border)] bg-[var(--bg-secondary)]/50 text-[var(--text-secondary)] opacity-50' : 'border border-[var(--glass-border)] bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-sm active:border-[var(--accent)]/40'
               }`}>
               {statusUpdating === 'shipped' ? <Loader2 className="size-4 animate-spin" /> : <Truck className="size-4" />} {isProtectedByGracePeriod ? 'Awaiting carrier' : 'Mark shipped'}
@@ -1001,31 +1001,31 @@ export default function SingleOrderView({ orderId, onBack }) {
           )}
           {isBuyer && escrowCanRelease && (
             <button type="button" onClick={handleConfirmDelivery}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-[11px] font-semibold text-white shadow-md shadow-emerald-500/25 transition active:opacity-90">
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-fs-11 font-semibold text-white shadow-md shadow-emerald-500/25 transition active:opacity-90">
               <CheckCircle2 className="size-4" /> Release escrow
             </button>
           )}
           {!isFoodOrder && isVendor && vendorCanRequestEscrowRelease && (
             <button type="button" onClick={handleVendorConfirmDelivery}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-[11px] font-semibold text-white shadow-md shadow-emerald-500/25 transition active:opacity-90">
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-fs-11 font-semibold text-white shadow-md shadow-emerald-500/25 transition active:opacity-90">
               <ShieldCheck className="size-4" /> Request escrow release
             </button>
           )}
           {!isFoodOrder && vendorCanMarkDelivered && (
             <button type="button" onClick={handleVendorConfirmDelivery}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-[11px] font-semibold text-white shadow-md shadow-[var(--accent)]/25 transition active:opacity-90">
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-fs-11 font-semibold text-white shadow-md shadow-[var(--accent)]/25 transition active:opacity-90">
               <Package className="size-4" /> Mark as delivered
             </button>
           )}
           {customerCanCancel && (
             <button type="button" onClick={handleCancelOrder}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-5 py-2.5 text-[11px] font-semibold text-amber-700 transition active:bg-amber-500 active:text-white dark:text-amber-300">
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-5 py-2.5 text-fs-11 font-semibold text-amber-700 transition active:bg-amber-500 active:text-white dark:text-amber-300">
               <XCircle className="size-4" /> {order.payment_status === 'paid' ? 'Cancel & refund' : 'Cancel order'}
             </button>
           )}
           {order.order_status !== 'cancelled' && (
             <button type="button" onClick={() => setDisputeModal(true)}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 px-5 py-2.5 text-[11px] font-semibold text-rose-600 transition active:bg-rose-500 active:text-white dark:text-rose-400">
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 px-5 py-2.5 text-fs-11 font-semibold text-rose-600 transition active:bg-rose-500 active:text-white dark:text-rose-400">
               <Scale className="size-4" /> Open dispute
             </button>
           )}
@@ -1051,10 +1051,10 @@ export default function SingleOrderView({ orderId, onBack }) {
                   <Timer className={`size-5 ${!isOverdue ? 'animate-pulse' : ''}`} />
                 </div>
                 <div>
-                  <p className={`text-[9px] font-bold uppercase tracking-widest ${isOverdue ? 'text-rose-500/60' : 'text-[var(--text-secondary)] opacity-40'}`}>
+                  <p className={`text-fs-9 font-bold uppercase tracking-widest ${isOverdue ? 'text-rose-500/60' : 'text-[var(--text-secondary)] opacity-40'}`}>
                     {isOverdue ? 'Past Due' : 'Estimated Arrival'}
                   </p>
-                  <p className={`text-[11px] font-medium ${isOverdue ? 'text-rose-500/50' : 'text-[var(--text-secondary)] opacity-50'}`}>
+                  <p className={`text-fs-11 font-medium ${isOverdue ? 'text-rose-500/50' : 'text-[var(--text-secondary)] opacity-50'}`}>
                     {new Date(orderEta).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                   </p>
                 </div>
@@ -1068,7 +1068,7 @@ export default function SingleOrderView({ orderId, onBack }) {
                   return (
                     <div key={i} className="flex items-baseline">
                       <span className="text-2xl font-black tabular-nums text-[var(--accent)] tracking-tight">{num}</span>
-                      <span className="text-[10px] font-bold text-[var(--accent)]/50 ml-0.5">{unit}</span>
+                      <span className="text-fs-10 font-bold text-[var(--accent)]/50 ml-0.5">{unit}</span>
                     </div>
                   );
                 })}
@@ -1099,16 +1099,16 @@ export default function SingleOrderView({ orderId, onBack }) {
                     />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className={`${mobileStyles.productName} text-[12px] font-semibold leading-snug text-[var(--text-primary)]`}>{item.name}</h3>
+                    <h3 className={`${mobileStyles.productName} text-fs-12 font-semibold leading-snug text-[var(--text-primary)]`}>{item.name}</h3>
                     {variantLabel && (
-                      <p className="mt-0.5 truncate text-[10px] font-semibold text-[var(--accent)]/80">{variantLabel}</p>
+                      <p className="mt-0.5 truncate text-fs-10 font-semibold text-[var(--accent)]/80">{variantLabel}</p>
                     )}
                     {itemOptions.length > 0 && (
-                      <p className="mt-0.5 text-[10px] text-[var(--text-secondary)] leading-snug">
+                      <p className="mt-0.5 text-fs-10 text-[var(--text-secondary)] leading-snug">
                         {itemOptions.map(o => o.option_label).join(' · ')}
                       </p>
                     )}
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] font-medium text-[var(--text-secondary)]">
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-fs-10 font-medium text-[var(--text-secondary)]">
                       <span className="font-mono text-[var(--accent)]">{(item.price || 0).toLocaleString()} XAF</span>
                       {item.sale_price && item.regular_price && (
                         <span className="line-through opacity-60">{(item.regular_price || 0).toLocaleString()} XAF</span>
@@ -1121,7 +1121,7 @@ export default function SingleOrderView({ orderId, onBack }) {
                         <button
                           type="button"
                           onClick={() => openItemReview(item)}
-                          className="min-h-10 rounded-lg bg-[var(--accent)] px-4 py-2 text-[10px] font-semibold text-white shadow-sm transition active:opacity-90 sm:hover:opacity-95"
+                          className="min-h-10 rounded-lg bg-[var(--accent)] px-4 py-2 text-fs-10 font-semibold text-white shadow-sm transition active:opacity-90 sm:hover:opacity-95"
                         >
                           Review
                         </button>
@@ -1129,7 +1129,7 @@ export default function SingleOrderView({ orderId, onBack }) {
                       <button
                         type="button"
                         onClick={() => openItemReview(item)}
-                        className="min-h-10 rounded-lg border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-2 text-[10px] font-semibold text-[var(--text-secondary)] transition active:bg-[var(--bg-primary)] sm:hover:text-[var(--text-primary)]"
+                        className="min-h-10 rounded-lg border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-2 text-fs-10 font-semibold text-[var(--text-secondary)] transition active:bg-[var(--bg-primary)] sm:hover:text-[var(--text-primary)]"
                       >
                         Verify
                       </button>
@@ -1144,8 +1144,8 @@ export default function SingleOrderView({ orderId, onBack }) {
             {sectionTitle('Shipment activity')}
             <div className={`${cardBase} overflow-hidden`}>
               <div className="flex items-center justify-between border-b border-[var(--glass-border)] bg-[var(--bg-secondary)]/25 px-4 py-3 sm:px-5">
-                <p className="text-[12px] font-semibold text-[var(--text-primary)]">Order updates</p>
-                <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-1 text-[10px] font-medium text-[var(--text-secondary)]">
+                <p className="text-fs-12 font-semibold text-[var(--text-primary)]">Order updates</p>
+                <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-1 text-fs-10 font-medium text-[var(--text-secondary)]">
                   {activityEntries.length} updates
                 </span>
               </div>
@@ -1157,18 +1157,18 @@ export default function SingleOrderView({ orderId, onBack }) {
                       <div className="absolute left-0 top-0 h-full w-1 rounded-l-xl bg-[var(--accent)]/40" />
                       <div className="min-w-0 space-y-1.5 pl-2">
                         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                          <h4 className="text-[12px] font-semibold capitalize text-[var(--text-primary)]">
+                          <h4 className="text-fs-12 font-semibold capitalize text-[var(--text-primary)]">
                             {String(log.status || 'update').replace('_', ' ')}
                           </h4>
-                          <time className="font-mono text-[10px] text-[var(--text-secondary)] opacity-75 sm:whitespace-nowrap">
+                          <time className="font-mono text-fs-10 text-[var(--text-secondary)] opacity-75 sm:whitespace-nowrap">
                             {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ·{' '}
                             {new Date(log.timestamp).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
                           </time>
                         </div>
                         {log.note ? (
-                          <p className="text-[11px] leading-relaxed text-[var(--text-secondary)] opacity-90">{log.note}</p>
+                          <p className="text-fs-11 leading-relaxed text-[var(--text-secondary)] opacity-90">{log.note}</p>
                         ) : (
-                          <p className="text-[11px] text-[var(--text-secondary)] opacity-65">No extra note for this update.</p>
+                          <p className="text-fs-11 text-[var(--text-secondary)] opacity-65">No extra note for this update.</p>
                         )}
                       </div>
                     </li>
@@ -1177,7 +1177,7 @@ export default function SingleOrderView({ orderId, onBack }) {
               ) : (
                 <div className="flex flex-col items-center py-10 text-center">
                   <History className="mb-3 size-9 text-[var(--text-secondary)] opacity-25" />
-                  <p className="text-[12px] font-medium text-[var(--text-secondary)] opacity-60">No carrier updates yet</p>
+                  <p className="text-fs-12 font-medium text-[var(--text-secondary)] opacity-60">No carrier updates yet</p>
                 </div>
               )}
               </div>
@@ -1191,21 +1191,21 @@ export default function SingleOrderView({ orderId, onBack }) {
           <div className="rounded-2xl border border-blue-500/20 bg-blue-500/[0.03] p-5 space-y-3">
             <div className="flex items-center gap-2 text-blue-600">
               <User className="size-3.5" />
-              <span className="text-[10px] font-bold uppercase tracking-wider">Customer</span>
+              <span className="text-fs-10 font-bold uppercase tracking-wider">Customer</span>
             </div>
             <div>
               <p className="text-sm font-bold text-[var(--text-primary)]">{customer?.name || 'Customer'}</p>
-              {customer?.email && <p className="text-[11px] text-[var(--text-secondary)] opacity-50 mt-1">{customer.email}</p>}
+              {customer?.email && <p className="text-fs-11 text-[var(--text-secondary)] opacity-50 mt-1">{customer.email}</p>}
               {(order.shipping_address?.phone || customer?.phone) && (
                 <a href={`tel:${String(order.shipping_address?.phone || customer?.phone).replace(/\s/g, '')}`}
-                  className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)] opacity-70 mt-1.5 hover:text-[var(--accent)] transition-colors">
+                  className="flex items-center gap-1.5 text-fs-11 text-[var(--text-secondary)] opacity-70 mt-1.5 hover:text-[var(--accent)] transition-colors">
                   <Phone className="size-3" />
                   {order.shipping_address?.phone || customer?.phone}
                 </a>
               )}
             </div>
             {order.shipping_address && (
-              <div className="text-[11px] leading-relaxed text-[var(--text-secondary)] opacity-70 pt-2 border-t border-blue-500/10">
+              <div className="text-fs-11 leading-relaxed text-[var(--text-secondary)] opacity-70 pt-2 border-t border-blue-500/10">
                 {[order.shipping_address?.street || order.shipping_address?.address, order.shipping_address?.quartier, order.shipping_address?.city, order.shipping_address?.region].filter(Boolean).join(', ') || 'Address on file'}
               </div>
             )}
@@ -1213,13 +1213,13 @@ export default function SingleOrderView({ orderId, onBack }) {
             <div className="flex flex-wrap gap-2 pt-1">
               {canVendorMessageCustomer && (
                 <button type="button" onClick={openCustomerChat}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/8 px-3.5 py-2 text-[11px] font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/15">
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/8 px-3.5 py-2 text-fs-11 font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/15">
                   <MessageCircle className="size-3.5" /> Message
                 </button>
               )}
               {canLogisticsMessageCustomer && (
                 <button type="button" onClick={openLogisticsCustomerChat}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/8 px-3.5 py-2 text-[11px] font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/15">
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/8 px-3.5 py-2 text-fs-11 font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/15">
                   <MessageCircle className="size-3.5" /> Message
                 </button>
               )}
@@ -1230,7 +1230,7 @@ export default function SingleOrderView({ orderId, onBack }) {
           <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.03] p-5 space-y-3">
             <div className="flex items-center gap-2 text-emerald-600">
               <ShoppingBag className="size-3.5" />
-              <span className="text-[10px] font-bold uppercase tracking-wider">Vendor</span>
+              <span className="text-fs-10 font-bold uppercase tracking-wider">Vendor</span>
             </div>
             <div>
               <p className="text-sm font-bold text-[var(--text-primary)]">{vendorStoreName}</p>
@@ -1238,13 +1238,13 @@ export default function SingleOrderView({ orderId, onBack }) {
             <div className="flex flex-wrap gap-2 pt-1">
               {canMessageVendor && (
                 <button type="button" onClick={openVendorChat}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/8 px-3.5 py-2 text-[11px] font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/15">
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/8 px-3.5 py-2 text-fs-11 font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/15">
                   <MessageCircle className="size-3.5" /> Message Vendor
                 </button>
               )}
               {canLogisticsMessageVendor && (
                 <button type="button" onClick={openLogisticsVendorChat}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/8 px-3.5 py-2 text-[11px] font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/15">
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/8 px-3.5 py-2 text-fs-11 font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/15">
                   <MessageCircle className="size-3.5" /> Message Vendor
                 </button>
               )}
@@ -1255,7 +1255,7 @@ export default function SingleOrderView({ orderId, onBack }) {
           <div className="rounded-2xl border border-violet-500/20 bg-violet-500/[0.03] p-5 space-y-3">
             <div className="flex items-center gap-2 text-violet-600">
               <Truck className="size-3.5" />
-              <span className="text-[10px] font-bold uppercase tracking-wider">Carrier</span>
+              <span className="text-fs-10 font-bold uppercase tracking-wider">Carrier</span>
             </div>
             {shipment && (shipment.logistics_id || shipment.logistics_company_id) ? (
               <>
@@ -1265,14 +1265,14 @@ export default function SingleOrderView({ orderId, onBack }) {
                   </p>
                   {(shipment.logistics_id?.contact_phone || shipment.logistics_company_id?.contact_phone) && (
                     <a href={`tel:${shipment.logistics_id?.contact_phone || shipment.logistics_company_id?.contact_phone}`}
-                      className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)] opacity-70 mt-1.5 hover:text-[var(--accent)] transition-colors">
+                      className="flex items-center gap-1.5 text-fs-11 text-[var(--text-secondary)] opacity-70 mt-1.5 hover:text-[var(--accent)] transition-colors">
                       <Phone className="size-3" />
                       {shipment.logistics_id?.contact_phone || shipment.logistics_company_id?.contact_phone}
                     </a>
                   )}
                 </div>
                 <div className="flex items-center gap-2 pt-2 border-t border-violet-500/10">
-                  <code className="font-mono text-[11px] font-semibold text-[var(--accent)] flex-1">{shipment.tracking_code || 'Pending'}</code>
+                  <code className="font-mono text-fs-11 font-semibold text-[var(--accent)] flex-1">{shipment.tracking_code || 'Pending'}</code>
                   <button type="button" onClick={() => { if (shipment.tracking_code) { navigator.clipboard.writeText(shipment.tracking_code); toast.success('Copied'); } }}
                     className="size-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] transition active:text-[var(--accent)]">
                     <Layers className="size-3.5" />
@@ -1281,19 +1281,19 @@ export default function SingleOrderView({ orderId, onBack }) {
                 <div className="flex flex-wrap gap-2">
                   {shipment.tracking_code && (
                     <Link href={`/delivery/track?code=${encodeURIComponent(shipment.tracking_code)}`}
-                      className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[var(--accent)] px-3.5 py-2 text-[11px] font-semibold text-white transition active:opacity-90">
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[var(--accent)] px-3.5 py-2 text-fs-11 font-semibold text-white transition active:opacity-90">
                       <MapPin className="size-3.5" /> Track delivery
                     </Link>
                   )}
                   {canMessageCarrier && (
                     <button type="button" onClick={openCarrierChat}
-                      className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/8 px-3.5 py-2 text-[11px] font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/15">
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/8 px-3.5 py-2 text-fs-11 font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/15">
                       <MessageCircle className="size-3.5" /> Message
                     </button>
                   )}
                   {canVendorMessageCarrier && (
                     <button type="button" onClick={openVendorCarrierChat}
-                      className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/8 px-3.5 py-2 text-[11px] font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/15">
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/8 px-3.5 py-2 text-fs-11 font-semibold text-[var(--accent)] transition active:bg-[var(--accent)]/15">
                       <MessageCircle className="size-3.5" /> Message
                     </button>
                   )}
@@ -1302,10 +1302,10 @@ export default function SingleOrderView({ orderId, onBack }) {
             ) : order.logistics_company_id?.company_name ? (
               <div>
                 <p className="text-sm font-bold text-[var(--text-primary)]">{order.logistics_company_id.company_name.slice(0, 24)}</p>
-                <p className="mt-1 text-[10px] text-[var(--text-secondary)] opacity-50">Awaiting pickup assignment</p>
+                <p className="mt-1 text-fs-10 text-[var(--text-secondary)] opacity-50">Awaiting pickup assignment</p>
               </div>
             ) : (
-              <p className="text-[11px] text-[var(--text-secondary)] opacity-50">No carrier assigned yet</p>
+              <p className="text-fs-11 text-[var(--text-secondary)] opacity-50">No carrier assigned yet</p>
             )}
           </div>
 
@@ -1313,9 +1313,9 @@ export default function SingleOrderView({ orderId, onBack }) {
           <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/20 p-5 space-y-3">
             <div className="flex items-center gap-2 opacity-60">
               <CreditCard className="size-3.5" />
-              <span className="text-[10px] font-bold uppercase tracking-wider">Settlement</span>
+              <span className="text-fs-10 font-bold uppercase tracking-wider">Settlement</span>
             </div>
-            <div className="space-y-2 text-[11px]">
+            <div className="space-y-2 text-fs-11">
               <div className="flex justify-between gap-4 text-[var(--text-secondary)] opacity-80">
                 <span>Subtotal</span>
                 <span className="font-mono">{(order.total_amount - (order.shipping_fee || 0)).toLocaleString()} XAF</span>
@@ -1326,18 +1326,18 @@ export default function SingleOrderView({ orderId, onBack }) {
               </div>
             </div>
             <div className="flex items-end justify-between gap-4 pt-3 border-t border-[var(--glass-border)]/50">
-              <span className="text-[11px] font-semibold text-[var(--accent)]">Total</span>
+              <span className="text-fs-11 font-semibold text-[var(--accent)]">Total</span>
               <p className="text-xl font-black tabular-nums tracking-tight text-[var(--text-primary)]">
-                {order.total_amount.toLocaleString()} <span className="text-[9px] font-bold opacity-40">XAF</span>
+                {order.total_amount.toLocaleString()} <span className="text-fs-9 font-bold opacity-40">XAF</span>
               </p>
             </div>
             <div className="rounded-xl border border-emerald-500/15 bg-emerald-500/[0.03] p-3">
-              <div className="flex items-center gap-2 text-[11px] font-semibold text-emerald-600">
+              <div className="flex items-center gap-2 text-fs-11 font-semibold text-emerald-600">
                 <ShieldCheck className="size-3.5" />
                 {escrowStatus === 'released' ? 'Escrow released' : 'Escrow tracked'}
               </div>
               {escrowCanRelease && (
-                <p className="mt-2 text-[10px] text-[var(--text-secondary)] opacity-70">
+                <p className="mt-2 text-fs-10 text-[var(--text-secondary)] opacity-70">
                   Auto-release in 6h after delivery{autoReleaseLabel ? `: ${autoReleaseLabel}` : ''}
                 </p>
               )}
@@ -1349,9 +1349,9 @@ export default function SingleOrderView({ orderId, onBack }) {
             <div className="rounded-2xl border border-[var(--accent)]/10 bg-[var(--accent)]/[0.03] p-5 space-y-3">
               <div className="flex items-center gap-2 text-[var(--accent)]/60">
                 <MapPin className="size-3.5" />
-                <span className="text-[10px] font-bold uppercase tracking-wider">Delivery Notes</span>
+                <span className="text-fs-10 font-bold uppercase tracking-wider">Delivery Notes</span>
               </div>
-              <p className="text-[12px] leading-relaxed text-[var(--text-primary)] italic">{order.delivery_description}</p>
+              <p className="text-fs-12 leading-relaxed text-[var(--text-primary)] italic">{order.delivery_description}</p>
             </div>
           )}
         </div>
@@ -1359,10 +1359,10 @@ export default function SingleOrderView({ orderId, onBack }) {
 
       {/* ── Order Message Thread ──────────────────────────────────────────── */}
       <div className={`${cardBase} mt-6 p-4 sm:p-5`}>
-        <h3 className="mb-4 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-[var(--text-secondary)] opacity-80">
+        <h3 className="mb-4 flex items-center gap-2 text-fs-10 font-semibold uppercase tracking-[0.15em] text-[var(--text-secondary)] opacity-80">
           <MessageCircle className="size-3.5 text-[var(--accent)]" /> Order Messages
           {orderMessages.length > 0 && (
-            <span className="ml-auto rounded-full bg-[var(--accent)]/10 px-2 py-0.5 text-[9px] font-bold text-[var(--accent)]">
+            <span className="ml-auto rounded-full bg-[var(--accent)]/10 px-2 py-0.5 text-fs-9 font-bold text-[var(--accent)]">
               {orderMessages.length}
             </span>
           )}
@@ -1377,7 +1377,7 @@ export default function SingleOrderView({ orderId, onBack }) {
               </div>
             )}
             {!loadingOrderMsgs && orderMessages.length === 0 && (
-              <p className="text-center text-[11px] text-[var(--text-secondary)] opacity-40 py-8">
+              <p className="text-center text-fs-11 text-[var(--text-secondary)] opacity-40 py-8">
                 No messages yet. Start a conversation with the other parties.
               </p>
             )}
@@ -1399,19 +1399,19 @@ export default function SingleOrderView({ orderId, onBack }) {
                       : 'bg-[var(--bg-secondary)] border border-[var(--glass-border)]/50 text-[var(--text-primary)] rounded-bl-md'
                   }`}>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[8px] font-bold uppercase ${
+                      <span className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-fs-8 font-bold uppercase ${
                         isMe ? 'bg-white/15 text-white/80 border-white/20' : roleBadge
                       }`}>
                         {msg.sender_role}
                       </span>
-                      <span className={`text-[9px] font-medium ${isMe ? 'text-white/60' : 'text-[var(--text-secondary)] opacity-40'}`}>
+                      <span className={`text-fs-9 font-medium ${isMe ? 'text-white/60' : 'text-[var(--text-secondary)] opacity-40'}`}>
                         {msg.sender_name}
                       </span>
-                      <span className={`text-[9px] ${isMe ? 'text-white/40' : 'text-[var(--text-secondary)] opacity-30'}`}>
+                      <span className={`text-fs-9 ${isMe ? 'text-white/40' : 'text-[var(--text-secondary)] opacity-30'}`}>
                         {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
-                    <p className="text-[12px] leading-relaxed">{msg.text}</p>
+                    <p className="text-fs-12 leading-relaxed">{msg.text}</p>
                   </div>
                 </div>
               );
@@ -1426,7 +1426,7 @@ export default function SingleOrderView({ orderId, onBack }) {
                 value={orderMsgText}
                 onChange={(e) => setOrderMsgText(e.target.value)}
                 placeholder="Message buyer, vendor, or logistics..."
-                className="flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3.5 py-2.5 text-[12px] font-medium outline-none focus:border-[var(--accent)]/30 transition-colors placeholder:text-[var(--text-secondary)] placeholder:opacity-30"
+                className="flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3.5 py-2.5 text-fs-12 font-medium outline-none focus:border-[var(--accent)]/30 transition-colors placeholder:text-[var(--text-secondary)] placeholder:opacity-30"
               />
               <button
                 type="submit"
@@ -1458,14 +1458,14 @@ export default function SingleOrderView({ orderId, onBack }) {
               className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:p-8"
             >
               <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">Open dispute</h2>
-              <p className="mt-1 text-[12px] text-[var(--text-secondary)]">Describe the issue so our team can review.</p>
+              <p className="mt-1 text-fs-12 text-[var(--text-secondary)]">Describe the issue so our team can review.</p>
               <form onSubmit={handleRaiseDispute} className="mt-6 space-y-5">
                 <div className="space-y-2">
-                  <label className="text-[11px] font-semibold text-[var(--text-secondary)]">Reason</label>
+                  <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">Reason</label>
                   <select
                     value={disputeData.reason}
                     onChange={(e) => setDisputeData({ ...disputeData, reason: e.target.value })}
-                    className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-[12px] font-medium outline-none focus:border-[var(--accent)]"
+                    className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-fs-12 font-medium outline-none focus:border-[var(--accent)]"
                   >
                     <option value="item_not_received">Asset not manifested</option>
                     <option value="item_not_as_described">Registry mismatch</option>
@@ -1474,27 +1474,27 @@ export default function SingleOrderView({ orderId, onBack }) {
                   </select>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[11px] font-semibold text-[var(--text-secondary)]">Details</label>
+                  <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">Details</label>
                   <textarea
                     required
                     rows={4}
                     placeholder="Document violation..."
                     value={disputeData.description}
                     onChange={(e) => setDisputeData({ ...disputeData, description: e.target.value })}
-                    className="w-full resize-none rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-[12px] outline-none focus:border-[var(--accent)]"
+                    className="w-full resize-none rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-fs-12 outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div className="flex gap-3 pt-2">
                   <button
                     type="button"
                     onClick={() => setDisputeModal(false)}
-                    className="flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] py-3 text-[12px] font-semibold"
+                    className="flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] py-3 text-fs-12 font-semibold"
                   >
                     Cancel
                   </button>
                   <button
                     disabled={disputeLoading}
-                    className="flex-[1.4] inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 py-3 text-[12px] font-semibold text-white disabled:opacity-60"
+                    className="flex-[1.4] inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 py-3 text-fs-12 font-semibold text-white disabled:opacity-60"
                   >
                     {disputeLoading ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
                     Submit
@@ -1524,12 +1524,12 @@ export default function SingleOrderView({ orderId, onBack }) {
               className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:p-8"
             >
               <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">Leave a review</h2>
-              <p className="mt-1 text-[12px] text-[var(--text-secondary)]">
+              <p className="mt-1 text-fs-12 text-[var(--text-secondary)]">
                 Share feedback for {reviewData.product_name || 'this product'}.
               </p>
               <form onSubmit={handleSubmitReview} className="mt-6 space-y-5">
                 <div className="space-y-2">
-                  <label className="text-[11px] font-semibold text-[var(--text-secondary)]">Rating</label>
+                  <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">Rating</label>
                   <div className="flex gap-2">
                     {[1, 2, 3, 4, 5].map((s) => (
                       <button
@@ -1548,27 +1548,27 @@ export default function SingleOrderView({ orderId, onBack }) {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[11px] font-semibold text-[var(--text-secondary)]">Comment</label>
+                  <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">Comment</label>
                   <textarea
                     required
                     rows={4}
                     placeholder="How was the asset?"
                     value={reviewData.comment}
                     onChange={(e) => setReviewData({ ...reviewData, comment: e.target.value })}
-                    className="w-full resize-none rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-[12px] outline-none focus:border-[var(--accent)]"
+                    className="w-full resize-none rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-fs-12 outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div className="flex gap-3 pt-2">
                   <button
                     type="button"
                     onClick={() => setReviewModal(false)}
-                    className="flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] py-3 text-[12px] font-semibold"
+                    className="flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] py-3 text-fs-12 font-semibold"
                   >
                     Cancel
                   </button>
                   <button
                     disabled={reviewLoading}
-                    className="flex-[1.4] inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] py-3 text-[12px] font-semibold text-white disabled:opacity-60"
+                    className="flex-[1.4] inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] py-3 text-fs-12 font-semibold text-white disabled:opacity-60"
                   >
                     {reviewLoading ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
                     Submit
@@ -1603,15 +1603,15 @@ export default function SingleOrderView({ orderId, onBack }) {
                 <div className="h-1 w-10 rounded-full bg-[var(--glass-border)]" />
               </div>
               <div className="px-5 pb-2 border-b border-[var(--glass-border)]">
-                <h2 className="text-[15px] font-bold text-[var(--text-primary)] font-[Poppins]">Review your reorder</h2>
-                <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">Some items have changed since your last order.</p>
+                <h2 className="text-fs-15 font-bold text-[var(--text-primary)] font-[Poppins]">Review your reorder</h2>
+                <p className="text-fs-11 text-[var(--text-secondary)] mt-0.5">Some items have changed since your last order.</p>
               </div>
               <div className="px-5 py-4 space-y-4 flex-1">
                 {reorderResult.items_unavailable?.length > 0 && (
                   <div>
                     <div className="flex items-center gap-2 mb-2">
                       <AlertCircle className="size-4 text-rose-500 shrink-0" />
-                      <p className="text-[11px] font-bold text-rose-600 uppercase tracking-wide">Unavailable items (skipped)</p>
+                      <p className="text-fs-11 font-bold text-rose-600 uppercase tracking-wide">Unavailable items (skipped)</p>
                     </div>
                     <div className="space-y-2">
                       {reorderResult.items_unavailable.map((item, i) => (
@@ -1620,8 +1620,8 @@ export default function SingleOrderView({ orderId, onBack }) {
                             <XCircle className="size-4 text-rose-500" />
                           </div>
                           <div className="min-w-0">
-                            <p className="text-[12px] font-semibold text-[var(--text-primary)] truncate">{item.name}</p>
-                            <p className="text-[10px] text-rose-500 mt-0.5">{item.reason || 'No longer available'}</p>
+                            <p className="text-fs-12 font-semibold text-[var(--text-primary)] truncate">{item.name}</p>
+                            <p className="text-fs-10 text-rose-500 mt-0.5">{item.reason || 'No longer available'}</p>
                           </div>
                         </div>
                       ))}
@@ -1632,13 +1632,13 @@ export default function SingleOrderView({ orderId, onBack }) {
                   <div>
                     <div className="flex items-center gap-2 mb-2">
                       <AlertCircle className="size-4 text-amber-500 shrink-0" />
-                      <p className="text-[11px] font-bold text-amber-600 uppercase tracking-wide">Price changes</p>
+                      <p className="text-fs-11 font-bold text-amber-600 uppercase tracking-wide">Price changes</p>
                     </div>
                     <div className="space-y-2">
                       {reorderResult.items_changed.map((item, i) => (
                         <div key={i} className="flex items-center justify-between gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 px-3 py-2.5">
-                          <p className="text-[12px] font-semibold text-[var(--text-primary)] truncate min-w-0">{item.name}</p>
-                          <div className="flex items-center gap-2 shrink-0 text-[11px]">
+                          <p className="text-fs-12 font-semibold text-[var(--text-primary)] truncate min-w-0">{item.name}</p>
+                          <div className="flex items-center gap-2 shrink-0 text-fs-11">
                             <span className="line-through text-[var(--text-secondary)]">{(item.old_price || 0).toLocaleString()} XAF</span>
                             <ArrowRight className="size-3 text-[var(--text-secondary)]" />
                             <span className="font-bold text-amber-600">{(item.new_price || 0).toLocaleString()} XAF</span>
@@ -1650,7 +1650,7 @@ export default function SingleOrderView({ orderId, onBack }) {
                 )}
                 {reorderResult.items_added_count > 0 && (
                   <div>
-                    <p className="text-[11px] font-bold text-emerald-600 uppercase tracking-wide mb-2">
+                    <p className="text-fs-11 font-bold text-emerald-600 uppercase tracking-wide mb-2">
                       {reorderResult.items_added_count} item{reorderResult.items_added_count > 1 ? 's' : ''} added to cart
                     </p>
                   </div>
@@ -1660,7 +1660,7 @@ export default function SingleOrderView({ orderId, onBack }) {
                 <button
                   type="button"
                   onClick={() => setReorderResult(null)}
-                  className="flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] py-3 text-[12px] font-semibold text-[var(--text-secondary)]"
+                  className="flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] py-3 text-fs-12 font-semibold text-[var(--text-secondary)]"
                 >
                   Cancel
                 </button>
@@ -1668,7 +1668,7 @@ export default function SingleOrderView({ orderId, onBack }) {
                   <button
                     type="button"
                     onClick={() => { setReorderResult(null); router.push('/checkout'); }}
-                    className="flex-[1.4] inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] py-3 text-[12px] font-bold text-white shadow-md shadow-[var(--accent)]/25"
+                    className="flex-[1.4] inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] py-3 text-fs-12 font-bold text-white shadow-md shadow-[var(--accent)]/25"
                   >
                     <ShoppingBag className="size-4" />
                     Go to checkout

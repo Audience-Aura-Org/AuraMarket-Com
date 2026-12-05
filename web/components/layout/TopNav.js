@@ -147,7 +147,7 @@ export default function TopNav() {
           {user && (
             <Link
               href={user.role === 'vendor' ? '/vendor/wallet' : user.role === 'logistics' ? '/logistics/wallet' : '/wallet'}
-              className="inline-flex h-10 max-w-[70px] min-[380px]:max-w-[112px] items-center gap-1 rounded-full border border-[var(--nav-btn-border)] bg-[var(--nav-btn-bg)] px-2 text-[10px] min-[380px]:px-2.5 font-semibold text-[var(--nav-btn-text)] shadow-sm transition-all hover:bg-[var(--accent)]/15 hover:border-[var(--accent)]/30 hover:text-[var(--accent)] active:scale-95 sm:max-w-none sm:gap-2 sm:px-3 sm:text-[11px]"
+              className="inline-flex h-10 max-w-[92px] min-[380px]:max-w-[150px] items-center gap-1 rounded-full border border-[var(--nav-btn-border)] bg-[var(--nav-btn-bg)] px-2 text-fs-10 min-[380px]:px-2.5 font-semibold text-[var(--nav-btn-text)] shadow-sm transition-all hover:bg-[var(--accent)]/15 hover:border-[var(--accent)]/30 hover:text-[var(--accent)] active:scale-95 sm:max-w-none sm:gap-2 sm:px-3 sm:text-fs-11"
               title="Wallet balance"
             >
               <Wallet className="size-3 shrink-0 text-[var(--nav-accent)] sm:size-3.5" />
@@ -155,7 +155,7 @@ export default function TopNav() {
                 ? <span className="inline-block w-10 h-2.5 rounded bg-[var(--glass-border)] animate-pulse" />
                 : <span className="min-w-0 truncate tabular-nums">{walletBalance.toLocaleString()}</span>
               }
-              <span className="hidden min-[380px]:inline text-[9px] opacity-55">XAF</span>
+              <span className="hidden min-[380px]:inline text-fs-9 opacity-55">XAF</span>
             </Link>
           )}
 
@@ -163,7 +163,7 @@ export default function TopNav() {
             <Link href="/cart" className={`relative ${NAV_BTN}`}>
               <ShoppingCart className="size-5" />
               {cartCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--nav-bg)] bg-[var(--accent)] px-1 text-[10px] font-semibold leading-none text-white shadow-lg lg:text-[12px]">
+                <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--nav-bg)] bg-[var(--accent)] px-1 text-fs-10 font-semibold leading-none text-white shadow-lg lg:text-fs-12">
                   {cartCount > 99 ? '99+' : cartCount}
                 </span>
               )}
@@ -180,7 +180,7 @@ export default function TopNav() {
           >
             <MessageCircle className="size-5" />
             {unreadMessages > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--nav-bg)] bg-red-500 px-1 text-[10px] font-semibold leading-none text-white shadow-lg animate-pulse lg:text-[12px]">
+              <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--nav-bg)] bg-red-500 px-1 text-fs-10 font-semibold leading-none text-white shadow-lg animate-pulse lg:text-fs-12">
                 {unreadMessages > 99 ? '99+' : unreadMessages}
               </span>
             )}
@@ -196,13 +196,13 @@ export default function TopNav() {
                     {user.branding?.logo || user.avatar ? (
                       <img src={user.branding?.logo || user.avatar} className="size-full object-cover" alt={user.name} />
                     ) : (
-                      <span className="text-[11px] font-bold text-[var(--nav-btn-text)]">{user.name?.[0]?.toUpperCase()}</span>
+                      <span className="text-fs-11 font-bold text-[var(--nav-btn-text)]">{user.name?.[0]?.toUpperCase()}</span>
                     )}
                  </div>
                </div>
             </Link>
           ) : (
-            <Link href="/login" className="flex items-center gap-2 rounded-full border border-[var(--nav-btn-border)] bg-[var(--nav-btn-bg)] px-6 py-2.5 text-[10px] font-semibold capitalize tracking-[0.12em] text-[var(--nav-btn-text)] shadow-xl transition-all hover:bg-[var(--accent)] hover:text-white whitespace-nowrap active:scale-95 lg:text-[12px]">
+            <Link href="/login" className="flex items-center gap-2 rounded-full border border-[var(--nav-btn-border)] bg-[var(--nav-btn-bg)] px-6 py-2.5 text-fs-10 font-semibold capitalize tracking-[0.12em] text-[var(--nav-btn-text)] shadow-xl transition-all hover:bg-[var(--accent)] hover:text-white whitespace-nowrap active:scale-95 lg:text-fs-12">
               <UserIcon className="size-3.5" />
               <span>{t('common.login')}</span>
             </Link>
@@ -220,7 +220,7 @@ export default function TopNav() {
               onChange={e => setSearch(e.target.value)}
               onKeyDown={handleSearch}
               placeholder={t('search.placeholder')}
-              className="h-11 w-full rounded-2xl border border-[var(--nav-btn-border)] bg-[var(--nav-btn-bg)] pl-10 pr-24 text-[13px] placeholder:text-[11px] placeholder:font-normal font-semibold tracking-tight text-[var(--nav-btn-text)] outline-none transition-all placeholder:text-[var(--nav-btn-text)]/50 focus:border-[var(--accent)]/40 focus:ring-2 focus:ring-[var(--accent)]/10"
+              className="h-11 w-full rounded-2xl border border-[var(--nav-btn-border)] bg-[var(--nav-btn-bg)] pl-10 pr-24 text-fs-13 placeholder:text-fs-11 placeholder:font-normal font-semibold tracking-tight text-[var(--nav-btn-text)] outline-none transition-all placeholder:text-[var(--nav-btn-text)]/50 focus:border-[var(--accent)]/40 focus:ring-2 focus:ring-[var(--accent)]/10"
             />
             {search && (
               <button

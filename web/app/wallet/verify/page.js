@@ -190,7 +190,7 @@ function VerifyContent() {
       
       {/* Back nav */}
       <div className="absolute top-6 left-6">
-        <Link href={type === 'checkout' ? '/orders' : isSubscription ? subscriptionReturnPath : '/wallet'} className="flex items-center gap-2 text-[11px] lg:text-[12px]  font-semibold tracking-tight text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+        <Link href={type === 'checkout' ? '/orders' : isSubscription ? subscriptionReturnPath : '/wallet'} className="flex items-center gap-2 text-fs-11 lg:text-fs-12  font-semibold tracking-tight text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
           <ArrowLeft className="size-4" />
           {type === 'checkout' ? 'View Orders' : isSubscription ? 'Go to Dashboard' : 'Back to Wallet'}
         </Link>
@@ -216,12 +216,12 @@ function VerifyContent() {
             {/* Title & message */}
             <div className="text-center space-y-3 mb-8">
               <h1 className={`text-2xl  font-bold tracking-tighter ${cfg.color}`}>{cfg.title}</h1>
-              <p className="text-[12px]  font-semibold text-[var(--text-secondary)] tracking-tight leading-relaxed opacity-70">
+              <p className="text-fs-12  font-semibold text-[var(--text-secondary)] tracking-tight leading-relaxed opacity-70">
                 {paymentMessage(message)}
               </p>
               {reason && (
                 <div className="mt-4 p-4 rounded-2xl bg-red-500/10 border border-red-500/20">
-                  <p className="text-[11px] lg:text-[12px]  font-semibold text-red-400 tracking-tight">{paymentMessage(reason)}</p>
+                  <p className="text-fs-11 lg:text-fs-12  font-semibold text-red-400 tracking-tight">{paymentMessage(reason)}</p>
                 </div>
               )}
             </div>
@@ -230,7 +230,7 @@ function VerifyContent() {
             {state === 'successful' && isSubscription && (
               <div className="mb-6 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-3">
                 <Wallet className="size-5 text-emerald-500 shrink-0" />
-                <p className="text-[12px]  font-semibold text-emerald-500 tracking-tight">
+                <p className="text-fs-12  font-semibold text-emerald-500 tracking-tight">
                   Subscription active. Your dashboard access is unlocked.
                 </p>
               </div>
@@ -239,7 +239,7 @@ function VerifyContent() {
             {state === 'successful' && !isSubscription && balanceAdded > 0 && (
               <div className="mb-6 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-3">
                 <Wallet className="size-5 text-emerald-500 shrink-0" />
-                <p className="text-[12px]  font-semibold text-emerald-500 tracking-tight">
+                <p className="text-fs-12  font-semibold text-emerald-500 tracking-tight">
                   +{balanceAdded.toLocaleString()} XAF added to your wallet
                 </p>
               </div>
@@ -258,14 +258,14 @@ function VerifyContent() {
                 <>
                   <button
                     onClick={() => router.push(type === 'checkout' ? '/orders' : isSubscription ? subscriptionReturnPath : '/wallet')}
-                    className="w-full h-12 rounded-2xl bg-emerald-500 text-white  font-semibold text-[11px] lg:text-[12px] tracking-tight flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-emerald-500/20"
+                    className="w-full h-12 rounded-2xl bg-emerald-500 text-white  font-semibold text-fs-11 lg:text-fs-12 tracking-tight flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-emerald-500/20"
                   >
                     {type === 'checkout' ? 'View My Orders' : isSubscription ? 'Open Dashboard' : 'Back to Wallet'}
                     <ChevronRight className="size-4" />
                   </button>
                   <button
                     onClick={() => router.push('/shop')}
-                    className="w-full h-12 rounded-2xl border border-[var(--glass-border)] text-[var(--text-secondary)]  font-semibold text-[11px] lg:text-[12px] tracking-tight hover:border-[var(--accent)]/40 hover:text-[var(--text-primary)] transition-all"
+                    className="w-full h-12 rounded-2xl border border-[var(--glass-border)] text-[var(--text-secondary)]  font-semibold text-fs-11 lg:text-fs-12 tracking-tight hover:border-[var(--accent)]/40 hover:text-[var(--text-primary)] transition-all"
                   >
                     Continue Shopping
                   </button>
@@ -277,12 +277,12 @@ function VerifyContent() {
                   <button
                     onClick={handleRecheck}
                     disabled={recheckLoading}
-                    className="w-full h-12 rounded-2xl bg-amber-500 text-white  font-semibold text-[11px] lg:text-[12px] tracking-tight flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-amber-500/20 disabled:opacity-50"
+                    className="w-full h-12 rounded-2xl bg-amber-500 text-white  font-semibold text-fs-11 lg:text-fs-12 tracking-tight flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-amber-500/20 disabled:opacity-50"
                   >
                     {recheckLoading ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
                     Recheck Payment Status
                   </button>
-                  <Link href="/wallet" className="block w-full h-12 rounded-2xl border border-[var(--glass-border)] text-[var(--text-secondary)]  font-semibold text-[11px] lg:text-[12px] tracking-tight flex items-center justify-center gap-2 hover:border-[var(--accent)]/40 transition-all">
+                  <Link href="/wallet" className="block w-full h-12 rounded-2xl border border-[var(--glass-border)] text-[var(--text-secondary)]  font-semibold text-fs-11 lg:text-fs-12 tracking-tight flex items-center justify-center gap-2 hover:border-[var(--accent)]/40 transition-all">
                     View Transaction History
                   </Link>
                 </>
@@ -292,7 +292,7 @@ function VerifyContent() {
                 <>
                   <button
                     onClick={() => router.back()}
-                    className="w-full h-12 rounded-2xl bg-[var(--accent)] text-white  font-semibold text-[11px] lg:text-[12px] tracking-tight flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-[var(--accent)]/20"
+                    className="w-full h-12 rounded-2xl bg-[var(--accent)] text-white  font-semibold text-fs-11 lg:text-fs-12 tracking-tight flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-[var(--accent)]/20"
                   >
                     <RotateCcw className="size-4" />
                     Retry Payment
@@ -300,14 +300,14 @@ function VerifyContent() {
                   <button
                     onClick={handleRecheck}
                     disabled={recheckLoading}
-                    className="w-full h-12 rounded-2xl border border-[var(--glass-border)] text-[var(--text-secondary)]  font-semibold text-[11px] lg:text-[12px] tracking-tight flex items-center justify-center gap-2 hover:border-[var(--accent)]/40 transition-all disabled:opacity-50"
+                    className="w-full h-12 rounded-2xl border border-[var(--glass-border)] text-[var(--text-secondary)]  font-semibold text-fs-11 lg:text-fs-12 tracking-tight flex items-center justify-center gap-2 hover:border-[var(--accent)]/40 transition-all disabled:opacity-50"
                   >
                     {recheckLoading ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
                     Recheck Payment
                   </button>
                   <button
                     onClick={() => router.push(type === 'checkout' ? '/cart' : isSubscription ? '/subscribe' : '/wallet')}
-                    className="w-full h-12 rounded-2xl border border-red-500/20 text-red-400  font-semibold text-[11px] lg:text-[12px] tracking-tight flex items-center justify-center gap-2 hover:bg-red-500/5 transition-all"
+                    className="w-full h-12 rounded-2xl border border-red-500/20 text-red-400  font-semibold text-fs-11 lg:text-fs-12 tracking-tight flex items-center justify-center gap-2 hover:bg-red-500/5 transition-all"
                   >
                     <X className="size-4" />
                     Cancel
@@ -316,7 +316,7 @@ function VerifyContent() {
               )}
 
               {state === 'recheck' && (
-                <div className="flex items-center justify-center gap-2 text-[11px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] opacity-60">
+                <div className="flex items-center justify-center gap-2 text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-secondary)] opacity-60">
                   <Loader2 className="size-4 animate-spin" />
                   Fetching latest status...
                 </div>
@@ -325,7 +325,7 @@ function VerifyContent() {
 
             {/* Reference display */}
             {ref && state !== 'loading' && (
-              <p className="text-center text-[10px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] opacity-30 tracking-tight mt-6">
+              <p className="text-center text-fs-10 lg:text-fs-12  font-semibold text-[var(--text-secondary)] opacity-30 tracking-tight mt-6">
                 Ref: {ref}
               </p>
             )}

@@ -13,7 +13,7 @@ import LocationPicker from '@/components/location/LocationPicker';
 import { loadSavedAddresses, savedLine, spotFromSaved } from '@/components/location/AddressField';
 
 const MAX = 5;
-const FIELD = 'min-h-11 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3.5 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[12px] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)]';
+const FIELD = 'min-h-11 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3.5 text-fs-13 text-[var(--text-primary)] outline-none placeholder:text-fs-12 placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)]';
 
 const payload = (d) => ({
   label: d.label?.trim() || d.place_name || d.quartier || 'Address',
@@ -39,8 +39,8 @@ function Editor({ initial, onCancel, onSave, saving }) {
         <input value={d.contact_phone || ''} inputMode="tel" onChange={(e) => setD({ ...d, contact_phone: e.target.value.slice(0, 20) })} placeholder="Phone at this address (optional)" aria-label="Phone at this address" className={FIELD} />
       </div>
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={onCancel} className="min-h-11 rounded-2xl border border-[var(--glass-border)] px-4 text-[12px] font-semibold">Cancel</button>
-        <button type="button" disabled={!ready || saving} onClick={() => onSave(d)} className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-[var(--accent)] px-5 text-[12px] font-semibold text-white disabled:opacity-40">
+        <button type="button" onClick={onCancel} className="min-h-11 rounded-2xl border border-[var(--glass-border)] px-4 text-fs-12 font-semibold">Cancel</button>
+        <button type="button" disabled={!ready || saving} onClick={() => onSave(d)} className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-[var(--accent)] px-5 text-fs-12 font-semibold text-white disabled:opacity-40">
           {saving ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} Save address
         </button>
       </div>
@@ -68,8 +68,8 @@ export default function SavedAddressesTab() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[16px] font-bold">My addresses</h2>
-        <p className="text-[11px] text-[var(--text-secondary)]">Up to {MAX}. Addresses you use at checkout or for packages are saved here automatically, so you never type them twice. When the list is full, the one you used least recently makes room.</p>
+        <h2 className="text-fs-16 font-bold">My addresses</h2>
+        <p className="text-fs-11 text-[var(--text-secondary)]">Up to {MAX}. Addresses you use at checkout or for packages are saved here automatically, so you never type them twice. When the list is full, the one you used least recently makes room.</p>
       </div>
 
       {list.map((a) => editing === a._id ? (
@@ -79,13 +79,13 @@ export default function SavedAddressesTab() {
         <div key={a._id} className="flex items-start gap-3 rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-4">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent)]/10 text-[var(--accent)]"><MapPin className="size-5" /></span>
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-2 text-[13px] font-semibold">
+            <p className="flex items-center gap-2 text-fs-13 font-semibold">
               <span className="truncate">{a.label || a.place_name || a.quartier || 'Address'}</span>
-              {a.isDefault && <span className="shrink-0 rounded-full bg-[var(--accent)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent)]">Default</span>}
+              {a.isDefault && <span className="shrink-0 rounded-full bg-[var(--accent)]/10 px-2 py-0.5 text-fs-10 font-semibold text-[var(--accent)]">Default</span>}
             </p>
-            <p className="truncate text-[11px] text-[var(--text-secondary)]">{savedLine(a) || '—'}</p>
-            {a.landmark_description && <p className="truncate text-[11px] text-[var(--text-secondary)]">{a.landmark_description}</p>}
-            {a.location?.lat == null && <p className="text-[11px] font-semibold text-amber-600">No exact spot yet. Edit it and search the place so riders find you.</p>}
+            <p className="truncate text-fs-11 text-[var(--text-secondary)]">{savedLine(a) || '—'}</p>
+            {a.landmark_description && <p className="truncate text-fs-11 text-[var(--text-secondary)]">{a.landmark_description}</p>}
+            {a.location?.lat == null && <p className="text-fs-11 font-semibold text-amber-600">No exact spot yet. Edit it and search the place so riders find you.</p>}
           </div>
           <div className="flex shrink-0 gap-1">
             {!a.isDefault && <button type="button" aria-label="Make default" title="Make default" onClick={() => run(() => api.patch(`/addresses/${a._id}`, { isDefault: true }), 'Default address changed.')} className="flex size-9 items-center justify-center rounded-xl hover:bg-[var(--accent)]/10"><Star className="size-4" /></button>}
@@ -98,9 +98,9 @@ export default function SavedAddressesTab() {
       {editing === 'new' ? (
         <Editor initial={{ label: '' }} saving={saving} onCancel={() => setEditing(null)} onSave={(d) => run(() => api.post('/addresses', payload(d)), 'Address saved.')} />
       ) : list.length < MAX ? (
-        <button type="button" onClick={() => setEditing('new')} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-3xl border border-dashed border-[var(--accent)]/40 text-[12px] font-semibold text-[var(--accent)]"><Plus className="size-4" /> Add an address</button>
+        <button type="button" onClick={() => setEditing('new')} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-3xl border border-dashed border-[var(--accent)]/40 text-fs-12 font-semibold text-[var(--accent)]"><Plus className="size-4" /> Add an address</button>
       ) : (
-        <p className="text-center text-[11px] text-[var(--text-secondary)]">You have {MAX} addresses. Change or remove one to add another.</p>
+        <p className="text-center text-fs-11 text-[var(--text-secondary)]">You have {MAX} addresses. Change or remove one to add another.</p>
       )}
     </div>
   );

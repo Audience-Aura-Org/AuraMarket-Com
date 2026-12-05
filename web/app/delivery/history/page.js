@@ -98,8 +98,8 @@ export default function DeliveryHistoryPage() {
               <ArrowLeft className="size-4" />
             </Link>
             <div className="flex-1 min-w-0">
-              <h1 className="text-[15px] font-bold text-[var(--text-primary)] tracking-tight">My Deliveries</h1>
-              <p className="text-[10px] text-[var(--text-secondary)]/40">
+              <h1 className="text-fs-15 font-bold text-[var(--text-primary)] tracking-tight">My Deliveries</h1>
+              <p className="text-fs-10 text-[var(--text-secondary)]/40">
                 {loading ? 'Loading...' : `${total} total · ${activeCount} active`}
               </p>
             </div>
@@ -125,7 +125,7 @@ export default function DeliveryHistoryPage() {
                 <t.icon className={`absolute -right-2 -top-2 size-12 rotate-12 opacity-[0.04]`} />
                 <t.icon className={`size-4 mx-auto mb-2 ${active ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]/30'}`} />
                 <p className={`text-xl font-black leading-none tracking-tight ${active ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'}`}>{counts[t.key]}</p>
-                <p className={`text-[9px] font-bold uppercase tracking-wider mt-1.5 ${active ? 'text-[var(--accent)]/70' : 'text-[var(--text-secondary)]/30'}`}>{t.label}</p>
+                <p className={`text-fs-9 font-bold uppercase tracking-wider mt-1.5 ${active ? 'text-[var(--accent)]/70' : 'text-[var(--text-secondary)]/30'}`}>{t.label}</p>
               </button>
             );
           })}
@@ -139,11 +139,11 @@ export default function DeliveryHistoryPage() {
             className="w-full flex items-center gap-2.5 px-4 py-3 active:bg-white/[0.02]"
           >
             <Filter className="size-4 text-[var(--accent)] shrink-0" />
-            <span className="text-[11px] font-bold text-[var(--text-primary)] flex-1 text-left">
+            <span className="text-fs-11 font-bold text-[var(--text-primary)] flex-1 text-left">
               Status Filter
             </span>
             {statusFilter && (
-              <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md ${STATUS_CONFIG[statusFilter]?.bg} ${STATUS_CONFIG[statusFilter]?.text}`}>
+              <span className={`text-fs-9 font-bold px-2 py-0.5 rounded-md ${STATUS_CONFIG[statusFilter]?.bg} ${STATUS_CONFIG[statusFilter]?.text}`}>
                 {STATUS_CONFIG[statusFilter]?.label}
               </span>
             )}
@@ -154,7 +154,7 @@ export default function DeliveryHistoryPage() {
               <div className="flex flex-wrap gap-1.5">
                 <button
                   onClick={() => { setStatusFilter(''); setPage(1); }}
-                  className={`rounded-lg px-3 py-1.5 text-[10px] font-bold transition-all active:scale-95 ${
+                  className={`rounded-lg px-3 py-1.5 text-fs-10 font-bold transition-all active:scale-95 ${
                     !statusFilter ? 'bg-[var(--accent)] text-white' : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] border border-[var(--glass-border)]/20'
                   }`}
                 >All</button>
@@ -162,7 +162,7 @@ export default function DeliveryHistoryPage() {
                   <button
                     key={k}
                     onClick={() => { setStatusFilter(k); setPage(1); }}
-                    className={`rounded-lg px-3 py-1.5 text-[10px] font-bold transition-all active:scale-95 ${
+                    className={`rounded-lg px-3 py-1.5 text-fs-10 font-bold transition-all active:scale-95 ${
                       statusFilter === k ? `${v.bg} ${v.text} border ${v.border}` : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] border border-[var(--glass-border)]/20'
                     }`}
                   >{v.label}</button>
@@ -176,7 +176,7 @@ export default function DeliveryHistoryPage() {
         {loading && (
           <div className="flex flex-col items-center justify-center py-20 gap-3">
             <Loader2 className="size-7 animate-spin text-[var(--accent)]" />
-            <p className="text-[11px] text-[var(--text-secondary)]/35 font-semibold">Loading deliveries...</p>
+            <p className="text-fs-11 text-[var(--text-secondary)]/35 font-semibold">Loading deliveries...</p>
           </div>
         )}
 
@@ -187,7 +187,7 @@ export default function DeliveryHistoryPage() {
               <Package className="size-7 text-[var(--text-secondary)]/15" />
             </div>
             <p className="text-sm font-bold text-[var(--text-primary)] mb-1">No deliveries yet</p>
-            <p className="text-[11px] text-[var(--text-secondary)]/35 mb-5">
+            <p className="text-fs-11 text-[var(--text-secondary)]/35 mb-5">
               {statusFilter ? 'Try a different filter' : 'Book your first delivery to get started'}
             </p>
             <Link href="/delivery" className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-white text-xs font-bold active:scale-95 transition-all min-h-[44px]">
@@ -224,16 +224,16 @@ export default function DeliveryHistoryPage() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <p className="font-mono text-[12px] font-bold text-[var(--text-primary)] tracking-wide">{s.tracking_code}</p>
-                          <span className="text-[9px] font-mono text-[var(--text-secondary)]/25">{timeAgo(s.createdAt)}</span>
+                          <p className="font-mono text-fs-12 font-bold text-[var(--text-primary)] tracking-wide">{s.tracking_code}</p>
+                          <span className="text-fs-9 font-mono text-[var(--text-secondary)]/25">{timeAgo(s.createdAt)}</span>
                         </div>
-                        <p className="text-[10px] text-[var(--text-secondary)]/40 mt-0.5">
+                        <p className="text-fs-10 text-[var(--text-secondary)]/40 mt-0.5">
                           {isSender ? 'You sent' : 'Sent to you'} · {new Date(s.createdAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}
                         </p>
                       </div>
                       <div className={`shrink-0 flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${config.bg} ${config.text} ${config.border}`}>
                         <StatusIcon className="size-3" />
-                        <span className="text-[9px] font-bold">{config.label}</span>
+                        <span className="text-fs-9 font-bold">{config.label}</span>
                       </div>
                     </div>
 
@@ -243,17 +243,17 @@ export default function DeliveryHistoryPage() {
                         <div className="absolute -left-6 top-0.5 size-[15px] rounded-full bg-[var(--bg-primary)] border-2 border-emerald-500 flex items-center justify-center">
                           <div className="size-1 rounded-full bg-emerald-500" />
                         </div>
-                        <p className="text-[9px] font-bold text-emerald-600 uppercase tracking-wider">From</p>
-                        <p className="text-[12px] font-bold text-[var(--text-primary)] truncate">{senderName(s)}</p>
-                        <p className="text-[10px] text-[var(--text-secondary)]/50 truncate">{addr(s.pickup_address) || '—'}</p>
+                        <p className="text-fs-9 font-bold text-emerald-600 uppercase tracking-wider">From</p>
+                        <p className="text-fs-12 font-bold text-[var(--text-primary)] truncate">{senderName(s)}</p>
+                        <p className="text-fs-10 text-[var(--text-secondary)]/50 truncate">{addr(s.pickup_address) || '—'}</p>
                       </div>
                       <div className="relative">
                         <div className="absolute -left-6 top-0.5 size-[15px] rounded-full bg-[var(--bg-primary)] border-2 border-rose-500/40 flex items-center justify-center">
                           <MapPin className="size-2 text-rose-500 opacity-60" />
                         </div>
-                        <p className="text-[9px] font-bold text-rose-600 uppercase tracking-wider">To</p>
-                        <p className="text-[12px] font-bold text-[var(--text-primary)] truncate">{recipientName(s)}</p>
-                        <p className="text-[10px] text-[var(--text-secondary)]/50 truncate">{addr(s.delivery_address) || '—'}</p>
+                        <p className="text-fs-9 font-bold text-rose-600 uppercase tracking-wider">To</p>
+                        <p className="text-fs-12 font-bold text-[var(--text-primary)] truncate">{recipientName(s)}</p>
+                        <p className="text-fs-10 text-[var(--text-secondary)]/50 truncate">{addr(s.delivery_address) || '—'}</p>
                       </div>
                     </div>
 
@@ -261,19 +261,19 @@ export default function DeliveryHistoryPage() {
                     <div className="flex items-center justify-between pt-1 border-t border-[var(--glass-border)]/15">
                       <div className="flex items-center gap-1.5">
                         {s.package_details?.category && (
-                          <span className="text-[9px] font-bold bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-lg px-2 py-0.5 capitalize text-[var(--text-primary)]">
+                          <span className="text-fs-9 font-bold bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-lg px-2 py-0.5 capitalize text-[var(--text-primary)]">
                             {s.package_details.category}
                           </span>
                         )}
                         {s.package_details?.weight_tier && (
-                          <span className="text-[9px] font-bold bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-lg px-2 py-0.5 capitalize text-[var(--text-primary)]">
+                          <span className="text-fs-9 font-bold bg-[var(--bg-primary)] border border-[var(--glass-border)] rounded-lg px-2 py-0.5 capitalize text-[var(--text-primary)]">
                             {s.package_details.weight_tier.replace('_', ' ')}
                           </span>
                         )}
                       </div>
                       <div className="flex items-baseline gap-1">
                         <span className="text-sm font-black text-[var(--text-primary)]">{s.price?.toLocaleString()}</span>
-                        <span className="text-[9px] font-bold text-[var(--text-secondary)] opacity-40">XAF</span>
+                        <span className="text-fs-9 font-bold text-[var(--text-secondary)] opacity-40">XAF</span>
                       </div>
                     </div>
                   </div>
@@ -289,15 +289,15 @@ export default function DeliveryHistoryPage() {
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--glass-border)] px-3.5 py-2 text-[11px] font-bold disabled:opacity-25 active:scale-95 transition-all min-h-[36px]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--glass-border)] px-3.5 py-2 text-fs-11 font-bold disabled:opacity-25 active:scale-95 transition-all min-h-[36px]"
             >
               <ChevronLeft className="size-3.5" /> Prev
             </button>
-            <span className="text-[11px] font-mono text-[var(--text-secondary)] opacity-40 font-bold">{page} / {pages}</span>
+            <span className="text-fs-11 font-mono text-[var(--text-secondary)] opacity-40 font-bold">{page} / {pages}</span>
             <button
               onClick={() => setPage(p => Math.min(pages, p + 1))}
               disabled={page === pages}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--glass-border)] px-3.5 py-2 text-[11px] font-bold disabled:opacity-25 active:scale-95 transition-all min-h-[36px]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--glass-border)] px-3.5 py-2 text-fs-11 font-bold disabled:opacity-25 active:scale-95 transition-all min-h-[36px]"
             >
               Next <ChevronRight className="size-3.5" />
             </button>

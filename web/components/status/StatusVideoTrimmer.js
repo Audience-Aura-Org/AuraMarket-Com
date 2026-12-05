@@ -235,11 +235,11 @@ export default function StatusVideoTrimmer({
             </div>
             <div>
               <h3 className="text-sm font-black text-white">Trim Story Video</h3>
-              <p className="mt-0.5 text-[11px] font-semibold text-white/55">Max {maxClip}s - exports 9:16</p>
+              <p className="mt-0.5 text-fs-11 font-semibold text-white/55">Max {maxClip}s - exports 9:16</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-black uppercase tracking-wider ${
+            <span className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-fs-11 font-black uppercase tracking-wider ${
               overMax ? 'border border-red-500/20 bg-red-500/15 text-red-300' :
               atMax ? 'border border-amber-400/25 bg-amber-400/15 text-amber-300' :
               'border border-[#20c763]/20 bg-[#20c763]/10 text-[#20c763]'
@@ -247,7 +247,7 @@ export default function StatusVideoTrimmer({
               <Maximize2 className="size-3.5" />
               {selectedLength.toFixed(1)}s / {maxClip}s
             </span>
-            <span className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/8 px-3 py-1.5 text-[11px] font-bold text-white/65">
+            <span className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/8 px-3 py-1.5 text-fs-11 font-bold text-white/65">
               <FileVideo className="size-3.5" />
               {formatSize(fileSize)}
             </span>
@@ -287,19 +287,19 @@ export default function StatusVideoTrimmer({
               {playing ? <Pause className="size-5" /> : <Play className="ml-0.5 size-5" />}
             </button>
             <div className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/65 px-3 py-1.5 shadow-lg backdrop-blur-xl">
-              <span className="font-mono text-[11px] font-bold text-white">{formatTime(currentTime)}</span>
+              <span className="font-mono text-fs-11 font-bold text-white">{formatTime(currentTime)}</span>
             </div>
           </div>
         )}
 
         <div className="flex flex-col justify-center space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-white/60">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-fs-11 font-bold text-white/60">
             <span className="flex items-center gap-2">
               <span className="font-black text-[#20c763]">Selection</span>
               <span className="font-mono">{timelineLabel}</span>
             </span>
             {hideVideoPreview && (
-              <span className={`flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${
+              <span className={`flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-fs-10 font-black uppercase tracking-wider ${
                 overMax ? 'bg-red-500/15 text-red-300' :
                 atMax ? 'bg-amber-400/15 text-amber-300' :
                 'bg-[#20c763]/10 text-[#20c763]'
@@ -312,7 +312,7 @@ export default function StatusVideoTrimmer({
 
           <div className="space-y-4 rounded-2xl border border-white/10 bg-black/35 p-3">
             <label className="block space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-[0.12em] text-white/55">
+              <div className="flex items-center justify-between text-fs-11 font-black uppercase tracking-[0.12em] text-white/55">
                 <span>Start</span>
                 <span className="font-mono text-[#20c763]">{formatTime(trimStart)}</span>
               </div>
@@ -328,7 +328,7 @@ export default function StatusVideoTrimmer({
               />
             </label>
             <label className="block space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-[0.12em] text-white/55">
+              <div className="flex items-center justify-between text-fs-11 font-black uppercase tracking-[0.12em] text-white/55">
                 <span>End</span>
                 <span className="font-mono text-[#20c763]">{formatTime(trimEnd)}</span>
               </div>
@@ -347,7 +347,7 @@ export default function StatusVideoTrimmer({
 
           <div className="grid grid-cols-2 gap-3">
             <label className="space-y-2">
-              <span className="text-[11px] font-black uppercase tracking-[0.12em] text-white/55">Start</span>
+              <span className="text-fs-11 font-black uppercase tracking-[0.12em] text-white/55">Start</span>
               <input
                 type="number"
                 min={0}
@@ -359,7 +359,7 @@ export default function StatusVideoTrimmer({
               />
             </label>
             <label className="space-y-2">
-              <span className="text-[11px] font-black uppercase tracking-[0.12em] text-white/55">End</span>
+              <span className="text-fs-11 font-black uppercase tracking-[0.12em] text-white/55">End</span>
               <input
                 type="number"
                 min={trimStart + 0.5}

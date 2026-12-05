@@ -11,8 +11,8 @@ function ChartTooltip({ active, payload, label, formatValue, formatLabel, series
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-[14px] border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2 shadow-[0_18px_45px_rgba(0,0,0,0.18)]">
-      <p className="text-[10px] font-medium text-[var(--text-secondary)]">{formatLabel ? formatLabel(label) : label}</p>
-      <p className="text-[12px] font-bold tabular-nums text-[var(--text-primary)]">
+      <p className="text-fs-10 font-medium text-[var(--text-secondary)]">{formatLabel ? formatLabel(label) : label}</p>
+      <p className="text-fs-12 font-bold tabular-nums text-[var(--text-primary)]">
         {formatValue(payload[0].value)} {seriesLabel && <span className="font-medium text-[var(--text-secondary)]">{seriesLabel}</span>}
       </p>
     </div>
@@ -35,7 +35,7 @@ export default function AreaChartImpl({
         <XAxis
           dataKey={xKey}
           tickFormatter={formatTick}
-          tick={{ fill: 'var(--text-secondary)', fillOpacity: 0.65, fontSize: 10, fontWeight: 700 }}
+          tick={{ fill: 'var(--text-secondary)', fillOpacity: 0.65, fontWeight: 700, style: { fontSize: 'var(--text-fs-10)' } }}
           axisLine={false}
           tickLine={false}
           minTickGap={24}
@@ -43,10 +43,10 @@ export default function AreaChartImpl({
         <YAxis
           hide={!showYAxis}
           tickFormatter={formatValue}
-          tick={{ fill: 'var(--text-secondary)', fillOpacity: 0.65, fontSize: 10, fontWeight: 600 }}
+          tick={{ fill: 'var(--text-secondary)', fillOpacity: 0.65, fontWeight: 600, style: { fontSize: 'var(--text-fs-10)' } }}
           axisLine={false}
           tickLine={false}
-          width={48}
+          width={64}
         />
         <Tooltip
           content={<ChartTooltip formatValue={formatValue} formatLabel={formatLabel} seriesLabel={seriesLabel} />}

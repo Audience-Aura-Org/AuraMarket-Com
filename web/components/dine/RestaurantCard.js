@@ -129,7 +129,7 @@ export default function RestaurantCard({ restaurant }) {
           <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 
           {/* Open / Closed / Inactive badge — top right */}
-          <div className={`absolute top-2.5 right-2.5 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-sm ${
+          <div className={`absolute top-2.5 right-2.5 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-fs-10 font-semibold shadow-sm ${
             isOpen ? 'bg-emerald-500 text-white' : 'bg-black/70 text-white'
           }`}>
             {isOpen && <span className="size-1.5 rounded-full bg-white animate-pulse" />}
@@ -140,8 +140,8 @@ export default function RestaurantCard({ restaurant }) {
           {rating > 0 && (
             <div className="absolute top-2.5 left-2.5 flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 shadow-sm">
               <Star className="size-2.5 fill-amber-400 text-amber-400" />
-              <span className="text-[10px] font-semibold text-white">{rating.toFixed(1)}</span>
-              {num_reviews > 0 && <span className="text-[9px] text-white/70">({num_reviews})</span>}
+              <span className="text-fs-10 font-semibold text-white">{rating.toFixed(1)}</span>
+              {num_reviews > 0 && <span className="text-fs-9 text-white/70">({num_reviews})</span>}
             </div>
           )}
 
@@ -150,7 +150,7 @@ export default function RestaurantCard({ restaurant }) {
             {logo_url ? (
               <img src={logo_url} alt={store_name} className="h-full w-full object-cover" loading="lazy" />
             ) : (
-              <span className="text-[20px] font-bold text-white" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.4)' }}>
+              <span className="text-fs-20 font-bold text-white" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.4)' }}>
                 {initial}
               </span>
             )}
@@ -159,13 +159,13 @@ export default function RestaurantCard({ restaurant }) {
           {/* Restaurant name on banner */}
           <div className="absolute bottom-3 left-[4.25rem] right-3 min-w-0">
             <div className="flex items-center gap-1">
-              <h3 className="min-w-0 truncate text-[12px] font-semibold text-white leading-tight" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.5)' }}>
+              <h3 className="min-w-0 truncate text-fs-12 font-semibold text-white leading-tight" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.5)' }}>
                 {store_name}
               </h3>
               {is_verified && <BadgeCheck className="size-3.5 text-blue-300 shrink-0" />}
             </div>
             {cuisine_types.length > 0 && (
-              <p className="mt-0.5 truncate text-[10px] text-white/80">
+              <p className="mt-0.5 truncate text-fs-10 text-white/80">
                 {cuisine_types.map(c => c.name).join(' · ')}
               </p>
             )}
@@ -177,21 +177,21 @@ export default function RestaurantCard({ restaurant }) {
       {/* ── Info strip below banner ── */}
       <div className="flex min-w-0 items-center justify-between gap-2 px-3 py-2.5 sm:px-4">
         {/* Meta row */}
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] text-[var(--text-secondary)]">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-fs-10 text-[var(--text-secondary)]">
           {prep_time_minutes && (
-            <span className="flex shrink-0 items-center gap-1 text-[10px]">
+            <span className="flex shrink-0 items-center gap-1 text-fs-10">
               <Clock className="size-3 text-orange-400" />
               {formatPrepTime(prep_time_minutes)}
             </span>
           )}
           {!!min_order_amount && (
-            <span className="flex shrink-0 items-center gap-1 text-[10px]">
+            <span className="flex shrink-0 items-center gap-1 text-fs-10">
               <Zap className="size-3 text-orange-400" />
               Min {min_order_amount.toLocaleString()} XAF
             </span>
           )}
           {delivery_fee_estimate !== null && delivery_fee_estimate !== undefined && (
-            <span className="flex shrink-0 items-center gap-1 text-[10px]">
+            <span className="flex shrink-0 items-center gap-1 text-fs-10">
               <MapPin className="size-3 text-orange-400" />
               {delivery_fee_estimate > 0 ? `${delivery_fee_estimate.toLocaleString()} XAF` : 'Free delivery'}
             </span>
@@ -202,7 +202,7 @@ export default function RestaurantCard({ restaurant }) {
         <button
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleFollow(); }}
           disabled={followLoading}
-          className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-[10px] font-semibold transition-[color,background-color,border-color,box-shadow] duration-150 border ${
+          className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-fs-10 font-semibold transition-[color,background-color,border-color,box-shadow] duration-150 border ${
             isFollowing
               ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20'
               : 'bg-[var(--accent)] text-white border-[var(--accent)] hover:brightness-110'

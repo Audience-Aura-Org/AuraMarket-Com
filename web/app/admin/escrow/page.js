@@ -52,12 +52,12 @@ function AutoReleaseCountdown({ autoReleaseAt }) {
   if (!autoReleaseAt) return null;
   return (
     <div className="col-span-2 p-4 rounded-2xl bg-amber-500/5 border border-amber-500/15">
-      <p className="text-[10px] font-bold text-amber-500 opacity-80 mb-1">Auto-Release In</p>
+      <p className="text-fs-10 font-bold text-amber-500 opacity-80 mb-1">Auto-Release In</p>
       <div className="flex items-center gap-2">
         <Bot className="size-3.5 text-amber-500" />
-        <p className="text-[12px] font-bold text-amber-500 tabular-nums">{remaining}</p>
+        <p className="text-fs-12 font-bold text-amber-500 tabular-nums">{remaining}</p>
       </div>
-      <p className="text-[9px] text-[var(--text-secondary)] opacity-40 mt-1">
+      <p className="text-fs-9 text-[var(--text-secondary)] opacity-40 mt-1">
         {new Date(autoReleaseAt).toLocaleString()}
       </p>
     </div>
@@ -263,14 +263,14 @@ export default function AdminEscrow() {
                  </div>
                  <div>
                     <h3 className="text-sm font-bold text-[var(--text-primary)] tracking-tight">Commission Controls</h3>
-                    <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-60">Platform fee policy</p>
+                    <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-60">Platform fee policy</p>
                  </div>
               </div>
               <div className="flex items-center gap-2">
-                 <span className="px-3 py-1.5 rounded-xl bg-[var(--bg-primary)]/50 border border-[var(--glass-border)] text-[10px] font-bold text-[var(--text-secondary)]">
+                 <span className="px-3 py-1.5 rounded-xl bg-[var(--bg-primary)]/50 border border-[var(--glass-border)] text-fs-10 font-bold text-[var(--text-secondary)]">
                     Admin {formatFee(settings.commission_type, settings.commission_value)}
                  </span>
-                 <span className="px-3 py-1.5 rounded-xl bg-[var(--bg-primary)]/50 border border-[var(--glass-border)] text-[10px] font-bold text-[var(--text-secondary)]">
+                 <span className="px-3 py-1.5 rounded-xl bg-[var(--bg-primary)]/50 border border-[var(--glass-border)] text-fs-10 font-bold text-[var(--text-secondary)]">
                     Escrow {formatFee(settings.escrow_fee_type, settings.escrow_fee_value)}
                  </span>
               </div>
@@ -300,7 +300,7 @@ export default function AdminEscrow() {
                       </div>
                       <div>
                          <p className="text-xs font-bold text-[var(--text-primary)]">{item.title}</p>
-                         <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-50 leading-relaxed">{item.desc}</p>
+                         <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-50 leading-relaxed">{item.desc}</p>
                       </div>
                    </div>
                    <div className="grid grid-cols-[1fr_120px] gap-3">
@@ -309,7 +309,7 @@ export default function AdminEscrow() {
                         value={settings[item.typeField]}
                         onChange={e => handleSettingsChange(item.typeField, e.target.value)}
                         disabled={!['admin', 'manager'].includes(user?.role)}
-                        className="h-11 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] px-3 text-[11px] font-bold text-[var(--text-primary)] outline-none focus:border-[var(--accent)]/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="h-11 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] px-3 text-fs-11 font-bold text-[var(--text-primary)] outline-none focus:border-[var(--accent)]/50 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                          <option value="percentage">Percentage (%)</option>
                          <option value="amount">Fixed (XAF)</option>
@@ -322,7 +322,7 @@ export default function AdminEscrow() {
                         value={settings[item.valueField]}
                         onChange={e => handleSettingsChange(item.valueField, e.target.value)}
                         disabled={!['admin', 'manager'].includes(user?.role)}
-                        className="h-11 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] px-3 text-[11px] font-bold text-[var(--text-primary)] outline-none focus:border-[var(--accent)]/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="h-11 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)] px-3 text-fs-11 font-bold text-[var(--text-primary)] outline-none focus:border-[var(--accent)]/50 disabled:opacity-50 disabled:cursor-not-allowed"
                       />
                    </div>
                 </div>
@@ -331,7 +331,7 @@ export default function AdminEscrow() {
 
            {/* Live Fee Preview */}
            <div className="mt-4 rounded-2xl bg-[var(--bg-primary)]/30 border border-[var(--glass-border)] p-4">
-              <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-70 mb-3">Fee preview on a 10,000 XAF order</p>
+              <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-70 mb-3">Fee preview on a 10,000 XAF order</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                  {[
                    { label: 'Base',       value: `${fmt(feePreview.base)} XAF`,     color: 'text-[var(--text-primary)]' },
@@ -340,28 +340,28 @@ export default function AdminEscrow() {
                    { label: 'Vendor Gets', value: `${fmt(feePreview.payout)} XAF`,  color: 'text-emerald-500' },
                  ].map(p => (
                    <div key={p.label} className="text-center">
-                      <p className={`text-[12px] font-bold tabular-nums ${p.color}`}>{p.value}</p>
-                      <p className="text-[9px] font-semibold text-[var(--text-secondary)] opacity-40 uppercase tracking-[0.1em] mt-0.5">{p.label}</p>
+                      <p className={`text-fs-12 font-bold tabular-nums ${p.color}`}>{p.value}</p>
+                      <p className="text-fs-9 font-semibold text-[var(--text-secondary)] opacity-40 uppercase tracking-[0.1em] mt-0.5">{p.label}</p>
                    </div>
                  ))}
               </div>
            </div>
 
            <div className="mt-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-              <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-50 leading-relaxed max-w-2xl">
+              <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-50 leading-relaxed max-w-2xl">
                 Fees are calculated against the vendor base amount. Logistics shipping fees are paid directly to the carrier after delivery and are excluded from the commission base.
               </p>
               {['admin', 'manager'].includes(user?.role) ? (
                 <button
                   onClick={handleSaveSettings}
                   disabled={savingSettings}
-                  className="h-12 px-5 rounded-2xl bg-[var(--accent)] text-white text-[10px] font-bold uppercase tracking-[0.2em] flex items-center justify-center gap-2 shadow-lg shadow-[var(--accent)]/20 disabled:opacity-50 active:scale-95 transition-all whitespace-nowrap"
+                  className="h-12 px-5 rounded-2xl bg-[var(--accent)] text-white text-fs-10 font-bold uppercase tracking-[0.2em] flex items-center justify-center gap-2 shadow-lg shadow-[var(--accent)]/20 disabled:opacity-50 active:scale-95 transition-all whitespace-nowrap"
                 >
                   {savingSettings ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
                   Save Fees
                 </button>
               ) : (
-                <span className="text-[10px] font-bold text-[var(--text-secondary)] opacity-60 uppercase tracking-widest">View Only</span>
+                <span className="text-fs-10 font-bold text-[var(--text-secondary)] opacity-60 uppercase tracking-widest">View Only</span>
               )}
            </div>
         </div>
@@ -379,14 +379,14 @@ export default function AdminEscrow() {
               <h3 className="text-xs font-bold text-[var(--text-primary)] tracking-[0.2em] flex items-center gap-3 uppercase">
                  <Database className="size-4 text-[var(--accent)]" /> Escrow activity
               </h3>
-              <p className="hidden md:block text-[10px] font-semibold text-[var(--text-secondary)] opacity-50">{totalRecords} record{totalRecords !== 1 ? 's' : ''} shown</p>
+              <p className="hidden md:block text-fs-10 font-semibold text-[var(--text-secondary)] opacity-50">{totalRecords} record{totalRecords !== 1 ? 's' : ''} shown</p>
            </div>
 
            <div>
              {loading ? (
                 <div className="py-20 flex flex-col items-center justify-center gap-4 opacity-30">
                    <Loader2 className="animate-spin size-10" />
-                   <p className="text-[11px] font-semibold">Loading escrow records...</p>
+                   <p className="text-fs-11 font-semibold">Loading escrow records...</p>
                 </div>
              ) : currentLogs.length > 0 ? (
                 <FinanceTable label="Escrow activity" columns={['Buyer / vendor', 'Order / information', 'Status', 'Amount', 'Date', 'Actions']}>

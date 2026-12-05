@@ -156,7 +156,7 @@ export default function OrderTrackingPageClient() {
                   <div className="flex-1">
                     <div className="flex justify-between items-baseline mb-1">
                       <h4 className={`font-bold tracking-tight ${i <= activeStep ? 'text-gray-900' : 'text-gray-300'}`}>{s.label}</h4>
-                      <span className="text-[11px] font-semibold text-gray-300 tracking-tight">{s.time}</span>
+                      <span className="text-fs-11 font-semibold text-gray-300 tracking-tight">{s.time}</span>
                     </div>
                     <p className={`text-sm font-medium leading-relaxed ${i <= activeStep ? 'text-gray-500' : 'text-gray-200'}`}>{s.desc}</p>
                   </div>
@@ -173,7 +173,7 @@ export default function OrderTrackingPageClient() {
                       <MapPin className="w-6 h-6" />
                     </div>
                     <div>
-                      <p className="text-[11px] font-semibold text-gray-300">Delivery Address</p>
+                      <p className="text-fs-11 font-semibold text-gray-300">Delivery Address</p>
                       <p className="font-bold text-gray-900">{locationLine}</p>
                     </div>
                   </div>

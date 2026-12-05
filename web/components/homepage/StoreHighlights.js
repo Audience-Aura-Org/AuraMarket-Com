@@ -27,13 +27,13 @@ export default function StoreHighlights({ title, data }) {
       <div className="mb-3 flex items-end justify-between gap-3 px-3 sm:px-4 md:mb-4 md:px-1">
         <div className="min-w-0 flex items-center gap-2.5">
           <span className="w-4 h-[3px] bg-[var(--accent)] rounded-full shrink-0" />
-          <h2 className="truncate font-[var(--font-poppins)] text-[18px] font-semibold leading-tight tracking-tight text-[var(--text-primary)] sm:text-xl md:text-2xl">
+          <h2 className="truncate font-[var(--font-poppins)] text-fs-18 font-semibold leading-tight tracking-tight text-[var(--text-primary)] sm:text-xl md:text-2xl">
             {title ? label(title) : t('overtime.topRatedVendors', 'Top Rated Vendors')}
           </h2>
         </div>
         <Link
           href="/discovery?tab=vendors"
-          className="group inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-3 font-[var(--font-poppins)] text-[11px] font-semibold text-[var(--accent)] transition hover:border-[var(--accent)]/45 hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] sm:h-10 sm:px-4 sm:text-[12px]"
+          className="group inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-3 font-[var(--font-poppins)] text-fs-11 font-semibold text-[var(--accent)] transition hover:border-[var(--accent)]/45 hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] sm:h-10 sm:px-4 sm:text-fs-12"
         >
           <span>{t('nav.vendors', 'Vendors')}</span>
           <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5 sm:size-4" />
@@ -90,7 +90,7 @@ export default function StoreHighlights({ title, data }) {
                       <div className="flex items-center gap-1.5 mt-1 opacity-60">
                         <StarIcon />
                         {Number(vendor.rating || 0) > 0 && (
-                          <span className="font-[var(--font-poppins)] text-[11px] font-semibold tracking-normal">
+                          <span className="font-[var(--font-poppins)] text-fs-11 font-semibold tracking-normal">
                             {Number(vendor.rating).toFixed(1)}
                           </span>
                         )}
@@ -104,18 +104,18 @@ export default function StoreHighlights({ title, data }) {
                     </Link>
                   </div>
 
-                  <p translate={vendor.description ? 'no' : undefined} className="line-clamp-2 min-h-[2.5rem] font-[var(--font-poppins)] text-[12px] font-medium leading-relaxed text-[var(--text-secondary)] sm:text-[13px]">
+                  <p translate={vendor.description ? 'no' : undefined} className="line-clamp-2 min-h-[2.5rem] font-[var(--font-poppins)] text-fs-12 font-medium leading-relaxed text-[var(--text-secondary)] sm:text-fs-13">
                     {vendor.description || t('overtime.vendorFallback', 'Discover premium products from this trusted seller.')}
                   </p>
 
                   <div className="flex items-center gap-2.5">
                     <VendorFollowButton
                       vendorId={vendor._id}
-                      className="!h-9 flex-1 !text-[10px] lg:!text-[11px]"
+                      className="!h-9 flex-1 !text-fs-10 lg:!text-fs-11"
                     />
                     <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)]">
                       <Users className="w-3.5 h-3.5 opacity-50 text-[var(--accent)]" />
-                      <span className="font-[var(--font-poppins)] text-[11px] font-semibold opacity-80">
+                      <span className="font-[var(--font-poppins)] text-fs-11 font-semibold opacity-80">
                         {formatCount(vendor.follower_count)}
                       </span>
                     </div>

@@ -23,7 +23,7 @@ const CLASS = {
 export default function StatusPill({ status, label, tone }) {
   const t = tone || toneOf(status);
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[10px] lg:text-[11px] font-semibold capitalize ${CLASS[t]}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-fs-10 lg:text-fs-11 font-semibold capitalize ${CLASS[t]}`}>
       <span className="size-1.5 rounded-full bg-current opacity-80" aria-hidden="true" />
       {label || String(status || '—').replace(/_/g, ' ')}
     </span>

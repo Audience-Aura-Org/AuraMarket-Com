@@ -137,7 +137,7 @@ export default function BottomNav() {
                   )}
                 </div>
                 <span
-                  className={`max-w-full truncate px-0.5 text-[12px] font-medium leading-none tracking-tight transition-colors min-[380px]:text-[13px] font-[Poppins] ${
+                  className={`max-w-full truncate px-0.5 text-fs-10 font-medium leading-none tracking-tight transition-colors min-[380px]:text-fs-11 font-[Poppins] ${
                     isActive ? "text-[var(--accent)]" : "text-[var(--text-secondary)] opacity-90"
                   }`}
                 >
@@ -184,7 +184,7 @@ export default function BottomNav() {
 
       {/* Desktop/Tablet Floating Dock Fallback */}
       <nav className="hidden sm:block fixed bottom-6 left-1/2 -translate-x-1/2 z-[500] w-full max-w-lg pointer-events-auto">
-        <div className="flex items-center h-[54px] bg-black/50 backdrop-blur-2xl border border-white/10 rounded-[22px] shadow-[0_12px_40px_rgba(0,0,0,0.22)] px-1.5 overflow-hidden">
+        <div className="flex items-center h-[54px] bg-black/75 backdrop-blur-2xl border border-white/10 rounded-[22px] shadow-[0_12px_40px_rgba(0,0,0,0.22)] px-1.5 overflow-hidden">
           {menu.map((item, idx) => {
             const Icon = item.icon;
             const isActive = isItemActive(item);
@@ -193,14 +193,14 @@ export default function BottomNav() {
             const itemContent = (
               <>
                 <div className="relative">
-                  <Icon className={`size-[20px] stroke-2 ${isActive ? 'text-[var(--accent)]' : 'text-white/45'}`} />
+                  <Icon className={`size-[20px] stroke-2 ${isActive ? 'text-[var(--accent-light)]' : 'text-white/70'}`} />
                   {locked && (
                     <span className="absolute -top-0.5 -right-1 bg-black/40 rounded-full p-[2px]">
                       <Lock className="size-2.5 text-white/40" />
                     </span>
                   )}
                 </div>
-                <span className={`max-w-[82px] truncate text-[12px] font-medium tracking-tight mt-1.5 md:text-[13px] font-[Poppins] ${isActive ? 'text-[var(--accent)]' : 'text-white/45'}`}>{item.label}</span>
+                <span className={`max-w-[98px] truncate text-fs-11 font-medium tracking-tight mt-1.5 font-[Poppins] ${isActive ? 'text-[var(--accent-light)]' : 'text-white/70'}`}>{item.label}</span>
               </>
             );
 

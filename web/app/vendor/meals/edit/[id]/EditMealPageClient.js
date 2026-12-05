@@ -303,14 +303,14 @@ function EditMealPageInner() {
           </button>
           <div>
             <h1 className="text-base font-bold tracking-tight font-[Poppins]">Edit Meal</h1>
-            <p className="text-[10px] text-[var(--text-secondary)] hidden sm:block">Update your menu item</p>
+            <p className="text-fs-10 text-[var(--text-secondary)] hidden sm:block">Update your menu item</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => router.back()}
-            className="hidden sm:inline-flex items-center px-4 py-2 rounded-xl border border-[var(--glass-border)] text-[11px] font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] transition-all"
+            className="hidden sm:inline-flex items-center px-4 py-2 rounded-xl border border-[var(--glass-border)] text-fs-11 font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] transition-all"
           >
             Discard
           </button>
@@ -318,7 +318,7 @@ function EditMealPageInner() {
             type="button"
             onClick={handleSubmit}
             disabled={loading}
-            className="px-4 sm:px-6 py-2 rounded-xl bg-orange-500 text-white text-[11px] sm:text-[12px] font-bold shadow-md shadow-orange-500/25 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-60"
+            className="px-4 sm:px-6 py-2 rounded-xl bg-orange-500 text-white text-fs-11 sm:text-fs-12 font-bold shadow-md shadow-orange-500/25 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-60"
           >
             {loading ? 'Saving...' : 'Save Changes'}
           </button>
@@ -329,7 +329,7 @@ function EditMealPageInner() {
 
         {/* Images */}
         <section className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/50 p-4 sm:p-6">
-          <h2 className="text-[13px] font-semibold font-[Poppins] text-[var(--text-secondary)] mb-4 flex items-center gap-2">
+          <h2 className="text-fs-13 font-semibold font-[Poppins] text-[var(--text-secondary)] mb-4 flex items-center gap-2">
             <span className="h-4 w-0.5 rounded-full bg-orange-500" />
             Photos
           </h2>
@@ -364,7 +364,7 @@ function EditMealPageInner() {
                 className="aspect-square rounded-xl border-2 border-dashed border-[var(--glass-border)] flex flex-col items-center justify-center gap-1 text-[var(--text-secondary)] hover:border-orange-500/50 hover:text-orange-500 transition-all"
               >
                 <Upload className="size-5" />
-                <span className="text-[10px] font-medium">Add</span>
+                <span className="text-fs-10 font-medium">Add</span>
               </button>
             )}
           </div>
@@ -372,35 +372,35 @@ function EditMealPageInner() {
 
         {/* Basics */}
         <section className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/50 p-4 sm:p-6 space-y-4">
-          <h2 className="text-[13px] font-semibold font-[Poppins] text-[var(--text-secondary)] flex items-center gap-2">
+          <h2 className="text-fs-13 font-semibold font-[Poppins] text-[var(--text-secondary)] flex items-center gap-2">
             <span className="h-4 w-0.5 rounded-full bg-orange-500" />
             Basics
           </h2>
 
           <div className="space-y-1">
-            <label className="text-[11px] font-semibold text-[var(--text-secondary)]">Meal Name *</label>
+            <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">Meal Name *</label>
             <input
               required
               value={form.name}
               onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
               placeholder="e.g. Grilled Chicken Wings"
-              className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-[12px] outline-none focus:border-orange-500/50 transition-colors"
+              className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-fs-12 outline-none focus:border-orange-500/50 transition-colors"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-[11px] font-semibold text-[var(--text-secondary)]">Description</label>
+            <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">Description</label>
             <textarea
               rows={3}
               value={form.description}
               onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
               placeholder="Describe the dish, key ingredients..."
-              className="w-full resize-none rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-[12px] outline-none focus:border-orange-500/50 transition-colors"
+              className="w-full resize-none rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-fs-12 outline-none focus:border-orange-500/50 transition-colors"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-[11px] font-semibold text-[var(--text-secondary)]">Base Price (XAF) *</label>
+            <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">Base Price (XAF) *</label>
             <input
               required
               type="number"
@@ -408,12 +408,12 @@ function EditMealPageInner() {
               value={form.price}
               onChange={e => setForm(p => ({ ...p, price: e.target.value }))}
               placeholder="2500"
-              className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-[12px] outline-none focus:border-orange-500/50 transition-colors"
+              className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-fs-12 outline-none focus:border-orange-500/50 transition-colors"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-[11px] font-semibold text-[var(--text-secondary)]">Stock Quantity *</label>
+            <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">Stock Quantity *</label>
             <input
               required
               type="number"
@@ -421,13 +421,13 @@ function EditMealPageInner() {
               value={form.stock}
               onChange={e => setForm(p => ({ ...p, stock: e.target.value }))}
               placeholder="e.g. 50"
-              className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-[12px] outline-none focus:border-orange-500/50 transition-colors"
+              className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-fs-12 outline-none focus:border-orange-500/50 transition-colors"
             />
-            <p className="text-[10px] text-[var(--text-secondary)] opacity-60">How many portions can be ordered today</p>
+            <p className="text-fs-10 text-[var(--text-secondary)] opacity-60">How many portions can be ordered today</p>
           </div>
 
           <div className="space-y-2">
-            <label className="text-[11px] font-semibold text-[var(--text-secondary)]">
+            <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">
               Prep Time <span className="font-normal opacity-60">— how long to prepare this meal</span>
             </label>
             <div className="flex items-center gap-2">
@@ -437,7 +437,7 @@ function EditMealPageInner() {
                 value={mealAttrs.prep_time_value}
                 onChange={e => setMealAttrs(p => ({ ...p, prep_time_value: e.target.value }))}
                 placeholder="e.g. 15"
-                className="w-24 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 py-3 text-[12px] outline-none focus:border-orange-500/50 transition-colors"
+                className="w-24 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 py-3 text-fs-12 outline-none focus:border-orange-500/50 transition-colors"
               />
               <div className="flex gap-1.5 flex-wrap">
                 {PREP_UNITS.map(u => (
@@ -445,7 +445,7 @@ function EditMealPageInner() {
                     key={u.value}
                     type="button"
                     onClick={() => setPrepTimeUnit(u.value)}
-                    className={`px-3 py-2.5 rounded-xl text-[11px] font-bold transition-all active:scale-95 ${
+                    className={`px-3 py-2.5 rounded-xl text-fs-11 font-bold transition-all active:scale-95 ${
                       prepTimeUnit === u.value
                         ? 'bg-orange-500 text-white shadow-sm shadow-orange-500/30'
                         : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] border border-[var(--glass-border)] hover:border-orange-500/30'
@@ -459,7 +459,7 @@ function EditMealPageInner() {
           </div>
 
           <div className="rounded-xl border border-orange-500/20 bg-orange-500/5 p-3 space-y-1.5">
-            <label className="text-[11px] font-semibold font-[Poppins] text-orange-600">Category *</label>
+            <label className="text-fs-11 font-semibold font-[Poppins] text-orange-600">Category *</label>
             <CategoryPicker
               appliesTo="restaurant"
               value={form.category}
@@ -470,7 +470,7 @@ function EditMealPageInner() {
 
         {/* Meal Attributes */}
         <section className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/50 p-4 sm:p-6 space-y-5">
-          <h2 className="text-[13px] font-semibold font-[Poppins] text-[var(--text-secondary)] flex items-center gap-2">
+          <h2 className="text-fs-13 font-semibold font-[Poppins] text-[var(--text-secondary)] flex items-center gap-2">
             <span className="h-4 w-0.5 rounded-full bg-orange-500" />
             Meal Attributes
           </h2>
@@ -478,8 +478,8 @@ function EditMealPageInner() {
           {/* Availability today */}
           <div className="flex items-center justify-between rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3">
             <div>
-              <p className="text-[12px] font-semibold text-[var(--text-primary)]">Available today</p>
-              <p className="text-[10px] text-[var(--text-secondary)] mt-0.5">Customers can order this meal right now</p>
+              <p className="text-fs-12 font-semibold text-[var(--text-primary)]">Available today</p>
+              <p className="text-fs-10 text-[var(--text-secondary)] mt-0.5">Customers can order this meal right now</p>
             </div>
             <button
               type="button"
@@ -500,14 +500,14 @@ function EditMealPageInner() {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[12px] font-semibold text-[var(--text-primary)]">Available date <span className="font-normal text-[var(--text-secondary)]">(optional)</span></p>
-                <p className="text-[10px] text-[var(--text-secondary)] mt-0.5">The date this meal will be ready for pickup or delivery</p>
+                <p className="text-fs-12 font-semibold text-[var(--text-primary)]">Available date <span className="font-normal text-[var(--text-secondary)]">(optional)</span></p>
+                <p className="text-fs-10 text-[var(--text-secondary)] mt-0.5">The date this meal will be ready for pickup or delivery</p>
               </div>
               {mealAttrs.available_date && (
                 <button
                   type="button"
                   onClick={() => setMealAttrs(p => ({ ...p, available_date: '' }))}
-                  className="text-[10px] font-semibold text-rose-500 hover:underline"
+                  className="text-fs-10 font-semibold text-rose-500 hover:underline"
                 >
                   Clear
                 </button>
@@ -518,10 +518,10 @@ function EditMealPageInner() {
               min={new Date().toISOString().split('T')[0]}
               value={mealAttrs.available_date}
               onChange={e => setMealAttrs(p => ({ ...p, available_date: e.target.value }))}
-              className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-[12px] outline-none focus:border-orange-500/50 transition-colors"
+              className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-fs-12 outline-none focus:border-orange-500/50 transition-colors"
             />
             {mealAttrs.available_date && (
-              <p className="text-[10px] text-amber-600">
+              <p className="text-fs-10 text-amber-600">
                 Scheduled for {new Date(mealAttrs.available_date).toLocaleDateString()}
               </p>
             )}
@@ -529,14 +529,14 @@ function EditMealPageInner() {
 
           {/* Spice level */}
           <div className="space-y-2">
-            <label className="text-[11px] font-semibold text-[var(--text-secondary)]">Spice Level</label>
+            <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">Spice Level</label>
             <div className="grid grid-cols-4 gap-2">
               {SPICE_OPTIONS.map(opt => (
                 <button
                   key={opt.value}
                   type="button"
                   onClick={() => setMealAttrs(p => ({ ...p, spice_level: opt.value }))}
-                  className={`flex flex-col items-center gap-1 rounded-xl border py-3 px-2 text-[10px] font-bold transition-all ${
+                  className={`flex flex-col items-center gap-1 rounded-xl border py-3 px-2 text-fs-10 font-bold transition-all ${
                     mealAttrs.spice_level === opt.value
                       ? `${opt.border} ${opt.bg} ${opt.color}`
                       : 'border-[var(--glass-border)] text-[var(--text-secondary)] bg-[var(--bg-secondary)]'
@@ -551,7 +551,7 @@ function EditMealPageInner() {
 
           {/* Dietary tags */}
           <div className="space-y-2">
-            <label className="text-[11px] font-semibold text-[var(--text-secondary)]">Dietary Tags</label>
+            <label className="text-fs-11 font-semibold text-[var(--text-secondary)]">Dietary Tags</label>
             <div className="flex flex-wrap gap-2">
               {DIETARY_TAGS.map(tag => {
                 const selected = mealAttrs.dietary_tags.includes(tag.value);
@@ -560,7 +560,7 @@ function EditMealPageInner() {
                     key={tag.value}
                     type="button"
                     onClick={() => toggleDietaryTag(tag.value)}
-                    className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-all ${
+                    className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-fs-11 font-semibold transition-all ${
                       selected
                         ? 'bg-emerald-500 border-emerald-500 text-white'
                         : 'border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]'
@@ -578,7 +578,7 @@ function EditMealPageInner() {
 
         {/* Booking Modes */}
         <section className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/50 p-4 sm:p-6 space-y-3">
-          <h2 className="text-[13px] font-semibold font-[Poppins] text-[var(--text-secondary)] flex items-center gap-2">
+          <h2 className="text-fs-13 font-semibold font-[Poppins] text-[var(--text-secondary)] flex items-center gap-2">
             <span className="h-4 w-0.5 rounded-full bg-orange-500" />
             Order Modes
           </h2>
@@ -591,7 +591,7 @@ function EditMealPageInner() {
                   key={mode.value}
                   type="button"
                   onClick={() => toggleBookingMode(mode.value)}
-                  className={`flex flex-col items-center gap-2 rounded-xl border py-4 px-3 text-[11px] font-bold transition-all ${
+                  className={`flex flex-col items-center gap-2 rounded-xl border py-4 px-3 text-fs-11 font-bold transition-all ${
                     selected
                       ? 'border-orange-500/50 bg-orange-500/10 text-orange-600'
                       : 'border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]'
@@ -615,21 +615,21 @@ function EditMealPageInner() {
         {/* Option Groups */}
         <section className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/50 p-4 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-[13px] font-semibold font-[Poppins] text-[var(--text-secondary)] flex items-center gap-2">
+            <h2 className="text-fs-13 font-semibold font-[Poppins] text-[var(--text-secondary)] flex items-center gap-2">
               <span className="h-4 w-0.5 rounded-full bg-orange-500" />
               Option Groups
             </h2>
             <button
               type="button"
               onClick={addOptionGroup}
-              className="flex items-center gap-1.5 rounded-xl border border-orange-500/30 bg-orange-500/8 px-3 py-2 text-[11px] font-bold text-orange-600 hover:bg-orange-500/15 transition-all"
+              className="flex items-center gap-1.5 rounded-xl border border-orange-500/30 bg-orange-500/8 px-3 py-2 text-fs-11 font-bold text-orange-600 hover:bg-orange-500/15 transition-all"
             >
               <Plus className="size-3.5" />
               Add Group
             </button>
           </div>
 
-          <p className="text-[11px] text-[var(--text-secondary)]">
+          <p className="text-fs-11 text-[var(--text-secondary)]">
             Let customers customise their meal — e.g. Sauce choice, add-ons, size.
           </p>
 
@@ -649,9 +649,9 @@ function EditMealPageInner() {
                       value={group.name}
                       onChange={e => updateGroup(gIdx, 'name', e.target.value)}
                       placeholder="Group name (e.g. Sauce choice)"
-                      className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-[12px] font-semibold outline-none focus:border-orange-500/50 transition-colors"
+                      className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-fs-12 font-semibold outline-none focus:border-orange-500/50 transition-colors"
                     />
-                    <div className="flex flex-wrap items-center gap-3 text-[11px]">
+                    <div className="flex flex-wrap items-center gap-3 text-fs-11">
                       <label className="flex items-center gap-1.5 cursor-pointer select-none">
                         <input
                           type="checkbox"
@@ -668,7 +668,7 @@ function EditMealPageInner() {
                           min="0"
                           value={group.min_select}
                           onChange={e => updateGroup(gIdx, 'min_select', Number(e.target.value))}
-                          className="w-12 rounded-lg border border-[var(--glass-border)] bg-[var(--bg-primary)] px-2 py-1 text-[11px] text-center outline-none focus:border-orange-500/50"
+                          className="w-12 rounded-lg border border-[var(--glass-border)] bg-[var(--bg-primary)] px-2 py-1 text-fs-11 text-center outline-none focus:border-orange-500/50"
                         />
                         <span className="text-[var(--text-secondary)] font-medium">Max:</span>
                         <input
@@ -676,7 +676,7 @@ function EditMealPageInner() {
                           min="1"
                           value={group.max_select}
                           onChange={e => updateGroup(gIdx, 'max_select', Number(e.target.value))}
-                          className="w-12 rounded-lg border border-[var(--glass-border)] bg-[var(--bg-primary)] px-2 py-1 text-[11px] text-center outline-none focus:border-orange-500/50"
+                          className="w-12 rounded-lg border border-[var(--glass-border)] bg-[var(--bg-primary)] px-2 py-1 text-fs-11 text-center outline-none focus:border-orange-500/50"
                         />
                       </div>
                     </div>
@@ -698,7 +698,7 @@ function EditMealPageInner() {
                         value={opt.label}
                         onChange={e => updateOption(gIdx, oIdx, 'label', e.target.value)}
                         placeholder="Option label"
-                        className="flex-1 min-w-0 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2 text-[11px] outline-none focus:border-orange-500/50 transition-colors"
+                        className="flex-1 min-w-0 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2 text-fs-11 outline-none focus:border-orange-500/50 transition-colors"
                       />
                       <input
                         type="number"
@@ -706,7 +706,7 @@ function EditMealPageInner() {
                         value={opt.price_delta || ''}
                         onChange={e => updateOption(gIdx, oIdx, 'price_delta', Number(e.target.value) || 0)}
                         placeholder="+XAF"
-                        className="w-20 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-2 py-2 text-[11px] text-center outline-none focus:border-orange-500/50 transition-colors"
+                        className="w-20 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-2 py-2 text-fs-11 text-center outline-none focus:border-orange-500/50 transition-colors"
                       />
                       <button
                         type="button"
@@ -733,14 +733,14 @@ function EditMealPageInner() {
                   <button
                     type="button"
                     onClick={() => addOptionToGroup(gIdx)}
-                    className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--glass-border)] py-2.5 text-[11px] font-semibold text-[var(--text-secondary)] hover:border-orange-500/40 hover:text-orange-500 transition-all"
+                    className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--glass-border)] py-2.5 text-fs-11 font-semibold text-[var(--text-secondary)] hover:border-orange-500/40 hover:text-orange-500 transition-all"
                   >
                     <Plus className="size-3.5" />
                     Add Option
                   </button>
 
                   {group.options.length > 0 && (
-                    <p className="text-[10px] text-[var(--text-secondary)] text-center opacity-60">
+                    <p className="text-fs-10 text-[var(--text-secondary)] text-center opacity-60">
                       Tick ✓ to mark default options · +XAF adds to base price
                     </p>
                   )}
@@ -751,7 +751,7 @@ function EditMealPageInner() {
 
           {optionGroups.length === 0 && (
             <div className="rounded-xl border border-dashed border-[var(--glass-border)] py-8 text-center">
-              <p className="text-[11px] text-[var(--text-secondary)] opacity-60">No option groups yet. Add one to let customers customise their order.</p>
+              <p className="text-fs-11 text-[var(--text-secondary)] opacity-60">No option groups yet. Add one to let customers customise their order.</p>
             </div>
           )}
         </section>
@@ -761,14 +761,14 @@ function EditMealPageInner() {
           <button
             type="button"
             onClick={() => router.back()}
-            className="flex-1 rounded-xl border border-[var(--glass-border)] py-3.5 text-[12px] font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] transition-all"
+            className="flex-1 rounded-xl border border-[var(--glass-border)] py-3.5 text-fs-12 font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] transition-all"
           >
             Discard
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="flex-[2] rounded-xl bg-orange-500 py-3.5 text-[12px] font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-60"
+            className="flex-[2] rounded-xl bg-orange-500 py-3.5 text-fs-12 font-bold text-white shadow-md shadow-orange-500/25 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-60"
           >
             {loading ? 'Saving...' : 'Save Changes'}
           </button>

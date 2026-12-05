@@ -1,5 +1,77 @@
 @import "tailwindcss";
 
+/* ── Type scale ────────────────────────────────────────────────────────────
+   Every number is the size people SEE on screen. --fs-k (below) cancels the page
+   zoom and applies the S/M/L/XL preference, so never write text-[Npx]: use
+   text-fs-N / text-xs…9xl (guarded by lib/typeScale.test.js), and in CSS modules
+   calc(Npx * var(--fs-k)). Responsive variants (lg:text-fs-12) work normally. */
+@theme {
+  --text-fs-7: calc(10.5px * var(--fs-k));
+  --text-fs-7--line-height: 1.45;
+  --text-fs-8: calc(10.5px * var(--fs-k));
+  --text-fs-8--line-height: 1.45;
+  --text-fs-9: calc(10.5px * var(--fs-k));
+  --text-fs-9--line-height: 1.45;
+  --text-fs-10: calc(10.5px * var(--fs-k));
+  --text-fs-10--line-height: 1.45;
+  --text-fs-11: calc(11.5px * var(--fs-k));
+  --text-fs-11--line-height: 1.45;
+  --text-fs-12: calc(12px * var(--fs-k));
+  --text-fs-12--line-height: 1.45;
+  --text-fs-13: calc(13px * var(--fs-k));
+  --text-fs-13--line-height: 1.45;
+  --text-fs-14: calc(14px * var(--fs-k));
+  --text-fs-14--line-height: 1.45;
+  --text-fs-15: calc(15px * var(--fs-k));
+  --text-fs-15--line-height: 1.45;
+  --text-fs-16: calc(16px * var(--fs-k));
+  --text-fs-16--line-height: 1.45;
+  --text-fs-17: calc(17px * var(--fs-k));
+  --text-fs-17--line-height: 1.45;
+  --text-fs-18: calc(18px * var(--fs-k));
+  --text-fs-18--line-height: 1.45;
+  --text-fs-20: calc(20px * var(--fs-k));
+  --text-fs-20--line-height: 1.25;
+  --text-fs-22: calc(22px * var(--fs-k));
+  --text-fs-22--line-height: 1.25;
+  --text-fs-24: calc(24px * var(--fs-k));
+  --text-fs-24--line-height: 1.25;
+  --text-fs-26: calc(26px * var(--fs-k));
+  --text-fs-26--line-height: 1.25;
+  --text-fs-28: calc(28px * var(--fs-k));
+  --text-fs-28--line-height: 1.25;
+  --text-fs-32: calc(30px * var(--fs-k));
+  --text-fs-32--line-height: 1.25;
+  --text-fs-40: calc(36px * var(--fs-k));
+  --text-fs-40--line-height: 1.25;
+  --text-xs: calc(12px * var(--fs-k));
+  --text-xs--line-height: 1.4;
+  --text-sm: calc(13px * var(--fs-k));
+  --text-sm--line-height: 1.45;
+  --text-base: calc(14.5px * var(--fs-k));
+  --text-base--line-height: 1.5;
+  --text-lg: calc(16px * var(--fs-k));
+  --text-lg--line-height: 1.45;
+  --text-xl: calc(18px * var(--fs-k));
+  --text-xl--line-height: 1.35;
+  --text-2xl: calc(20px * var(--fs-k));
+  --text-2xl--line-height: 1.3;
+  --text-3xl: calc(24px * var(--fs-k));
+  --text-3xl--line-height: 1.2;
+  --text-4xl: calc(28px * var(--fs-k));
+  --text-4xl--line-height: 1.15;
+  --text-5xl: calc(36px * var(--fs-k));
+  --text-5xl--line-height: 1.1;
+  --text-6xl: calc(44px * var(--fs-k));
+  --text-6xl--line-height: 1.05;
+  --text-7xl: calc(52px * var(--fs-k));
+  --text-7xl--line-height: 1;
+  --text-8xl: calc(64px * var(--fs-k));
+  --text-8xl--line-height: 1;
+  --text-9xl: calc(80px * var(--fs-k));
+  --text-9xl--line-height: 1;
+}
+
 @theme {
   /* Green brand: no pink cast. Errors and sale badges are true red, purple statuses are indigo. */
   --color-rose-50: #fef2f2;
@@ -142,13 +214,26 @@
 }
 
 
-/* ── User text-scale ─────────────────────────────────────────────────────
-   Only scales font-size on text elements. html stays at 16px so rem-based
-   layout (padding, margins, gaps) is stable — no "page zoom" effect.     */
-html[data-font-size="sm"] { --aura-text-scale: 0.8; }
-html[data-font-size="md"] { --aura-text-scale: 0.9; }
-html[data-font-size="lg"] { --aura-text-scale: 1.15; }
+/* User text preference (S/M/L/XL) and zoom compensation → --fs-k. */
+html { --fs-zoom: 1.25; --fs-k: calc(var(--fs-zoom) * var(--aura-text-scale, 1)); }
+@media (min-width: 1024px) { html { --fs-zoom: 1.4286; } }
+html.chat-open { --fs-zoom: 1; } /* the chat shell resets zoom to 1 */
+/* iOS: body zoom does not scale text (text-size-adjust is set), so nothing to cancel. */
+@supports (-webkit-touch-callout: none) { html { --fs-zoom: 1; } }
+html[data-font-size="sm"] { --aura-text-scale: 0.9; }
+html[data-font-size="md"] { --aura-text-scale: 1; }
+html[data-font-size="lg"] { --aura-text-scale: 1.12; }
 html[data-font-size="xl"] { --aura-text-scale: 1.25; }
+/* Headings without their own size, below utilities so any class wins. */
+@layer base {
+  h1 { font-size: var(--text-3xl); line-height: 1.2; }
+  h2 { font-size: var(--text-2xl); line-height: 1.25; }
+  h3 { font-size: var(--text-lg); line-height: 1.3; }
+  h4 { font-size: var(--text-base); line-height: 1.35; }
+}
+@media (max-width: 640px) {
+  html { --text-4xl: calc(25px * var(--fs-k)); --text-5xl: calc(29px * var(--fs-k)); --text-6xl: calc(34px * var(--fs-k)); --text-7xl: calc(40px * var(--fs-k)); --text-8xl: calc(48px * var(--fs-k)); --text-9xl: calc(56px * var(--fs-k)); }
+}
 
 @font-face {
   font-family: 'OpenDyslexic';
@@ -174,94 +259,13 @@ html[data-font="dyslexic"] { --aura-font-family: 'OpenDyslexic', var(--font-disp
 /* Preview element for the settings panel */
 html[data-font-size] .font-size-preview,
 html[data-font-size] [data-font-size-preview] {
-  font-size: calc(1rem * var(--aura-text-scale, 1));
+  font-size: calc(14px * var(--fs-k));
 }
 
-/* ── Typography system ──────────────────────────────────────────────────
-   Font size is controlled ONLY by the S/M/L/XL Typography setting.
-   Desktop (0.7 zoom) and mobile (0.8 zoom) have independent base sizes.
-   --aura-text-scale multiplier stacks on top of zoom-compensated px.   */
-
-/* Catch-all: scale text on elements without Tailwind text classes.
-   Uses zoom-compensated px so text doesn't shrink when data-font-size loads. */
-html[data-font-size] p:not([class*="text-"]),
-html[data-font-size] span:not([class*="text-"]),
-html[data-font-size] a:not([class*="text-"]),
-html[data-font-size] li:not([class*="text-"]),
-html[data-font-size] label:not([class*="text-"]),
-html[data-font-size] td:not([class*="text-"]),
-html[data-font-size] th:not([class*="text-"]),
-html[data-font-size] dt:not([class*="text-"]),
-html[data-font-size] dd:not([class*="text-"]),
-html[data-font-size] button:not([class*="text-"]),
-html[data-font-size] input:not([class*="text-"]),
-html[data-font-size] textarea:not([class*="text-"]),
-html[data-font-size] select:not([class*="text-"]) {
-  font-size: calc(22px * var(--aura-text-scale, 1));
-}
-
-/* Tailwind text utilities — zoom-compensated for 0.7 (default desktop zoom) */
-html[data-font-size] [class*="text-xs"]   { font-size: calc(16px * var(--aura-text-scale, 1)) !important; line-height: 1.4 !important; }
-html[data-font-size] [class*="text-sm"]   { font-size: calc(18px * var(--aura-text-scale, 1)) !important; line-height: 1.45 !important; }
-html[data-font-size] [class*="text-base"] { font-size: calc(21px * var(--aura-text-scale, 1)) !important; line-height: 1.5 !important; }
-html[data-font-size] [class*="text-lg"]   { font-size: calc(23px * var(--aura-text-scale, 1)) !important; line-height: 1.5 !important; }
-html[data-font-size] [class*="text-xl"]   { font-size: calc(26px * var(--aura-text-scale, 1)) !important; line-height: 1.4 !important; }
-html[data-font-size] [class*="text-2xl"]  { font-size: calc(30px * var(--aura-text-scale, 1)) !important; line-height: 1.3 !important; }
-html[data-font-size] [class*="text-3xl"]  { font-size: calc(37px * var(--aura-text-scale, 1)) !important; line-height: 1.25 !important; }
-html[data-font-size] [class*="text-4xl"]  { font-size: calc(44px * var(--aura-text-scale, 1)) !important; line-height: 1.2 !important; }
-html[data-font-size] [class*="text-5xl"]  { font-size: calc(58px * var(--aura-text-scale, 1)) !important; line-height: 1 !important; }
-html[data-font-size] [class*="text-6xl"]  { font-size: calc(72px * var(--aura-text-scale, 1)) !important; line-height: 1 !important; }
-
-/* Arbitrary pixel sizes — zoom-compensated for 0.7 */
-html[data-font-size] [class*="text-[8px]"]  { font-size: calc(11px * var(--aura-text-scale, 1)) !important; }
-html[data-font-size] [class*="text-[9px]"]  { font-size: calc(12px * var(--aura-text-scale, 1)) !important; }
-html[data-font-size] [class*="text-[10px]"] { font-size: calc(13px * var(--aura-text-scale, 1)) !important; }
-html[data-font-size] [class*="text-[11px]"] { font-size: calc(14px * var(--aura-text-scale, 1)) !important; line-height: 1.45; }
-html[data-font-size] [class*="text-[12px]"] { font-size: calc(15px * var(--aura-text-scale, 1)) !important; line-height: 1.45; }
-html[data-font-size] [class*="text-[13px]"] { font-size: calc(15px * var(--aura-text-scale, 1)) !important; line-height: 1.5; }
-html[data-font-size] [class*="text-[14px]"] { font-size: calc(16px * var(--aura-text-scale, 1)) !important; line-height: 1.5; }
-html[data-font-size] [class*="text-[15px]"] { font-size: calc(17px * var(--aura-text-scale, 1)) !important; line-height: 1.5; }
-
-/* Desktop-only component overrides */
+/* Marketplace chips and Buy Now */
 @media (min-width: 768px) {
-  html[data-font-size] .aura-cat-chip {
-    font-size: calc(16px * var(--aura-text-scale, 1)) !important;
-  }
-  html[data-font-size] .aura-buynow {
-    font-size: calc(10px * var(--aura-text-scale, 1)) !important;
-  }
-}
-
-/* Mobile overrides — zoom-compensated for 0.8 */
-@media (max-width: 640px) {
-  html[data-font-size] p:not([class*="text-"]),
-  html[data-font-size] span:not([class*="text-"]),
-  html[data-font-size] a:not([class*="text-"]),
-  html[data-font-size] li:not([class*="text-"]),
-  html[data-font-size] label:not([class*="text-"]),
-  html[data-font-size] td:not([class*="text-"]),
-  html[data-font-size] th:not([class*="text-"]),
-  html[data-font-size] dt:not([class*="text-"]),
-  html[data-font-size] dd:not([class*="text-"]),
-  html[data-font-size] button:not([class*="text-"]),
-  html[data-font-size] input:not([class*="text-"]),
-  html[data-font-size] textarea:not([class*="text-"]),
-  html[data-font-size] select:not([class*="text-"]) {
-    font-size: calc(18px * var(--aura-text-scale, 1));
-  }
-  html[data-font-size] [class*="text-xs"]   { font-size: calc(14px * var(--aura-text-scale, 1)) !important; line-height: 1.4 !important; }
-  html[data-font-size] [class*="text-sm"]   { font-size: calc(16px * var(--aura-text-scale, 1)) !important; line-height: 1.45 !important; }
-  html[data-font-size] [class*="text-base"] { font-size: calc(19px * var(--aura-text-scale, 1)) !important; line-height: 1.5 !important; }
-  html[data-font-size] [class*="text-lg"]   { font-size: calc(21px * var(--aura-text-scale, 1)) !important; line-height: 1.5 !important; }
-  html[data-font-size] [class*="text-xl"]   { font-size: calc(24px * var(--aura-text-scale, 1)) !important; line-height: 1.4 !important; }
-  html[data-font-size] [class*="text-[8px]"]  { font-size: calc(10px * var(--aura-text-scale, 1)) !important; }
-  html[data-font-size] [class*="text-[9px]"]  { font-size: calc(11px * var(--aura-text-scale, 1)) !important; }
-  html[data-font-size] [class*="text-[10px]"] { font-size: calc(12px * var(--aura-text-scale, 1)) !important; }
-  html[data-font-size] [class*="text-[11px]"] { font-size: calc(13px * var(--aura-text-scale, 1)) !important; }
-  html[data-font-size] [class*="text-[12px]"] { font-size: calc(14px * var(--aura-text-scale, 1)) !important; }
-  html[data-font-size] [class*="text-[13px]"] { font-size: calc(15px * var(--aura-text-scale, 1)) !important; }
-  html[data-font-size] [class*="text-[14px]"] { font-size: calc(16px * var(--aura-text-scale, 1)) !important; }
-  html[data-font-size] [class*="text-[15px]"] { font-size: calc(17px * var(--aura-text-scale, 1)) !important; }
+  .aura-cat-chip { font-size: var(--text-fs-12) !important; }
+  .aura-buynow { font-size: var(--text-fs-11) !important; }
 }
 
 /* Native date/time controls follow the app theme (text, icons and picker), not the OS theme. */
@@ -308,76 +312,14 @@ html {
   touch-action: pan-y;
 }
 
-/* Desktop readability — compensate fixed-pixel text sizes for 0.7 zoom.
-   Without this, text-[11px] renders at 7.7px on screen, text-[9px] at 6.3px.
-   Each base is the zoom-compensated value; the text-scale multiplier is
-   layered on top so the user preference stacks correctly.                  */
 @media (min-width: 1024px) {
-  body {
-    line-height: 1.45;
-    font-weight: 400;
-  }
-
-  [class*="text-\[8px\]"] {
-    font-size: calc(11px * var(--aura-text-scale, 1)) !important;
-  }
-  [class*="text-\[9px\]"] {
-    font-size: calc(12px * var(--aura-text-scale, 1)) !important;
-  }
-  [class*="text-\[10px\]"] {
-    font-size: calc(13px * var(--aura-text-scale, 1)) !important;
-  }
-  [class*="text-\[11px\]"] {
-    font-size: calc(14px * var(--aura-text-scale, 1)) !important;
-    line-height: 1.45;
-  }
-  [class*="text-\[12px\]"] {
-    font-size: calc(15px * var(--aura-text-scale, 1)) !important;
-    line-height: 1.45;
-  }
-  [class*="text-\[13px\]"] {
-    font-size: calc(15px * var(--aura-text-scale, 1)) !important;
-    line-height: 1.5;
-  }
-  [class*="text-\[14px\]"] {
-    font-size: calc(16px * var(--aura-text-scale, 1)) !important;
-    line-height: 1.5;
-  }
-  [class*="text-\[15px\]"] {
-    font-size: calc(17px * var(--aura-text-scale, 1)) !important;
-    line-height: 1.5;
-  }
-
-  /* Compensate standard Tailwind text classes for 0.7 zoom */
-  [class*="text-xs"] {
-    font-size: calc(16px * var(--aura-text-scale, 1)) !important;
-    line-height: 1.4;
-  }
-  [class*="text-sm"] {
-    font-size: calc(18px * var(--aura-text-scale, 1)) !important;
-    line-height: 1.45;
-  }
-  [class*="text-base"] {
-    font-size: calc(21px * var(--aura-text-scale, 1)) !important;
-    line-height: 1.5;
-  }
-  [class*="text-lg"] {
-    font-size: calc(23px * var(--aura-text-scale, 1)) !important;
-    line-height: 1.5;
-  }
-  [class*="text-xl"]:not([class*="text-2xl"]):not([class*="text-3xl"]):not([class*="text-4xl"]):not([class*="text-5xl"]):not([class*="text-6xl"]) {
-    font-size: calc(26px * var(--aura-text-scale, 1)) !important;
-    line-height: 1.4;
-  }
+  body { line-height: 1.45; font-weight: 400; }
 }
 
 @media (min-width: 1024px) {
   html {
     font-size: 16px;
     zoom: 0.7;
-  }
-  body {
-    font-size: 16px;
   }
 }
 
@@ -501,11 +443,6 @@ i, em { font-style: normal !important; }
   }
   p { line-height: 1.45; }
   button, a { word-break: normal; }
-  /* Bump mobile text-sm closer to text-base size */
-  [class*="text-sm"] {
-    font-size: 16px !important;
-    line-height: 1.45;
-  }
 }
 
 /* ── Prevent zoom on input focus (mobile) ────────────────────────────
@@ -517,27 +454,21 @@ i, em { font-style: normal !important; }
   }
 }
 
-body:has(.checkout-page) input,
-body:has(.checkout-page) textarea,
-body:has(.checkout-page) select {
-  font-size: 16px !important;
-}
-
 @layer utilities {
-  .text-fluid-xs { font-size: clamp(0.6rem, 1vw, 0.8rem); }
-  .text-fluid-sm { font-size: clamp(0.8rem, 1.5vw, 0.95rem); }
-  .text-fluid-base { font-size: clamp(0.9rem, 2vw, 1.1rem); }
-  .text-fluid-lg { font-size: clamp(1rem, 2.5vw, 1.3rem); }
-  .text-fluid-xl { font-size: clamp(1.25rem, 3.5vw, 1.8rem); }
-  .text-fluid-2xl { font-size: clamp(1.5rem, 5vw, 2.4rem); }
+  .text-fluid-xs { font-size: calc(clamp(0.6rem, 1vw, 0.8rem) * var(--fs-k)); }
+  .text-fluid-sm { font-size: calc(clamp(0.8rem, 1.5vw, 0.95rem) * var(--fs-k)); }
+  .text-fluid-base { font-size: calc(clamp(0.9rem, 2vw, 1.1rem) * var(--fs-k)); }
+  .text-fluid-lg { font-size: calc(clamp(1rem, 2.5vw, 1.3rem) * var(--fs-k)); }
+  .text-fluid-xl { font-size: calc(clamp(1.25rem, 3.5vw, 1.8rem) * var(--fs-k)); }
+  .text-fluid-2xl { font-size: calc(clamp(1.5rem, 5vw, 2.4rem) * var(--fs-k)); }
 
   @media (min-width: 1024px) {
-    .text-fluid-xs { font-size: clamp(0.75rem, 0.8vw, 0.9rem); }
-    .text-fluid-sm { font-size: clamp(0.875rem, 1.2vw, 1.05rem); }
-    .text-fluid-base { font-size: clamp(1rem, 1.6vw, 1.2rem); }
-    .text-fluid-lg { font-size: clamp(1.125rem, 2vw, 1.4rem); }
-    .text-fluid-xl { font-size: clamp(1.35rem, 2.8vw, 1.95rem); }
-    .text-fluid-2xl { font-size: clamp(1.65rem, 4vw, 2.6rem); }
+    .text-fluid-xs { font-size: calc(clamp(0.75rem, 0.8vw, 0.9rem) * var(--fs-k)); }
+    .text-fluid-sm { font-size: calc(clamp(0.875rem, 1.2vw, 1.05rem) * var(--fs-k)); }
+    .text-fluid-base { font-size: calc(clamp(1rem, 1.6vw, 1.2rem) * var(--fs-k)); }
+    .text-fluid-lg { font-size: calc(clamp(1.125rem, 2vw, 1.4rem) * var(--fs-k)); }
+    .text-fluid-xl { font-size: calc(clamp(1.35rem, 2.8vw, 1.95rem) * var(--fs-k)); }
+    .text-fluid-2xl { font-size: calc(clamp(1.65rem, 4vw, 2.6rem) * var(--fs-k)); }
   }
   .p-fluid { padding: clamp(1rem, 5vw, 3rem); }
   .gap-fluid { gap: clamp(0.5rem, 3vw, 2rem); }
@@ -806,66 +737,12 @@ video {
   html.chat-open body { zoom: 1 !important; }
 }
 
-/* Global, preference-aware type scale. Keep these rules last so every screen
-   receives the same readable hierarchy on desktop and mobile. */
-html[data-font-size] body {
-  font-size: calc(16px * var(--aura-text-scale, 1));
-  line-height: 1.5;
-}
-
-html[data-font-size] p:not([class*="text-"]),
-html[data-font-size] span:not([class*="text-"]),
-html[data-font-size] a:not([class*="text-"]),
-html[data-font-size] li:not([class*="text-"]),
-html[data-font-size] label:not([class*="text-"]),
-html[data-font-size] td:not([class*="text-"]),
-html[data-font-size] th:not([class*="text-"]),
-html[data-font-size] dt:not([class*="text-"]),
-html[data-font-size] dd:not([class*="text-"]),
-html[data-font-size] button:not([class*="text-"]),
-html[data-font-size] input:not([class*="text-"]),
-html[data-font-size] textarea:not([class*="text-"]),
-html[data-font-size] select:not([class*="text-"]) {
-  font-size: calc(16px * var(--aura-text-scale, 1));
-  line-height: 1.5;
-}
-
-html[data-font-size] [class*="text-xs"] { font-size: calc(12px * var(--aura-text-scale, 1)) !important; line-height: 1.4 !important; }
-html[data-font-size] [class*="text-sm"] { font-size: calc(14px * var(--aura-text-scale, 1)) !important; line-height: 1.45 !important; }
-html[data-font-size] [class*="text-base"] { font-size: calc(16px * var(--aura-text-scale, 1)) !important; line-height: 1.5 !important; }
-html[data-font-size] [class*="text-lg"] { font-size: calc(18px * var(--aura-text-scale, 1)) !important; line-height: 1.45 !important; }
-html[data-font-size] [class*="text-xl"] { font-size: calc(20px * var(--aura-text-scale, 1)) !important; line-height: 1.35 !important; }
-html[data-font-size] [class*="text-2xl"] { font-size: calc(24px * var(--aura-text-scale, 1)) !important; line-height: 1.3 !important; }
-html[data-font-size] [class*="text-3xl"] { font-size: calc(30px * var(--aura-text-scale, 1)) !important; line-height: 1.2 !important; }
-html[data-font-size] [class*="text-4xl"] { font-size: calc(36px * var(--aura-text-scale, 1)) !important; line-height: 1.15 !important; }
-html[data-font-size] [class*="text-5xl"] { font-size: calc(48px * var(--aura-text-scale, 1)) !important; line-height: 1.08 !important; }
-html[data-font-size] [class*="text-6xl"] { font-size: calc(60px * var(--aura-text-scale, 1)) !important; line-height: 1.05 !important; }
-
-html[data-font-size] [class*="text-[8px]"] { font-size: calc(10px * var(--aura-text-scale, 1)) !important; }
-html[data-font-size] [class*="text-[9px]"] { font-size: calc(11px * var(--aura-text-scale, 1)) !important; }
-html[data-font-size] [class*="text-[10px]"] { font-size: calc(12px * var(--aura-text-scale, 1)) !important; }
-html[data-font-size] [class*="text-[11px]"] { font-size: calc(12px * var(--aura-text-scale, 1)) !important; line-height: 1.4 !important; }
-html[data-font-size] [class*="text-[12px]"] { font-size: calc(13px * var(--aura-text-scale, 1)) !important; line-height: 1.45 !important; }
-html[data-font-size] [class*="text-[13px]"] { font-size: calc(14px * var(--aura-text-scale, 1)) !important; line-height: 1.45 !important; }
-html[data-font-size] [class*="text-[14px]"] { font-size: calc(14px * var(--aura-text-scale, 1)) !important; line-height: 1.45 !important; }
-html[data-font-size] [class*="text-[15px]"] { font-size: calc(15px * var(--aura-text-scale, 1)) !important; line-height: 1.5 !important; }
-
-html[data-font-size] h1 { font-size: calc(2.25rem * var(--aura-text-scale, 1)); line-height: 1.15; }
-html[data-font-size] h2 { font-size: calc(1.875rem * var(--aura-text-scale, 1)); line-height: 1.2; }
-html[data-font-size] h3 { font-size: calc(1.5rem * var(--aura-text-scale, 1)); line-height: 1.25; }
-html[data-font-size] h4 { font-size: calc(1.25rem * var(--aura-text-scale, 1)); line-height: 1.3; }
-
+body { font-size: calc(14px * var(--fs-k)); line-height: 1.5; }
 @media (max-width: 640px) {
-  /* Prevent iOS focus zoom without undoing the user's preferred display size. */
-  html[data-font-size] input,
-  html[data-font-size] textarea,
-  html[data-font-size] select {
-    font-size: max(16px, calc(16px * var(--aura-text-scale, 1))) !important;
+  /* Comfortable to type in. iOS keeps its 16px rule above (no focus zoom). */
+  @supports not (-webkit-touch-callout: none) {
+    input, textarea, select { font-size: max(16px, calc(14px * var(--fs-k))) !important; }
   }
-}
-/* Mobile default is intentionally more compact than desktop. */
-@media (max-width: 640px) {
-  html[data-font-size="md"] { --aura-text-scale: 0.8; }
 }
 /* ── Performance: no backdrop blur on phones ─────────────────────────
    backdrop-filter is re-rendered on every scroll frame; on low/mid-range
@@ -927,9 +804,9 @@ html[data-font-size] h4 { font-size: calc(1.25rem * var(--aura-text-scale, 1)); 
 
 /* Match the manager rail's family, scaled size and medium link weight. */
 .aura-sidebar { font-family: "Poppins", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; line-height: 1.5; letter-spacing: normal; }
-:is(html[data-font-size] body, html) .aura-sidebar nav :is(a, button) { font-family: inherit; font-size: calc(15px * var(--aura-text-scale, 1)); font-weight: 500; letter-spacing: normal; }
-:is(html[data-font-size] body, html) .aura-sidebar nav :is(a, button) > span:not(.material-symbols-outlined) { font-family: inherit; font-size: inherit; font-weight: inherit; letter-spacing: normal; }
-:is(html[data-font-size] body, html) .aura-sidebar nav [aria-current="page"] { font-weight: 600; }
+.aura-sidebar nav :is(a, button) { font-family: inherit; font-size: calc(13px * var(--fs-k)); font-weight: 500; letter-spacing: normal; }
+.aura-sidebar nav :is(a, button) > span:not(.material-symbols-outlined) { font-family: inherit; font-size: inherit; font-weight: inherit; letter-spacing: normal; }
+.aura-sidebar nav [aria-current="page"] { font-weight: 600; }
 
 /* ── Android app (html.native-app, set before first paint in app/layout.js) ──
    Feels like an app, not a website in a browser: no text selection or long-press

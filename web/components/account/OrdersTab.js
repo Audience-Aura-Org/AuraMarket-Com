@@ -124,8 +124,8 @@ function getPaymentMeta(order, t) {
 function MetricItem({ label, value }) {
   return (
     <div className="flex min-w-0 flex-1 items-center justify-center gap-1.5 px-2 py-2.5">
-      <span className="text-[10px] font-medium text-[var(--text-secondary)]">{label}</span>
-      <span className="text-[12px] font-semibold">{value}</span>
+      <span className="text-fs-10 font-medium text-[var(--text-secondary)]">{label}</span>
+      <span className="text-fs-12 font-semibold">{value}</span>
     </div>
   );
 }
@@ -200,7 +200,7 @@ export default function OrdersTab({ user, onViewOrder }) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">{t('orders.title')}</h2>
-          <p className="text-[11px] text-[var(--text-secondary)]">
+          <p className="text-fs-11 text-[var(--text-secondary)]">
             {user?.role === 'vendor'
               ? t('orders.vendorHelp')
               : t('orders.customerHelp')}
@@ -209,7 +209,7 @@ export default function OrdersTab({ user, onViewOrder }) {
         <button
           type="button"
           onClick={fetchOrders}
-          className="inline-flex h-9 items-center justify-center gap-2 self-start rounded-lg border border-[var(--glass-border)] bg-[var(--bg-secondary)]/50 px-3 text-[11px] font-medium text-[var(--text-secondary)] transition hover:text-[var(--accent)] sm:self-auto"
+          className="inline-flex h-9 items-center justify-center gap-2 self-start rounded-lg border border-[var(--glass-border)] bg-[var(--bg-secondary)]/50 px-3 text-fs-11 font-medium text-[var(--text-secondary)] transition hover:text-[var(--accent)] sm:self-auto"
         >
           <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} />
           {t('orders.refresh')}
@@ -221,7 +221,7 @@ export default function OrdersTab({ user, onViewOrder }) {
           <button
             type="button"
             onClick={() => setOrderView('purchases')}
-            className={`flex-1 rounded-md px-3 py-2 text-[11px] font-semibold transition sm:flex-initial ${
+            className={`flex-1 rounded-md px-3 py-2 text-fs-11 font-semibold transition sm:flex-initial ${
               orderView === 'purchases'
                 ? 'bg-[var(--accent)] text-white shadow-sm'
                 : 'text-[var(--text-secondary)]'
@@ -232,7 +232,7 @@ export default function OrdersTab({ user, onViewOrder }) {
           <button
             type="button"
             onClick={() => setOrderView('sales')}
-            className={`flex-1 rounded-md px-3 py-2 text-[11px] font-semibold transition sm:flex-initial ${
+            className={`flex-1 rounded-md px-3 py-2 text-fs-11 font-semibold transition sm:flex-initial ${
               orderView === 'sales'
                 ? 'bg-[var(--accent)] text-white shadow-sm'
                 : 'text-[var(--text-secondary)]'
@@ -259,7 +259,7 @@ export default function OrdersTab({ user, onViewOrder }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('search.ordersPlaceholder')}
-              className="h-10 w-full rounded-lg border border-[var(--glass-border)] bg-[var(--bg-secondary)]/50 pl-9 pr-3 text-[12px] placeholder:text-[10px] sm:placeholder:text-[12px] outline-none transition focus:border-[var(--accent)]/45"
+              className="h-10 w-full rounded-lg border border-[var(--glass-border)] bg-[var(--bg-secondary)]/50 pl-9 pr-3 text-fs-12 placeholder:text-fs-10 sm:placeholder:text-fs-12 outline-none transition focus:border-[var(--accent)]/45"
             />
           </div>
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
@@ -268,7 +268,7 @@ export default function OrdersTab({ user, onViewOrder }) {
                 key={f.id}
                 type="button"
                 onClick={() => setStatusFilter(f.id)}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-[10px] font-semibold tracking-tight uppercase transition-all font-[Poppins] ${
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-fs-10 font-semibold tracking-tight uppercase transition-all font-[Poppins] ${
                   statusFilter === f.id
                     ? 'bg-[var(--accent)] text-white shadow-md shadow-[var(--accent)]/20 scale-[1.03]'
                     : 'border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:bg-[var(--accent)]/5'
@@ -281,8 +281,8 @@ export default function OrdersTab({ user, onViewOrder }) {
         </div>
 
         <div className="flex items-center justify-between border-b border-[var(--glass-border)] px-3 py-2 sm:px-4">
-          <p className="text-[12px] font-semibold text-[var(--text-primary)]">{t('orders.history')}</p>
-          <span className="rounded-full bg-[var(--bg-secondary)] px-2 py-1 text-[10px] font-medium text-[var(--text-secondary)]">
+          <p className="text-fs-12 font-semibold text-[var(--text-primary)]">{t('orders.history')}</p>
+          <span className="rounded-full bg-[var(--bg-secondary)] px-2 py-1 text-fs-10 font-medium text-[var(--text-secondary)]">
             {t('orders.shown', undefined, { count: filteredOrders.length })}
           </span>
         </div>
@@ -290,7 +290,7 @@ export default function OrdersTab({ user, onViewOrder }) {
         {loading ? (
           <div className="flex flex-col items-center justify-center gap-3 py-16">
             <div className="size-9 animate-spin rounded-full border-2 border-[var(--accent)]/20 border-t-[var(--accent)]" />
-            <p className="text-[11px] text-[var(--text-secondary)]">{t('orders.loading')}</p>
+            <p className="text-fs-11 text-[var(--text-secondary)]">{t('orders.loading')}</p>
           </div>
         ) : pageOrders.length === 0 ? (
           <div className="px-6 py-16 text-center">
@@ -340,25 +340,25 @@ export default function OrdersTab({ user, onViewOrder }) {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span
-                            className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium capitalize ${statusStyle.badge}`}
+                            className={`inline-flex rounded-full border px-2 py-0.5 text-fs-10 font-medium capitalize ${statusStyle.badge}`}
                           >
                             {getDisplayStatus(order, t)}
                           </span>
                           <span
-                            className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium ${paymentMeta.classes}`}
+                            className={`inline-flex rounded-full border px-2 py-0.5 text-fs-10 font-medium ${paymentMeta.classes}`}
                           >
                             {paymentMeta.label}
                           </span>
                         </div>
-                        <h4 className="mt-1 line-clamp-2 text-[12px] font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] sm:line-clamp-1">
+                        <h4 className="mt-1 line-clamp-2 text-fs-12 font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] sm:line-clamp-1">
                           {title}
                         </h4>
                         {variantLabel && (
-                          <p className="mt-0.5 truncate text-[10px] font-semibold text-[var(--accent)]/80">
+                          <p className="mt-0.5 truncate text-fs-10 font-semibold text-[var(--accent)]/80">
                             {variantLabel}
                           </p>
                         )}
-                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-[var(--text-secondary)]">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-fs-10 text-[var(--text-secondary)]">
                           <span>#{order._id.slice(-8).toUpperCase()}</span>
                           <span className="hidden sm:inline">•</span>
                           <span className="inline-flex items-center gap-1">
@@ -375,11 +375,11 @@ export default function OrdersTab({ user, onViewOrder }) {
 
                     <div className="flex items-center justify-between border-t border-[var(--glass-border)] pt-2.5 sm:border-t-0 sm:pt-0 sm:pl-2">
                       <div className="sm:text-right">
-                        <p className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">
+                        <p className="text-fs-15 font-semibold tracking-tight text-[var(--text-primary)]">
                           {(order.total_amount || 0).toLocaleString()}{' '}
-                          <span className="text-[10px] font-medium text-[var(--text-secondary)]">XAF</span>
+                          <span className="text-fs-10 font-medium text-[var(--text-secondary)]">XAF</span>
                         </p>
-                        <p className="text-[10px] text-[var(--text-secondary)]">
+                        <p className="text-fs-10 text-[var(--text-secondary)]">
                           {(order.products?.length || order.items?.length || 1)}{' '}
                           {(order.products?.length || order.items?.length || 1) > 1 ? t('orders.items') : t('orders.item')}
                         </p>

@@ -15,7 +15,7 @@ import { directionsUrl } from "@/lib/riderPrefs";
 
 const RiderMap = dynamic(() => import("@/components/location/RiderMap"), {
   ssr: false,
-  loading: () => <div className="flex size-full items-center justify-center bg-[var(--bg-secondary)] text-[11px] text-[var(--text-secondary)]">Loading map…</div>,
+  loading: () => <div className="flex size-full items-center justify-center bg-[var(--bg-secondary)] text-fs-11 text-[var(--text-secondary)]">Loading map…</div>,
 });
 
 const NEXT_STEP = {
@@ -67,7 +67,7 @@ export default function RiderMapPage() {
       <RiderMap me={me} vehicle={map?.vehicle_type} job={job} recenterKey={recenter} />
 
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
-        <span className={`pointer-events-auto inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-semibold shadow-md ${availability === "busy" ? "bg-amber-500 text-white" : availability === "online" ? "bg-emerald-600 text-white" : "bg-[var(--bg-primary)] text-[var(--text-secondary)]"}`}>
+        <span className={`pointer-events-auto inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-fs-12 font-semibold shadow-md ${availability === "busy" ? "bg-amber-500 text-white" : availability === "online" ? "bg-emerald-600 text-white" : "bg-[var(--bg-primary)] text-[var(--text-secondary)]"}`}>
           <span className="size-2 rounded-full bg-current opacity-80" /> {availability === "busy" ? "On a delivery" : availability === "online" ? "Online" : "Offline"}
         </span>
         <button type="button" onClick={() => setRecenter((n) => n + 1)} disabled={!me} aria-label="Centre the map on me" className="pointer-events-auto flex size-11 items-center justify-center rounded-full bg-[var(--bg-primary)] text-[var(--accent)] shadow-md disabled:opacity-40"><Crosshair className="size-5" /></button>
@@ -82,7 +82,7 @@ export default function RiderMapPage() {
               const eta = j.route ? (j.status === "assigned" ? j.route.pickup_eta_min : j.route.dropoff_eta_min) : null;
               return (
                 <button key={j.shipment_id} type="button" role="tab" aria-selected={on} onClick={() => setSelected(j.shipment_id)}
-                  className={`min-h-10 shrink-0 rounded-full px-3.5 text-[12px] font-semibold shadow-md ${on ? "bg-[var(--accent)] text-white" : "bg-[var(--bg-primary)]"}`}>
+                  className={`min-h-10 shrink-0 rounded-full px-3.5 text-fs-12 font-semibold shadow-md ${on ? "bg-[var(--accent)] text-white" : "bg-[var(--bg-primary)]"}`}>
                   {i + 1}. {j.status === "assigned" ? j.pickup?.quartier : j.dropoff?.quartier}{eta != null ? ` · ${eta} min` : ""}
                 </button>
               );
@@ -94,15 +94,15 @@ export default function RiderMapPage() {
             <>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{toPickup ? "Go to pickup" : "Deliver to"}</p>
-                  <p className="truncate text-[15px] font-bold">{place(stop) || point?.quartier || "—"}</p>
-                  {note(stop) && <p className="line-clamp-2 text-[12px] italic">“{note(stop)}”</p>}
-                  {stop?.contact && <p className="truncate text-[11px] text-[var(--text-secondary)]">{stop.contact}</p>}
+                  <p className="text-fs-10 font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{toPickup ? "Go to pickup" : "Deliver to"}</p>
+                  <p className="truncate text-fs-15 font-bold">{place(stop) || point?.quartier || "—"}</p>
+                  {note(stop) && <p className="line-clamp-2 text-fs-12 italic">“{note(stop)}”</p>}
+                  {stop?.contact && <p className="truncate text-fs-11 text-[var(--text-secondary)]">{stop.contact}</p>}
                 </div>
                 {eta != null && (
                   <div className="shrink-0 text-right">
-                    <p className="text-[20px] font-bold leading-none tabular-nums">{eta}<span className="ml-0.5 text-[11px] font-semibold">min</span></p>
-                    <p className="mt-1 text-[10px] tabular-nums text-[var(--text-secondary)]">{job.route.distance_km} km{point?.approx ? " · area" : ""}</p>
+                    <p className="text-fs-20 font-bold leading-none tabular-nums">{eta}<span className="ml-0.5 text-fs-11 font-semibold">min</span></p>
+                    <p className="mt-1 text-fs-10 tabular-nums text-[var(--text-secondary)]">{job.route.distance_km} km{point?.approx ? " · area" : ""}</p>
                   </div>
                 )}
               </div>
@@ -110,25 +110,25 @@ export default function RiderMapPage() {
                 {stop?.phone
                   ? <a href={`tel:${stop.phone}`} aria-label={`Call ${stop.contact || "this stop"}`} className="flex size-12 items-center justify-center rounded-2xl border border-[var(--glass-border)]"><Phone className="size-5" /></a>
                   : <span className="size-12" />}
-                <a href={directionsUrl(jobs.prefs?.nav_app, stop?.location || point, place(stop))} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] text-[13px] font-semibold text-white"><Navigation className="size-4" /> Navigate{jobs.prefs?.nav_app === "waze" ? " with Waze" : ""}</a>
+                <a href={directionsUrl(jobs.prefs?.nav_app, stop?.location || point, place(stop))} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] text-fs-13 font-semibold text-white"><Navigation className="size-4" /> Navigate{jobs.prefs?.nav_app === "waze" ? " with Waze" : ""}</a>
               </div>
               {next ? (
-                <button type="button" disabled={!!jobs.busy} onClick={() => jobs.step(card, { status: next.status }, null).then(load)} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-emerald-600 text-[13px] font-bold text-emerald-700 disabled:opacity-50">
+                <button type="button" disabled={!!jobs.busy} onClick={() => jobs.step(card, { status: next.status }, null).then(load)} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-emerald-600 text-fs-13 font-bold text-emerald-700 disabled:opacity-50">
                   {jobs.busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} {next.label}
                 </button>
               ) : (
-                <Link href="/rider#current" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 text-[13px] font-bold text-white"><Check className="size-4" /> Finish delivery</Link>
+                <Link href="/rider#current" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 text-fs-13 font-bold text-white"><Check className="size-4" /> Finish delivery</Link>
               )}
             </>
           ) : availability === "offline" ? (
             <div className="flex items-center gap-3">
-              <div className="min-w-0 flex-1"><p className="text-[14px] font-bold">You are offline</p><p className="text-[11px] text-[var(--text-secondary)]">Go online to get deliveries near you.</p></div>
-              <button type="button" onClick={goOnline} disabled={toggling} className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-2xl bg-emerald-600 px-5 text-[13px] font-bold text-white disabled:opacity-50">{toggling ? <Loader2 className="size-4 animate-spin" /> : <Power className="size-4" />} Go online</button>
+              <div className="min-w-0 flex-1"><p className="text-fs-14 font-bold">You are offline</p><p className="text-fs-11 text-[var(--text-secondary)]">Go online to get deliveries near you.</p></div>
+              <button type="button" onClick={goOnline} disabled={toggling} className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-2xl bg-emerald-600 px-5 text-fs-13 font-bold text-white disabled:opacity-50">{toggling ? <Loader2 className="size-4 animate-spin" /> : <Power className="size-4" />} Go online</button>
             </div>
           ) : (
             <div>
-              <p className="text-[14px] font-bold">Waiting for deliveries</p>
-              <p className="text-[11px] text-[var(--text-secondary)]">Offers pop up with a sound. Staying near busy areas gets you offers sooner.</p>
+              <p className="text-fs-14 font-bold">Waiting for deliveries</p>
+              <p className="text-fs-11 text-[var(--text-secondary)]">Offers pop up with a sound. Staying near busy areas gets you offers sooner.</p>
             </div>
           )}
         </div>

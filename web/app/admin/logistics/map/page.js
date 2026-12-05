@@ -54,8 +54,8 @@ export default function AdminLiveMapPage() {
     <div className="w-full space-y-4 px-3 py-5 text-[var(--text-primary)] sm:px-4 lg:px-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-[18px] font-bold"><MapPinned className="size-5 text-[var(--accent)]" /> Live map</h1>
-          <p className="text-[11px] text-[var(--text-secondary)]">Online riders and deliveries under way. Hollow markers sit at the quartier centre because no exact pin was given.</p>
+          <h1 className="flex items-center gap-2 text-fs-18 font-bold"><MapPinned className="size-5 text-[var(--accent)]" /> Live map</h1>
+          <p className="text-fs-11 text-[var(--text-secondary)]">Online riders and deliveries under way. Hollow markers sit at the quartier centre because no exact pin was given.</p>
         </div>
         <button type="button" onClick={load} aria-label="Refresh" className="flex size-10 items-center justify-center rounded-xl border border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--accent)]">
           <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
@@ -69,12 +69,12 @@ export default function AdminLiveMapPage() {
         <StatCard label="Waiting for a rider" value={waiting} icon={Timer} />
       </div>
 
-      {error && <p className="rounded-2xl border border-rose-500/30 bg-rose-500/5 px-4 py-3 text-[11px]">{error}</p>}
+      {error && <p className="rounded-2xl border border-rose-500/30 bg-rose-500/5 px-4 py-3 text-fs-11">{error}</p>}
 
       {/* Full width, and as tall as the screen allows. */}
       <FleetMap riders={riders} deliveries={deliveries} height="h-[calc(100dvh-220px)] min-h-[480px]" />
 
-      <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-[var(--text-secondary)]">
+      <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-fs-11 text-[var(--text-secondary)]">
         {LEGEND.map((l) => (
           <span key={l.label} className="inline-flex items-center gap-1.5"><span className="size-3 rounded-full border-2 border-white shadow" style={{ background: l.color }} />{l.label}</span>
         ))}

@@ -107,7 +107,7 @@ export default function VendorListPanel({ onOpenChat, followedStatuses = [], onO
             onChange={e => setSearch(e.target.value)}
             placeholder={t('vendor.searchPlaceholder', 'Search vendors...')}
             style={{ touchAction: 'manipulation' }}
-            className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-full py-2.5 pl-10 pr-10 text-[11px] placeholder:text-[11px] placeholder:font-normal font-medium focus:ring-1 focus:ring-[var(--accent)] outline-none placeholder:text-[var(--text-secondary)]/50 transition-all"
+            className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-full py-2.5 pl-10 pr-10 text-fs-11 placeholder:text-fs-11 placeholder:font-normal font-medium focus:ring-1 focus:ring-[var(--accent)] outline-none placeholder:text-[var(--text-secondary)]/50 transition-all"
           />
           {search && (
             <button onClick={() => setSearch('')} className="absolute right-3.5 top-1/2 -translate-y-1/2">
@@ -137,12 +137,12 @@ export default function VendorListPanel({ onOpenChat, followedStatuses = [], onO
                <MessageCircle className="w-8 h-8 text-[var(--accent)] opacity-20" />
             </div>
             <p className=" font-bold text-[var(--text-primary)]  tracking-tighter text-base">{t('vendor.circleEmpty', 'Your Circle is Empty')}</p>
-            <p className="text-[10px] lg:text-[12px] text-[var(--text-secondary)] opacity-50 mt-2 max-w-[220px] mx-auto font-medium">
+            <p className="text-fs-10 lg:text-fs-12 text-[var(--text-secondary)] opacity-50 mt-2 max-w-[220px] mx-auto font-medium">
               {t('vendor.circleEmptyDetail', 'Only vendors you follow appear here for quick chat access. Explore the marketplace to find stores you like.')}
             </p>
             <button 
               onClick={() => router.push('/shop')}
-              className="mt-6 px-6 py-2 bg-[var(--accent)] text-white text-[11px] lg:text-[12px]  font-semibold tracking-tight rounded-full shadow-lg"
+              className="mt-6 px-6 py-2 bg-[var(--accent)] text-white text-fs-11 lg:text-fs-12  font-semibold tracking-tight rounded-full shadow-lg"
             >
               {t('vendor.exploreShop', 'Explore Shop')}
             </button>
@@ -277,28 +277,28 @@ function VendorRow({ vendor, index, onClick, onOpenChat, hasStatus, hasNewStatus
               <BadgeCheck className="size-4 text-blue-500 shrink-0" title="Verified vendor" />
             )}
           </div>
-          <span className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] opacity-40 tracking-tight whitespace-nowrap">
+          <span className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-secondary)] opacity-40 tracking-tight whitespace-nowrap">
             {isOnline ? t('presence.online', 'Online') : lastSeen}
           </span>
         </div>
         
-        <p className="text-[12px] text-[var(--text-secondary)] opacity-60 truncate font-medium">
+        <p className="text-fs-12 text-[var(--text-secondary)] opacity-60 truncate font-medium">
           “{snippet}”
         </p>
         
         <div className="flex items-center gap-2 mt-1">
           {isOnline ? (
-            <span className="flex items-center gap-1 text-[11px] lg:text-[12px]  font-semibold text-emerald-500  tracking-tighter">
+            <span className="flex items-center gap-1 text-fs-11 lg:text-fs-12  font-semibold text-emerald-500  tracking-tighter">
               <div className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse" />
               {t('presence.available', 'Available')}
             </span>
           ) : (
-            <span className="text-[11px] lg:text-[12px]  font-semibold text-[var(--text-secondary)] opacity-40  tracking-tighter">
+            <span className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--text-secondary)] opacity-40  tracking-tighter">
               {t('vendor.repliesFast', 'Replies fast')}
             </span>
           )}
           {Number(storeInfo.minimum_order_amount) > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-[9px] font-bold text-amber-600 tracking-tight leading-none">
+            <span className="px-1.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-fs-9 font-bold text-amber-600 tracking-tight leading-none">
               Min. {Number(storeInfo.minimum_order_amount).toLocaleString()} XAF
             </span>
           )}

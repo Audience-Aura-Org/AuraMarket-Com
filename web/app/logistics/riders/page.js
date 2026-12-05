@@ -27,7 +27,7 @@ const STATUS_STYLE = {
   invited: "bg-amber-500/10 text-amber-600",
   inactive: "bg-[var(--bg-secondary)] text-[var(--text-secondary)]",
 };
-const FIELD = "min-h-11 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3.5 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[12px] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)]";
+const FIELD = "min-h-11 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3.5 text-fs-13 text-[var(--text-primary)] outline-none placeholder:text-fs-12 placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)]";
 const EMPTY_FORM = { name: "", email: "", phone: "", vehicle_type: "motorcycle", vehicle_plate: "" };
 
 const lastSeen = (iso) => {
@@ -124,7 +124,7 @@ export default function LogisticsRidersPage() {
             <button type="button" onClick={load} aria-label="Refresh" className="flex size-10 items-center justify-center rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:text-[var(--accent)]">
               <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
             </button>
-            <button type="button" disabled={!ridersEnabled} onClick={() => setShowInvite((v) => !v)} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[var(--accent)] px-4 text-[12px] font-semibold text-white disabled:opacity-40">
+            <button type="button" disabled={!ridersEnabled} onClick={() => setShowInvite((v) => !v)} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[var(--accent)] px-4 text-fs-12 font-semibold text-white disabled:opacity-40">
               {showInvite ? <X className="size-4" /> : <Plus className="size-4" />} {showInvite ? "Close" : "Invite rider"}
             </button>
           </>
@@ -133,7 +133,7 @@ export default function LogisticsRidersPage() {
 
       <div className="mx-auto w-full max-w-[1100px] space-y-5 px-3 py-5 sm:px-5 md:px-8">
         {!ridersEnabled && (
-          <p className="rounded-2xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-[11px] text-[var(--text-primary)]">Rider accounts are not switched on for your platform yet. You will be able to invite riders as soon as they are.</p>
+          <p className="rounded-2xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-fs-11 text-[var(--text-primary)]">Rider accounts are not switched on for your platform yet. You will be able to invite riders as soon as they are.</p>
         )}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           <StatCard label="Active riders" value={counts.active || 0} icon={UserCheck} />
@@ -148,7 +148,7 @@ export default function LogisticsRidersPage() {
 
         {showInvite && (
           <form onSubmit={submitInvite} className="space-y-3 rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-4 sm:p-5">
-            <p className="text-[12px] font-semibold">Invite a rider</p>
+            <p className="text-fs-12 font-semibold">Invite a rider</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <input required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="Full name" aria-label="Full name" className={FIELD} />
               <input required type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} placeholder="Email" aria-label="Email" className={FIELD} />
@@ -161,7 +161,7 @@ export default function LogisticsRidersPage() {
               </div>
             </div>
             <div className="flex justify-end">
-              <button type="submit" disabled={saving} className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-[var(--accent)] px-5 text-[12px] font-semibold text-white disabled:opacity-50">
+              <button type="submit" disabled={saving} className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-[var(--accent)] px-5 text-fs-12 font-semibold text-white disabled:opacity-50">
                 {saving ? <Loader2 className="size-4 animate-spin" /> : <Mail className="size-4" />} Send invitation
               </button>
             </div>
@@ -173,38 +173,38 @@ export default function LogisticsRidersPage() {
         ) : riders.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-[var(--glass-border)] px-6 py-12 text-center">
             <Users className="size-8 text-[var(--text-secondary)] opacity-40" />
-            <p className="text-[13px] font-semibold">No riders yet</p>
-            <p className="max-w-sm text-[11px] text-[var(--text-secondary)]">Invite the people who deliver for you. Once they accept, you can assign them deliveries and follow them on the map.</p>
+            <p className="text-fs-13 font-semibold">No riders yet</p>
+            <p className="max-w-sm text-fs-11 text-[var(--text-secondary)]">Invite the people who deliver for you. Once they accept, you can assign them deliveries and follow them on the map.</p>
           </div>
         ) : (
           <ul className="space-y-2">
             {riders.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-3 sm:flex-nowrap sm:p-4">
-                <div className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--bg-secondary)] text-[13px] font-semibold">
+                <div className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--bg-secondary)] text-fs-13 font-semibold">
                   {r.user?.avatar ? <img src={r.user.avatar} alt="" className="size-full object-cover" /> : (r.user?.name || "?")[0].toUpperCase()}
                   {r.status === "active" && <span className={`absolute bottom-0 right-0 size-3 rounded-full border-2 border-[var(--bg-primary)] ${r.availability === "offline" ? "bg-slate-400" : r.availability === "busy" ? "bg-amber-500" : "bg-emerald-500"}`} aria-hidden="true" />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex min-w-0 items-center gap-2">
-                    <p className="truncate text-[12px] font-semibold">{r.user?.name || "Rider"}</p>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ${STATUS_STYLE[r.status] || ""}`}>{r.status === "invited" ? "Invite sent" : r.status}</span>
+                    <p className="truncate text-fs-12 font-semibold">{r.user?.name || "Rider"}</p>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-fs-10 font-semibold capitalize ${STATUS_STYLE[r.status] || ""}`}>{r.status === "invited" ? "Invite sent" : r.status}</span>
                   </div>
-                  <p className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-[var(--text-secondary)]">
-                    <span className="text-[10px]">{VEHICLES.find((v) => v.value === r.vehicle_type)?.label || r.vehicle_type}{r.vehicle_plate ? ` · ${r.vehicle_plate}` : ""}</span>
-                    {r.phone && <a href={`tel:${r.phone}`} className="inline-flex items-center gap-1 text-[10px] hover:text-[var(--accent)]"><Phone className="size-3" />{r.phone}</a>}
-                    {r.status === "active" && <span className="text-[10px]">{r.availability === "offline" ? `Offline · seen ${lastSeen(r.last_seen_at)}` : r.availability === "busy" ? "On a delivery" : "Online"}</span>}
-                    {r.status === "invited" && <span className="text-[10px]">{r.user?.email}</span>}
-                    {r.cash?.holding > 0 && <span className="text-[10px] font-semibold text-amber-600">Holding {r.cash.holding.toLocaleString()} XAF cash</span>}
-                    {r.pay?.owed > 0 && <span className="text-[10px] font-semibold text-emerald-600">You owe {r.pay.owed.toLocaleString()} XAF pay</span>}
+                  <p className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-fs-10 text-[var(--text-secondary)]">
+                    <span className="text-fs-10">{VEHICLES.find((v) => v.value === r.vehicle_type)?.label || r.vehicle_type}{r.vehicle_plate ? ` · ${r.vehicle_plate}` : ""}</span>
+                    {r.phone && <a href={`tel:${r.phone}`} className="inline-flex items-center gap-1 text-fs-10 hover:text-[var(--accent)]"><Phone className="size-3" />{r.phone}</a>}
+                    {r.status === "active" && <span className="text-fs-10">{r.availability === "offline" ? `Offline · seen ${lastSeen(r.last_seen_at)}` : r.availability === "busy" ? "On a delivery" : "Online"}</span>}
+                    {r.status === "invited" && <span className="text-fs-10">{r.user?.email}</span>}
+                    {r.cash?.holding > 0 && <span className="text-fs-10 font-semibold text-amber-600">Holding {r.cash.holding.toLocaleString()} XAF cash</span>}
+                    {r.pay?.owed > 0 && <span className="text-fs-10 font-semibold text-emerald-600">You owe {r.pay.owed.toLocaleString()} XAF pay</span>}
                   </p>
                 </div>
                 {r.pay?.owed > 0 && handover?.id !== r.id && (
-                  <button type="button" onClick={() => setHandover({ id: r.id, kind: "pay", amount: String(r.pay.owed), note: "" })} className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl border border-emerald-500/40 px-3 text-[11px] font-semibold text-emerald-600">
+                  <button type="button" onClick={() => setHandover({ id: r.id, kind: "pay", amount: String(r.pay.owed), note: "" })} className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl border border-emerald-500/40 px-3 text-fs-11 font-semibold text-emerald-600">
                     <HandCoins className="size-3.5" /> Pay rider
                   </button>
                 )}
                 {r.cash?.holding > 0 && handover?.id !== r.id && (
-                  <button type="button" onClick={() => setHandover({ id: r.id, kind: "cash", amount: String(r.cash.holding), note: "" })} className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl border border-amber-500/40 px-3 text-[11px] font-semibold text-amber-600">
+                  <button type="button" onClick={() => setHandover({ id: r.id, kind: "cash", amount: String(r.cash.holding), note: "" })} className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl border border-amber-500/40 px-3 text-fs-11 font-semibold text-amber-600">
                     <Banknote className="size-3.5" /> Cash received
                   </button>
                 )}
@@ -213,7 +213,7 @@ export default function LogisticsRidersPage() {
                     type="button"
                     disabled={busyId === r.id}
                     onClick={() => setStatus(r, r.status === "active" ? "inactive" : "active")}
-                    className={`min-h-9 shrink-0 rounded-xl border px-3 text-[11px] font-semibold disabled:opacity-50 ${r.status === "active" ? "border-[var(--glass-border)] text-[var(--text-secondary)] hover:border-rose-400 hover:text-rose-600" : "border-[var(--accent)]/40 text-[var(--accent)]"}`}
+                    className={`min-h-9 shrink-0 rounded-xl border px-3 text-fs-11 font-semibold disabled:opacity-50 ${r.status === "active" ? "border-[var(--glass-border)] text-[var(--text-secondary)] hover:border-rose-400 hover:text-rose-600" : "border-[var(--accent)]/40 text-[var(--accent)]"}`}
                   >
                     {busyId === r.id ? <Loader2 className="size-3.5 animate-spin" /> : r.status === "active" ? "Deactivate" : "Reactivate"}
                   </button>
@@ -222,7 +222,7 @@ export default function LogisticsRidersPage() {
                   <form onSubmit={recordHandover} className="flex w-full flex-wrap items-center gap-2 rounded-2xl bg-[var(--bg-secondary)] p-2.5">
                     <input required inputMode="numeric" value={handover.amount} onChange={(e) => setHandover((h) => ({ ...h, amount: e.target.value.replace(/[^0-9]/g, "") }))} aria-label={handover.kind === "pay" ? "Amount paid (XAF)" : "Amount received (XAF)"} placeholder="Amount (XAF)" className={`${FIELD} w-36 flex-none bg-[var(--bg-primary)] tabular-nums`} />
                     <input value={handover.note} onChange={(e) => setHandover((h) => ({ ...h, note: e.target.value }))} aria-label="Note" placeholder="Note (optional)" className={`${FIELD} min-w-0 flex-1 bg-[var(--bg-primary)]`} />
-                    <button type="submit" disabled={busyId === r.id || !Number(handover.amount)} className="inline-flex min-h-11 items-center gap-1.5 rounded-2xl bg-[var(--accent)] px-4 text-[12px] font-semibold text-white disabled:opacity-50">{busyId === r.id ? <Loader2 className="size-4 animate-spin" /> : null}Record</button>
+                    <button type="submit" disabled={busyId === r.id || !Number(handover.amount)} className="inline-flex min-h-11 items-center gap-1.5 rounded-2xl bg-[var(--accent)] px-4 text-fs-12 font-semibold text-white disabled:opacity-50">{busyId === r.id ? <Loader2 className="size-4 animate-spin" /> : null}Record</button>
                     <button type="button" onClick={() => setHandover(null)} aria-label="Cancel" className="flex size-11 items-center justify-center rounded-2xl text-[var(--text-secondary)]"><X className="size-4" /></button>
                   </form>
                 )}

@@ -140,7 +140,7 @@ function StatusStepper({ status, showLabel = true }) {
         <p className={`text-sm font-bold ${isFail ? failMeta?.color || 'text-rose-500' : 'text-[var(--text-primary)]'}`}>
           {isFail ? failMeta?.label : (STATUS_META[status]?.label || status)}
         </p>
-        <p className={`text-[11px] font-medium mt-0.5 ${isFail ? 'text-rose-500/50' : 'text-[var(--text-secondary)] opacity-50'}`}>
+        <p className={`text-fs-11 font-medium mt-0.5 ${isFail ? 'text-rose-500/50' : 'text-[var(--text-secondary)] opacity-50'}`}>
           {isFail ? failMeta?.sub : (STATUS_META[status]?.sub || '')}
         </p>
       </div>}
@@ -302,7 +302,7 @@ function TrackContent() {
             <Link href="/delivery" aria-label="Back to deliveries" className="size-9 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)]/40 flex items-center justify-center text-[var(--text-secondary)] active:scale-95 transition-all shrink-0">
               <ArrowLeft className="size-4" />
             </Link>
-            <h1 className="text-[16px] font-bold text-[var(--text-primary)] tracking-tight flex-1">Track a delivery</h1>
+            <h1 className="text-fs-16 font-bold text-[var(--text-primary)] tracking-tight flex-1">Track a delivery</h1>
           </div>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); fetchShipment(code); }}>
             <div className="flex-1 relative">
@@ -315,7 +315,7 @@ function TrackContent() {
                 autoComplete="off"
                 spellCheck={false}
                 inputMode="text"
-                className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] pl-10 pr-4 py-2.5 text-[16px] font-mono font-bold outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/15 placeholder:font-sans placeholder:font-normal placeholder:text-[13px] placeholder:text-[var(--text-secondary)] min-h-[44px] md:text-sm"
+                className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] pl-10 pr-4 py-2.5 text-fs-16 font-mono font-bold outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/15 placeholder:font-sans placeholder:font-normal placeholder:text-fs-13 placeholder:text-[var(--text-secondary)] min-h-[44px] md:text-sm"
                 placeholder="Tracking code, e.g. AURA-K7Q2M9XP"
               />
             </div>
@@ -345,23 +345,23 @@ function TrackContent() {
                   <Package className="size-7 text-[var(--accent)]" />
                 </div>
                 <p className="text-sm font-bold text-[var(--text-primary)] mb-1">Enter your tracking code</p>
-                <p className="text-[12px] text-[var(--text-secondary)]">It starts with AURA- and is in your order, your WhatsApp or SMS message, or the agency&apos;s receipt.</p>
+                <p className="text-fs-12 text-[var(--text-secondary)]">It starts with AURA- and is in your order, your WhatsApp or SMS message, or the agency&apos;s receipt.</p>
               </div>
             )}
             {recent.length > 0 && (
               <div className="text-left">
-                <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-[var(--text-primary)]"><History className="size-4 text-[var(--accent)]" /> Tracked on this device</p>
+                <p className="mb-2 flex items-center gap-1.5 text-fs-12 font-semibold text-[var(--text-primary)]"><History className="size-4 text-[var(--accent)]" /> Tracked on this device</p>
                 <div className="flex flex-wrap gap-2">
                   {recent.map((c) => (
                     <button key={c} type="button" onClick={() => { setCode(c); fetchShipment(c); }}
-                      className="min-h-10 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3.5 font-mono text-[12px] font-bold text-[var(--text-primary)] hover:border-[var(--accent)]/40">{c}</button>
+                      className="min-h-10 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3.5 font-mono text-fs-12 font-bold text-[var(--text-primary)] hover:border-[var(--accent)]/40">{c}</button>
                   ))}
                   <button type="button" aria-label="Clear this list" onClick={() => { try { localStorage.removeItem(RECENT_KEY); } catch { /* ignore */ } setRecent([]); }}
                     className="flex size-10 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]"><X className="size-4" /></button>
                 </div>
               </div>
             )}
-            <Link href="/delivery/history" className="inline-flex text-[12px] font-semibold text-[var(--accent)]">See all my deliveries</Link>
+            <Link href="/delivery/history" className="inline-flex text-fs-12 font-semibold text-[var(--accent)]">See all my deliveries</Link>
           </div>
         )}
 
@@ -369,7 +369,7 @@ function TrackContent() {
         {loading && !shipment && (
           <div className="py-24 flex flex-col items-center gap-3">
             <Loader2 className="size-7 animate-spin text-[var(--accent)]" />
-            <p className="text-[11px] text-[var(--text-secondary)] font-semibold">Looking up shipment...</p>
+            <p className="text-fs-11 text-[var(--text-secondary)] font-semibold">Looking up shipment...</p>
           </div>
         )}
 
@@ -397,10 +397,10 @@ function TrackContent() {
                         <Timer className={`size-5 ${!isOverdue ? 'animate-pulse' : ''}`} />
                       </div>
                       <div>
-                        <p className={`text-[10px] font-bold uppercase tracking-widest ${isOverdue ? 'text-rose-500/60' : 'text-[var(--text-secondary)] opacity-40'}`}>
+                        <p className={`text-fs-10 font-bold uppercase tracking-widest ${isOverdue ? 'text-rose-500/60' : 'text-[var(--text-secondary)] opacity-40'}`}>
                           {isOverdue ? 'Past Due' : 'Arriving In'}
                         </p>
-                        <p className={`text-[11px] font-medium ${isOverdue ? 'text-rose-500/50' : 'text-[var(--text-secondary)] opacity-50'}`}>
+                        <p className={`text-fs-11 font-medium ${isOverdue ? 'text-rose-500/50' : 'text-[var(--text-secondary)] opacity-50'}`}>
                           {new Date(eta).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                         </p>
                       </div>
@@ -414,7 +414,7 @@ function TrackContent() {
                         return (
                           <div key={i} className="flex items-baseline">
                             <span className="text-2xl font-black tabular-nums text-[var(--accent)] tracking-tight">{num}</span>
-                            <span className="text-[10px] font-bold text-[var(--accent)]/50 ml-0.5">{unit}</span>
+                            <span className="text-fs-10 font-bold text-[var(--accent)]/50 ml-0.5">{unit}</span>
                           </div>
                         );
                       })}
@@ -430,19 +430,19 @@ function TrackContent() {
               <div className="flex items-start gap-3">
                 <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-primary)] ${m.color}`}><m.icon className="size-5" /></span>
                 <div className="min-w-0 flex-1">
-                  <p className={`text-[17px] font-bold leading-tight ${m.color}`}>{m.label}</p>
-                  <p className="text-[12px] text-[var(--text-secondary)]">{m.sub}{lastLog?.timestamp ? ` · updated ${timeAgo(lastLog.timestamp)}` : ''}</p>
+                  <p className={`text-fs-17 font-bold leading-tight ${m.color}`}>{m.label}</p>
+                  <p className="text-fs-12 text-[var(--text-secondary)]">{m.sub}{lastLog?.timestamp ? ` · updated ${timeAgo(lastLog.timestamp)}` : ''}</p>
                 </div>
                 <button type="button" onClick={share} aria-label="Share this tracking page" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:text-[var(--accent)]">
                   <Share2 className="size-4" />
                 </button>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[var(--glass-border)]/40 pt-3">
-                <button type="button" onClick={copyCode} aria-label="Copy tracking code" className="inline-flex items-center gap-1.5 font-mono text-[14px] font-bold text-[var(--text-primary)]">
+                <button type="button" onClick={copyCode} aria-label="Copy tracking code" className="inline-flex items-center gap-1.5 font-mono text-fs-14 font-bold text-[var(--text-primary)]">
                   {shipment.tracking_code}
                   {copied ? <Check className="size-4 text-emerald-500" /> : <Copy className="size-4 text-[var(--text-secondary)]" />}
                 </button>
-                <span className="text-[11px] text-[var(--text-secondary)]">
+                <span className="text-fs-11 text-[var(--text-secondary)]">
                   Created {new Date(shipment.createdAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
                 </span>
               </div>
@@ -459,16 +459,16 @@ function TrackContent() {
             {/* ── Quick Info Row (price + carrier + payment) ──────── */}
             <div className="grid grid-cols-3 gap-3">
               <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/20 p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">Price</p>
-                <p className="mt-1 text-sm font-black text-[var(--text-primary)]">{(shipment.price ?? 0).toLocaleString()} <span className="text-[10px] font-bold text-[var(--text-secondary)]">XAF</span></p>
+                <p className="text-fs-10 font-bold uppercase tracking-wider text-[var(--text-secondary)]">Price</p>
+                <p className="mt-1 text-sm font-black text-[var(--text-primary)]">{(shipment.price ?? 0).toLocaleString()} <span className="text-fs-10 font-bold text-[var(--text-secondary)]">XAF</span></p>
               </div>
               <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/20 p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">Carrier</p>
-                <p className="mt-1 text-[12px] font-bold text-[var(--text-primary)] truncate">{shipment.logistics_id?.company_name || '—'}</p>
+                <p className="text-fs-10 font-bold uppercase tracking-wider text-[var(--text-secondary)]">Carrier</p>
+                <p className="mt-1 text-fs-12 font-bold text-[var(--text-primary)] truncate">{shipment.logistics_id?.company_name || '—'}</p>
               </div>
               <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/20 p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">Payment</p>
-                <span className={`inline-flex mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                <p className="text-fs-10 font-bold uppercase tracking-wider text-[var(--text-secondary)]">Payment</p>
+                <span className={`inline-flex mt-1 px-2 py-0.5 rounded-full text-fs-10 font-bold ${
                   shipment.payment_status === 'paid' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-amber-500/10 text-amber-600'
                 }`}>{shipment.payment_status === 'paid' ? 'Paid' : 'Pending'}</span>
               </div>
@@ -482,12 +482,12 @@ function TrackContent() {
                   <div className="size-1.5 rounded-full bg-[var(--accent)]" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">Pickup Location</p>
-                  <p className="text-[13px] font-medium leading-relaxed text-[var(--text-primary)]">
+                  <p className="text-fs-10 font-bold uppercase tracking-wider text-[var(--accent)]">Pickup Location</p>
+                  <p className="text-fs-13 font-medium leading-relaxed text-[var(--text-primary)]">
                     {pickup.lines.join(', ')}
                   </p>
                   {pickup.phone && (
-                    <a href={`tel:${pickup.phone}`} className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors">
+                    <a href={`tel:${pickup.phone}`} className="inline-flex items-center gap-1.5 text-fs-11 font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors">
                       <Phone className="size-3 opacity-60" />
                       {pickup.phone}
                     </a>
@@ -501,12 +501,12 @@ function TrackContent() {
                   <MapPin className="size-3 text-[var(--text-secondary)] opacity-60" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] opacity-60">Delivery Destination</p>
-                  <p className="text-[13px] font-medium leading-relaxed text-[var(--text-primary)]">
+                  <p className="text-fs-10 font-bold uppercase tracking-wider text-[var(--text-secondary)] opacity-60">Delivery Destination</p>
+                  <p className="text-fs-13 font-medium leading-relaxed text-[var(--text-primary)]">
                     {drop.lines.join(', ')}
                   </p>
                   {drop.phone && (
-                    <a href={`tel:${drop.phone}`} className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--accent)]">
+                    <a href={`tel:${drop.phone}`} className="inline-flex items-center gap-1.5 text-fs-11 font-semibold text-[var(--accent)]">
                       <Phone className="size-3" />
                       {drop.phone}
                     </a>
@@ -516,7 +516,7 @@ function TrackContent() {
             </div>
 
             {shipment.redacted && (
-              <p className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-[11px] text-[var(--text-secondary)]">
+              <p className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 py-3 text-fs-11 text-[var(--text-secondary)]">
                 Contact details are partly hidden. Sign in as the sender or recipient to see them in full.
               </p>
             )}
@@ -527,25 +527,25 @@ function TrackContent() {
               <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.03] p-5 space-y-3">
                 <div className="flex items-center gap-2 text-emerald-600">
                   <Send className="size-3.5" />
-                  <span className="text-[10px] font-bold uppercase tracking-wider">Sender</span>
+                  <span className="text-fs-10 font-bold uppercase tracking-wider">Sender</span>
                 </div>
                 <div>
                   <p className="text-sm font-bold text-[var(--text-primary)]">{senderObj?.name || '—'}</p>
                   {senderObj?.phone && (
                     shipment.redacted ? (
-                      <p className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)] opacity-70 mt-1.5 tabular-nums">
+                      <p className="flex items-center gap-1.5 text-fs-11 text-[var(--text-secondary)] opacity-70 mt-1.5 tabular-nums">
                         <Phone className="size-3" />
-                        <span className="text-[11px]">{senderObj.phone}</span>
+                        <span className="text-fs-11">{senderObj.phone}</span>
                       </p>
                     ) : (
-                      <a href={`tel:${senderObj.phone}`} className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)] opacity-70 mt-1.5 hover:text-[var(--accent)] transition-colors">
+                      <a href={`tel:${senderObj.phone}`} className="flex items-center gap-1.5 text-fs-11 text-[var(--text-secondary)] opacity-70 mt-1.5 hover:text-[var(--accent)] transition-colors">
                         <Phone className="size-3" />
                         {senderObj.phone}
                       </a>
                     )
                   )}
                   {senderObj?.email && (
-                    <p className="text-[11px] text-[var(--text-secondary)] mt-1">{senderObj.email}</p>
+                    <p className="text-fs-11 text-[var(--text-secondary)] mt-1">{senderObj.email}</p>
                   )}
                 </div>
               </div>
@@ -554,25 +554,25 @@ function TrackContent() {
               <div className="rounded-2xl border border-rose-500/20 bg-rose-500/[0.03] p-5 space-y-3">
                 <div className="flex items-center gap-2 text-rose-600">
                   <ArrowDownToLine className="size-3.5" />
-                  <span className="text-[10px] font-bold uppercase tracking-wider">Recipient</span>
+                  <span className="text-fs-10 font-bold uppercase tracking-wider">Recipient</span>
                 </div>
                 <div>
                   <p className="text-sm font-bold text-[var(--text-primary)]">{recipientObj?.name || '—'}</p>
                   {recipientObj?.phone && (
                     shipment.redacted ? (
-                      <p className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)] opacity-70 mt-1.5 tabular-nums">
+                      <p className="flex items-center gap-1.5 text-fs-11 text-[var(--text-secondary)] opacity-70 mt-1.5 tabular-nums">
                         <Phone className="size-3" />
-                        <span className="text-[11px]">{recipientObj.phone}</span>
+                        <span className="text-fs-11">{recipientObj.phone}</span>
                       </p>
                     ) : (
-                      <a href={`tel:${recipientObj.phone}`} className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)] opacity-70 mt-1.5 hover:text-[var(--accent)] transition-colors">
+                      <a href={`tel:${recipientObj.phone}`} className="flex items-center gap-1.5 text-fs-11 text-[var(--text-secondary)] opacity-70 mt-1.5 hover:text-[var(--accent)] transition-colors">
                         <Phone className="size-3" />
                         {recipientObj.phone}
                       </a>
                     )
                   )}
                   {recipientObj?.email && (
-                    <p className="text-[11px] text-[var(--text-secondary)] mt-1">{recipientObj.email}</p>
+                    <p className="text-fs-11 text-[var(--text-secondary)] mt-1">{recipientObj.email}</p>
                   )}
                 </div>
               </div>
@@ -583,9 +583,9 @@ function TrackContent() {
               <div className="rounded-2xl border border-[var(--accent)]/10 bg-[var(--accent)]/[0.03] p-5 space-y-3">
                 <div className="flex items-center gap-2 text-[var(--accent)]/60">
                   <ClipboardList className="size-3.5" />
-                  <span className="text-[10px] font-bold uppercase tracking-wider">Delivery Notes</span>
+                  <span className="text-fs-10 font-bold uppercase tracking-wider">Delivery Notes</span>
                 </div>
-                <p className="text-[12px] leading-relaxed text-[var(--text-primary)] italic">{noteBlock}</p>
+                <p className="text-fs-12 leading-relaxed text-[var(--text-primary)] italic">{noteBlock}</p>
               </div>
             )}
 
@@ -594,28 +594,28 @@ function TrackContent() {
               <div className="space-y-3">
                 <div className="flex items-center gap-2 opacity-60">
                   <Package className="size-4" />
-                  <span className="text-[10px] font-bold uppercase tracking-wider">Package Details</span>
+                  <span className="text-fs-10 font-bold uppercase tracking-wider">Package Details</span>
                 </div>
                 <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/20 p-4 space-y-3">
                   <div className="flex flex-wrap gap-2">
                     {pkg.category && (
-                      <span className="rounded-lg border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-1.5 text-[11px] font-bold capitalize text-[var(--text-primary)]">
+                      <span className="rounded-lg border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-1.5 text-fs-11 font-bold capitalize text-[var(--text-primary)]">
                         {pkg.category}
                       </span>
                     )}
                     {pkg.weight_tier && (
-                      <span className="rounded-lg border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-1.5 text-[11px] font-bold capitalize text-[var(--text-primary)]">
+                      <span className="rounded-lg border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-1.5 text-fs-11 font-bold capitalize text-[var(--text-primary)]">
                         {pkg.weight_tier.replace('_', ' ')}
                       </span>
                     )}
                     {pkg.declared_value > 0 && (
-                      <span className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-1.5 text-[11px] font-bold text-amber-600">
+                      <span className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-1.5 text-fs-11 font-bold text-amber-600">
                         Value: {pkg.declared_value.toLocaleString()} XAF
                       </span>
                     )}
                   </div>
                   {pkg.description && (
-                    <p className="text-[12px] leading-relaxed text-[var(--text-secondary)] pt-2 border-t border-[var(--glass-border)]/50">
+                    <p className="text-fs-12 leading-relaxed text-[var(--text-secondary)] pt-2 border-t border-[var(--glass-border)]/50">
                       {pkg.description}
                     </p>
                   )}
@@ -628,14 +628,14 @@ function TrackContent() {
             {!shipment.redacted && (<div className="space-y-3">
               <div className="flex items-center gap-2 opacity-60">
                 <MessageCircle className="size-4" />
-                <span className="text-[10px] font-bold uppercase tracking-wider">
+                <span className="text-fs-10 font-bold uppercase tracking-wider">
                   Shipment Messages {messages.length > 0 && `(${messages.length})`}
                 </span>
               </div>
               <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/10 overflow-hidden">
                 <div className="max-h-[300px] overflow-y-auto p-4 space-y-3">
                   {messages.length === 0 ? (
-                    <p className="text-center text-[11px] text-[var(--text-secondary)] py-6">
+                    <p className="text-center text-fs-11 text-[var(--text-secondary)] py-6">
                       No messages yet. Start the conversation below.
                     </p>
                   ) : messages.map((msg, i) => {
@@ -649,14 +649,14 @@ function TrackContent() {
                             : 'bg-[var(--bg-secondary)] border border-[var(--glass-border)]/50 text-[var(--text-primary)] rounded-bl-md'
                         }`}>
                           <div className="flex items-center gap-2 mb-1">
-                            <span className={`text-[10px] font-bold uppercase ${isMe ? 'text-white/70' : (roleColors[msg.sender_role] || 'text-[var(--text-secondary)] opacity-50')}`}>
+                            <span className={`text-fs-10 font-bold uppercase ${isMe ? 'text-white/70' : (roleColors[msg.sender_role] || 'text-[var(--text-secondary)] opacity-50')}`}>
                               {msg.sender_name || msg.sender_role}
                             </span>
-                            <span className={`text-[10px] ${isMe ? 'text-white/70' : 'text-[var(--text-secondary)]'}`}>
+                            <span className={`text-fs-10 ${isMe ? 'text-white/70' : 'text-[var(--text-secondary)]'}`}>
                               {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </span>
                           </div>
-                          <p className="text-[12px] leading-relaxed break-words">{msg.text}</p>
+                          <p className="text-fs-12 leading-relaxed break-words">{msg.text}</p>
                         </div>
                       </div>
                     );
@@ -666,7 +666,7 @@ function TrackContent() {
                 <form onSubmit={e => { e.preventDefault(); sendMsg(); }} className="flex items-center gap-2 border-t border-[var(--glass-border)]/30 p-3">
                   <input value={msgInput} onChange={e => setMsgInput(e.target.value)}
                     placeholder="Type a message..."
-                    className="flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3.5 py-2.5 text-[12px] font-medium outline-none focus:border-[var(--accent)]/30 transition-colors placeholder:text-[var(--text-secondary)] min-h-[40px]" />
+                    className="flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3.5 py-2.5 text-fs-12 font-medium outline-none focus:border-[var(--accent)]/30 transition-colors placeholder:text-[var(--text-secondary)] min-h-[40px]" />
                   <button type="submit" disabled={!msgInput.trim() || sendingMsg}
                     className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-white transition-all active:scale-95 disabled:opacity-30">
                     {sendingMsg ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
@@ -680,7 +680,7 @@ function TrackContent() {
               <div className="space-y-3">
                 <button type="button" onClick={() => setShowTimeline(!showTimeline)} className="flex items-center gap-2 w-full">
                   <Clock className="size-4 opacity-60" />
-                  <span className="text-[10px] font-bold uppercase tracking-wider opacity-60 flex-1 text-left">
+                  <span className="text-fs-10 font-bold uppercase tracking-wider opacity-60 flex-1 text-left">
                     Timeline ({shipment.shipment_logs.length} events)
                   </span>
                   <ChevronDown className={`size-4 text-[var(--text-secondary)] transition-transform ${showTimeline ? 'rotate-180' : ''}`} />
@@ -698,12 +698,12 @@ function TrackContent() {
                           </div>
                           <div className="flex-1 min-w-0 pb-1">
                             <div className="flex items-center justify-between gap-2">
-                              <p className={`text-[10px] font-bold capitalize ${first ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
+                              <p className={`text-fs-10 font-bold capitalize ${first ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
                                 {log.status?.replace(/_/g, ' ')}
                               </p>
-                              <p className="text-[10px] text-[var(--text-secondary)] shrink-0">{new Date(log.timestamp).toLocaleString()}</p>
+                              <p className="text-fs-10 text-[var(--text-secondary)] shrink-0">{new Date(log.timestamp).toLocaleString()}</p>
                             </div>
-                            {log.note && <p className="text-[10px] text-[var(--text-secondary)] mt-0.5">{log.note}</p>}
+                            {log.note && <p className="text-fs-10 text-[var(--text-secondary)] mt-0.5">{log.note}</p>}
                           </div>
                         </div>
                       );
@@ -718,9 +718,9 @@ function TrackContent() {
               <div className="rounded-2xl border border-emerald-500/15 bg-emerald-500/[0.03] p-5">
                 <div className="flex items-center gap-2 mb-3">
                   <Shield className="size-4 text-emerald-500" />
-                  <h3 className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">Proof of Delivery</h3>
+                  <h3 className="text-fs-11 font-bold text-emerald-600 uppercase tracking-wider">Proof of Delivery</h3>
                 </div>
-                <div className="space-y-1.5 text-[11px]">
+                <div className="space-y-1.5 text-fs-11">
                   {shipment.proof_of_delivery.receiver_name && (
                     <p className="text-[var(--text-secondary)]/50">Received by: <strong className="text-[var(--text-primary)]">{shipment.proof_of_delivery.receiver_name}</strong></p>
                   )}

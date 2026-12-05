@@ -55,7 +55,7 @@ export default function AddressField({ label = 'Address', value = {}, onChange, 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <p className={LABEL.replace("mb-1.5 ", "")}>Saved places</p>
-            <Link href="/profile?tab=addresses" className="text-[11px] font-semibold text-[var(--accent)]">Manage</Link>
+            <Link href="/profile?tab=addresses" className="text-fs-11 font-semibold text-[var(--accent)]">Manage</Link>
           </div>
           <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="listbox" aria-label={`${label}: saved addresses`}>
             {usable.map((a) => {
@@ -65,10 +65,10 @@ export default function AddressField({ label = 'Address', value = {}, onChange, 
                   className={`flex min-w-[150px] max-w-[210px] shrink-0 items-start gap-2 rounded-2xl border px-3 py-2.5 text-left transition-colors ${active ? 'border-[var(--accent)] bg-[var(--accent)]/10' : 'border-[var(--glass-border)] bg-[var(--bg-secondary)] hover:border-[var(--accent)]/40'}`}>
                   {active ? <Check className="mt-0.5 size-4 shrink-0 text-[var(--accent)]" /> : <MapPin className="mt-0.5 size-4 shrink-0 text-[var(--text-secondary)]" />}
                   <span className="min-w-0">
-                    <span className="block truncate text-[12px] font-semibold">{a.label || a.place_name || a.quartier || 'Address'}</span>
-                    <span className="block truncate text-[10px] text-[var(--text-secondary)]">{savedLine(a) || 'No place yet'}</span>
-                    {a.landmark_description && <span className="block truncate text-[10px] text-[var(--text-secondary)] opacity-80">{a.landmark_description}</span>}
-                    {(a.recipient_name || a.contact_phone) && <span className="block truncate text-[10px] font-medium text-[var(--accent)]">{[a.recipient_name, a.contact_phone].filter(Boolean).join(" · ")}</span>}
+                    <span className="block truncate text-fs-12 font-semibold">{a.label || a.place_name || a.quartier || 'Address'}</span>
+                    <span className="block truncate text-fs-10 text-[var(--text-secondary)]">{savedLine(a) || 'No place yet'}</span>
+                    {a.landmark_description && <span className="block truncate text-fs-10 text-[var(--text-secondary)] opacity-80">{a.landmark_description}</span>}
+                    {(a.recipient_name || a.contact_phone) && <span className="block truncate text-fs-10 font-medium text-[var(--accent)]">{[a.recipient_name, a.contact_phone].filter(Boolean).join(" · ")}</span>}
                   </span>
                 </button>
               );

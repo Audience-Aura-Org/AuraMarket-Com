@@ -86,21 +86,21 @@ function Change({ log }) {
       {(before !== undefined || after !== undefined) && (
         <div className="grid gap-2 sm:grid-cols-2">
           <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/40 px-3 py-2">
-            <p className="text-[10px] font-semibold text-[var(--text-secondary)]">Before</p>
-            <p className="mt-0.5 break-words text-[12px] text-[var(--text-primary)]">{show(before)}</p>
+            <p className="text-fs-10 font-semibold text-[var(--text-secondary)]">Before</p>
+            <p className="mt-0.5 break-words text-fs-12 text-[var(--text-primary)]">{show(before)}</p>
           </div>
           <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/40 px-3 py-2">
-            <p className="text-[10px] font-semibold text-[var(--text-secondary)]">After</p>
-            <p className="mt-0.5 break-words text-[12px] text-[var(--text-primary)]">{show(after)}</p>
+            <p className="text-fs-10 font-semibold text-[var(--text-secondary)]">After</p>
+            <p className="mt-0.5 break-words text-fs-12 text-[var(--text-primary)]">{show(after)}</p>
           </div>
         </div>
       )}
       {details && (
         <div>
-          <button type="button" onClick={() => setOpen((v) => !v)} className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)]">
+          <button type="button" onClick={() => setOpen((v) => !v)} className="inline-flex items-center gap-1 text-fs-11 font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)]">
             <ChevronDown className={`size-3.5 transition-transform ${open ? 'rotate-180' : ''}`} /> {open ? 'Hide details' : 'Show details'}
           </button>
-          {open && <pre className="mt-1.5 max-h-48 overflow-auto rounded-xl bg-[var(--bg-secondary)]/60 p-3 text-[11px] leading-relaxed text-[var(--text-primary)]">{JSON.stringify(details, null, 2)}</pre>}
+          {open && <pre className="mt-1.5 max-h-48 overflow-auto rounded-xl bg-[var(--bg-secondary)]/60 p-3 text-fs-11 leading-relaxed text-[var(--text-primary)]">{JSON.stringify(details, null, 2)}</pre>}
         </div>
       )}
     </div>
@@ -137,8 +137,8 @@ export default function AdminAuditLogs() {
               <Shield className="size-5" />
             </div>
             <div>
-              <h1 className="text-[18px] font-bold tracking-tight text-[var(--text-primary)]">Audit log</h1>
-              <p className="text-[11px] text-[var(--text-secondary)]">Who changed what, and when. Newest first.</p>
+              <h1 className="text-fs-18 font-bold tracking-tight text-[var(--text-primary)]">Audit log</h1>
+              <p className="text-fs-11 text-[var(--text-secondary)]">Who changed what, and when. Newest first.</p>
             </div>
           </div>
           <button type="button" onClick={fetchLogs} aria-label="Refresh" className="flex size-10 items-center justify-center rounded-xl border border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--accent)]">
@@ -156,7 +156,7 @@ export default function AdminAuditLogs() {
           {CATEGORIES.map(([key, label]) => (
             <button key={key} type="button" role="tab" aria-selected={category === key}
               onClick={() => { setCategory(key); setPage(1); }}
-              className={`min-h-9 shrink-0 rounded-full px-4 text-[12px] font-semibold transition-colors ${category === key ? 'bg-[var(--accent)] text-white' : 'border border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}>
+              className={`min-h-9 shrink-0 rounded-full px-4 text-fs-12 font-semibold transition-colors ${category === key ? 'bg-[var(--accent)] text-white' : 'border border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}>
               {label}
             </button>
           ))}
@@ -168,7 +168,7 @@ export default function AdminAuditLogs() {
           ) : logs.length === 0 ? (
             <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
               <Shield className="size-8 text-[var(--text-secondary)] opacity-40" />
-              <p className="text-[13px] font-semibold">Nothing recorded here yet</p>
+              <p className="text-fs-13 font-semibold">Nothing recorded here yet</p>
             </div>
           ) : (
             <ul className={`divide-y divide-[var(--glass-border)] ${loading ? 'opacity-60' : ''}`}>
@@ -179,12 +179,12 @@ export default function AdminAuditLogs() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className={`rounded-lg border px-2 py-0.5 text-[11px] font-semibold ${actionTone(log.action)}`}>{actionLabel(log.action)}</span>
-                      <span className="text-[12px] text-[var(--text-secondary)]">
-                        {targetLabel(log.target_type)} <span className="font-mono text-[11px] text-[var(--text-primary)]">#{String(log.target_id || '').slice(-8).toUpperCase()}</span>
+                      <span className={`rounded-lg border px-2 py-0.5 text-fs-11 font-semibold ${actionTone(log.action)}`}>{actionLabel(log.action)}</span>
+                      <span className="text-fs-12 text-[var(--text-secondary)]">
+                        {targetLabel(log.target_type)} <span className="font-mono text-fs-11 text-[var(--text-primary)]">#{String(log.target_id || '').slice(-8).toUpperCase()}</span>
                       </span>
                     </div>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-[var(--text-secondary)]">
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 text-fs-11 text-[var(--text-secondary)]">
                       <span className="font-semibold text-[var(--text-primary)]">{log.user_id?.name || 'System'}</span>
                       {log.user_id?.role && <span className="capitalize">{log.user_id.role}</span>}
                       <span className="inline-flex items-center gap-1"><Clock className="size-3" />{new Date(log.createdAt).toLocaleString()}</span>

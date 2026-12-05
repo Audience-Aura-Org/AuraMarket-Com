@@ -147,7 +147,7 @@ export default function AdminLogisticsAuditPage() {
               <h2 className="text-lg md:text-xl font-bold text-[var(--text-primary)] tracking-tight">Logistics <span className="text-[var(--accent)]">Audit</span></h2>
               <div className="flex items-center gap-2 mt-0.5">
                 <div className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <p className="text-[10px] md:text-[11px] lg:text-[12px] font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">Shipment Trail</p>
+                <p className="text-fs-10 md:text-fs-11 lg:text-fs-12 font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">Shipment Trail</p>
               </div>
             </div>
           </div>
@@ -157,7 +157,7 @@ export default function AdminLogisticsAuditPage() {
         </div>
 
         <div className="flex items-center gap-3 w-full md:w-auto">
-          <button onClick={handleExportCSV} className="flex items-center gap-2 px-3 md:px-4 py-2 rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] text-[11px] lg:text-[12px] font-bold tracking-tight hover:bg-[var(--accent)] hover:text-white transition-all">
+          <button onClick={handleExportCSV} className="flex items-center gap-2 px-3 md:px-4 py-2 rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] text-fs-11 lg:text-fs-12 font-bold tracking-tight hover:bg-[var(--accent)] hover:text-white transition-all">
             <Download className="size-3" /> CSV
           </button>
           <button onClick={fetchAuditData} className="hidden md:flex size-11 md:size-12 rounded-2xl border border-[var(--glass-border)] hover:bg-[var(--accent)]/10 text-[var(--text-secondary)] items-center justify-center transition-all shadow-sm active:scale-95">
@@ -190,7 +190,7 @@ export default function AdminLogisticsAuditPage() {
                 placeholder="Search tracking code, vendor, phone..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="flex-1 bg-transparent outline-none text-[11px] lg:text-[12px] font-semibold text-[var(--text-primary)] placeholder-[var(--text-secondary)] placeholder-opacity-40"
+                className="flex-1 bg-transparent outline-none text-fs-11 lg:text-fs-12 font-semibold text-[var(--text-primary)] placeholder-[var(--text-secondary)] placeholder-opacity-40"
               />
             </div>
 
@@ -201,7 +201,7 @@ export default function AdminLogisticsAuditPage() {
                 <select
                   value={dateRange}
                   onChange={(e) => setDateRange(e.target.value)}
-                  className="bg-transparent text-[10px] lg:text-[11px] font-bold text-[var(--text-primary)] outline-none"
+                  className="bg-transparent text-fs-10 lg:text-fs-11 font-bold text-[var(--text-primary)] outline-none"
                 >
                   <option value="7days">Last 7 days</option>
                   <option value="30days">Last 30 days</option>
@@ -215,7 +215,7 @@ export default function AdminLogisticsAuditPage() {
                 <select
                   value={selectedFirm}
                   onChange={(e) => setSelectedFirm(e.target.value)}
-                  className="bg-transparent text-[10px] lg:text-[11px] font-bold text-[var(--text-primary)] outline-none max-w-[150px]"
+                  className="bg-transparent text-fs-10 lg:text-fs-11 font-bold text-[var(--text-primary)] outline-none max-w-[150px]"
                 >
                   <option value="all">All Firms</option>
                   {firms.map(f => (
@@ -229,7 +229,7 @@ export default function AdminLogisticsAuditPage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="bg-transparent text-[10px] lg:text-[11px] font-bold text-[var(--text-primary)] outline-none"
+                  className="bg-transparent text-fs-10 lg:text-fs-11 font-bold text-[var(--text-primary)] outline-none"
                 >
                   <option value="all">All Status</option>
                   <option value="pending">Pending</option>
@@ -244,7 +244,7 @@ export default function AdminLogisticsAuditPage() {
               </div>
             </div>
           </div>
-          <p className="text-[10px] font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest">
+          <p className="text-fs-10 font-bold text-[var(--text-secondary)] opacity-40 uppercase tracking-widest">
             {filteredShipments.length} result{filteredShipments.length !== 1 ? 's' : ''}
           </p>
         </div>
@@ -255,7 +255,7 @@ export default function AdminLogisticsAuditPage() {
             <h3 className="text-xs font-bold text-[var(--text-primary)] tracking-[0.2em] flex items-center gap-3 uppercase">
               <Package className="size-4 text-[var(--accent)]" /> Shipment Records
             </h3>
-            <div className="hidden md:flex items-center gap-2 text-[10px] font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-[0.3em]">
+            <div className="hidden md:flex items-center gap-2 text-fs-10 font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-[0.3em]">
               <Filter className="size-3" /> Active
             </div>
           </div>
@@ -264,7 +264,7 @@ export default function AdminLogisticsAuditPage() {
             {loading ? (
               <div className="py-20 flex flex-col items-center justify-center gap-4 opacity-20">
                 <Loader2 className="animate-spin size-10" />
-                <p className="text-[10px] font-bold uppercase tracking-[0.3em]">Loading Records...</p>
+                <p className="text-fs-10 font-bold uppercase tracking-[0.3em]">Loading Records...</p>
               </div>
             ) : filteredShipments.length > 0 ? (
               filteredShipments.map((shipment) => {
@@ -285,12 +285,12 @@ export default function AdminLogisticsAuditPage() {
                                 {shipment.tracking_code || 'No Code'}
                               </p>
                             </div>
-                            <span className={`px-2 py-0.5 rounded-lg text-[10px] font-bold tracking-widest uppercase border ${statusColor(shipment.status)}`}>
+                            <span className={`px-2 py-0.5 rounded-lg text-fs-10 font-bold tracking-widest uppercase border ${statusColor(shipment.status)}`}>
                               {shipment.status?.replace('_', ' ')}
                             </span>
                           </div>
 
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-[10px] font-semibold text-[var(--text-secondary)] opacity-60">
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-fs-10 font-semibold text-[var(--text-secondary)] opacity-60">
                             <div>
                               <p className="opacity-40 uppercase tracking-widest mb-1">Firm</p>
                               <p className="text-[var(--text-primary)]">{firm?.company_name || 'Unknown'}</p>
@@ -320,23 +320,23 @@ export default function AdminLogisticsAuditPage() {
                             {/* Left Column */}
                             <div className="space-y-4">
                               <div className="bg-[var(--bg-secondary)]/30 border border-[var(--glass-border)] p-4 rounded-xl">
-                                <p className="text-[9px] font-bold text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-3 opacity-40">Vendor</p>
-                                <p className="text-[11px] font-semibold text-[var(--text-primary)]">{shipment.vendor_id?.store_name || (shipment.type === 'p2p' ? 'P2P Shipment' : 'Unknown')}</p>
-                                <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-40 mt-1 capitalize">{shipment.type || 'marketplace'}</p>
+                                <p className="text-fs-9 font-bold text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-3 opacity-40">Vendor</p>
+                                <p className="text-fs-11 font-semibold text-[var(--text-primary)]">{shipment.vendor_id?.store_name || (shipment.type === 'p2p' ? 'P2P Shipment' : 'Unknown')}</p>
+                                <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-40 mt-1 capitalize">{shipment.type || 'marketplace'}</p>
                               </div>
 
                               <div className="bg-[var(--bg-secondary)]/30 border border-[var(--glass-border)] p-4 rounded-xl">
-                                <p className="text-[9px] font-bold text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-3 opacity-40">Booked By</p>
-                                <p className="text-[11px] font-semibold text-[var(--text-primary)]">{shipment.booked_by?.name || shipment.guest_booker?.name || 'Guest'}</p>
-                                <p className="text-[10px] font-semibold text-[var(--text-secondary)] opacity-40 mt-1">{shipment.booked_by?.phone || shipment.guest_booker?.phone || 'N/A'}</p>
+                                <p className="text-fs-9 font-bold text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-3 opacity-40">Booked By</p>
+                                <p className="text-fs-11 font-semibold text-[var(--text-primary)]">{shipment.booked_by?.name || shipment.guest_booker?.name || 'Guest'}</p>
+                                <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-40 mt-1">{shipment.booked_by?.phone || shipment.guest_booker?.phone || 'N/A'}</p>
                               </div>
                             </div>
 
                             {/* Right Column */}
                             <div className="space-y-4">
                               <div className="bg-[var(--bg-secondary)]/30 border border-[var(--glass-border)] p-4 rounded-xl">
-                                <p className="text-[9px] font-bold text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-3 opacity-40">Timeline</p>
-                                <div className="space-y-2 text-[10px] font-semibold text-[var(--text-secondary)]">
+                                <p className="text-fs-9 font-bold text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-3 opacity-40">Timeline</p>
+                                <div className="space-y-2 text-fs-10 font-semibold text-[var(--text-secondary)]">
                                   <div className="flex items-center justify-between">
                                     <span className="opacity-60">Created:</span>
                                     <span className="text-[var(--text-primary)] font-mono">{new Date(shipment.createdAt).toLocaleDateString()}</span>
@@ -349,8 +349,8 @@ export default function AdminLogisticsAuditPage() {
                               </div>
 
                               <div className="bg-[var(--bg-secondary)]/30 border border-[var(--glass-border)] p-4 rounded-xl">
-                                <p className="text-[9px] font-bold text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-3 opacity-40">Package</p>
-                                <div className="space-y-2 text-[10px] font-semibold text-[var(--text-secondary)]">
+                                <p className="text-fs-9 font-bold text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-3 opacity-40">Package</p>
+                                <div className="space-y-2 text-fs-10 font-semibold text-[var(--text-secondary)]">
                                   <div className="flex items-center justify-between">
                                     <span className="opacity-60">Weight:</span>
                                     <span className="text-[var(--text-primary)] font-mono">{shipment.package_details?.weight_tier || 'N/A'}</span>
@@ -373,7 +373,7 @@ export default function AdminLogisticsAuditPage() {
                           {/* Status Timeline */}
                           {shipment.shipment_logs?.length > 0 && (
                             <div className="bg-[var(--bg-secondary)]/30 border border-[var(--glass-border)] p-4 rounded-xl">
-                              <p className="text-[9px] font-bold text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-4 opacity-40 flex items-center gap-2">
+                              <p className="text-fs-9 font-bold text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-4 opacity-40 flex items-center gap-2">
                                 <Clock className="size-3" /> Status History
                               </p>
                               <div className="space-y-3">
@@ -381,9 +381,9 @@ export default function AdminLogisticsAuditPage() {
                                   <div key={idx} className="flex items-start gap-3">
                                     <div className={`size-2 rounded-full mt-2 shrink-0 ${log.status === 'delivered' ? 'bg-emerald-500' : log.status === 'failed' || log.status === 'cancelled' ? 'bg-rose-500' : 'bg-[var(--accent)]'}`} />
                                     <div className="flex-1 min-w-0">
-                                      <p className="text-[10px] font-bold text-[var(--text-primary)]">{log.status?.replace('_', ' ').toUpperCase()}</p>
-                                      <p className="text-[9px] font-semibold text-[var(--text-secondary)] opacity-40">{log.note || 'No note'}</p>
-                                      <p className="text-[9px] font-mono text-[var(--text-secondary)] opacity-30 mt-1">{new Date(log.timestamp).toLocaleString()}</p>
+                                      <p className="text-fs-10 font-bold text-[var(--text-primary)]">{log.status?.replace('_', ' ').toUpperCase()}</p>
+                                      <p className="text-fs-9 font-semibold text-[var(--text-secondary)] opacity-40">{log.note || 'No note'}</p>
+                                      <p className="text-fs-9 font-mono text-[var(--text-secondary)] opacity-30 mt-1">{new Date(log.timestamp).toLocaleString()}</p>
                                     </div>
                                   </div>
                                 ))}

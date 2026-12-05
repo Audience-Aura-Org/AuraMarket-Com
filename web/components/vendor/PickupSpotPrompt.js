@@ -26,10 +26,10 @@ export default function PickupSpotPrompt() {
     <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
       <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600"><MapPin className="size-5" /></div>
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-semibold text-[var(--text-primary)]">Set your exact pickup location</p>
-        <p className="text-[11px] text-[var(--text-secondary)]">Search your store&apos;s place or street once so riders come straight to you and customers see accurate arrival times.</p>
+        <p className="text-fs-13 font-semibold text-[var(--text-primary)]">Set your exact pickup location</p>
+        <p className="text-fs-11 text-[var(--text-secondary)]">Search your store&apos;s place or street once so riders come straight to you and customers see accurate arrival times.</p>
       </div>
-      <Link href="/profile?tab=store#pickup-spot" className="inline-flex min-h-10 shrink-0 items-center rounded-xl bg-[var(--accent)] px-4 text-[12px] font-semibold text-white">Set location</Link>
+      <Link href="/profile?tab=store#pickup-spot" className="inline-flex min-h-10 shrink-0 items-center rounded-xl bg-[var(--accent)] px-4 text-fs-12 font-semibold text-white">Set location</Link>
     </div>
   );
 }

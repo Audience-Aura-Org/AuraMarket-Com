@@ -9,7 +9,7 @@ import { HandCoins, Loader2 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import api from "@/services/api";
 
-const FIELD = "min-h-11 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3.5 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]";
+const FIELD = "min-h-11 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3.5 text-fs-13 text-[var(--text-primary)] outline-none focus:border-[var(--accent)]";
 
 export default function RiderPayRate() {
   const [mode, setMode] = useState("");
@@ -44,8 +44,8 @@ export default function RiderPayRate() {
   return (
     <form onSubmit={save} className="space-y-3 rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-4 sm:p-5">
       <div>
-        <p className="flex items-center gap-2 text-[12px] font-semibold"><HandCoins className="size-4 text-[var(--accent)]" /> How you pay riders</p>
-        <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">Riders see what they earned on each delivery and what you still owe them. Changes apply to deliveries finished from now on.</p>
+        <p className="flex items-center gap-2 text-fs-12 font-semibold"><HandCoins className="size-4 text-[var(--accent)]" /> How you pay riders</p>
+        <p className="mt-0.5 text-fs-11 text-[var(--text-secondary)]">Riders see what they earned on each delivery and what you still owe them. Changes apply to deliveries finished from now on.</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <select value={mode} onChange={(e) => setMode(e.target.value)} aria-label="Pay type" className={FIELD}>
@@ -57,14 +57,14 @@ export default function RiderPayRate() {
           <div className="relative">
             <input required inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value.replace(/[^0-9.]/g, ""))} aria-label={mode === "percent" ? "Percentage" : "Amount (XAF)"}
               placeholder={mode === "percent" ? "e.g. 60" : "e.g. 500"} className={`${FIELD} w-32 pr-12 tabular-nums`} />
-            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] text-[var(--text-secondary)]">{mode === "percent" ? "%" : "XAF"}</span>
+            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-fs-11 text-[var(--text-secondary)]">{mode === "percent" ? "%" : "XAF"}</span>
           </div>
         )}
-        <button type="submit" disabled={saving || !changed || (mode && !value)} className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-[var(--accent)] px-5 text-[12px] font-semibold text-white disabled:opacity-40">
+        <button type="submit" disabled={saving || !changed || (mode && !value)} className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-[var(--accent)] px-5 text-fs-12 font-semibold text-white disabled:opacity-40">
           {saving && <Loader2 className="size-4 animate-spin" />} Save
         </button>
       </div>
-      {mode === "percent" && value && <p className="text-[11px] text-[var(--text-secondary)]">Example: on a 1,500 XAF delivery, the rider earns {Math.round(1500 * Number(value) / 100).toLocaleString()} XAF.</p>}
+      {mode === "percent" && value && <p className="text-fs-11 text-[var(--text-secondary)]">Example: on a 1,500 XAF delivery, the rider earns {Math.round(1500 * Number(value) / 100).toLocaleString()} XAF.</p>}
     </form>
   );
 }

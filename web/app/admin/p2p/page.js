@@ -79,9 +79,9 @@ export default function AdminP2PPage() {
           <h1 className="text-xl font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
             <Truck className="size-5 text-blue-500" /> P2P Deliveries
           </h1>
-          <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">Manage all person-to-person delivery shipments</p>
+          <p className="text-fs-11 text-[var(--text-secondary)] mt-0.5">Manage all person-to-person delivery shipments</p>
         </div>
-        <button onClick={() => fetchShipments(page)} className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[var(--glass-border)] text-[12px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] transition">
+        <button onClick={() => fetchShipments(page)} className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[var(--glass-border)] text-fs-12 font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] transition">
           <RefreshCw className="size-3.5" /> Refresh
         </button>
       </div>
@@ -103,10 +103,10 @@ export default function AdminP2PPage() {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search by tracking code..."
-              className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-10 pr-4 py-2.5 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]/50"
+              className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-10 pr-4 py-2.5 text-fs-13 text-[var(--text-primary)] outline-none focus:border-[var(--accent)]/50"
             />
           </div>
-          <button type="submit" className="px-4 py-2.5 rounded-xl bg-[var(--accent)] text-white text-[12px] font-bold">
+          <button type="submit" className="px-4 py-2.5 rounded-xl bg-[var(--accent)] text-white text-fs-12 font-bold">
             Search
           </button>
         </form>
@@ -115,7 +115,7 @@ export default function AdminP2PPage() {
             <button
               key={s}
               onClick={() => setStatusFilter(s)}
-              className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold capitalize transition ${
+              className={`px-3 py-1.5 rounded-lg text-fs-11 font-semibold capitalize transition ${
                 statusFilter === s
                   ? 'bg-[var(--accent)] text-white'
                   : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:bg-[var(--accent)]/10'
@@ -135,7 +135,7 @@ export default function AdminP2PPage() {
       ) : shipments.length === 0 ? (
         <div className="text-center py-16">
           <Package className="mx-auto size-10 text-[var(--text-secondary)]/30 mb-3" />
-          <p className="text-[13px] text-[var(--text-secondary)]">No P2P shipments found</p>
+          <p className="text-fs-13 text-[var(--text-secondary)]">No P2P shipments found</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -148,15 +148,15 @@ export default function AdminP2PPage() {
               >
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono text-[13px] font-bold text-[var(--accent)]">{s.tracking_code}</span>
-                    <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${statusColor(s.status)}`}>
+                    <span className="font-mono text-fs-13 font-bold text-[var(--accent)]">{s.tracking_code}</span>
+                    <span className={`text-fs-10 font-bold uppercase px-2 py-0.5 rounded-full ${statusColor(s.status)}`}>
                       {s.status?.replace(/_/g, ' ')}
                     </span>
-                    <span className="text-[10px] font-medium text-[var(--text-secondary)] bg-[var(--bg-primary)] px-2 py-0.5 rounded-full capitalize">
+                    <span className="text-fs-10 font-medium text-[var(--text-secondary)] bg-[var(--bg-primary)] px-2 py-0.5 rounded-full capitalize">
                       {s.direction === 'send' ? 'Sending' : 'Pickup'}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 mt-1.5 text-[11px] text-[var(--text-secondary)]">
+                  <div className="flex items-center gap-2 mt-1.5 text-fs-11 text-[var(--text-secondary)]">
                     <MapPin className="size-3 shrink-0" />
                     <span className="truncate">{s.pickup_address?.city || '—'}</span>
                     <span>&rarr;</span>
@@ -164,8 +164,8 @@ export default function AdminP2PPage() {
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="text-[14px] font-bold text-[var(--text-primary)]">{s.price?.toLocaleString()} XAF</p>
-                  <p className="text-[10px] text-[var(--text-secondary)] mt-0.5">
+                  <p className="text-fs-14 font-bold text-[var(--text-primary)]">{s.price?.toLocaleString()} XAF</p>
+                  <p className="text-fs-10 text-[var(--text-secondary)] mt-0.5">
                     {s.payment_status === 'paid' ? 'Paid' : s.payment_status === 'refunded' ? 'Refunded' : 'Unpaid'}
                   </p>
                 </div>
@@ -175,10 +175,10 @@ export default function AdminP2PPage() {
               {/* Expanded Details */}
               {expanded === s._id && (
                 <div className="border-t border-[var(--glass-border)] p-4 space-y-3 bg-[var(--bg-primary)]/50">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[12px]">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-fs-12">
                     {/* Booker */}
                     <div>
-                      <p className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Booked By</p>
+                      <p className="text-fs-10 font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Booked By</p>
                       {s.booked_by ? (
                         <div>
                           <p className="font-semibold text-[var(--text-primary)]">{s.booked_by.name}</p>
@@ -187,7 +187,7 @@ export default function AdminP2PPage() {
                         </div>
                       ) : s.guest_booker ? (
                         <div>
-                          <p className="font-semibold text-[var(--text-primary)]">{s.guest_booker.name} <span className="text-[10px] text-[var(--text-secondary)]">(Guest)</span></p>
+                          <p className="font-semibold text-[var(--text-primary)]">{s.guest_booker.name} <span className="text-fs-10 text-[var(--text-secondary)]">(Guest)</span></p>
                           {s.guest_booker.phone && <p className="text-[var(--text-secondary)]">{s.guest_booker.phone}</p>}
                         </div>
                       ) : <p className="text-[var(--text-secondary)] italic">Unknown</p>}
@@ -195,13 +195,13 @@ export default function AdminP2PPage() {
 
                     {/* Provider */}
                     <div>
-                      <p className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Provider</p>
+                      <p className="text-fs-10 font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Provider</p>
                       {s.logistics_id ? (
                         <div className="flex items-center gap-2">
                           {s.logistics_id.logo ? (
                             <img src={s.logistics_id.logo} className="size-6 rounded-lg object-cover" alt="" />
                           ) : (
-                            <div className="size-6 rounded-lg bg-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)] text-[9px] font-bold">
+                            <div className="size-6 rounded-lg bg-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)] text-fs-9 font-bold">
                               {s.logistics_id.company_name?.[0]}
                             </div>
                           )}
@@ -215,7 +215,7 @@ export default function AdminP2PPage() {
 
                     {/* Pickup Address */}
                     <div>
-                      <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider mb-1">Pickup</p>
+                      <p className="text-fs-10 font-bold text-emerald-500 uppercase tracking-wider mb-1">Pickup</p>
                       <p className="text-[var(--text-primary)]">{s.pickup_address?.street || '—'}</p>
                       <p className="text-[var(--text-secondary)]">{[s.pickup_address?.quartier, s.pickup_address?.city].filter(Boolean).join(', ')}</p>
                       {s.pickup_address?.phone && <p className="text-[var(--text-secondary)]">{s.pickup_address.phone}</p>}
@@ -223,7 +223,7 @@ export default function AdminP2PPage() {
 
                     {/* Dropoff Address */}
                     <div>
-                      <p className="text-[10px] font-bold text-rose-500 uppercase tracking-wider mb-1">Delivery</p>
+                      <p className="text-fs-10 font-bold text-rose-500 uppercase tracking-wider mb-1">Delivery</p>
                       <p className="text-[var(--text-primary)]">{s.delivery_address?.street || '—'}</p>
                       <p className="text-[var(--text-secondary)]">{[s.delivery_address?.quartier, s.delivery_address?.city].filter(Boolean).join(', ')}</p>
                       {s.delivery_address?.phone && <p className="text-[var(--text-secondary)]">{s.delivery_address.phone}</p>}
@@ -232,7 +232,7 @@ export default function AdminP2PPage() {
                     {/* Package Details */}
                     {s.package_details && (
                       <div>
-                        <p className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Package</p>
+                        <p className="text-fs-10 font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Package</p>
                         <p className="text-[var(--text-primary)] capitalize">{s.package_details.category} &middot; {s.package_details.weight_tier?.replace(/_/g, ' ')}</p>
                         {s.package_details.declared_value > 0 && <p className="text-[var(--text-secondary)]">Value: {s.package_details.declared_value.toLocaleString()} XAF</p>}
                         {s.package_details.description && <p className="text-[var(--text-secondary)] mt-0.5">{s.package_details.description}</p>}
@@ -242,7 +242,7 @@ export default function AdminP2PPage() {
                     {/* Other Party */}
                     {s.other_party && (
                       <div>
-                        <p className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Other Party</p>
+                        <p className="text-fs-10 font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Other Party</p>
                         <p className="text-[var(--text-primary)]">{s.other_party.name}</p>
                         {s.other_party.phone && <p className="text-[var(--text-secondary)]">{s.other_party.phone}</p>}
                         {s.other_party.email && <p className="text-[var(--text-secondary)]">{s.other_party.email}</p>}
@@ -253,10 +253,10 @@ export default function AdminP2PPage() {
                   {/* Timeline */}
                   {s.shipment_logs?.length > 0 && (
                     <div>
-                      <p className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-2">Timeline</p>
+                      <p className="text-fs-10 font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-2">Timeline</p>
                       <div className="space-y-1.5">
                         {s.shipment_logs.map((log, i) => (
-                          <div key={i} className="flex items-center gap-2 text-[11px]">
+                          <div key={i} className="flex items-center gap-2 text-fs-11">
                             <span className={`size-1.5 rounded-full shrink-0 ${statusColor(log.status).split(' ')[0].replace('text-', 'bg-')}`} />
                             <span className="font-semibold capitalize text-[var(--text-primary)]">{log.status?.replace(/_/g, ' ')}</span>
                             {log.note && <span className="text-[var(--text-secondary)]">— {log.note}</span>}
@@ -267,7 +267,7 @@ export default function AdminP2PPage() {
                     </div>
                   )}
 
-                  <p className="text-[10px] text-[var(--text-secondary)]">
+                  <p className="text-fs-10 text-[var(--text-secondary)]">
                     Created: {new Date(s.createdAt).toLocaleString()}
                   </p>
                 </div>
@@ -281,17 +281,17 @@ export default function AdminP2PPage() {
               <button
                 onClick={() => fetchShipments(page - 1)}
                 disabled={page <= 1}
-                className="px-4 py-2 rounded-xl border border-[var(--glass-border)] text-[12px] font-semibold disabled:opacity-30"
+                className="px-4 py-2 rounded-xl border border-[var(--glass-border)] text-fs-12 font-semibold disabled:opacity-30"
               >
                 Previous
               </button>
-              <span className="flex items-center text-[12px] text-[var(--text-secondary)] px-3">
+              <span className="flex items-center text-fs-12 text-[var(--text-secondary)] px-3">
                 Page {page} of {Math.ceil(total / 30)}
               </span>
               <button
                 onClick={() => fetchShipments(page + 1)}
                 disabled={page >= Math.ceil(total / 30)}
-                className="px-4 py-2 rounded-xl border border-[var(--glass-border)] text-[12px] font-semibold disabled:opacity-30"
+                className="px-4 py-2 rounded-xl border border-[var(--glass-border)] text-fs-12 font-semibold disabled:opacity-30"
               >
                 Next
               </button>

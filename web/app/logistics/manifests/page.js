@@ -214,7 +214,7 @@ export default function LogisticsManifestsPage() {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 onKeyDown={handleSearchKey}
-                className="h-9 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] pl-9 pr-3 text-[11px] font-semibold placeholder:text-[11px] placeholder:font-normal placeholder:opacity-50 outline-none focus:border-[var(--accent)]/50 focus:ring-1 focus:ring-[var(--accent)]/20 transition-all"
+                className="h-9 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] pl-9 pr-3 text-fs-11 font-semibold placeholder:text-fs-11 placeholder:font-normal placeholder:opacity-50 outline-none focus:border-[var(--accent)]/50 focus:ring-1 focus:ring-[var(--accent)]/20 transition-all"
               />
             </div>
             <button
@@ -235,7 +235,7 @@ export default function LogisticsManifestsPage() {
           {detailLoading && !selectedShipment ? (
             <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 py-12">
               <Loader2 className="size-8 animate-spin text-[var(--accent)] opacity-60" />
-              <p className="text-[11px] font-medium text-[var(--text-secondary)]">Loading shipment…</p>
+              <p className="text-fs-11 font-medium text-[var(--text-secondary)]">Loading shipment…</p>
             </div>
           ) : selectedShipment ? (
             <div className="flex h-full min-h-0 flex-1 flex-col animate-in fade-in slide-in-from-bottom-3 duration-500">
@@ -293,7 +293,7 @@ export default function LogisticsManifestsPage() {
                 <Cuboid className="size-5 shrink-0 text-[var(--accent)]" strokeWidth={1.4} />
                 <div>
                   <h2 className="text-sm font-bold tracking-tight md:text-base">Active Assignments</h2>
-                  <p className="mt-0.5 text-[10px] font-medium text-[var(--text-secondary)] opacity-70 md:text-[11px]">
+                  <p className="mt-0.5 text-fs-10 font-medium text-[var(--text-secondary)] opacity-70 md:text-fs-11">
                     {sortBy === "order_placed" ? "Sorted by customer order date (newest first)." : "Sorted by assignment time (newest first)."}
                   </p>
                 </div>
@@ -303,7 +303,7 @@ export default function LogisticsManifestsPage() {
                 <select
                   value={sortBy}
                   onChange={(e) => { setSortBy(e.target.value); setCurrentPage(1); }}
-                  className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-[10px] font-semibold text-[var(--text-primary)] outline-none transition focus:ring-2 focus:ring-[var(--accent)]/40 sm:w-auto sm:min-h-10"
+                  className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-fs-10 font-semibold text-[var(--text-primary)] outline-none transition focus:ring-2 focus:ring-[var(--accent)]/40 sm:w-auto sm:min-h-10"
                 >
                   <option value="order_placed">📅 Recent orders</option>
                   <option value="assignment">🚚 Recent assignments</option>
@@ -311,7 +311,7 @@ export default function LogisticsManifestsPage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
-                  className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-[10px] font-semibold text-[var(--text-primary)] outline-none transition focus:ring-2 focus:ring-[var(--accent)]/40 sm:w-auto sm:min-h-10"
+                  className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-fs-10 font-semibold text-[var(--text-primary)] outline-none transition focus:ring-2 focus:ring-[var(--accent)]/40 sm:w-auto sm:min-h-10"
                 >
                   <option value="all">📦 All statuses</option>
                   <option value="pending">⏳ Pending</option>
@@ -331,7 +331,7 @@ export default function LogisticsManifestsPage() {
             {loading && shipments.length === 0 ? (
               <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 py-12">
                 <Loader2 className="size-8 animate-spin text-[var(--accent)] opacity-60" />
-                <p className="text-[11px] font-medium text-[var(--text-secondary)]">Synchronising ledger…</p>
+                <p className="text-fs-11 font-medium text-[var(--text-secondary)]">Synchronising ledger…</p>
               </div>
             ) : (
               <>
@@ -339,7 +339,7 @@ export default function LogisticsManifestsPage() {
                 <div className="hidden overflow-x-auto md:block">
                   <table className="w-full text-left">
                     <thead>
-                      <tr className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)] opacity-45 md:text-[11px]">
+                      <tr className="text-fs-10 font-semibold uppercase tracking-wide text-[var(--text-secondary)] opacity-45 md:text-fs-11">
                         <th className="pb-3 pr-3">Tracking</th>
                         <th className="pb-3 pr-3">Vendor</th>
                         <th className="pb-3 pr-3">Receiver</th>
@@ -373,35 +373,35 @@ export default function LogisticsManifestsPage() {
                         return (
                           <tr key={s._id} className="group hover:bg-white/[0.02]">
                             <td className="py-3 pr-3 align-top">
-                              <p className="font-mono text-[11px] font-semibold tracking-tight">{s.tracking_code || "—"}</p>
-                              <p className="text-[10px] font-medium opacity-40">#{s._id?.slice(-8).toUpperCase()}</p>
+                              <p className="font-mono text-fs-11 font-semibold tracking-tight">{s.tracking_code || "—"}</p>
+                              <p className="text-fs-10 font-medium opacity-40">#{s._id?.slice(-8).toUpperCase()}</p>
                             </td>
                             <td className="py-3 pr-3 align-top">
-                              <p className="truncate text-[11px] font-semibold text-[var(--text-primary)]">{vendorName}</p>
+                              <p className="truncate text-fs-11 font-semibold text-[var(--text-primary)]">{vendorName}</p>
                             </td>
                             <td className="py-3 pr-3 align-top">
-                              <p className="truncate text-[11px] text-[var(--text-primary)]">{receiverName}</p>
+                              <p className="truncate text-fs-11 text-[var(--text-primary)]">{receiverName}</p>
                             </td>
                             <td className="max-w-[220px] py-3 pr-3 align-top">
-                              <p className="line-clamp-2 text-[11px] leading-snug text-[var(--text-primary)]">{summarizeLineItems(order)}</p>
+                              <p className="line-clamp-2 text-fs-11 leading-snug text-[var(--text-primary)]">{summarizeLineItems(order)}</p>
                               {order?.products?.length ? (
-                                <p className="mt-0.5 text-[10px] font-medium text-[var(--text-secondary)] opacity-55">
+                                <p className="mt-0.5 text-fs-10 font-medium text-[var(--text-secondary)] opacity-55">
                                   {order.products.length} line{order.products.length === 1 ? "" : "s"}
                                 </p>
                               ) : null}
                             </td>
                             <td className="py-3 pr-3 align-top">
-                              <div className="flex items-center gap-1.5 text-[11px] font-semibold">
+                              <div className="flex items-center gap-1.5 text-fs-11 font-semibold">
                                 <span className="truncate max-w-[80px]">{s.pickup_address?.quartier || "Pickup"}</span>
                                 <ArrowRight className="size-3 shrink-0 text-[var(--accent)] opacity-50" />
                                 <span className="truncate max-w-[80px]">{dest.main}</span>
                               </div>
-                              {dest.sub && <p className="truncate text-[10px] opacity-50">{dest.sub}</p>}
+                              {dest.sub && <p className="truncate text-fs-10 opacity-50">{dest.sub}</p>}
                             </td>
-                            <td className="whitespace-nowrap py-3 pr-3 align-top text-[11px] text-[var(--text-secondary)]">{placed}</td>
-                            <td className="py-3 pr-3 align-top font-mono text-[11px] font-semibold">{fee}</td>
+                            <td className="whitespace-nowrap py-3 pr-3 align-top text-fs-11 text-[var(--text-secondary)]">{placed}</td>
+                            <td className="py-3 pr-3 align-top font-mono text-fs-11 font-semibold">{fee}</td>
                             <td className="py-3 pr-3 align-top">
-                              <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-tight ${badgeCls}`}>
+                              <span className={`inline-flex rounded-full px-2.5 py-0.5 text-fs-10 font-semibold tracking-tight ${badgeCls}`}>
                                 {s.status === "cancelled" ? "Vendor managed" : s.status?.replace(/_/g, " ")}
                               </span>
                             </td>
@@ -409,7 +409,7 @@ export default function LogisticsManifestsPage() {
                               <button
                                 type="button"
                                 onClick={() => openShipmentDetail(s)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-[var(--glass-border)] bg-[var(--bg-primary)] px-2 py-1 text-[10px] font-semibold opacity-80 transition hover:border-[var(--accent)]/40 hover:opacity-100"
+                                className="inline-flex items-center gap-1 rounded-lg border border-[var(--glass-border)] bg-[var(--bg-primary)] px-2 py-1 text-fs-10 font-semibold opacity-80 transition hover:border-[var(--accent)]/40 hover:opacity-100"
                               >
                                 View <ChevronRight className="size-3.5" />
                               </button>
@@ -449,31 +449,31 @@ export default function LogisticsManifestsPage() {
                       >
                         {/* Top: status badge + date + fee */}
                         <div className="flex items-center justify-between mb-3">
-                          <span className={`inline-flex items-center rounded-lg px-2.5 py-1 text-[10px] font-bold capitalize ${badgeCls}`}>
+                          <span className={`inline-flex items-center rounded-lg px-2.5 py-1 text-fs-10 font-bold capitalize ${badgeCls}`}>
                             {s.status?.replace(/_/g, " ")}
                           </span>
                           <div className="flex items-center gap-3">
-                            <span className="text-[10px] text-[var(--text-secondary)] opacity-40">{placedDate}</span>
-                            <span className="text-[12px] font-black text-[var(--text-primary)]">{typeof s.price === "number" ? s.price.toLocaleString() : "—"} <span className="text-[9px] font-bold opacity-30">XAF</span></span>
+                            <span className="text-fs-10 text-[var(--text-secondary)] opacity-40">{placedDate}</span>
+                            <span className="text-fs-12 font-black text-[var(--text-primary)]">{typeof s.price === "number" ? s.price.toLocaleString() : "—"} <span className="text-fs-9 font-bold opacity-30">XAF</span></span>
                           </div>
                         </div>
 
                         {/* Tracking code row */}
                         <div className="flex items-center gap-2 mb-3">
-                          <p className="font-mono text-[13px] font-bold text-[var(--text-primary)] tracking-wide">{s.tracking_code || "—"}</p>
-                          {isP2P && <span className="text-[8px] font-bold px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-600 uppercase">P2P</span>}
+                          <p className="font-mono text-fs-13 font-bold text-[var(--text-primary)] tracking-wide">{s.tracking_code || "—"}</p>
+                          {isP2P && <span className="text-fs-8 font-bold px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-600 uppercase">P2P</span>}
                         </div>
 
                         {/* Route: From → To inline */}
-                        <div className="flex items-center gap-2 text-[11px]">
+                        <div className="flex items-center gap-2 text-fs-11">
                           <div className="flex-1 min-w-0">
                             <p className="font-bold text-[var(--text-primary)] truncate">{vendorName}</p>
-                            <p className="text-[10px] text-[var(--text-secondary)] opacity-40 truncate">{s.pickup_address?.quartier || s.pickup_address?.city || "Pickup"}</p>
+                            <p className="text-fs-10 text-[var(--text-secondary)] opacity-40 truncate">{s.pickup_address?.quartier || s.pickup_address?.city || "Pickup"}</p>
                           </div>
                           <ArrowRight className="size-4 shrink-0 text-[var(--accent)] opacity-40" />
                           <div className="flex-1 min-w-0 text-right">
                             <p className="font-bold text-[var(--text-primary)] truncate">{receiverName}</p>
-                            <p className="text-[10px] text-[var(--text-secondary)] opacity-40 truncate">{dest.main}{dest.sub ? `, ${dest.sub}` : ""}</p>
+                            <p className="text-fs-10 text-[var(--text-secondary)] opacity-40 truncate">{dest.main}{dest.sub ? `, ${dest.sub}` : ""}</p>
                           </div>
                         </div>
                       </div>
@@ -484,7 +484,7 @@ export default function LogisticsManifestsPage() {
                 {shipments.length === 0 && !loading ? (
                   <div className="py-14 text-center">
                     <Package className="mx-auto mb-3 size-10 opacity-25" />
-                    <p className="text-[12px] font-medium text-[var(--text-secondary)] opacity-70">
+                    <p className="text-fs-12 font-medium text-[var(--text-secondary)] opacity-70">
                       No shipments match this filter.
                     </p>
                   </div>
@@ -493,7 +493,7 @@ export default function LogisticsManifestsPage() {
                 {/* Pagination */}
                 {total > 0 ? (
                   <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-[var(--glass-border)] pt-6 sm:flex-row">
-                    <p className="text-center text-[10px] font-medium text-[var(--text-secondary)] opacity-70 sm:text-left">
+                    <p className="text-center text-fs-10 font-medium text-[var(--text-secondary)] opacity-70 sm:text-left">
                       Showing <span className="font-bold text-[var(--text-primary)]">{(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, total)}</span> of <span className="font-bold text-[var(--text-primary)]">{total}</span> tickets
                     </p>
                     <div className="flex items-center gap-2">
@@ -501,12 +501,12 @@ export default function LogisticsManifestsPage() {
                         type="button"
                         disabled={currentPage <= 1 || loading}
                         onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                        className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-[var(--glass-border)] px-2 py-2 text-[10px] font-semibold transition enabled:hover:bg-[var(--bg-secondary)] disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
+                        className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-[var(--glass-border)] px-2 py-2 text-fs-10 font-semibold transition enabled:hover:bg-[var(--bg-secondary)] disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
                       >
                         <ChevronLeft className="size-4" /> <span className="hidden sm:inline">Previous</span>
                       </button>
                       <div className="flex items-center gap-1">
-                        <span className="min-w-[3rem] text-center font-mono text-[11px] font-semibold opacity-70">
+                        <span className="min-w-[3rem] text-center font-mono text-fs-11 font-semibold opacity-70">
                           {currentPage} <span className="opacity-50">/</span> {pages}
                         </span>
                       </div>
@@ -514,7 +514,7 @@ export default function LogisticsManifestsPage() {
                         type="button"
                         disabled={currentPage >= pages || loading}
                         onClick={() => setCurrentPage((p) => (p < pages ? p + 1 : p))}
-                        className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-[var(--glass-border)] px-2 py-2 text-[10px] font-semibold transition enabled:hover:bg-[var(--bg-secondary)] disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
+                        className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-[var(--glass-border)] px-2 py-2 text-fs-10 font-semibold transition enabled:hover:bg-[var(--bg-secondary)] disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
                       >
                         Next <ChevronRight className="size-4" />
                       </button>

@@ -101,8 +101,8 @@ export default function AdminAnalyticsPage() {
           <div hidden={activeTab === 'inventory'} className={`${financeStyles.panel} relative p-5 md:p-6 ${activeTab === 'revenue' ? '' : 'lg:col-span-2'}`}>
              <div className="flex items-center justify-between mb-8 relative z-10">
                 <div>
-                   <h3 className="text-[11px] lg:text-[12px]  font-semibold tracking-tight opacity-40">Revenue over the last 30 days</h3>
-                   <p className="text-[11px] lg:text-[12px]  font-semibold text-[var(--accent)] tracking-tight mt-1">Settled sales volume</p>
+                   <h3 className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight opacity-40">Revenue over the last 30 days</h3>
+                   <p className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--accent)] tracking-tight mt-1">Settled sales volume</p>
                 </div>
                 <TrendingUp className="size-5 text-[var(--accent)] opacity-20" />
              </div>
@@ -124,15 +124,15 @@ export default function AdminAnalyticsPage() {
 
           {/* Market Share Distribution / Category Distribution */}
           <div hidden={activeTab === 'revenue'} className={`${financeStyles.panel} p-5 md:p-6`}>
-             <h3 className="text-[11px] lg:text-[12px]  font-semibold tracking-tight opacity-40 mb-8">
+             <h3 className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight opacity-40 mb-8">
                {activeTab === 'inventory' ? 'Products by category' : 'Accounts by role'}
              </h3>
              <div className="space-y-6">
                 {distribution?.map((item, i) => (
                    <div key={i} className="space-y-2">
                       <div className="flex items-center justify-between">
-                         <span className="text-[11px] lg:text-[12px]  font-semibold ">{item._id || 'Standard'}</span>
-                         <span className="text-[11px] lg:text-[12px]  font-semibold">{item.count}</span>
+                         <span className="text-fs-11 lg:text-fs-12  font-semibold ">{item._id || 'Standard'}</span>
+                         <span className="text-fs-11 lg:text-fs-12  font-semibold">{item.count}</span>
                       </div>
                       <div className="h-1 w-full bg-[var(--bg-secondary)] rounded-full overflow-hidden">
                          <motion.div 
@@ -146,11 +146,11 @@ export default function AdminAnalyticsPage() {
              </div>
 
              <div className="mt-12 pt-8 border-t border-[var(--glass-border)]">
-                <h4 className="text-[11px] lg:text-[12px]  font-semibold tracking-tight opacity-20 mb-6">Inventory Health</h4>
+                <h4 className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight opacity-20 mb-6">Inventory Health</h4>
                 <div className="flex items-center justify-between p-4 rounded-2xl bg-red-500/5 border border-red-500/10">
                    <div className="flex items-center gap-3">
                       <Zap className="size-4 text-red-500" />
-                      <span className="text-[11px] lg:text-[12px]  font-semibold ">Stock Alerts</span>
+                      <span className="text-fs-11 lg:text-fs-12  font-semibold ">Stock Alerts</span>
                    </div>
                    <span className="text-sm  font-bold text-red-500">{platform_summary?.stock_alerts}</span>
                 </div>
@@ -161,7 +161,7 @@ export default function AdminAnalyticsPage() {
         {/* Asset Performance Table */}
         <div hidden={activeTab === 'revenue'} className={`${financeStyles.panel} p-5 md:p-6`}>
            <div className="flex items-center justify-between mb-8">
-              <h3 className="text-[11px] lg:text-[12px]  font-semibold tracking-tight opacity-40">Best-selling products</h3>
+              <h3 className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight opacity-40">Best-selling products</h3>
               <Activity className="size-4 opacity-20" />
            </div>
            
@@ -172,18 +172,18 @@ export default function AdminAnalyticsPage() {
                        {p.images?.[0]?.url ? (
                          <img src={p.images[0].url} className="size-full object-cover" alt={p.name || 'Product'} />
                        ) : (
-                         <div className="size-full bg-gradient-to-br from-[var(--bg-secondary)] to-[var(--accent)]/5 flex items-center justify-center text-[11px] lg:text-[12px]  font-semibold opacity-20 ">
+                         <div className="size-full bg-gradient-to-br from-[var(--bg-secondary)] to-[var(--accent)]/5 flex items-center justify-center text-fs-11 lg:text-fs-12  font-semibold opacity-20 ">
                            {p.name?.charAt(0)}
                          </div>
                        )}
                     </div>
                    <div className="flex-1 min-w-0">
-                      <p className="text-[11px] lg:text-[12px]  font-semibold  truncate">{p.name}</p>
-                      <p className="text-[11px] lg:text-[12px]  font-semibold text-[var(--accent)]  mt-0.5">XAF {fmt(p.price)}</p>
+                      <p className="text-fs-11 lg:text-fs-12  font-semibold  truncate">{p.name}</p>
+                      <p className="text-fs-11 lg:text-fs-12  font-semibold text-[var(--accent)]  mt-0.5">XAF {fmt(p.price)}</p>
                    </div>
                    <div className="text-right">
-                      <p className="text-[11px] lg:text-[12px]  font-semibold">{p.purchase_count || 0}</p>
-                      <p className="text-[10px] lg:text-[12px]  font-semibold opacity-30 ">Sold</p>
+                      <p className="text-fs-11 lg:text-fs-12  font-semibold">{p.purchase_count || 0}</p>
+                      <p className="text-fs-10 lg:text-fs-12  font-semibold opacity-30 ">Sold</p>
                    </div>
                 </div>
               ))}

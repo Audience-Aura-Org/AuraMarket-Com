@@ -89,7 +89,7 @@ export default function AdminReviewsPage() {
               <h2 className="text-lg md:text-xl font-bold text-[var(--text-primary)] tracking-tight">Governance <span className="text-[var(--accent)]">Reviews</span></h2>
               <div className="flex items-center gap-2 mt-0.5">
                  <div className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                 <p className="text-[10px] md:text-[11px] lg:text-[12px] font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">{reviews.length} System Records</p>
+                 <p className="text-fs-10 md:text-fs-11 lg:text-fs-12 font-semibold text-[var(--text-secondary)] tracking-tight opacity-50 uppercase">{reviews.length} System Records</p>
               </div>
             </div>
           </div>
@@ -106,7 +106,7 @@ export default function AdminReviewsPage() {
                 placeholder="Scan by User, Product..." 
                 value={search}
                 onChange={e => { setSearch(e.target.value); setCurrentPage(1); }}
-                className="w-full h-11 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-10 pr-4 text-[11px] lg:text-[12px] font-semibold outline-none focus:border-[var(--accent)] transition-all"
+                className="w-full h-11 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-10 pr-4 text-fs-11 lg:text-fs-12 font-semibold outline-none focus:border-[var(--accent)] transition-all"
               />
            </div>
            <button onClick={fetchAllReviews} className="hidden md:flex size-11 md:size-12 rounded-2xl border border-[var(--glass-border)] hover:bg-[var(--accent)]/10 text-[var(--text-secondary)] items-center justify-center transition-all shadow-sm active:scale-95">
@@ -125,7 +125,7 @@ export default function AdminReviewsPage() {
            <div className="py-32 flex flex-col items-center justify-center text-center opacity-40">
               <AlertTriangle className="size-16 mb-4 text-[var(--text-secondary)]" />
               <h3 className="text-xl  font-bold  tracking-tighter">No Feedback Records</h3>
-              <p className="text-[11px] lg:text-[12px]  font-semibold  tracking-[0.2em] mt-2">The platform has not registered any reviews matching these criteria.</p>
+              <p className="text-fs-11 lg:text-fs-12  font-semibold  tracking-[0.2em] mt-2">The platform has not registered any reviews matching these criteria.</p>
            </div>
          ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -163,18 +163,18 @@ export default function AdminReviewsPage() {
                           })()}
                        </div>
                        <div className="min-w-0">
-                          <p className="text-[10px] font-semibold text-[var(--text-secondary)] uppercase tracking-tight opacity-40">Product</p>
+                          <p className="text-fs-10 font-semibold text-[var(--text-secondary)] uppercase tracking-tight opacity-40">Product</p>
                           <p className="text-xs font-bold text-[var(--text-primary)] truncate">{r.product_id?.name || 'Deleted Product'}</p>
                        </div>
                     </div>
 
                     <div className="flex-1">
-                       <p className="text-[11px] lg:text-[12px] font-medium text-[var(--text-secondary)] leading-relaxed line-clamp-4 italic opacity-80">"{r.comment}"</p>
+                       <p className="text-fs-11 lg:text-fs-12 font-medium text-[var(--text-secondary)] leading-relaxed line-clamp-4 italic opacity-80">"{r.comment}"</p>
                     </div>
 
                     <div className="pt-4 border-t border-[var(--glass-border)]/50 flex items-center justify-between">
-                       <span className="text-[9px] font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-[0.2em]">Rating {r.rating}.0</span>
-                       <span className="text-[9px] font-bold text-[var(--accent)] uppercase tracking-tight">Active</span>
+                       <span className="text-fs-9 font-bold text-[var(--text-secondary)] opacity-30 uppercase tracking-[0.2em]">Rating {r.rating}.0</span>
+                       <span className="text-fs-9 font-bold text-[var(--accent)] uppercase tracking-tight">Active</span>
                     </div>
                  </div>
                ))}
