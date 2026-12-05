@@ -117,6 +117,25 @@ describe('InstantBuySheet', () => {
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 
+  it('the buyer can cancel while waiting: polling stops, the sheet closes, the payment is not marked failed', async () => {
+    const stop = vi.fn();
+    const onClose = vi.fn();
+    m.poll.mockImplementation(() => stop); // never resolves: the prompt is still on the phone
+    render(<InstantBuySheet open item={item} quantity={1} onClose={onClose} />);
+    await chooseAreaAndPay();
+    await screen.findByText('Approve the prompt on your phone');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByText(/Do not approve the prompt on your phone/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Keep waiting' }));
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, cancel' }));
+    expect(stop).toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalled();
+    // A late approval must still settle the order, so nothing is rejected here.
+    expect(m.failInstantOrder).not.toHaveBeenCalled();
+  });
+
   it('a delivery company comes first; only zone-priced ones are offered and they set the total', async () => {
     open();
     await chooseArea();

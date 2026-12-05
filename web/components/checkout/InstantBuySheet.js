@@ -49,6 +49,7 @@ export default function InstantBuySheet({ open, item, quantity = 1, variant, sel
   const [orderIds, setOrderIds] = useState([]);
   const [paid, setPaid] = useState(0);
   const [details, setDetails] = useState({ full_name: user?.name || '', phone: '', spot: {} });
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const stopPolling = useRef(null);
   const configRef = useRef({});
 
@@ -159,6 +160,17 @@ export default function InstantBuySheet({ open, item, quantity = 1, variant, sel
     } finally {
       setBusy(false);
     }
+  };
+
+  // Stop waiting and close. The payment is NOT marked failed here: if the buyer
+  // approves the prompt anyway, the money must still settle the order (a cancelled
+  // payment would ignore that late approval). Unapproved prompts expire at the
+  // provider and the server's stale-payment job cancels the order.
+  const cancelWaiting = () => {
+    stopPolling.current?.();
+    stopPolling.current = null;
+    setConfirmCancel(false);
+    onClose?.();
   };
 
   const fail = (ids, reason) => {
@@ -327,6 +339,21 @@ export default function InstantBuySheet({ open, item, quantity = 1, variant, sel
             </div>
             <p className="mx-auto max-w-xs rounded-2xl bg-[var(--bg-secondary)] px-4 py-3 text-fs-12 text-[var(--text-secondary)]">Enter your Mobile Money PIN on your phone. Keep this page open.</p>
           </div>
+        )}
+        {step === 'waiting' && (
+          <footer className={FOOTER}>
+            {confirmCancel ? (
+              <div role="alertdialog" aria-label="Cancel payment" className="space-y-3">
+                <p className="text-center text-fs-13"><span className="font-semibold">Cancel this payment?</span> Do not approve the prompt on your phone. If you already did, your payment still goes through and the order is placed.</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => setConfirmCancel(false)} className="min-h-12 rounded-2xl border border-[var(--glass-border)] text-fs-13 font-semibold">Keep waiting</button>
+                  <button type="button" onClick={cancelWaiting} className="min-h-12 rounded-2xl bg-red-500/10 text-fs-13 font-semibold text-red-600 dark:text-red-400">Yes, cancel</button>
+                </div>
+              </div>
+            ) : (
+              <button type="button" onClick={() => setConfirmCancel(true)} className="min-h-12 w-full rounded-2xl border border-[var(--glass-border)] text-fs-13 font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Cancel</button>
+            )}
+          </footer>
         )}
 
         {step === 'failed' && (
