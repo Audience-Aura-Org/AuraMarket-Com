@@ -462,51 +462,58 @@ export default function AdminManagersPage() {
                                 return (
                                   <div
                                     key={a._id}
-                                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/50"
+                                    className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/50"
                                   >
-                                    <div className={`size-8 rounded-lg flex items-center justify-center shrink-0 ${chipColor}`}>
-                                      <User className="size-3.5" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                      <p className="text-fs-11 font-semibold truncate">
-                                        {name}
-                                      </p>
-                                      <p className="text-fs-9 text-[var(--text-secondary)] opacity-50 truncate">
-                                        {email}
-                                      </p>
+                                    {/* Who: icon, name, email. Takes the full first line on narrow phones. */}
+                                    <div className="flex min-w-[11rem] flex-1 items-center gap-3">
+                                      <div className={`size-8 rounded-lg flex items-center justify-center shrink-0 ${chipColor}`}>
+                                        <User className="size-3.5" />
+                                      </div>
+                                      <div className="min-w-0 flex-1">
+                                        <p className="text-fs-12 font-semibold truncate">{name}</p>
+                                        {email && <p className="text-fs-10 text-[var(--text-secondary)] truncate">{email}</p>}
+                                      </div>
                                     </div>
 
-                                    <span className={`text-fs-9 font-bold uppercase px-2 py-0.5 rounded-full ${chipColor}`}>
-                                      {role}
-                                    </span>
-
-                                    {a.status === "pending" && (
-                                      <span className="text-fs-9 font-bold uppercase px-2 py-0.5 rounded-full text-amber-500 bg-amber-500/10">
-                                        Pending
+                                    {/* Role, access and remove: wraps under the name when space is short. */}
+                                    <div className="ml-auto flex shrink-0 items-center gap-2">
+                                      <span className={`text-fs-9 font-semibold px-2 py-0.5 rounded-full ${chipColor}`}>
+                                        {role.charAt(0).toUpperCase() + role.slice(1)}
                                       </span>
-                                    )}
 
-                                    <select
-                                      value={currentPreset}
-                                      onChange={(e) =>
-                                        handleUpdatePermissions(a._id, e.target.value)
-                                      }
-                                      className={`h-7 px-2 rounded-lg border text-fs-9 font-bold uppercase tracking-wide outline-none cursor-pointer appearance-none bg-transparent ${level.color}`}
-                                    >
-                                      <option value="read_only">View</option>
-                                      <option value="standard">Std</option>
-                                      <option value="full">Full</option>
-                                    </select>
+                                      {a.status === "pending" && (
+                                        <span className="text-fs-9 font-semibold px-2 py-0.5 rounded-full text-amber-600 bg-amber-500/10">
+                                          Pending
+                                        </span>
+                                      )}
 
-                                    <button
-                                      onClick={() =>
-                                        handleUnassign(m._id, userId, name)
-                                      }
-                                      className="size-7 rounded-lg bg-red-500/10 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all"
-                                      title="Unassign"
-                                    >
-                                      <X className="size-3" />
-                                    </button>
+                                      <label className="relative">
+                                        <span className="sr-only">Access for {name}</span>
+                                        <select
+                                          value={currentPreset}
+                                          onChange={(e) =>
+                                            handleUpdatePermissions(a._id, e.target.value)
+                                          }
+                                          className={`h-8 min-w-[4.5rem] rounded-lg border pl-2.5 pr-6 text-fs-10 font-semibold outline-none cursor-pointer appearance-none bg-transparent ${level.color}`}
+                                        >
+                                          <option value="read_only">View only</option>
+                                          <option value="standard">Standard</option>
+                                          <option value="full">Full</option>
+                                        </select>
+                                        <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 size-3 -translate-y-1/2 opacity-60" aria-hidden="true" />
+                                      </label>
+
+                                      <button
+                                        onClick={() =>
+                                          handleUnassign(m._id, userId, name)
+                                        }
+                                        className="size-8 shrink-0 rounded-lg bg-red-500/10 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all"
+                                        title="Unassign"
+                                        aria-label={`Unassign ${name}`}
+                                      >
+                                        <X className="size-3.5" />
+                                      </button>
+                                    </div>
                                   </div>
                                 );
                               })}
