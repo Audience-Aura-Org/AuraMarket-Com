@@ -29,11 +29,33 @@ describe('notification email highlight', () => {
   });
 
   it('builds a subject that carries the gist, trimmed to a sensible length', () => {
-    expect(notificationSubject('Order #AB12CD34', 'Amina: Is size 42 still available?')).toBe('Order #AB12CD34 · Amina: Is size 42 still available?');
+    expect(notificationSubject('Order #AB12CD34', 'Amina: Is size 42 still available?')).toBe('Amina: Is size 42 still available?');
     expect(notificationSubject('Payment received', 'Payment received')).toBe('Payment received');
     const long = notificationSubject('Order #1', 'x'.repeat(300));
     expect(long.length).toBeLessThanOrEqual(110);
     expect(long.endsWith('…')).toBe(true);
+  });
+});
+
+describe('reference codes stay out of the top of the email', () => {
+  const { withoutRefs } = templates;
+  it('drops order numbers, tracking codes and transaction references', () => {
+    expect(withoutRefs('Order #A1B2C3 is ready for pickup.')).toBe('Your order is ready for pickup.');
+    expect(withoutRefs('Your order #A1B2C3 has been confirmed.')).toBe('Your order has been confirmed.');
+    expect(withoutRefs('A dispute has been raised for Order #a1b2c3.')).toBe('A dispute has been raised for your order.');
+    expect(withoutRefs('Your delivery AURA-7KQ2ZP9M is now In transit.')).toBe('Your delivery is now In transit.');
+    expect(withoutRefs('Paul picked up AURA-7KQ2ZP9M.')).toBe('Paul picked up your parcel.');
+    expect(withoutRefs('Payment received (Ref: AURA-TX-99AA).')).toBe('Payment received.');
+    expect(withoutRefs('Your balance is 25,000 XAF.')).toBe('Your balance is 25,000 XAF.');
+  });
+
+  it('subject and highlight carry the message, not the code', () => {
+    expect(notificationSubject('Shipment AURA-7KQ2ZP9M', 'Your delivery AURA-7KQ2ZP9M is now In transit.')).toBe('Your delivery is now In transit.');
+    expect(notificationSubject('Shipment AURA-7KQ2ZP9M', '')).toBe('Shipment update');
+    const message = 'Order #A1B2C3 is ready for pickup.';
+    const out = withNotificationHighlight(wrap('t', 'h', '<!--AURA_HIGHLIGHT--><p>Details</p>'), { message });
+    expect(out).toContain('Your order is ready for pickup.');
+    expect(out).not.toContain('#A1B2C3');
   });
 });
 

@@ -227,24 +227,51 @@ const emailCategory = ({ category, subject } = {}) => {
   return null;
 };
 
+/* ─── Reference codes stay out of the top of an email ───
+ * The subject, inbox preview and highlight block say only what the email is
+ * about ("Your order is ready for pickup"). Order numbers, tracking codes and
+ * transaction references stay in the details further down.
+ */
+const ORDER_NO = 'order\\s*#\\s*[A-Za-z0-9]{4,12}\\b';
+const withoutRefs = (value) => String(value || '')
+  .replace(/\s*\((?:ref(?:erence)?|tracking|id)\b[^)]*\)/gi, '')
+  .replace(/\b(?:ref(?:erence)?|tracking(?: code)?)\s*[:#]?\s*[A-Z0-9][A-Z0-9-]{3,}/gi, '')
+  .replace(new RegExp(`\\b(your|the|this) ${ORDER_NO}`, 'gi'), '$1 order')
+  .replace(new RegExp(`\\b(for|of|on|to|in|with) ${ORDER_NO}`, 'gi'), '$1 your order')
+  .replace(new RegExp(`(^|[.!?]\\s+)${ORDER_NO}`, 'gi'), '$1Your order')
+  .replace(new RegExp(`\\b${ORDER_NO}`, 'gi'), 'your order')
+  .replace(/\b(picked up|collected|delivered|dropped off|accepted|is carrying|has) AURA-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\b/gi, '$1 your parcel')
+  .replace(/\s*#[A-Za-z0-9]{4,12}\b/g, '')
+  .replace(/\s*\bAURA-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\b/g, '')
+  .replace(/\s+([.,!?;:])/g, '$1')
+  .replace(/\s{2,}/g, ' ')
+  .trim();
+// A title that says nothing once its reference is gone ("Order #AB12CD" → "Your order").
+const GENERIC_TITLE = /^(?:your )?(?:order|shipment|delivery|transaction|parcel|package)$/i;
+
 const withNotificationHighlight = (html, { message } = {}) => {
   if (!html || !message) return html;
-  const text = String(message).trim();
+  const original = String(message).trim();
+  const text = withoutRefs(original) || original;
   const escaped = escapeHtml(text);
   const preheader = preheaderHtml(text);
 
   const sender = text.match(/^([^:\n]{1,60}):\s+([\s\S]+)$/);
-  const block = html.includes(escaped) ? '' : sender
+  const block = html.includes(escaped) || html.includes(escapeHtml(original)) ? '' : sender
     ? `<div class="highlight" style="background:${COLORS.accentSoft};border-left:4px solid ${COLORS.accent};padding:13px 16px;margin:4px 0 18px;border-radius:0 12px 12px 0;"><p style="margin:0 0 4px;font-size:11px;font-weight:600;color:${COLORS.accent};">${escapeHtml(sender[1])}</p><p style="margin:0;font-size:14px;line-height:1.55;color:${COLORS.textPrimary};font-weight:500;white-space:pre-line;">${escapeHtml(sender[2])}</p></div>`
     : `<div class="highlight" style="background:${COLORS.accentSoft};border-left:4px solid ${COLORS.accent};padding:13px 16px;margin:4px 0 18px;border-radius:0 12px 12px 0;"><p style="margin:0;font-size:14px;line-height:1.55;color:${COLORS.textPrimary};font-weight:500;white-space:pre-line;">${escaped}</p></div>`;
 
   return html.replace('<!--AURA_PREHEADER-->', preheader).replace('<!--AURA_HIGHLIGHT-->', block);
 };
 
-/** Subject that carries the gist: "Order #AB12CD34 · Amina: is size 42 available?" */
+/** Subject that carries the gist, without reference codes: "Amina: is size 42 available?" */
 const notificationSubject = (title, message, max = 110) => {
-  const head = String(title || 'Auradime update').trim();
-  const gist = String(message || '').replace(/\s+/g, ' ').trim();
+  let head = withoutRefs(title) || 'Auradime update';
+  const gist = withoutRefs(String(message || '').replace(/\s+/g, ' '));
+  if (GENERIC_TITLE.test(head)) {
+    if (gist) return gist.length > max ? `${gist.slice(0, max - 1).trimEnd()}…` : gist;
+    head = `${head} update`;
+  }
   if (!gist || head.toLowerCase().includes(gist.toLowerCase()) || gist.toLowerCase().startsWith(head.toLowerCase())) {
     return head.length > max ? `${head.slice(0, max - 1)}…` : head;
   }
@@ -889,6 +916,7 @@ module.exports = {
   deliveryConfirmationRequest,
   orderNotificationFallback,
   withNotificationHighlight,
+  withoutRefs,
   notificationSubject,
   escapeHtml,
   refundRequested,
