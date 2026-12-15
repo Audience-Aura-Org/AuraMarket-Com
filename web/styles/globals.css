@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ── Type scale ────────────────────────────────────────────────────────────
-   Every number is the size people SEE on screen. --fs-k (below) cancels the page
+   Every number is the size people SEE at text scale 1; the default M setting shows them at 90%. --fs-k (below) cancels the page
    zoom and applies the S/M/L/XL preference, so never write text-[Npx]: use
    text-fs-N / text-xs…9xl (guarded by lib/typeScale.test.js), and in CSS modules
    calc(Npx * var(--fs-k)). Responsive variants (lg:text-fs-12) work normally. */
@@ -206,7 +206,7 @@
   --glass-border: rgba(15, 23, 42, 0.08);
   --accent-rgb: 22, 101, 52;
   --card-bg: #ffffff;
-  --aura-text-scale: 1;
+  --aura-text-scale: 0.9;
   --aura-font-family: var(--font-display);
   /* Default top nav heights; pages may override these variables */
   --top-nav-height: calc(52px + env(safe-area-inset-top, 0px));
@@ -220,10 +220,10 @@ html { --fs-zoom: 1.25; --fs-k: calc(var(--fs-zoom) * var(--aura-text-scale, 1))
 html.chat-open { --fs-zoom: 1; } /* the chat shell resets zoom to 1 */
 /* iOS: body zoom does not scale text (text-size-adjust is set), so nothing to cancel. */
 @supports (-webkit-touch-callout: none) { html { --fs-zoom: 1; } }
-html[data-font-size="sm"] { --aura-text-scale: 0.9; }
-html[data-font-size="md"] { --aura-text-scale: 1; }
-html[data-font-size="lg"] { --aura-text-scale: 1.12; }
-html[data-font-size="xl"] { --aura-text-scale: 1.25; }
+html[data-font-size="sm"] { --aura-text-scale: 0.8; }
+html[data-font-size="md"] { --aura-text-scale: 0.9; } /* default: a little more compact than the scale */
+html[data-font-size="lg"] { --aura-text-scale: 1.02; }
+html[data-font-size="xl"] { --aura-text-scale: 1.14; }
 /* Headings without their own size, below utilities so any class wins. */
 @layer base {
   h1 { font-size: var(--text-3xl); line-height: 1.2; }
