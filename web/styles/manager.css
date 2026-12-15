@@ -68,7 +68,7 @@
   background: var(--bg-secondary);
   color: var(--text-primary);
   font-family: var(--aura-font-family, inherit);
-  font-size: calc(14px * var(--fs-k));
+  font-size: calc(10px * var(--fs-k));
   line-height: normal;
 }
 
@@ -78,7 +78,7 @@
   .manager-ui :where(h1, h2, h3, h4):not(.m-embedded *) { font-size: inherit; }
 }
 
-.manager-ui { --m-fs-10: 10.5px; --m-fs-11: 11.5px; --m-fs-12: 12px; --m-fs-13: 13px; --m-fs-15: 15px; --m-fs-20: 19px; --m-fs-28: 24px; }
+.manager-ui { --m-fs-10: 8px; --m-fs-11: 8.5px; --m-fs-12: 9px; --m-fs-13: 9.5px; --m-fs-15: 10.5px; --m-fs-20: 14px; --m-fs-28: 17px; }
 .manager-ui { font-size: calc(var(--m-fs-13) * var(--fs-k)); }
 
 :is(html[data-font-size] body, html) .manager-ui .m-fs-10 { font-size: calc(var(--m-fs-10) * var(--fs-k)); }

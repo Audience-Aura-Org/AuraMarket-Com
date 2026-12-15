@@ -1,74 +1,74 @@
 @import "tailwindcss";
 
 /* ── Type scale ────────────────────────────────────────────────────────────
-   Every number is the size people SEE at text scale 1; the default M setting shows them at 90%. --fs-k (below) cancels the page
+   Every number is the size people SEE on a phone at the default (M) setting; desktop is 7% larger. --fs-k (below) cancels the page
    zoom and applies the S/M/L/XL preference, so never write text-[Npx]: use
    text-fs-N / text-xs…9xl (guarded by lib/typeScale.test.js), and in CSS modules
    calc(Npx * var(--fs-k)). Responsive variants (lg:text-fs-12) work normally. */
 @theme {
-  --text-fs-7: calc(10.5px * var(--fs-k));
+  --text-fs-7: calc(7.5px * var(--fs-k));
   --text-fs-7--line-height: 1.45;
-  --text-fs-8: calc(10.5px * var(--fs-k));
+  --text-fs-8: calc(7.5px * var(--fs-k));
   --text-fs-8--line-height: 1.45;
-  --text-fs-9: calc(10.5px * var(--fs-k));
+  --text-fs-9: calc(7.5px * var(--fs-k));
   --text-fs-9--line-height: 1.45;
-  --text-fs-10: calc(10.5px * var(--fs-k));
+  --text-fs-10: calc(8px * var(--fs-k));
   --text-fs-10--line-height: 1.45;
-  --text-fs-11: calc(11.5px * var(--fs-k));
+  --text-fs-11: calc(8.5px * var(--fs-k));
   --text-fs-11--line-height: 1.45;
-  --text-fs-12: calc(12px * var(--fs-k));
+  --text-fs-12: calc(9px * var(--fs-k));
   --text-fs-12--line-height: 1.45;
-  --text-fs-13: calc(13px * var(--fs-k));
+  --text-fs-13: calc(9.5px * var(--fs-k));
   --text-fs-13--line-height: 1.45;
-  --text-fs-14: calc(14px * var(--fs-k));
+  --text-fs-14: calc(10px * var(--fs-k));
   --text-fs-14--line-height: 1.45;
-  --text-fs-15: calc(15px * var(--fs-k));
+  --text-fs-15: calc(10.5px * var(--fs-k));
   --text-fs-15--line-height: 1.45;
-  --text-fs-16: calc(16px * var(--fs-k));
+  --text-fs-16: calc(11px * var(--fs-k));
   --text-fs-16--line-height: 1.45;
-  --text-fs-17: calc(17px * var(--fs-k));
+  --text-fs-17: calc(11.5px * var(--fs-k));
   --text-fs-17--line-height: 1.45;
-  --text-fs-18: calc(18px * var(--fs-k));
+  --text-fs-18: calc(12px * var(--fs-k));
   --text-fs-18--line-height: 1.45;
-  --text-fs-20: calc(20px * var(--fs-k));
+  --text-fs-20: calc(13px * var(--fs-k));
   --text-fs-20--line-height: 1.25;
-  --text-fs-22: calc(22px * var(--fs-k));
+  --text-fs-22: calc(14px * var(--fs-k));
   --text-fs-22--line-height: 1.25;
-  --text-fs-24: calc(24px * var(--fs-k));
+  --text-fs-24: calc(15px * var(--fs-k));
   --text-fs-24--line-height: 1.25;
-  --text-fs-26: calc(26px * var(--fs-k));
+  --text-fs-26: calc(16px * var(--fs-k));
   --text-fs-26--line-height: 1.25;
-  --text-fs-28: calc(28px * var(--fs-k));
+  --text-fs-28: calc(17px * var(--fs-k));
   --text-fs-28--line-height: 1.25;
-  --text-fs-32: calc(30px * var(--fs-k));
+  --text-fs-32: calc(19px * var(--fs-k));
   --text-fs-32--line-height: 1.25;
-  --text-fs-40: calc(36px * var(--fs-k));
+  --text-fs-40: calc(22px * var(--fs-k));
   --text-fs-40--line-height: 1.25;
-  --text-xs: calc(12px * var(--fs-k));
-  --text-xs--line-height: 1.4;
-  --text-sm: calc(13px * var(--fs-k));
+  --text-xs: calc(8.5px * var(--fs-k));
+  --text-xs--line-height: 1.45;
+  --text-sm: calc(9.5px * var(--fs-k));
   --text-sm--line-height: 1.45;
-  --text-base: calc(14.5px * var(--fs-k));
+  --text-base: calc(10px * var(--fs-k));
   --text-base--line-height: 1.5;
-  --text-lg: calc(16px * var(--fs-k));
+  --text-lg: calc(11.5px * var(--fs-k));
   --text-lg--line-height: 1.45;
-  --text-xl: calc(18px * var(--fs-k));
+  --text-xl: calc(14px * var(--fs-k));
   --text-xl--line-height: 1.35;
-  --text-2xl: calc(20px * var(--fs-k));
+  --text-2xl: calc(15.5px * var(--fs-k));
   --text-2xl--line-height: 1.3;
-  --text-3xl: calc(24px * var(--fs-k));
-  --text-3xl--line-height: 1.2;
-  --text-4xl: calc(28px * var(--fs-k));
-  --text-4xl--line-height: 1.15;
-  --text-5xl: calc(36px * var(--fs-k));
+  --text-3xl: calc(17px * var(--fs-k));
+  --text-3xl--line-height: 1.25;
+  --text-4xl: calc(20px * var(--fs-k));
+  --text-4xl--line-height: 1.2;
+  --text-5xl: calc(24px * var(--fs-k));
   --text-5xl--line-height: 1.1;
-  --text-6xl: calc(44px * var(--fs-k));
+  --text-6xl: calc(28px * var(--fs-k));
   --text-6xl--line-height: 1.05;
-  --text-7xl: calc(52px * var(--fs-k));
+  --text-7xl: calc(32px * var(--fs-k));
   --text-7xl--line-height: 1;
-  --text-8xl: calc(64px * var(--fs-k));
+  --text-8xl: calc(36px * var(--fs-k));
   --text-8xl--line-height: 1;
-  --text-9xl: calc(80px * var(--fs-k));
+  --text-9xl: calc(44px * var(--fs-k));
   --text-9xl--line-height: 1;
 }
 
@@ -206,7 +206,7 @@
   --glass-border: rgba(15, 23, 42, 0.08);
   --accent-rgb: 22, 101, 52;
   --card-bg: #ffffff;
-  --aura-text-scale: 0.9;
+  --aura-text-scale: 1;
   --aura-font-family: var(--font-display);
   /* Default top nav heights; pages may override these variables */
   --top-nav-height: calc(52px + env(safe-area-inset-top, 0px));
@@ -216,23 +216,23 @@
 
 /* User text preference (S/M/L/XL) and zoom compensation → --fs-k. */
 html { --fs-zoom: 1.25; --fs-k: calc(var(--fs-zoom) * var(--aura-text-scale, 1)); }
-@media (min-width: 1024px) { html { --fs-zoom: 1.4286; } }
+@media (min-width: 1024px) { html { --fs-zoom: 1.53; } } /* cancels 0.7 zoom, +7% for reading distance */
 html.chat-open { --fs-zoom: 1; } /* the chat shell resets zoom to 1 */
 /* iOS: body zoom does not scale text (text-size-adjust is set), so nothing to cancel. */
 @supports (-webkit-touch-callout: none) { html { --fs-zoom: 1; } }
-html[data-font-size="sm"] { --aura-text-scale: 0.8; }
-html[data-font-size="md"] { --aura-text-scale: 0.9; } /* default: a little more compact than the scale */
-html[data-font-size="lg"] { --aura-text-scale: 1.02; }
-html[data-font-size="xl"] { --aura-text-scale: 1.14; }
+html[data-font-size="sm"] { --aura-text-scale: 0.9; }
+html[data-font-size="md"] { --aura-text-scale: 1; }
+html[data-font-size="lg"] { --aura-text-scale: 1.15; }
+html[data-font-size="xl"] { --aura-text-scale: 1.3; }
 /* Headings without their own size, below utilities so any class wins. */
 @layer base {
   h1 { font-size: var(--text-3xl); line-height: 1.2; }
   h2 { font-size: var(--text-2xl); line-height: 1.25; }
-  h3 { font-size: var(--text-lg); line-height: 1.3; }
-  h4 { font-size: var(--text-base); line-height: 1.35; }
+  h3 { font-size: var(--text-xl); line-height: 1.3; }
+  h4 { font-size: var(--text-lg); line-height: 1.35; }
 }
 @media (max-width: 640px) {
-  html { --text-4xl: calc(25px * var(--fs-k)); --text-5xl: calc(29px * var(--fs-k)); --text-6xl: calc(34px * var(--fs-k)); --text-7xl: calc(40px * var(--fs-k)); --text-8xl: calc(48px * var(--fs-k)); --text-9xl: calc(56px * var(--fs-k)); }
+  html { --text-4xl: calc(18px * var(--fs-k)); --text-5xl: calc(21px * var(--fs-k)); --text-6xl: calc(24px * var(--fs-k)); --text-7xl: calc(28px * var(--fs-k)); --text-8xl: calc(32px * var(--fs-k)); --text-9xl: calc(38px * var(--fs-k)); }
 }
 
 @font-face {
@@ -259,7 +259,7 @@ html[data-font="dyslexic"] { --aura-font-family: 'OpenDyslexic', var(--font-disp
 /* Preview element for the settings panel */
 html[data-font-size] .font-size-preview,
 html[data-font-size] [data-font-size-preview] {
-  font-size: calc(14px * var(--fs-k));
+  font-size: calc(10px * var(--fs-k));
 }
 
 /* Marketplace chips and Buy Now */
@@ -737,7 +737,7 @@ video {
   html.chat-open body { zoom: 1 !important; }
 }
 
-body { font-size: calc(14px * var(--fs-k)); line-height: 1.5; }
+body { font-size: calc(10px * var(--fs-k)); line-height: 1.5; }
 @media (max-width: 640px) {
   /* Comfortable to type in. iOS keeps its 16px rule above (no focus zoom). */
   @supports not (-webkit-touch-callout: none) {
@@ -804,7 +804,7 @@ body { font-size: calc(14px * var(--fs-k)); line-height: 1.5; }
 
 /* Match the manager rail's family, scaled size and medium link weight. */
 .aura-sidebar { font-family: "Poppins", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; line-height: 1.5; letter-spacing: normal; }
-.aura-sidebar nav :is(a, button) { font-family: inherit; font-size: calc(13px * var(--fs-k)); font-weight: 500; letter-spacing: normal; }
+.aura-sidebar nav :is(a, button) { font-family: inherit; font-size: calc(9.5px * var(--fs-k)); font-weight: 500; letter-spacing: normal; }
 .aura-sidebar nav :is(a, button) > span:not(.material-symbols-outlined) { font-family: inherit; font-size: inherit; font-weight: inherit; letter-spacing: normal; }
 .aura-sidebar nav [aria-current="page"] { font-weight: 600; }
 
