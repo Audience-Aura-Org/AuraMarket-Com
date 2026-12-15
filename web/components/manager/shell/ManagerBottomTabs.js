@@ -28,7 +28,7 @@ function Tab({ href, icon: Icon, label, active, count, onClick }) {
         )}
       </div>
       <span
-        className={`max-w-full truncate px-0.5 text-fs-10 font-medium leading-none tracking-tight transition-colors min-[380px]:text-fs-11 font-[Poppins] ${
+        className={`max-w-full truncate px-0.5 text-fs-10 font-medium leading-none tracking-tight transition-colors font-[Poppins] ${
           active ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)] opacity-90'
         }`}
       >

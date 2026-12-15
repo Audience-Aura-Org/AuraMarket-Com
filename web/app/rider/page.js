@@ -155,7 +155,7 @@ export default function RiderPage() {
         {QUICK.map(({ href, label, sub, icon: Icon }) => (
           <Link key={href} href={href} className="flex items-center gap-3 rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-3.5 active:scale-[0.98]">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent)]/10 text-[var(--accent)]"><Icon className="size-5" /></span>
-            <span className="min-w-0"><span className="block text-fs-13 font-semibold">{label}</span><span className="block truncate text-fs-10 text-[var(--text-secondary)]">{sub}</span></span>
+            <span className="min-w-0"><span className="block text-fs-13 font-semibold">{label}</span><span className="block line-clamp-2 text-fs-10 leading-snug text-[var(--text-secondary)]">{sub}</span></span>
           </Link>
         ))}
       </nav>

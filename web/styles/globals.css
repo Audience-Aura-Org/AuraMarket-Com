@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ── Type scale ────────────────────────────────────────────────────────────
-   Every number is the size people SEE on a phone at the default (M) setting; desktop is 7% larger. --fs-k (below) cancels the page
+   Every number is the base size at the default (M) setting; desktop shows it 7% larger, phones 15% larger. --fs-k (below) cancels the page
    zoom and applies the S/M/L/XL preference, so never write text-[Npx]: use
    text-fs-N / text-xs…9xl (guarded by lib/typeScale.test.js), and in CSS modules
    calc(Npx * var(--fs-k)). Responsive variants (lg:text-fs-12) work normally. */
@@ -220,6 +220,14 @@ html { --fs-zoom: 1.25; --fs-k: calc(var(--fs-zoom) * var(--aura-text-scale, 1))
 html.chat-open { --fs-zoom: 1; } /* the chat shell resets zoom to 1 */
 /* iOS: body zoom does not scale text (text-size-adjust is set), so nothing to cancel. */
 @supports (-webkit-touch-callout: none) { html { --fs-zoom: 1; } }
+/* Phones read 15% larger than the scale above: the smallest text is what the
+   L setting used to give (8.6px), and every size grows by the same step.
+   Tablets and desktop are unchanged. */
+@media (max-width: 640px) {
+  html { --fs-zoom: 1.4375; }      /* 1.25 zoom compensation × 1.15 */
+  html.chat-open { --fs-zoom: 1.15; }
+  @supports (-webkit-touch-callout: none) { html, html.chat-open { --fs-zoom: 1.15; } }
+}
 html[data-font-size="sm"] { --aura-text-scale: 0.9; }
 html[data-font-size="md"] { --aura-text-scale: 1; }
 html[data-font-size="lg"] { --aura-text-scale: 1.15; }
@@ -739,9 +747,10 @@ video {
 
 body { font-size: calc(10px * var(--fs-k)); line-height: 1.5; }
 @media (max-width: 640px) {
-  /* Comfortable to type in. iOS keeps its 16px rule above (no focus zoom). */
+  /* Typing fields stay 16px so Android Chrome never zooms on focus (iOS has its own rule above).
+     Dropdowns open a picker, not the keyboard, so they keep their designed size. */
   @supports not (-webkit-touch-callout: none) {
-    input, textarea, select { font-size: max(16px, calc(14px * var(--fs-k))) !important; }
+    input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea { font-size: max(16px, calc(11px * var(--fs-k))) !important; }
   }
 }
 /* ── Performance: no backdrop blur on phones ─────────────────────────
