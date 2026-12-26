@@ -215,12 +215,18 @@
 
 
 /* User text preference (S/M/L/XL) and zoom compensation → --fs-k. */
-html { --fs-zoom: 1; --fs-k: calc(var(--fs-zoom) * var(--aura-text-scale, 1)); }
-@media (min-width: 1024px) and (pointer: fine) {
-  html { --fs-zoom: 1.53; }
-}
+html { --fs-zoom: 1.25; --fs-k: calc(var(--fs-zoom) * var(--aura-text-scale, 1)); }
+@media (min-width: 1024px) { html { --fs-zoom: 1.53; } } /* cancels 0.7 zoom, +7% for reading distance */
+html.chat-open { --fs-zoom: 1; } /* the chat shell resets zoom to 1 */
+/* iOS: body zoom does not scale text (text-size-adjust is set), so nothing to cancel. */
+@supports (-webkit-touch-callout: none) { html { --fs-zoom: 1; } }
+/* Phones read 15% larger than the scale above: the smallest text is what the
+   L setting used to give (8.6px), and every size grows by the same step.
+   Tablets and desktop are unchanged. */
 @media (max-width: 640px) {
-  html { --fs-zoom: 1.15; }
+  html { --fs-zoom: 1.4375; }      /* 1.25 zoom compensation × 1.15 */
+  html.chat-open { --fs-zoom: 1.15; }
+  @supports (-webkit-touch-callout: none) { html, html.chat-open { --fs-zoom: 1.15; } }
 }
 html[data-font-size="sm"] { --aura-text-scale: 0.9; }
 html[data-font-size="md"] { --aura-text-scale: 1; }
@@ -302,7 +308,8 @@ html[data-font-size] [data-font-size-preview] {
 
 /* Rest of the file remains as before but ensuring no italics */
 html {
-  font-size: 80%;
+  font-size: 16px;
+  zoom: 0.8;
   min-height: 100%;
   height: 100%;
   -webkit-text-size-adjust: 100%;
@@ -317,7 +324,7 @@ html {
   body { line-height: 1.45; font-weight: 400; }
 }
 
-@media (min-width: 1024px) and (pointer: fine) {
+@media (min-width: 1024px) {
   html {
     font-size: 16px;
     zoom: 0.7;
@@ -343,18 +350,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Keep the mobile viewport unscaled so WebKit can resize fixed navigation. */
-@media (max-width: 1023px), (pointer: coarse) {
-  body {
-    height: auto;
-    min-height: 100%;
-    overflow-x: clip;
-  }
-  .min-h-screen {
-    min-height: 100dvh;
-  }
-}
-
 html.ios-keyboard-recovering,
 html.ios-keyboard-recovering body {
   overflow-x: hidden;
@@ -377,16 +372,23 @@ html.chat-open #chat-root {
   top: var(--chat-shell-offset-top, 0) !important;
   left: 0 !important;
   width: 100% !important;
-  /* Stretch to the fixed viewport unless the keyboard supplies a height. */
-  bottom: 0 !important;
-  height: var(--chat-shell-height, auto) !important;
-  max-height: none !important;
+  /* JS sets --chat-shell-height when the keyboard is open; otherwise dvh/svh.
+     vh is the fallback for iOS <15.4 and any browser without dvh/svh support. */
+  height: var(--chat-shell-height, 100vh) !important;
+  height: var(--chat-shell-height, 100dvh) !important;
+  height: var(--chat-shell-height, 100svh) !important;
+  max-height: var(--chat-shell-height, 100vh) !important;
+  max-height: var(--chat-shell-height, 100svh) !important;
   overflow: hidden !important;
 }
 
-/* Keep chat controls full size. */
+/* ── Chat zoom isolation ─────────────────────────────────────────
+   Global zoom (0.7 / 0.8) stays active everywhere EXCEPT inside
+   the chat shell. chat-open resets zoom to 1 so that dvh/svh
+   units and visualViewport values are not scaled by the browser
+   before JS reads them. No other pages are affected.
+──────────────────────────────────────────────────────────────── */
 html.chat-open {
-  font-size: 16px;
   zoom: 1 !important;
 }
 
@@ -443,6 +445,10 @@ i, em { font-style: normal !important; }
 
 
 @media (max-width: 640px) {
+  html {
+    font-size: 16px;
+    zoom: 0.8;
+  }
   p { line-height: 1.45; }
   button, a { word-break: normal; }
 }
@@ -708,9 +714,35 @@ video {
   object-fit: cover;
 }
 
+/* ── iOS Safari: zoom on html causes black-screen rendering bug ───────────
+   CSS zoom on the root element is handled correctly by Chrome/Firefox but
+   broken in iOS WebKit — the scaled content renders at 70-80% and the
+   remaining viewport area appears black (especially with dark system theme).
+   Fix: reset html zoom to 1 (prevents black screen) and apply equivalent
+   scaling via body zoom instead — body zoom does not trigger the compositor
+   bug. -webkit-touch-callout is iOS-only so this block never affects
+   Android or desktop browsers. */
 @supports (-webkit-touch-callout: none) {
-  html { zoom: 1 !important; font-size: 80%; }
-  @media (min-width: 641px) { html { --fs-zoom: 1; } }
+  /* iOS WebKit bug: CSS zoom on body scales layout but NOT text, making
+     text appear larger than on Chrome/Android where html zoom scales both.
+     Fix: bake the zoom factor into the root font-size so rem-based text
+     matches the visual size on other browsers. Body zoom still handles
+     layout scaling for spacing/boxes. */
+  html {
+    zoom: 1 !important;
+    font-size: calc(16px * 0.7);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    zoom: 0.7;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  @media (max-width: 640px) {
+    html { font-size: calc(16px * 0.8); }
+    body { zoom: 0.8; }
+  }
   /* iOS auto-zooms on focus when font-size < 16px. Force 16px on ALL inputs
      site-wide. !important + high specificity to beat text-scale rules. */
   html[data-font-size] input[class],
@@ -723,6 +755,8 @@ video {
     font-size: 16px !important;
     touch-action: manipulation;
   }
+  /* Reset body zoom inside chat so dvh/svh and visualViewport are unscaled */
+  html.chat-open body { zoom: 1 !important; }
 }
 
 body { font-size: calc(10px * var(--fs-k)); line-height: 1.5; }
