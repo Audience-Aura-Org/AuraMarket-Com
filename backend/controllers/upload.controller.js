@@ -45,8 +45,20 @@ const UPLOAD_LIMITS = {
   logos: { image: 5 * MB, file: 5 * MB },
   logo: { image: 5 * MB, file: 5 * MB },
   chat: { video: 10 * MB, image: 10 * MB, file: 10 * MB },
+  // Chat documents and voice notes (WhatsApp-style attachments).
+  'chat-files': { video: 15 * MB, image: 10 * MB, file: 15 * MB },
   'chat-media': { video: 10 * MB, image: 10 * MB, file: 10 * MB },
 };
+
+/** Documents and voice notes allowed in chat (folder chat-files only). */
+const CHAT_FILE_TYPES = new Set([
+  'application/pdf', 'application/msword', 'application/vnd.ms-excel', 'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'text/plain', 'text/csv', 'application/zip', 'application/x-zip-compressed',
+  'audio/webm', 'audio/ogg', 'audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/wav', 'audio/x-m4a', 'audio/3gpp', 'audio/amr',
+]);
 
 function enforceUploadSize({ folder = 'general', contentType = '', size = 0 }) {
   const normalizedFolder = normalizeS3Folder(folder);
@@ -152,6 +164,12 @@ const uploadSingle = async (req, res) => {
     console.error('❌ [API] No file provided in request');
     console.error('❌ [API] Received fields:', req.files ? Object.keys(req.files) : 'no req.files object');
     return res.status(400).json({ success: false, message: 'Please upload a file' });
+  }
+
+  // Anything that is not an image or video may only go to chat-files.
+  const isMediaUpload = (req.file.mimetype?.startsWith('image/') && req.file.mimetype !== 'image/svg+xml') || req.file.mimetype?.startsWith('video/');
+  if (!isMediaUpload && normalizeS3Folder(req.body.type || 'general') !== 'chat-files') {
+    return res.status(400).json({ success: false, message: 'Only images and videos can be uploaded here.' });
   }
 
   try {
@@ -523,6 +541,7 @@ const processVideoFromS3 = async (req, res) => {
 };
 
 module.exports = {
+  CHAT_FILE_TYPES,
   uploadSingle,
   uploadMultiple,
   presignUpload,

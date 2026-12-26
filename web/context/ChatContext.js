@@ -14,6 +14,7 @@ import socketService from '@/services/socket';
 import api from '@/services/api';
 import { useAuthStore } from '@/hooks/useAuth';
 import { toast } from 'react-hot-toast';
+import { attachmentText } from '@/components/hub/chat/chatFeatures';
 
 const ChatContext = createContext(null);
 const CHAT_CACHE_PREFIX = 'aura_chat_cache:';
@@ -97,6 +98,7 @@ export const buildConversationPreview = (message) => {
   if (!message) return '';
   if (message.deleted_everyone) return 'This message was deleted';
   if (message.text) return message.text;
+  if (message.attachment?.kind) return attachmentText(message.attachment);
   if (message.product_reference) return 'Product';
   if (message.image_url) return 'Photo';
   return 'Message';
@@ -131,7 +133,7 @@ const dedupeMessages = (existing = [], incoming = [], prepend = false) => {
     if (!message) continue;
     const key = getMessageKey(message) || `anon-${message.createdAt}-${message.text || message.image_url || ''}`;
     const clientId = message.client_id || message.clientId;
-    const signature = `${toId(message.sender_id)}|${message.text || ''}|${message.image_url || ''}`;
+    const signature = `${toId(message.sender_id)}|${message.text || ''}|${message.image_url || ''}|${message.attachment ? `${message.attachment.kind}:${message.attachment.name || ''}:${message.attachment.lat ?? ''}:${message.attachment.lng ?? ''}` : ''}`;
 
     if (clientId && optimisticByClient.has(clientId)) {
       const optimisticKey = optimisticByClient.get(clientId);
@@ -718,6 +720,8 @@ function chatReducer(state, action) {
                       text: text || 'This message was deleted',
                       product_reference: null,
                       image_url: null,
+                      attachment: null,
+                      reactions: [],
                       deleted_everyone: true,
                     }
                   : m
@@ -725,6 +729,27 @@ function chatReducer(state, action) {
             : messages.filter((m) => m._id !== messageId);
       }
       return { ...state, messagesByConversation };
+    }
+
+    // Reactions, edits and stars change one message in place.
+    case 'PATCH_MESSAGE': {
+      const id = action.messageId?.toString();
+      if (!id || !action.patch) return state;
+      for (const [partnerId, messages] of Object.entries(state.messagesByConversation)) {
+        const index = messages.findIndex((m) => m._id?.toString() === id);
+        if (index === -1) continue;
+        const updated = { ...messages[index], ...action.patch };
+        const next = [...messages];
+        next[index] = updated;
+        const conversation = state.conversationsById[partnerId];
+        const isLast = Boolean(conversation) && index === messages.length - 1 && 'text' in action.patch;
+        return {
+          ...state,
+          messagesByConversation: { ...state.messagesByConversation, [partnerId]: next },
+          ...(isLast ? { conversationsById: { ...state.conversationsById, [partnerId]: { ...conversation, snippet: buildConversationPreview(updated), last_message: updated } } } : {}),
+        };
+      }
+      return state;
     }
 
     case 'CLEAR_STALE_ONLINE': {
@@ -952,6 +977,8 @@ export function ChatProvider({ children }) {
     };
     const onPresence = ({ userId, isOnline, online, lastSeen, last_seen }) =>
       dispatch({ type: 'PRESENCE_UPDATE', userId, isOnline: isOnline ?? online, lastSeen: lastSeen || last_seen });
+    const onReaction = ({ messageId, reactions }) => dispatch({ type: 'PATCH_MESSAGE', messageId, patch: { reactions: reactions || [] } });
+    const onEdited = ({ messageId, text, edited_at }) => dispatch({ type: 'PATCH_MESSAGE', messageId, patch: { text, edited_at } });
     const onDeleted = (payload) => dispatch({ type: 'DELETE_MESSAGE', ...payload });
 
     // Batch of messages that arrived while this device was offline/disconnected.
@@ -987,6 +1014,8 @@ export function ChatProvider({ children }) {
       user_presence: onPresence,
       online_status: onPresence,
       message_deleted: onDeleted,
+      message_reaction: onReaction,
+      message_edited: onEdited,
     };
 
     Object.entries(eventMap).forEach(([event, handler]) => socketService.on(event, handler));
@@ -1076,6 +1105,10 @@ export function ChatProvider({ children }) {
     dispatch({ type: 'DELETE_MESSAGE', ...payload });
   }, []);
 
+  const patchMessage = useCallback((messageId, patch) => {
+    dispatch({ type: 'PATCH_MESSAGE', messageId, patch });
+  }, []);
+
   const setSystemWide = useCallback((value) => {
     dispatch({ type: 'SET_SYSTEM_WIDE', value });
   }, []);
@@ -1107,6 +1140,7 @@ export function ChatProvider({ children }) {
       markConversationRead,
       updatePresence,
       deleteMessage,
+      patchMessage,
       syncInboxFromServer,
     };
   }, [
@@ -1124,6 +1158,7 @@ export function ChatProvider({ children }) {
     markConversationRead,
     updatePresence,
     deleteMessage,
+    patchMessage,
     syncInboxFromServer,
   ]);
 

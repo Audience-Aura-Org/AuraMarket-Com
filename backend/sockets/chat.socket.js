@@ -110,6 +110,16 @@ const mapChatSockets = (server) => {
   const userSockets = new Map();
   const disconnectTimers = new Map(); // Grace period before marking offline
 
+  // Presence heartbeat: keep last_seen fresh for everyone connected to this worker.
+  // A restart skips the clean disconnect, leaving is_online true; readers only
+  // trust that flag while last_seen is recent, so it expires on its own.
+  const presenceHeartbeat = setInterval(() => {
+    const ids = [...userSockets.entries()].filter(([, set]) => set?.size > 0).map(([id]) => id);
+    if (!ids.length) return;
+    User.updateMany({ _id: { $in: ids } }, { $set: { is_online: true, last_seen: new Date() } }).catch((e) => console.error('[presence heartbeat]', e.message));
+  }, 60_000);
+  presenceHeartbeat.unref?.();
+
   // ── Delivery retry queue ─────────────────────────────────────────────────────
   // Socket.IO delivery is at-most-once: a socket can disappear between the
   // server's online check and the actual emit. Keep a short durable retry queue
@@ -520,10 +530,10 @@ const mapChatSockets = (server) => {
 
       // In PM2 cluster mode the Redis adapter may be temporarily unavailable,
       // causing roomHasSockets to only see sockets on the local worker.
-      // Fall back to the DB is_online flag if last_seen was within the last 90 s —
-      // that window matches the offline-grace period across restarts.
+      // Fall back to the DB is_online flag if last_seen was within the last 150 s
+      // (the presence heartbeat refreshes it every 60 s while connected).
       const dbOnline = dbUser?.is_online === true;
-      const recentActivity = lastSeen && (Date.now() - new Date(lastSeen).getTime() < 90_000);
+      const recentActivity = lastSeen && (Date.now() - new Date(lastSeen).getTime() < 150_000);
       const isOnline = socketOnline || (dbOnline && recentActivity);
 
       const response = {

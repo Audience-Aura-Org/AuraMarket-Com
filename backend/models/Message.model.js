@@ -81,6 +81,35 @@ const MessageSchema = new mongoose.Schema(
       default: null,
       _id: false,
     },
+    // ── WhatsApp-style extras ─────────────────────────────
+    // One reaction per person; changing it replaces the old one.
+    reactions: {
+      type: [{ user_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, emoji: String, at: { type: Date, default: Date.now }, _id: false }],
+      default: [],
+    },
+    // Set when the sender edits the text (allowed for 15 minutes).
+    edited_at: { type: Date, default: null },
+    // Sent on from another conversation.
+    forwarded: { type: Boolean, default: false },
+    // People who starred this message (private to each of them).
+    // Hidden by default so it can never leak; read with .select('+starred_by').
+    starred_by: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], select: false },
+    // A document, voice note or shared location.
+    attachment: {
+      type: {
+        kind: { type: String, enum: ['document', 'audio', 'location'] },
+        url: String,
+        name: String,
+        size: Number,
+        mime: String,
+        duration: Number, // seconds, voice notes
+        lat: Number,
+        lng: Number,
+        label: String, // place name, locations
+      },
+      default: null,
+      _id: false,
+    },
   },
   {
     timestamps: true,

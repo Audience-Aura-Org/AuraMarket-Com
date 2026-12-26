@@ -524,34 +524,48 @@ i, em { font-style: normal !important; }
   font-style: normal;
 }
 
-/* Global chat message area — theme-aware wallpaper */
+/* Chat: WhatsApp-style colours. Outgoing the site green, incoming white on a beige
+   wallpaper (deep teal-greys in dark mode); time and ticks sit in the bubble. */
+:root {
+  --wa-wall: #efeae2;
+  --wa-out: var(--accent);
+  --wa-in: #ffffff;
+  --wa-text: #111b21;
+  --wa-meta: #667781;
+  --wa-preview: rgba(11, 20, 26, 0.05);
+  --wa-accent: var(--accent);
+  --wa-fill: var(--accent);
+  --wa-on-fill: #ffffff;
+  --wa-read: #0284c7;
+  --wa-error: #dc2626;
+}
+.dark {
+  --wa-wall: #0b141a;
+  --wa-out: var(--accent);
+  --wa-in: #202c33;
+  --wa-text: #e9edef;
+  --wa-meta: #8696a0;
+  --wa-preview: rgba(255, 255, 255, 0.06);
+}
+
+/* Your own bubble is the site green, so everything inside it turns light. */
+.wa-own {
+  --wa-text: #ffffff;
+  --wa-meta: rgba(255, 255, 255, 0.8);
+  --wa-preview: rgba(255, 255, 255, 0.14);
+  --wa-accent: #bbf7d0;
+  --wa-fill: #ffffff;
+  --wa-on-fill: var(--accent);
+  --wa-read: #7dd3fc;
+  --wa-error: #fecaca;
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.8);
+}
+
 .chat-bg-pattern {
-  background-color: var(--bg-secondary);
-  background-image:
-    radial-gradient(circle at 18% 14%, color-mix(in srgb, var(--accent) 13%, transparent) 0 2px, transparent 2.5px),
-    radial-gradient(circle at 80% 82%, color-mix(in srgb, var(--accent-light) 10%, transparent) 0 1.5px, transparent 2px),
-    linear-gradient(135deg, color-mix(in srgb, var(--accent) 6%, transparent) 0 1px, transparent 1px 20px),
-    radial-gradient(ellipse 120% 80% at 10% 0%, color-mix(in srgb, var(--accent) 14%, transparent) 0%, transparent 55%),
-    radial-gradient(ellipse 100% 70% at 92% 100%, color-mix(in srgb, var(--accent-light) 12%, transparent) 0%, transparent 50%),
-    linear-gradient(165deg, color-mix(in srgb, var(--bg-primary) 60%, transparent) 0%, transparent 42%);
-  background-size: 34px 34px, 46px 46px, 20px 20px, auto, auto, auto;
-  background-repeat: repeat, repeat, repeat, no-repeat, no-repeat, no-repeat;
-  background-blend-mode: normal, normal, soft-light, normal, normal, normal;
+  background-color: var(--wa-wall);
+  background-image: url('/chat-market.svg');
 }
-
-.dark .chat-bg-pattern {
-  background-image:
-    radial-gradient(circle at 18% 14%, color-mix(in srgb, var(--accent) 16%, transparent) 0 2px, transparent 2.5px),
-    radial-gradient(circle at 80% 82%, color-mix(in srgb, var(--accent-light) 12%, transparent) 0 1.5px, transparent 2px),
-    linear-gradient(135deg, color-mix(in srgb, var(--accent) 8%, transparent) 0 1px, transparent 1px 20px),
-    radial-gradient(ellipse 120% 80% at 10% 0%, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 55%),
-    radial-gradient(ellipse 100% 70% at 92% 100%, color-mix(in srgb, var(--accent-light) 14%, transparent) 0%, transparent 50%),
-    linear-gradient(165deg, color-mix(in srgb, var(--bg-primary) 25%, transparent) 0%, transparent 45%);
-  background-size: 34px 34px, 46px 46px, 20px 20px, auto, auto, auto;
-  background-repeat: repeat, repeat, repeat, no-repeat, no-repeat, no-repeat;
-  background-blend-mode: normal, normal, soft-light, normal, normal, normal;
-}
-
 
 .chat-scrollbar::-webkit-scrollbar {
   width: 5px;
@@ -845,3 +859,105 @@ html.native-app img {
 html.native-app .web-only {
   display: none !important;
 }
+
+/* Conversation surface, shared by the chat page and floating panel. */
+#chat-root.market-thread {
+  --wa-wall: #0b0b0c;
+  --wa-in: #252626;
+  --wa-out: var(--accent);
+  --wa-text: #f5f5f5;
+  --wa-meta: #b5b5b5;
+  --bg-primary: #202021;
+  --bg-secondary: #151516;
+  background-color: var(--wa-wall);
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.thread-header {
+  position: relative;
+  z-index: 3;
+  background: linear-gradient(#0b0b0cd9, transparent);
+}
+.thread-floating { margin-bottom: -64px; height: 64px; }
+.thread-floating ~ [data-chat-messages] {
+  padding-top: 64px;
+  scroll-padding-top: 64px;
+}
+.thread-header [aria-label="Back to chats"],
+.thread-contact, .thread-tools {
+  background: #242425db;
+  border: 1px solid #ffffff24;
+  box-shadow: inset 0 1px 3px #ffffff0d, 0 2px 8px #0003;
+  backdrop-filter: blur(18px);
+  border-radius: 999px;
+}
+.thread-contact {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 14px 3px 3px;
+  min-width: 0;
+  max-width: min(60%, 340px);
+}
+.thread-tools { padding: 2px 5px; }
+.thread-contact h3 { font-size: var(--text-fs-15); }
+.market-thread .thread-bubble { padding: 6px 11px; border-radius: 17px; }
+@media (min-width: 768px) {
+  .market-thread .thread-bubble { padding-right: 27px; }
+}
+.tail-right::after, .tail-left::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 14px;
+  height: 15px;
+  pointer-events: none;
+  clip-path: polygon(0 0, 55% 0, 64% 43%, 78% 76%, 100% 100%, 52% 94%, 0 78%);
+}
+.tail-right::after { right: -5px; background: var(--wa-out); }
+.tail-left::after { left: -5px; transform: scaleX(-1); background: var(--wa-in); }
+.thread-caption p { font-size: var(--text-fs-15); line-height: 1.3; }
+.thread-caption > div { font-size: var(--text-fs-10); }
+.thread-composer {
+  background: #252526;
+  padding-top: 4px;
+  border-top: 1px solid #ffffff09;
+}
+.thread-composer [aria-label="Attach"], .thread-composer [aria-label="Choose photo"],
+.thread-composer div:has(> textarea) {
+  background: #1d1d1e;
+  color: #fafafa;
+  border: 1px solid #ffffff21;
+  box-shadow: none;
+}
+.thread-composer [aria-label="Attach"], .thread-composer [aria-label="Choose photo"] {
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+}
+.thread-composer textarea { caret-color: #25d366; font-size: var(--text-fs-15); }
+.thread-composer .thread-reply {
+  position: relative;
+  padding: 6px 8px 2px;
+}
+.thread-reply > div {
+  padding: 9px 36px 9px 10px;
+  border-left: 4px solid #ff8395;
+  background: #1c1c1d;
+  border-radius: 11px;
+}
+.thread-reply p:first-child { color: #ff8395; font-size: var(--text-fs-13); }
+.thread-reply p + p { color: #eee; margin-top: 3px; font-size: var(--text-fs-13); }
+.thread-reply button { position: absolute; right: 9px; top: 6px; color: white; }
+
+.voice-seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--wa-text);
+}
+.voice-seek::-moz-range-thumb { background: var(--wa-text); border: none; }
+.voice-note + .thread-caption:not(:has(p)) { margin-top: -10px; }
+.thread-bubble:not(.wa-own) .voice-note + .thread-caption:not(:has(p)) { padding-right: 50px; }
+.thread-composer textarea:focus::placeholder { color: transparent; }

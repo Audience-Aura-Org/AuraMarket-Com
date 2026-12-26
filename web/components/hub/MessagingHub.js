@@ -3,10 +3,12 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
 import {
-  Send, X, ArrowLeft, Package, Truck, Navigation,
+  Send, X, ChevronLeft, Camera, ArrowLeft, Package, Truck, Navigation,
   MessageCircle, Check, CheckCheck, Loader2, Clock, WifiOff,
-  Search, Trash2, Image as ImageIcon, AlertCircle, MoreVertical, UserPlus, Reply, X as CloseIcon, Copy
+  Search, Trash2, Image as ImageIcon, AlertCircle, MoreVertical, UserPlus, Reply, X as CloseIcon, Copy,
+  ChevronDown, FileText, Forward, MapPin, Mic, Pencil, Plus, Star
 } from 'lucide-react';
 import api from '@/services/personalMessagingApi';
 import { uploadService } from '@/services/upload';
@@ -16,8 +18,18 @@ import { haptic } from '@/lib/haptics';
 import socketService from '@/services/socket';
 import { QUICK_REPLIES, fmtDate, sameDay, sameGroup, bubbleRounding } from './chat/ChatUtils';
 import { toast } from 'react-hot-toast';
+import { isOnlineNow } from '@/lib/presence';
+import MessageGestures from './chat/MessageGestures';
+import AttachmentBubble from './chat/AttachmentBubble';
+import {
+  REACTIONS, CHAT_FILE_MAX_MB, DOCUMENT_ACCEPT, asChatDocument, attachmentText, canEditMessage,
+  findUnread, forwardPayload, groupReactions, isSavedMessage, toggleReaction,
+} from './chat/chatFeatures';
 
 const StatusViewer = dynamic(() => import('@/components/status/StatusViewer'), { ssr: false });
+const VoiceRecorder = dynamic(() => import('./chat/VoiceRecorder'), { ssr: false });
+const ForwardSheet = dynamic(() => import('./chat/ForwardSheet'), { ssr: false });
+const ChatSearchPanel = dynamic(() => import('./chat/ChatSearchPanel'), { ssr: false });
 
 const CHAT_FULL_HEIGHT_KEY = 'aura_chat_full_viewport_height';
 
@@ -44,7 +56,7 @@ const saveQueue = (q) => {
 const replyQuote = (msg) => ({
   message_id: msg._id,
   sender_id: msg.sender_id?._id || msg.sender_id,
-  text: String(msg.text || '').slice(0, 160),
+  text: String(msg.text || attachmentText(msg.attachment)).slice(0, 160),
   has_image: Boolean(msg.image_url),
   has_product: Boolean(msg.product_reference),
 });
@@ -211,6 +223,7 @@ const stableChatViewport = (() => {
  */
 export default function MessagingHub({ vendorId: initialVendorId, product, initialData, notificationTitle, onClose, fullPage = false }) {
   const { user } = useAuthStore();
+  const router = useRouter();
   const {
     isOpen,
     isSystemWide,
@@ -229,12 +242,31 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
     markMessageQueued,
     markConversationRead,
     deleteMessage,
+    patchMessage,
     syncInboxFromServer,
   } = useChat();
   // -- State --
   const [input, setInput] = useState('');
   // Message being answered (WhatsApp-style quote); cleared on send or when switching chats.
   const [replyTo, setReplyTo] = useState(null);
+  // Own message being edited, with the text that was in the box before: { msg, previous }.
+  const [editing, setEditing] = useState(null);
+  const [forwardMsg, setForwardMsg] = useState(null);
+  const [searchPanel, setSearchPanel] = useState(null); // null | 'search' | 'starred'
+  const [attachOpen, setAttachOpen] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [voiceSupported, setVoiceSupported] = useState(false);
+  // "3 unread messages" line, fixed where it was when the chat was opened.
+  const [unreadMarker, setUnreadMarker] = useState(null);
+  const unreadCheckedRef = useRef(null);
+  const [scrolledUp, setScrolledUp] = useState(false);
+  const [newWhileUp, setNewWhileUp] = useState(0);
+  const scrolledUpRef = useRef(false);
+  const documentInputRef = useRef(null);
+  const pendingFilesRef = useRef(new Map()); // files whose upload failed, for "Retry send"
+  const closePanelsRef = useRef(null);
+  const panelClosedAtRef = useRef(0);
+  const pinBlockedUntilRef = useRef(0);
   const [loading, setLoading] = useState(false);
   const [inboxLoading, setInboxLoading] = useState(false);
   const [pendingSendCount, setPendingSendCount] = useState(0);
@@ -328,7 +360,22 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
     notificationTitle
   );
   const partnerTyping = Boolean(activePartnerId && typingIndicators[activePartnerId]);
-  useEffect(() => { setReplyTo(null); }, [activePartnerId]);
+  useEffect(() => {
+    setReplyTo(null);
+    setEditing(null);
+    setForwardMsg(null);
+    setSearchPanel(null);
+    setAttachOpen(false);
+    setRecording(false);
+    setUnreadMarker(null);
+    unreadCheckedRef.current = null;
+    setScrolledUp(false);
+    scrolledUpRef.current = false;
+    setNewWhileUp(0);
+  }, [activePartnerId]);
+  useEffect(() => {
+    setVoiceSupported(Boolean(window.MediaRecorder && navigator.mediaDevices?.getUserMedia));
+  }, []);
   const latestMessageKey = messages.length
     ? messages[messages.length - 1]?._id || messages[messages.length - 1]?.client_id || messages[messages.length - 1]?.createdAt
     : null;
@@ -386,6 +433,14 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
     };
   }, [mediaPreview?.objectUrl]);
 
+
+  // Count what arrives while the reader is further up (shown on the ↓ button).
+  useEffect(() => {
+    const last = messagesRef.current?.[messagesRef.current.length - 1];
+    if (scrolledUpRef.current && last && toId(last.sender_id) === activePartnerIdRef.current?.toString?.()) {
+      setNewWhileUp((count) => count + 1);
+    }
+  }, [latestMessageKey]);
 
   useEffect(() => {
     if (!activePartnerId || loadingMore || loading) return;
@@ -463,7 +518,8 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
   }, [activePartnerId, mobileLayout]);
 
   useEffect(() => {
-    if (!draftKey || typeof window === 'undefined') return;
+    // While editing, the box holds the edited message, not a draft.
+    if (!draftKey || editing || typeof window === 'undefined') return;
 
     const timer = setTimeout(() => {
       const draft = input.trim();
@@ -472,7 +528,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
     }, 120);
 
     return () => clearTimeout(timer);
-  }, [draftKey, input]);
+  }, [draftKey, input, editing]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -672,6 +728,8 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
   };
 
   const pinToLatestMessage = (behavior = 'auto') => {
+    // A scroll to the bottom planned just before a jump must not undo it.
+    if (Date.now() < pinBlockedUntilRef.current) return;
     const scrollEl = scrollRef.current;
     if (scrollEl) {
       scrollEl.scrollTop = scrollEl.scrollHeight;
@@ -683,6 +741,19 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
       setTimeout(() => {
         requestAnimationFrame(() => pinToLatestMessage('auto'));
       }, delay);
+    });
+  };
+
+  /** Opening a chat with unread messages starts at the first of them, like WhatsApp. */
+  const showUnreadMarker = () => {
+    requestAnimationFrame(() => {
+      const el = scrollRef.current;
+      if (!el) return;
+      el.scrollTop = el.scrollHeight;
+      const marker = el.querySelector('[data-unread-marker]');
+      if (!marker) return;
+      const above = marker.getBoundingClientRect().top - el.getBoundingClientRect().top - 8;
+      if (above < 0) el.scrollTop += above;
     });
   };
 
@@ -958,6 +1029,8 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
 
       if (chatRes.data.success) {
         const newMsgs = chatRes.data.data?.messages || [];
+        const newestId = newMsgs[newMsgs.length - 1]?._id;
+        const nothingNew = silent && Boolean(newestId) && messagesRef.current.some((m) => m._id === newestId);
         const total = chatRes.data.data?.total || 0;
         
         if (pageNum > 1 && scrollRef.current) {
@@ -998,7 +1071,15 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
             ? scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight
             : 0;
           const userIsNearBottom = distanceFromBottom < 120;
-          if (!silent || userIsNearBottom) {
+          let unread = null;
+          if (!isSystemWide && unreadCheckedRef.current !== pid.toString() && activePartnerIdRef.current?.toString() === pid.toString()) {
+            unreadCheckedRef.current = pid.toString();
+            unread = findUnread(newMsgs, pid);
+            if (unread) setUnreadMarker({ partnerId: pid.toString(), ...unread, more: unread.count === newMsgs.length && total > newMsgs.length });
+          }
+          if (unread) {
+            [0, 80, 200, 400].forEach((delay) => setTimeout(showUnreadMarker, delay));
+          } else if (!silent || (userIsNearBottom && !nothingNew)) {
             scrollToBottom(silent ? 'smooth' : 'auto');
             queuePinToLatest([0, 80, 200, 400]);
           }
@@ -1093,6 +1174,8 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
           client_id: item.clientId,
           ...(item.productRef && { product_reference: item.productRef }),
           ...(item.replyTo && { reply_to: item.replyTo }),
+          ...(item.attachment && { attachment: item.attachment }),
+          ...(item.forwarded && { forwarded: true }),
         }, { timeout: 12_000, __skipRetry: true });
         if (res.data.success) {
           dequeueMsg(item.clientId);
@@ -1158,6 +1241,13 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
 
   const handleScroll = (e) => {
     if (!activePartnerId) return;
+    const away = e.target.scrollHeight - e.target.scrollTop - e.target.clientHeight;
+    const up = away > 240;
+    if (up !== scrolledUpRef.current) {
+      scrolledUpRef.current = up;
+      setScrolledUp(up);
+      if (!up) setNewWhileUp(0);
+    }
     if (e.target.scrollTop === 0 && hasMore && !loadingMore) {
       const nextPage = page + 1;
       setPage(nextPage);
@@ -1180,6 +1270,246 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
     } catch (err) {
       console.error('Delete message failed:', err);
     }
+  };
+
+  // -- WhatsApp-style message actions --
+  const reactTo = async (msg, emoji) => {
+    closeFloatingMenu();
+    const before = msg.reactions || [];
+    const after = toggleReaction(before, user?._id, emoji);
+    patchMessage(msg._id, { reactions: after });
+    haptic();
+    try {
+      const res = await api.post(`/chat/message/${msg._id}/react`, { emoji: after.length < before.length ? '' : emoji });
+      patchMessage(msg._id, { reactions: res.data.data.reactions });
+    } catch (err) {
+      patchMessage(msg._id, { reactions: before });
+      toast.error(err?.response?.data?.message || 'The reaction was not sent.');
+    }
+  };
+
+  const toggleStarred = async (msg) => {
+    closeFloatingMenu();
+    patchMessage(msg._id, { starred: !msg.starred });
+    try {
+      const res = await api.post(`/chat/message/${msg._id}/star`);
+      patchMessage(msg._id, { starred: res.data.data.starred });
+    } catch {
+      patchMessage(msg._id, { starred: Boolean(msg.starred) });
+      toast.error('Could not change the star.');
+    }
+  };
+
+  const setComposerText = (value) => {
+    inputValueRef.current = value;
+    setInput(value);
+    requestAnimationFrame(() => {
+      const el = inputRef.current;
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = `${Math.min(el.scrollHeight, 88)}px`;
+    });
+  };
+
+  const startEditing = (msg) => {
+    setEditing({ msg, previous: editing ? editing.previous : inputValueRef.current });
+    setReplyTo(null);
+    closeFloatingMenu();
+    setComposerText(msg.text);
+    setTimeout(() => inputRef.current?.focus(), 0);
+  };
+
+  const stopEditing = () => {
+    if (!editing) return;
+    setComposerText(editing.previous || '');
+    setEditing(null);
+  };
+
+  const saveEdit = async () => {
+    const { msg } = editing;
+    const text = inputValueRef.current.trim();
+    if (!text) return;
+    stopEditing();
+    if (text === msg.text) return;
+    patchMessage(msg._id, { text, edited_at: new Date().toISOString() });
+    try {
+      await api.patch(`/chat/message/${msg._id}`, { text });
+    } catch (err) {
+      patchMessage(msg._id, { text: msg.text, edited_at: msg.edited_at || null });
+      toast.error(err?.response?.data?.message || 'The message was not changed.');
+    }
+  };
+
+  const findMessageElement = (messageId) =>
+    scrollRef.current?.querySelector(`[data-message-id="${messageId}"]`) || null;
+
+  /** Scroll to a message and flash it, loading older messages until it is there. */
+  const jumpToMessage = async (messageId) => {
+    const id = String(messageId || '');
+    setSearchPanel(null);
+    if (!/^[a-f0-9]{24}$/i.test(id) || !activePartnerId) return;
+    const pid = activePartnerId.toString();
+    let el = findMessageElement(id);
+    if (!el && !isSystemWide) {
+      const loadingToast = toast.loading('Finding the message…');
+      try {
+        let oldest = messagesRef.current.find(isSavedMessage)?._id;
+        let found = false;
+        for (let i = 0; i < 30 && oldest && !found; i += 1) {
+          const res = await api.get(`/chat/${pid}?before=${oldest}&limit=100`);
+          if (activePartnerIdRef.current?.toString() !== pid) return;
+          const older = res.data?.data?.messages || [];
+          if (!older.length) break;
+          upsertMessages(pid, older, { prepend: true });
+          found = older.some((m) => String(m._id) === id);
+          oldest = older[0]._id;
+          const more = Boolean(res.data?.data?.has_more);
+          setHasMore(more);
+          if (!more) break;
+        }
+        for (let i = 0; i < 20 && found && !el; i += 1) {
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          el = findMessageElement(id);
+        }
+      } catch { /* reported below */ } finally {
+        toast.dismiss(loadingToast);
+      }
+    }
+    const box = scrollRef.current;
+    if (!el || !box) { toast.error('That message could not be found.'); return; }
+    pinBlockedUntilRef.current = Date.now() + 1000;
+    // Move only the chat, never the page behind it.
+    const offset = el.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    box.scrollTop += offset - Math.max(16, (box.clientHeight - el.offsetHeight) / 2);
+    el.animate?.([{ backgroundColor: 'rgba(22,101,52,0.35)' }, { backgroundColor: 'rgba(22,101,52,0)' }], { duration: 1600, easing: 'ease-out' });
+  };
+
+  /**
+   * Send a file, a location or a forwarded message. The bubble shows at once;
+   * a file uploads behind it. Offline messages join the normal send queue.
+   */
+  const sendExtra = async ({ partnerId, text = '', imageUrl = null, attachment = null, product: shared = null, forwarded = false, file = null, quoted = null, retry = null }) => {
+    const stamp = Date.now();
+    const random = Math.random().toString(36).slice(2);
+    const tempId = retry?._id || `opt-${stamp}-${random}`;
+    const clientId = retry?.client_id || `client-${stamp}-${random}`;
+    const isActive = activePartnerIdRef.current?.toString() === partnerId;
+    const productId = shared?._id || shared || null;
+    let ready = attachment;
+    let uploaded = !file;
+
+    receiveMessage({
+      _id: tempId,
+      client_id: clientId,
+      text,
+      image_url: imageUrl,
+      attachment,
+      product_reference: shared,
+      forwarded,
+      reply_to: quoted,
+      _uploading: Boolean(file),
+      sender_id: user?._id,
+      receiver_id: partnerId,
+      createdAt: new Date().toISOString(),
+      status: 'sending',
+      delivered_status: onlineUsersMap[partnerId] === true,
+    }, { partnerId, isActive });
+    if (isActive) { setUnreadMarker(null); queuePinToLatest([0, 80, 180]); }
+
+    try {
+      if (file) {
+        const result = await uploadService.uploadChatFile(file);
+        ready = { ...attachment, url: result.data.url };
+        uploaded = true;
+        pendingFilesRef.current.delete(tempId);
+        patchMessage(tempId, { attachment: ready, _uploading: false });
+        if (attachment?.url?.startsWith('blob:')) URL.revokeObjectURL(attachment.url);
+      }
+      const res = await api.post('/chat', {
+        receiver_id: partnerId,
+        text,
+        image_url: imageUrl,
+        client_id: clientId,
+        ...(ready && { attachment: ready }),
+        ...(forwarded && { forwarded: true }),
+        ...(productId && { product_reference: productId }),
+        ...(quoted?.message_id && { reply_to: quoted.message_id }),
+      }, { timeout: 12_000, __skipRetry: true });
+      reconcileOptimisticMessage(partnerId, tempId, res.data.data?.message || res.data.message, clientId);
+      return true;
+    } catch (err) {
+      if (uploaded && isNetworkError(err)) {
+        enqueueMsg({ partnerId, text, imageUrl, attachment: ready, forwarded, clientId, tempId, productRef: productId, replyTo: quoted?.message_id || null });
+        markMessageQueued(partnerId, tempId);
+        return true;
+      }
+      if (!uploaded) pendingFilesRef.current.set(tempId, file);
+      markMessageFailed(partnerId, tempId);
+      toast.error(err?.response?.data?.message || 'Not sent. Tap "Retry send" to try again.');
+      return false;
+    }
+  };
+
+  const sendFile = (file, details) => {
+    const quoted = replyTo ? replyQuote(replyTo) : null;
+    setReplyTo(null);
+    sendExtra({
+      partnerId: activePartnerId.toString(),
+      file,
+      quoted,
+      attachment: { url: URL.createObjectURL(file), name: file.name, size: file.size, mime: file.type, ...details },
+    });
+  };
+
+  const handleDocuments = (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!activePartnerId) return;
+    for (const picked of files.slice(0, 10)) {
+      const file = asChatDocument(picked);
+      if (!file) toast.error(`${picked.name}: only PDF, Word, Excel, PowerPoint, text, CSV and ZIP files can be sent.`);
+      else if (file.size > CHAT_FILE_MAX_MB * 1024 * 1024) toast.error(`${picked.name} is larger than ${CHAT_FILE_MAX_MB} MB.`);
+      else sendFile(file, { kind: 'document' });
+    }
+  };
+
+  const shareLocation = () => {
+    setAttachOpen(false);
+    const partnerId = activePartnerId?.toString();
+    if (!partnerId) return;
+    if (!navigator.geolocation) { toast.error('Location is not available on this device.'); return; }
+    if (!confirm(`Send your current location to ${partnerName || 'this person'}?`)) return;
+    const waiting = toast.loading('Getting your location…');
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        toast.dismiss(waiting);
+        sendExtra({ partnerId, attachment: { kind: 'location', lat: coords.latitude, lng: coords.longitude, label: 'Current location' } });
+      },
+      (err) => {
+        toast.dismiss(waiting);
+        toast.error(err.code === 1 ? 'Allow location access to share where you are.' : 'Your location could not be found. Try again.');
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 }
+    );
+  };
+
+  const forwardTo = async (partnerIds) => {
+    const payload = forwardPayload(forwardMsg);
+    setForwardMsg(null);
+    const results = await Promise.all(partnerIds.map((partnerId) => sendExtra({ partnerId, ...payload, forwarded: true })));
+    if (results.every(Boolean)) toast.success('Forwarded');
+  };
+
+  const retrySend = (msg) => {
+    const media = failedMediaRef.current.get(msg._id);
+    if (media) { setMediaPreview(media); return; }
+    const file = pendingFilesRef.current.get(msg._id) || null;
+    if (!file && msg.attachment?.url?.startsWith('blob:')) { toast.error('Choose the file again to send it.'); return; }
+    if (file || msg.attachment || msg.forwarded) {
+      sendExtra({ partnerId: toId(msg.receiver_id), text: msg.text || '', imageUrl: msg.image_url || null, attachment: msg.attachment || null, product: msg.product_reference || null, forwarded: Boolean(msg.forwarded), file, quoted: msg.reply_to || null, retry: msg });
+      return;
+    }
+    handleSend(msg.text, msg.image_url || null, msg);
   };
 
   // -- Typing Logic --
@@ -1352,6 +1682,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
 
   const handleSend = async (customText = null, imageUrl = null, retryMessage = null) => {
     const fromComposer = customText === null;
+    if (fromComposer && editing) { saveEdit(); return; }
     const imageUsesComposerText = Boolean(imageUrl && customText === '');
     const shouldClearComposer = fromComposer || imageUsesComposerText;
     const text = (shouldClearComposer ? inputValueRef.current : customText || '').trim();
@@ -1372,6 +1703,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
     syncActivePid(sendPartnerId);
 
     haptic();
+    setUnreadMarker(null);
     setPendingSendCount(count => count + 1);
     const sendStamp = Date.now();
     const quoting = retryMessage ? retryMessage.reply_to || null : (fromComposer && replyTo ? replyQuote(replyTo) : null);
@@ -1443,6 +1775,12 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
   };
 
   // -- Computed --
+  const [inboxFilter, setInboxFilter] = useState('All');
+  const query = searchQuery.trim().toLowerCase();
+  const filteredDeliveries = deliveryThreads.filter(thread =>
+    thread.isActive && (inboxFilter !== 'Unread' || thread.unreadCount > 0) &&
+    (thread.shipment?.tracking_code || '').toLowerCase().includes(query)
+  );
   const filteredInbox = useMemo(() => {
     return inbox
       .filter(c => {
@@ -1453,9 +1791,9 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
       })
       .filter(c => {
         const name = (c.partner?.store_name || c.partner?.name || '').toLowerCase();
-        return name.includes(searchQuery.toLowerCase());
+        return inboxFilter !== 'Deliveries' && (inboxFilter !== 'Unread' || c.unread_count > 0) && name.includes(query);
       });
-  }, [inbox, deletedConvos, searchQuery]);
+  }, [inbox, deletedConvos, inboxFilter, query]);
 
   const partnerName = (
     partnerInfo?.store_name       ||
@@ -1495,21 +1833,23 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
   };
   const partnerIdStr = activePartnerId?.toString();
   const liveOnline = partnerIdStr ? onlineUsersMap[partnerIdStr] : undefined;
-  const isOnline = typeof liveOnline === 'boolean' ? liveOnline : (partnerInfo?.is_online === true);
+  const isOnline = isOnlineNow(partnerInfo, liveOnline);
 
   const partnerStatus = (() => {
     if (partnerTyping) {
       return { label: 'typing...', className: 'text-emerald-400' };
     }
     if (isOnline) {
-      return { label: 'online', className: 'text-emerald-400' };
+      return { label: 'online', className: 'text-[var(--accent)]' };
     }
     return {
       label: formatLastSeen(partnerInfo?.last_seen || partnerInfo?.lastSeen || lastPartnerMessageAt),
-      className: 'text-[var(--nav-text)]/55',
+      className: 'text-[var(--text-secondary)]',
     };
   })();
   const composerBusy = uploading;
+  // Empty box: the send button records a voice message instead.
+  const showMic = voiceSupported && !trimmedInput && !editing;
 
   const storyReplyMeta = (msg) => {
     const meta = msg?.metadata;
@@ -1545,6 +1885,16 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
         data-chat-action-menu="header"
         onClick={(event) => event.stopPropagation()}
       >
+        {!isSystemWide && [['search', Search, 'Search'], ['starred', Star, 'Starred messages']].map(([panel, Icon, label]) => (
+          <button
+            key={panel}
+            type="button"
+            onClick={() => { closeFloatingMenu(); setSearchPanel(panel); }}
+            className="flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-fs-13 font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-secondary)]"
+          >
+            <Icon className="size-4 text-[var(--text-secondary)]" /> {label}
+          </button>
+        ))}
         <button
           type="button"
           onClick={() => {
@@ -1559,15 +1909,25 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
       </div>
     ) : (
       <div
-        className="absolute min-w-[190px] rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-1.5 text-[var(--text-primary)] shadow-2xl ring-1 ring-black/10"
-        style={menuStyle}
+        className="absolute w-[248px] overflow-y-auto rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-1.5 text-[var(--text-primary)] shadow-2xl ring-1 ring-black/10"
+        style={{ ...menuStyle, maxHeight: `calc(100% - ${floatingMenu.top + 8}px)` }}
         data-chat-action-menu="message"
         onClick={(event) => event.stopPropagation()}
       >
+        {isSavedMessage(floatingMenu.msg) && !isSystemWide && (
+          <div className="mb-1 flex justify-between border-b border-[var(--glass-border)] pb-1" role="group" aria-label="React">
+            {REACTIONS.map((emoji) => {
+              const mine = (floatingMenu.msg.reactions || []).some((r) => r.emoji === emoji && toId(r.user_id) === user?._id?.toString?.());
+              return (
+                <button key={emoji} type="button" onClick={() => reactTo(floatingMenu.msg, emoji)} aria-label={`React ${emoji}`} aria-pressed={mine} className={`flex size-[38px] items-center justify-center rounded-full text-xl transition-transform active:scale-125 ${mine ? 'bg-[var(--accent)]/20' : 'hover:bg-[var(--bg-secondary)]'}`}>{emoji}</button>
+              );
+            })}
+          </div>
+        )}
         {/^[a-f0-9]{24}$/i.test(String(floatingMenu.msg?._id || '')) && (
           <button
             type="button"
-            onClick={() => { setReplyTo(floatingMenu.msg); closeFloatingMenu(); setTimeout(() => inputRef.current?.focus(), 0); }}
+            onClick={() => { stopEditing(); setReplyTo(floatingMenu.msg); closeFloatingMenu(); setTimeout(() => inputRef.current?.focus(), 0); }}
             className="flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-fs-13 font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-secondary)]"
           >
             <Reply className="size-4 text-[var(--text-secondary)]" /> Reply
@@ -1582,6 +1942,20 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
             <Copy className="size-4 text-[var(--text-secondary)]" /> Copy
           </button>
         )}
+        {!isSystemWide && isSavedMessage(floatingMenu.msg) && [
+          canEditMessage(floatingMenu.msg, user?._id) && [Pencil, 'Edit', () => startEditing(floatingMenu.msg)],
+          [Forward, 'Forward', () => { setForwardMsg(floatingMenu.msg); closeFloatingMenu(); }],
+          [Star, floatingMenu.msg.starred ? 'Remove star' : 'Star', () => toggleStarred(floatingMenu.msg)],
+        ].filter(Boolean).map(([Icon, label, action]) => (
+          <button
+            key={label}
+            type="button"
+            onClick={action}
+            className="flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-fs-13 font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-secondary)]"
+          >
+            <Icon className="size-4 text-[var(--text-secondary)]" /> {label}
+          </button>
+        ))}
         <button
           type="button"
           onClick={() => handleDeleteMessage(floatingMenu.msg._id, 'me')}
@@ -1642,8 +2016,32 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
     onClose?.();
   };
 
+  /** Back closes whatever is open on top of the chat first. True when something was. */
+  closePanelsRef.current = () => {
+    // Android can report one back press twice; the second must not close the chat.
+    if (Date.now() - panelClosedAtRef.current < 400) return true;
+    if (!floatingMenu && !searchPanel && !forwardMsg && !attachOpen && !recording && !mediaPreview) return false;
+    panelClosedAtRef.current = Date.now();
+    closeFloatingMenu();
+    setSearchPanel(null);
+    setForwardMsg(null);
+    setAttachOpen(false);
+    setRecording(false);
+    closeMediaPreview();
+    return true;
+  };
+
   const goBackOrClose = () => {
+    if (closePanelsRef.current()) return;
     dismissOverlay();
+  };
+
+  // A product shared in a message opens its page: close the chat first, then go.
+  const openSharedProduct = (ref) => {
+    const id = (ref && typeof ref === 'object' ? ref._id || ref.id : ref)?.toString();
+    if (!id || id.startsWith('opt-')) return;
+    dismissOverlay();
+    router.push(`/products/${encodeURIComponent(id)}`);
   };
 
   // Keep goBackOrClose fresh every render so back-button effects never hold stale closures.
@@ -1682,6 +2080,11 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
       // This prevents the Android edge-swipe double-fire (Capacitor backButton +
       // popstate both arriving) from triggering dismissOverlay() a second time.
       if (!hasPushedHistoryRef.current) return;
+      if (closePanelsRef.current?.()) {
+        // Stay in the chat: put back the history entry this press used up.
+        window.history.pushState({ ...window.history.state, chatInterceptor: true }, '');
+        return;
+      }
       backViaButtonRef.current = true;
 
       hasPushedHistoryRef.current = false;
@@ -1724,7 +2127,8 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
   const handlePanelTouchStart = (e) => {
     if (!mobileLayout) return;
     const t = e.touches?.[0];
-    if (!t) return;
+    // Scrolling a search or forward list must not close the chat.
+    if (!t || e.target.closest('[role="dialog"]')) { panelTouchRef.current = null; return; }
     panelTouchRef.current = {
       y: t.clientY,
       t: Date.now(),
@@ -1797,7 +2201,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
     const rect = event.currentTarget.getBoundingClientRect();
     setActiveMenuMsgId(null);
     setChatMenuOpen(true);
-    setFloatingMenu({ type: 'chat', ...clampMenuPosition(rect, 206, 52, 'right') });
+    setFloatingMenu({ type: 'chat', ...clampMenuPosition(rect, 206, isSystemWide ? 52 : 130, 'right') });
   };
 
   const openMessageMenu = (event, msg, isOwn) => {
@@ -1806,14 +2210,20 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
       closeFloatingMenu();
       return;
     }
-    const rect = event.currentTarget.getBoundingClientRect();
+    showMessageMenu(event.currentTarget.getBoundingClientRect(), msg, isOwn);
+  };
+
+  const showMessageMenu = (rect, msg, isOwn) => {
+    if (!rect) return;
+    const items = 1 + (msg.text ? 1 : 0) + (isOwn ? 1 : 0) + (isSystemWide ? 1 : 3) + (!isSystemWide && canEditMessage(msg, user?._id) ? 1 : 0);
+    setAttachOpen(false);
     setChatMenuOpen(false);
     setActiveMenuMsgId(msg._id);
     setFloatingMenu({
       type: 'message',
       msg,
       isOwn,
-      ...clampMenuPosition(rect, 190, isOwn ? 92 : 52, isOwn ? 'right' : 'left'),
+      ...clampMenuPosition(rect, 248, items * 39 + (isSystemWide ? 16 : 62), isOwn ? 'right' : 'left'),
     });
   };
 
@@ -1887,7 +2297,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
         ? mobileMotionProps
         : {})}
       transition={mobileLayout ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }}
-      className={outerClass}
+      className={activePartnerId ? outerClass + ' dark market-thread' : outerClass}
     >
 
       {/* -- HEADER ------------------------------------------------- */}
@@ -1902,7 +2312,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.1 }}
-            className="shrink-0 bg-[var(--nav-bg)] text-[var(--nav-text)] shadow-[0_1px_3px_rgba(0,0,0,0.15)]"
+            className={product ? 'thread-header shrink-0' : 'thread-header thread-floating shrink-0'}
             data-chat-header
           >
             <motion.div {...headerSwipeProps} className="touch-pan-y">
@@ -1910,34 +2320,35 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                 <button
                   type="button"
                   onClick={() => { if (fullPage) dismissOverlay(); else setActiveConversation(null); }}
-                  className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--nav-text)]/95 transition-colors hover:bg-white/10 active:bg-white/15"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--text-primary)]/95 transition-colors hover:bg-[var(--text-primary)]/10 active:bg-[var(--text-primary)]/15"
                   aria-label="Back to chats"
                 >
-                  <ArrowLeft className="size-5" />
+                  <ChevronLeft className="size-6" />
                 </button>
 
+                <div className="thread-contact">
                 <div className="relative shrink-0">
-                  <div className="size-9 overflow-hidden rounded-full bg-white/15 ring-2 ring-white/20 sm:size-10">
+                  <div className="size-9 overflow-hidden rounded-full bg-[var(--text-primary)]/15 ring-2 ring-white/20 sm:size-10">
                     {partnerAvatar && typeof partnerAvatar === 'string'
                       ? <img src={partnerAvatar} className="size-full object-cover" alt="" />
-                      : <div className="flex size-full items-center justify-center text-sm font-semibold text-[var(--nav-text)]">{(partnerName || notificationTitle || '?')[0]}</div>}
+                      : <div className="flex size-full items-center justify-center text-sm font-semibold text-[var(--text-primary)]">{(partnerName || notificationTitle || '?')[0]}</div>}
                   </div>
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-fs-14 font-semibold leading-tight text-[var(--nav-text)] capitalize sm:text-fs-15">
+                  <h3 className="truncate text-fs-14 font-semibold leading-tight text-[var(--text-primary)] capitalize sm:text-fs-15">
                     {isSystemWide && partnerBInfo
-                      ? <span>{partnerName || notificationTitle} <span className="text-[var(--nav-text)]/40">&</span> {partnerBInfo?.name}</span>
+                      ? <span>{partnerName || notificationTitle} <span className="text-[var(--text-primary)]/40">&</span> {partnerBInfo?.name}</span>
                       : (partnerName || notificationTitle || 'Chat')}
                   </h3>
-                  <div className="mt-0.5 flex items-center gap-1">
+                  <div className={partnerTyping ? "flex items-center gap-1" : "sr-only"}>
                     {partnerTyping ? (
-                      <span className="flex items-center gap-1 text-fs-11 text-[var(--nav-text)]/70">
+                      <span className="flex items-center gap-1 text-fs-11 text-[var(--text-primary)]/70">
                         <span className="flex gap-0.5">
                           {[0, 1, 2].map(d => (
                             <motion.span
                               key={d}
-                              className="inline-block size-[3px] rounded-full bg-[var(--nav-text)]/45"
+                              className="inline-block size-[3px] rounded-full bg-[var(--text-primary)]/45"
                               animate={{ y: [0, -3, 0] }}
                               transition={{ repeat: Infinity, duration: 0.8, delay: d * 0.15 }}
                             />
@@ -1946,18 +2357,19 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                         typing...
                       </span>
                     ) : (
-                      <p className={`text-fs-11 sm:text-fs-12 ${partnerStatus.className}`}>
+                      <p className={`truncate text-fs-11 sm:text-fs-12 ${partnerStatus.className}`}>
                         {partnerStatus.label}
                       </p>
                     )}
                   </div>
                 </div>
 
-                <div className="relative flex shrink-0 items-center gap-0.5">
+                </div>
+                <div className="thread-tools relative ml-auto flex shrink-0 items-center gap-0.5">
                   <button
                     type="button"
                     onClick={openChatMenu}
-                    className="flex size-9 items-center justify-center rounded-full text-[var(--nav-text)]/80 transition-colors hover:bg-white/10 active:bg-white/15"
+                    className="flex size-9 items-center justify-center rounded-full text-[var(--text-primary)]/80 transition-colors hover:bg-[var(--text-primary)]/10 active:bg-[var(--text-primary)]/15"
                     aria-label="Chat options"
                     aria-expanded={chatMenuOpen}
                   >
@@ -1970,7 +2382,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                       dismissOverlay();
                     }}
                     onClick={dismissOverlay}
-                    className="flex size-9 items-center justify-center rounded-full text-[var(--nav-text)]/85 transition-colors hover:bg-white/10 active:bg-white/15"
+                    className="flex size-9 items-center justify-center rounded-full text-[var(--text-primary)]/85 transition-colors hover:bg-[var(--text-primary)]/10 active:bg-[var(--text-primary)]/15"
                     aria-label="Close chat"
                   >
                     <X className="size-[20px]" />
@@ -1999,17 +2411,17 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                 dragConstraints={{ top: 0, bottom: 0 }}
                 dragElastic={{ top: 0, bottom: 0.35 }}
                 onDragEnd={(_e, info) => pullToClose(info)}
-                className="flex w-full cursor-grab touch-none justify-center bg-[var(--nav-bg)] pb-1 pt-2 active:cursor-grabbing"
+                className="flex w-full cursor-grab touch-none justify-center bg-[var(--bg-primary)] pb-1 pt-2 active:cursor-grabbing"
               >
-                <span className="h-1 w-10 rounded-full bg-white/20" />
+                <span className="h-1 w-10 rounded-full bg-[var(--text-primary)]/20" />
               </motion.div>
             )}
-            <motion.div {...headerSwipeProps} className="bg-[var(--nav-bg)] px-3 pb-2.5 pt-2 sm:px-4 sm:pb-3 sm:pt-3 touch-pan-y">
+            <motion.div {...headerSwipeProps} className="bg-[var(--bg-primary)] px-3 pb-2.5 pt-2 sm:px-4 sm:pb-3 sm:pt-3 touch-pan-y">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <h2 className="text-fs-16 font-semibold tracking-tight text-[var(--nav-text)] sm:text-fs-18">Chats</h2>
+                  <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-fs-18">Chats</h2>
                   {inbox.length > 0 && (
-                    <p className="mt-0.5 text-fs-11 text-[var(--nav-text)]/70 sm:text-fs-12">
+                    <p className="mt-0.5 text-fs-11 text-[var(--text-primary)]/70 sm:text-fs-12">
                       {inbox.filter(c => c.unread_count > 0).length > 0
                         ? `${inbox.filter(c => c.unread_count > 0).length} unread`
                         : `${inbox.length} chat${inbox.length > 1 ? 's' : ''}`}
@@ -2021,7 +2433,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                     <button
                       type="button"
                       onClick={() => { setComposeOpen(true); setComposeQuery(''); setComposeResults([]); }}
-                      className="flex size-9 shrink-0 items-center justify-center rounded-full text-[var(--nav-text)]/90 transition-colors hover:bg-white/10 active:bg-white/15"
+                      className="flex size-9 shrink-0 items-center justify-center rounded-full text-[var(--text-primary)]/90 transition-colors hover:bg-[var(--text-primary)]/10 active:bg-[var(--text-primary)]/15"
                       aria-label="New chat"
                     >
                       <UserPlus className="size-[18px]" />
@@ -2034,7 +2446,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                       dismissOverlay();
                     }}
                     onClick={dismissOverlay}
-                    className="flex size-9 shrink-0 items-center justify-center rounded-full text-[var(--nav-text)]/90 transition-colors hover:bg-white/10 active:bg-white/15"
+                    className="flex size-9 shrink-0 items-center justify-center rounded-full text-[var(--text-primary)]/90 transition-colors hover:bg-[var(--text-primary)]/10 active:bg-[var(--text-primary)]/15"
                     aria-label="Close"
                   >
                     <X className="size-[20px]" />
@@ -2042,10 +2454,10 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                 </div>
               </div>
               {isSystemWide && (
-                <p className="mt-1 text-fs-10 font-medium uppercase tracking-wider text-[var(--nav-text)]/50">System Comms — All Platform Chats</p>
+                <p className="mt-1 text-fs-10 font-medium uppercase tracking-wider text-[var(--text-primary)]/50">System Comms — All Platform Chats</p>
               )}
             </motion.div>
-            <div className="border-b border-[var(--glass-border)] bg-[var(--bg-secondary)] px-2 py-1.5 sm:px-3 sm:py-2">
+            <div className="bg-[var(--bg-primary)] px-3 py-1.5 sm:px-3 sm:py-2">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 size-[15px] -translate-y-1/2 text-[var(--text-secondary)]" />
                 <input
@@ -2054,8 +2466,17 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder="Search"
-                  className="w-full rounded-lg border-0 bg-[var(--bg-primary)] py-2 pl-8 pr-2.5 text-fs-13 placeholder:text-fs-11 placeholder:font-normal text-[var(--text-primary)] shadow-sm outline-none ring-1 ring-[var(--glass-border)] placeholder:text-[var(--text-secondary)] focus:ring-2 focus:ring-[var(--accent)]/40 sm:py-2.5"
+                  className="w-full rounded-full border-0 bg-[var(--bg-secondary)] py-2 pl-8 pr-2.5 text-fs-13 placeholder:text-fs-11 placeholder:font-normal text-[var(--text-primary)] shadow-sm outline-none ring-1 ring-[var(--glass-border)] placeholder:text-[var(--text-secondary)] focus:ring-2 focus:ring-[var(--accent)]/40 sm:py-2.5"
                 />
+              </div>
+              <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Filter chats">
+                {['All', 'Unread', 'Deliveries'].map(filter => (
+                  <button key={filter} type="button" aria-pressed={inboxFilter === filter}
+                    onClick={() => setInboxFilter(filter)}
+                    className="rounded-full bg-[var(--bg-secondary)] px-3 py-1.5 text-fs-12 font-medium text-[var(--text-secondary)] aria-pressed:bg-[var(--accent)] aria-pressed:text-white">
+                    {filter}
+                  </button>
+                ))}
               </div>
             </div>
           </motion.div>
@@ -2148,8 +2569,8 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
         {...(activePartnerId ? { 'data-chat-messages': true } : {})}
         style={{ flex: 1, minHeight: 0, contain: 'layout style paint', scrollbarGutter: 'stable', willChange: 'transform' }}
         className={[
-          'min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain',
-          activePartnerId ? 'chat-bg-pattern chat-scrollbar' : 'bg-[var(--bg-secondary)]',
+          'min-h-0 flex-1 touch-pan-y overflow-y-auto overflow-x-hidden overscroll-contain',
+          activePartnerId ? 'chat-bg-pattern chat-scrollbar' : 'bg-[var(--bg-primary)]',
         ].join(' ')}
       >
         {!activePartnerId ? (
@@ -2157,14 +2578,14 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
           <div className="p-1.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:p-3">
 
             {/* ── Active P2P Delivery Threads ──────────────────── */}
-            {deliveryThreads.filter(t => t.isActive).length > 0 && (
+            {filteredDeliveries.length > 0 && (
               <div className="mb-2">
                 <div className="flex items-center gap-2 px-2 py-1.5">
                   <Truck className="size-3.5 text-[var(--accent)]" />
                   <span className="text-fs-10 font-bold uppercase tracking-wider text-[var(--text-secondary)] opacity-70">Active Deliveries</span>
                 </div>
                 <div className="space-y-px overflow-hidden rounded-xl bg-[var(--bg-primary)] shadow-sm ring-1 ring-[var(--accent)]/20">
-                  {deliveryThreads.filter(t => t.isActive).map((thread) => {
+                  {filteredDeliveries.map((thread) => {
                     const s = thread.shipment;
                     const statusColors = {
                       assigned: 'bg-blue-500', picked_up: 'bg-indigo-500', in_transit: 'bg-blue-500',
@@ -2213,15 +2634,15 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
               </div>
             )}
 
-            <div className="space-y-px overflow-hidden rounded-xl bg-[var(--bg-primary)] shadow-sm ring-1 ring-[var(--glass-border)]">
-              {filteredInbox.length === 0 && deliveryThreads.filter(t => t.isActive).length === 0 ? (
+            <div className="overflow-hidden bg-[var(--bg-primary)]">
+              {filteredInbox.length === 0 && filteredDeliveries.length === 0 ? (
                 <div className="bg-[var(--bg-primary)] px-6 py-16 text-center">
                   <MessageCircle className="mx-auto mb-4 size-14 text-[var(--text-secondary)]" />
                   <p className="text-fs-15 font-medium text-[var(--text-primary)]">
-                    {inboxLoading ? 'Chats will appear here' : 'No chats yet'}
+                    {inboxLoading ? 'Chats will appear here' : query ? 'No matches' : inboxFilter === 'Unread' ? 'No unread chats' : inboxFilter === 'Deliveries' ? 'No active deliveries' : 'No chats yet'}
                   </p>
                   <p className="mt-2 text-fs-13 leading-snug text-[var(--text-secondary)]">
-                    {inboxLoading ? 'Your saved chats stay visible as they sync.' : 'Start a conversation from a product or store.'}
+                    {inboxLoading ? 'Your saved chats stay visible as they sync.' : query ? 'Try another name or tracking code.' : inboxFilter !== 'All' ? 'Select All to see your chats.' : 'Start a conversation from a product or store.'}
                   </p>
                 </div>
               ) : (
@@ -2275,7 +2696,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
           </div>
         ) : (
           /* - Messages - */
-          <div className="mx-auto w-full max-w-4xl space-y-0.5 px-2 pb-4 pt-2 sm:space-y-1 sm:px-4 sm:pb-6">
+          <div className="mx-auto w-full max-w-4xl space-y-0.5 px-3 pb-4 pt-2 sm:space-y-1 sm:px-4 sm:pb-6">
             {messages.length === 0 && loading && hasSeedPartnerData ? null : messages.length === 0 ? (
               <div className="flex min-h-[42dvh] flex-col items-center justify-center px-8 py-16 text-center">
                 <MessageCircle className="mb-4 size-12 text-[var(--text-secondary)]/70" />
@@ -2303,7 +2724,7 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                 );
 
                 return (
-                  <div key={msg.client_id || msg.clientId || msg._id || i}>
+                  <div key={msg.client_id || msg.clientId || msg._id || i} data-message-id={msg._id} className="rounded-lg">
                     {showDate && (
                       <div className="my-3 flex justify-center sm:my-5">
                         <span className="rounded-lg bg-[var(--bg-primary)]/95 px-2.5 py-1 text-fs-10 font-medium uppercase tracking-wide text-[var(--text-secondary)] shadow-sm ring-1 ring-[var(--glass-border)] sm:text-fs-11">
@@ -2312,21 +2733,33 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                       </div>
                     )}
 
+                    {unreadMarker?.partnerId === activePartnerId?.toString() && unreadMarker.messageId === String(msg._id) && (
+                      <div data-unread-marker className="-mx-2 my-3 flex justify-center bg-[var(--bg-primary)]/60 py-1.5 sm:-mx-4">
+                        <span className="rounded-full bg-[var(--bg-primary)] px-3 py-1 text-fs-12 font-semibold text-[var(--text-primary)] shadow-sm">
+                          {unreadMarker.count}{unreadMarker.more ? '+' : ''} unread {unreadMarker.count === 1 ? 'message' : 'messages'}
+                        </span>
+                      </div>
+                    )}
+
                     <div className={`flex w-full min-w-0 ${isOwn ? 'justify-end' : 'justify-start'} ${withNext ? 'mb-0.5' : 'mb-1.5 sm:mb-2.5'}`}>
                       <div className={`flex min-w-0 max-w-[88%] flex-col gap-0.5 sm:max-w-[72%] lg:max-w-[68%] ${isOwn ? 'items-end' : 'items-start'}`}>
 
+                        <MessageGestures
+                          className={withNext ? 'max-w-full' : isOwn ? 'max-w-full tail-right' : 'max-w-full tail-left'}
+                          enabled={canDeleteMessage && !msg.deleted_everyone}
+                          canReply={!isSystemWide && isSavedMessage(msg)}
+                          onHold={(rect) => showMessageMenu(rect, msg, isOwn)}
+                          onReply={() => { stopEditing(); setReplyTo(msg); setTimeout(() => inputRef.current?.focus(), 0); }}
+                        >
                         <motion.div
                           initial={mobileLayout ? false : { opacity: 0, scale: 0.96, y: 8 }}
                           animate={mobileLayout ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
                           transition={mobileLayout ? { duration: 0.08, ease: 'easeOut' } : { type: 'spring', stiffness: 350, damping: 28 }}
                           className={`
-                            group relative min-w-[76px] max-w-full overflow-hidden px-2.5 py-1.5 pr-7 text-fs-13 leading-snug break-words [overflow-wrap:anywhere]
-                            shadow-[0_1px_0.5px_rgba(0,0,0,0.13)] transition-colors duration-200
-                            hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)]
-                            sm:px-3 sm:py-2 sm:pr-8 sm:text-fs-14
-                            ${isOwn
-                              ? 'border border-[var(--accent)]/25 bg-[var(--accent)]/12 text-[var(--text-primary)] hover:border-[var(--accent)]/35'
-                              : 'border border-[var(--glass-border)] bg-[var(--bg-primary)] text-[var(--text-primary)]'}
+                            thread-bubble group relative min-w-[76px] max-w-full overflow-hidden px-2 py-1.5 text-fs-13 leading-snug break-words [overflow-wrap:anywhere]
+                            text-[var(--wa-text)] shadow-[0_1px_0.5px_rgba(11,20,26,0.13)]
+                            sm:px-2.5 sm:text-fs-14 md:pr-8
+                            ${isOwn ? 'wa-own bg-[var(--wa-out)]' : 'bg-[var(--wa-in)]'}
                             ${rounding}
                           `}
                         >
@@ -2334,19 +2767,22 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                             <button
                               type="button"
                               onClick={(e) => openMessageMenu(e, msg, isOwn)}
-                              className={`absolute right-1 top-1 flex size-5 items-center justify-center rounded bg-black/[0.03] text-[var(--text-secondary)] transition-opacity hover:bg-black/[0.08] md:opacity-0 md:group-hover:opacity-60 ${activeMenuMsgId === msg._id ? 'opacity-100' : 'opacity-70'}`}
+                              className={`absolute right-1 top-1 hidden size-5 items-center justify-center rounded bg-black/[0.03] text-[var(--text-secondary)] transition-opacity hover:bg-black/[0.08] focus-visible:opacity-100 group-hover:opacity-60 md:flex ${activeMenuMsgId === msg._id ? 'opacity-100' : 'opacity-0'}`}
                               aria-label="Message options"
                             >
                               <MoreVertical className="size-3" />
                             </button>
                           )}
 
+                          {msg.forwarded && !msg.deleted_everyone && (
+                            <p className="mb-0.5 flex items-center gap-1 text-fs-11 italic text-[var(--wa-meta)]"><Forward className="size-3" /> Forwarded</p>
+                          )}
 
                           {storyReplyMeta(msg) && (
                             <button
                               type="button"
                               onClick={() => openStoryReply(msg)}
-                              className="mb-2 w-full overflow-hidden rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/10 p-2.5 text-left transition-colors active:bg-[var(--accent)]/15"
+                              className="mb-2 w-full overflow-hidden rounded-xl border border-[var(--wa-accent)]/25 bg-[var(--wa-accent)]/10 p-2.5 text-left transition-colors active:bg-[var(--wa-accent)]/15"
                             >
                               <div className="flex items-center gap-2">
                                 {storyReplyMeta(msg).storyType === 'image' && storyPreviewSource(storyReplyMeta(msg)) ? (
@@ -2357,12 +2793,12 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                                     <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-fs-9 font-bold uppercase tracking-wide text-white">Video</span>
                                   </div>
                                 ) : (
-                                  <div className="flex size-10 items-center justify-center rounded-lg bg-[var(--accent)]/15">
-                                    <MessageCircle className="size-4 text-[var(--accent)]" />
+                                  <div className="flex size-10 items-center justify-center rounded-lg bg-[var(--wa-accent)]/15">
+                                    <MessageCircle className="size-4 text-[var(--wa-accent)]" />
                                   </div>
                                 )}
                                 <div className="min-w-0 flex-1">
-                                  <p className="text-fs-10 font-bold uppercase tracking-[0.14em] text-[var(--accent)]">Story reply</p>
+                                  <p className="text-fs-10 font-bold uppercase tracking-[0.14em] text-[var(--wa-accent)]">Story reply</p>
                                   <p className="line-clamp-2 text-fs-12 font-semibold leading-snug text-[var(--text-primary)]">
                                     {storyReplyMeta(msg).storyType === 'text'
                                       ? storyReplyMeta(msg).storyPreview
@@ -2374,10 +2810,14 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                           )}
 
                           {msg.reply_to && (
-                            <div className="mb-1 rounded-lg border-l-[3px] border-[var(--accent)] bg-black/[0.06] px-2.5 py-1.5 dark:bg-white/[0.07]">
-                              <p className="text-fs-11 font-semibold text-[var(--accent)]">{toId(msg.reply_to.sender_id) === user?._id?.toString?.() ? 'You' : (partnerName || 'Them')}</p>
+                            <button type="button" onClick={() => jumpToMessage(msg.reply_to.message_id)} aria-label="Go to the quoted message" className="mb-1 block w-full rounded-lg border-l-[3px] border-[var(--wa-accent)] bg-[var(--wa-preview)] px-2.5 py-1.5 text-left">
+                              <p className="text-fs-11 font-semibold text-[var(--wa-accent)]">{toId(msg.reply_to.sender_id) === user?._id?.toString?.() ? 'You' : (partnerName || 'Them')}</p>
                               <p className="line-clamp-2 text-fs-12 leading-snug opacity-80">{quoteText(msg.reply_to)}</p>
-                            </div>
+                            </button>
+                          )}
+
+                          {msg.attachment?.kind && !msg.deleted_everyone && (
+                            <AttachmentBubble own={isOwn} avatar={isOwn ? user?.avatar : partnerAvatar} attachment={msg.attachment} uploading={Boolean(msg._uploading && msg.status === 'sending')} />
                           )}
 
                           {msg.image_url && (
@@ -2397,53 +2837,79 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                           )}
 
                           {msg.product_reference && !withPrev && (
-                            <button type="button" className="mb-2 flex w-full items-center gap-2 rounded-lg border border-black/10 bg-black/[0.03] p-2 text-left">
-                              <img
-                                src={msg.product_reference.images?.[0]?.url || msg.product_reference.images?.[0]}
-                                className="size-10 rounded object-cover"
-                                alt=""
-                              />
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-fs-12 font-semibold text-[var(--text-primary)]">{msg.product_reference.name}</p>
-                                <p className="text-fs-11 text-[var(--text-secondary)]">{(msg.product_reference.price || 0).toLocaleString()} XAF</p>
-                              </div>
+                            <button
+                              type="button"
+                              onClick={() => openSharedProduct(msg.product_reference)}
+                              aria-label={`Open product ${msg.product_reference.name || ''}`.trim()}
+                              className="-mx-1 -mt-0.5 mb-1.5 block w-[calc(100%+0.5rem)] min-w-[200px] overflow-hidden rounded-md bg-[var(--wa-preview)] text-left active:opacity-80"
+                            >
+                              {(msg.product_reference.images?.[0]?.url || msg.product_reference.images?.[0]) && (
+                                <img
+                                  src={msg.product_reference.images?.[0]?.url || msg.product_reference.images?.[0]}
+                                  className="aspect-[16/10] w-full object-cover"
+                                  alt=""
+                                />
+                              )}
+                              <span className="block border-l-[3px] border-[var(--wa-accent)] px-2.5 py-2">
+                                <span className="block truncate text-fs-13 font-semibold">{msg.product_reference.name || 'Product'}</span>
+                                {msg.product_reference.price != null && <span className="block text-fs-12 tabular-nums text-[var(--wa-meta)]">{Number(msg.product_reference.price || 0).toLocaleString()} XAF</span>}
+                                <span className="mt-1 block text-fs-12 font-semibold text-[var(--wa-accent)]">View product ›</span>
+                              </span>
                             </button>
                           )}
 
+                          <div className="thread-caption flex flex-wrap items-end justify-end gap-x-2">
                           {msg.deleted_everyone ? (
-                            <p className="whitespace-pre-wrap break-words text-fs-13 italic text-[var(--text-secondary)]/60 [overflow-wrap:anywhere] sm:text-fs-14">
+                            <p className="whitespace-pre-wrap break-words text-fs-13 italic text-[var(--wa-meta)] [overflow-wrap:anywhere] sm:text-fs-14">
                               This message was deleted
                             </p>
                           ) : msg.text ? (
-                            <p className="whitespace-pre-wrap break-words text-fs-13 [overflow-wrap:anywhere] sm:text-fs-14">{msg.text}</p>
+                            <p className="mr-auto min-w-0 whitespace-pre-wrap break-words text-fs-14 [overflow-wrap:anywhere] sm:text-fs-15">{msg.text}</p>
                           ) : null}
 
-                          <div className={`mt-0.5 flex items-center gap-1 ${isOwn ? 'justify-end' : 'justify-start'} text-fs-10 tabular-nums text-[var(--text-secondary)] sm:mt-1 sm:text-fs-11`}>
+                          <div className="-mb-0.5 mt-0.5 flex items-center justify-end gap-1 text-fs-10 tabular-nums text-[var(--wa-meta)] sm:text-fs-11">
+                            {msg.starred && <Star className="size-3 fill-current" aria-label="Starred" />}
+                            {msg.edited_at && !msg.deleted_everyone && <span>Edited</span>}
                             <span>{new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                             {isOwn && (
                               msg.status === 'failed'
-                                ? <AlertCircle className="size-3.5 text-red-500" />
+                                ? <AlertCircle className="size-3.5 text-[var(--wa-error)]" />
                                 : msg.status === 'queued'
-                                  ? <WifiOff className="size-3 text-amber-500/70 transition-colors duration-300" />
+                                  ? <WifiOff className="size-3 text-amber-400 transition-colors duration-300" />
                                   : msg.status === 'sending'
-                                  ? <Clock className="size-3 text-[var(--text-secondary)]/50 transition-colors duration-300" />
+                                  ? <Clock className="size-3 text-[var(--wa-meta)] transition-colors duration-300" />
                                   : msg.read_status
-                                    ? <CheckCheck className="size-3.5 text-emerald-500 drop-shadow-[0_0_2px_rgba(16,185,129,0.3)] transition-colors duration-300" />
+                                    ? <CheckCheck className="size-3.5 text-[var(--wa-read)] transition-colors duration-300" aria-label="Read" />
                                     : msg.delivered_status
-                                      ? <CheckCheck className="size-3.5 text-[var(--text-secondary)]/60 transition-colors duration-300" />
-                                      : <Check className="size-3.5 text-[var(--text-secondary)]/60 transition-colors duration-300" />
+                                      ? <CheckCheck className="size-3.5 text-[var(--wa-meta)] transition-colors duration-300" />
+                                      : <Check className="size-3.5 text-[var(--wa-meta)] transition-colors duration-300" />
                             )}
                           </div>
+                          </div>
                         </motion.div>
+                        </MessageGestures>
+
+                        {msg.reactions?.length > 0 && !msg.deleted_everyone && (
+                          <div className="relative z-[1] -mt-1.5 flex gap-1 px-2">
+                            {groupReactions(msg.reactions, user?._id).map((r) => (
+                              <button
+                                key={r.emoji}
+                                type="button"
+                                disabled={isSystemWide}
+                                onClick={() => reactTo(msg, r.emoji)}
+                                aria-label={`${r.emoji} ${r.count}${r.mine ? ', tap to remove yours' : ''}`}
+                                className={`flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-fs-12 shadow-sm ring-1 ${r.mine ? 'bg-[var(--bg-primary)] ring-[var(--accent)]' : 'bg-[var(--bg-primary)] ring-[var(--glass-border)]'}`}
+                              >
+                                {r.emoji}{r.count > 1 && <span className="text-fs-11 tabular-nums">{r.count}</span>}
+                              </button>
+                            ))}
+                          </div>
+                        )}
 
                         {msg.status === 'failed' && (
                           <button
                             type="button"
-                            onClick={() => {
-                              const media = failedMediaRef.current.get(msg._id);
-                              if (media) setMediaPreview(media);
-                              else handleSend(msg.text, msg.image_url || null, msg);
-                            }}
+                            onClick={() => retrySend(msg)}
                             className="flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-fs-11 font-semibold text-red-600 ring-1 ring-red-200 transition-colors active:bg-red-100"
                           >
                             <AlertCircle className="size-3.5 shrink-0" /> Retry send
@@ -2467,13 +2933,13 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                       {[0, 1, 2].map((dot) => (
                         <motion.span
                           key={dot}
-                          className="size-1.5 rounded-full bg-[var(--accent)]/70"
+                          className="size-1.5 rounded-full bg-white/45"
                           animate={{ y: [0, -4, 0], opacity: [0.55, 1, 0.55] }}
                           transition={{ repeat: Infinity, duration: 0.9, delay: dot * 0.14 }}
                         />
                       ))}
                     </span>
-                    <span>{partnerName} is typing</span>
+                    <span className="sr-only">{partnerName} is typing</span>
                   </motion.div>
                 </div>
               )}
@@ -2484,22 +2950,54 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
         )}
       </div>
 
+      {/* Sits just above the composer: ↓ button and the attach menu */}
+      {activePartnerId && attachOpen && (
+        <div className="absolute inset-0" style={{ zIndex: 88 }} onClick={() => setAttachOpen(false)} />
+      )}
+      {activePartnerId && (
+        <div className="relative h-0 shrink-0" style={{ zIndex: attachOpen ? 89 : 2 }}>
+          {scrolledUp && !attachOpen && (
+            <button
+              type="button"
+              onClick={() => { setNewWhileUp(0); pinToLatestMessage(); }}
+              aria-label={newWhileUp ? `${newWhileUp} new, go to the latest message` : 'Go to the latest message'}
+              className="absolute bottom-3 right-3 flex size-10 items-center justify-center rounded-full bg-[var(--bg-primary)] text-[var(--text-secondary)] shadow-lg ring-1 ring-[var(--glass-border)]"
+            >
+              <ChevronDown className="size-5" />
+              {newWhileUp > 0 && <span className="absolute -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-fs-11 font-semibold text-white">{newWhileUp > 99 ? '99+' : newWhileUp}</span>}
+            </button>
+          )}
+          {attachOpen && (
+            <div className="absolute bottom-2 left-2 w-[190px] rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-1.5 shadow-2xl" role="menu" aria-label="Attach">
+              {[
+                [ImageIcon, 'Photo', () => { setAttachOpen(false); fileInputRef.current?.click(); }],
+                [FileText, 'Document', () => { setAttachOpen(false); documentInputRef.current?.click(); }],
+                [MapPin, 'Location', shareLocation],
+              ].map(([Icon, label, action]) => (
+                <button key={label} type="button" role="menuitem" onClick={action} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-fs-14 font-medium text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]">
+                  <Icon className="size-5 text-[var(--accent)]" /> {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* -- COMPOSER (only in an active chat) --------------------- */}
       {activePartnerId && (
         <div
           data-chat-composer
-          className="shrink-0 border-t border-[var(--glass-border)] bg-[var(--bg-secondary)]"
+          className="shrink-0 thread-composer"
           style={{
             paddingBottom: viewportHeight?.mode === 'keyboard'
               ? '0px'
               : 'env(safe-area-inset-bottom, 0px)',
             flexShrink: 0,
-            backgroundColor: 'var(--bg-secondary)',
             contain: 'layout style paint',
           }}
         >
           {/* Quick replies */}
-          {messages.length < 5 && !input && (
+          {messages.length === 0 && !replyTo && !editing && !input && (
             <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-b border-[var(--glass-border)] px-2 py-2 sm:px-3" style={{ contain: 'layout style paint' }}>
               {QUICK_REPLIES.map(q => (
                 <motion.button
@@ -2516,32 +3014,50 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
           )}
 
           {replyTo && (
-            <div className="mx-auto flex w-full max-w-4xl min-w-0 items-center gap-2 px-3 pt-2">
+            <div className="thread-reply mx-auto flex w-full max-w-4xl min-w-0 items-center gap-2 px-3 pt-2">
               <div className="min-w-0 flex-1 rounded-lg border-l-[3px] border-[var(--accent)] bg-[var(--bg-primary)] px-2.5 py-1.5">
-                <p className="text-fs-11 font-semibold text-[var(--accent)]">Replying to {toId(replyTo.sender_id) === user?._id?.toString?.() ? 'yourself' : (partnerName || 'them')}</p>
+                <p className="text-fs-11 font-semibold text-[var(--accent)]"><span className="sr-only">Replying to </span>{toId(replyTo.sender_id) === user?._id?.toString?.() ? 'You' : (partnerName || 'them')}</p>
                 <p className="truncate text-fs-12 text-[var(--text-secondary)]">{quoteText(replyQuote(replyTo))}</p>
               </div>
               <button type="button" onClick={() => setReplyTo(null)} aria-label="Cancel reply" className="flex size-9 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-primary)]"><CloseIcon className="size-4" /></button>
             </div>
           )}
 
+          {editing && (
+            <div className="mx-auto flex w-full max-w-4xl min-w-0 items-center gap-2 px-3 pt-2">
+              <div className="min-w-0 flex-1 rounded-lg border-l-[3px] border-[var(--accent)] bg-[var(--bg-primary)] px-2.5 py-1.5">
+                <p className="text-fs-11 font-semibold text-[var(--accent)]">Editing message</p>
+                <p className="truncate text-fs-12 text-[var(--text-secondary)]">{editing.msg.text}</p>
+              </div>
+              <button type="button" onClick={stopEditing} aria-label="Cancel editing" className="flex size-9 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-primary)]"><CloseIcon className="size-4" /></button>
+            </div>
+          )}
+
           {/* Input row */}
           <div className="mx-auto flex w-full max-w-4xl min-w-0 items-end gap-1.5 px-2 pb-1 pt-1.5 sm:gap-2 sm:px-3 sm:pb-1.5 sm:pt-2" style={{ contain: 'layout style paint' }}>
             <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileUpload} />
+            <input type="file" ref={documentInputRef} className="hidden" accept={DOCUMENT_ACCEPT} multiple onChange={handleDocuments} />
 
+            {recording ? (
+              <VoiceRecorder
+                onCancel={() => setRecording(false)}
+                onDone={(file, duration) => { setRecording(false); sendFile(file, { kind: 'audio', duration }); }}
+              />
+            ) : (<>
             <motion.button
               type="button"
-              whileHover={composerBusy ? {} : { scale: 1.08, rotate: 8 }}
+              onPointerDown={(e) => e.preventDefault()}
               whileTap={composerBusy ? {} : { scale: 0.92 }}
-              onClick={() => fileInputRef.current?.click()}
-              disabled={composerBusy}
+              onClick={() => setAttachOpen((open) => !open)}
+              disabled={composerBusy || Boolean(editing)}
+              aria-expanded={attachOpen}
               className="mb-0 flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] transition-all hover:bg-[var(--bg-primary)] hover:text-[var(--accent)] active:bg-[var(--bg-primary)] disabled:opacity-50"
-              aria-label="Attach image"
+              aria-label="Attach"
             >
-              {uploading ? <Loader2 className="size-5 animate-spin" /> : <ImageIcon className="size-[20px]" />}
+              {uploading ? <Loader2 className="size-5 animate-spin" /> : <Plus className={`size-6 transition-transform ${attachOpen ? 'rotate-45' : ''}`} />}
             </motion.button>
 
-            <div className="relative flex min-h-[42px] min-w-0 flex-1 items-end overflow-hidden rounded-[22px] bg-[var(--bg-primary)] shadow-sm ring-1 ring-[var(--glass-border)] transition-all duration-200 focus-within:ring-2 focus-within:ring-[var(--accent)]/35">
+            <div className="relative flex min-h-[42px] min-w-0 flex-1 items-end overflow-hidden rounded-[22px] bg-[var(--wa-in)] shadow-sm ring-1 ring-[var(--glass-border)] transition-all duration-200 focus-within:ring-2 focus-within:ring-[var(--accent)]/35">
               <textarea
                 ref={inputRef}
                 value={input}
@@ -2581,22 +3097,49 @@ export default function MessagingHub({ vendorId: initialVendorId, product, initi
                 }}
               />
             </div>
+              {!editing && !trimmedInput && (
+                <button type="button" aria-label="Choose photo" disabled={composerBusy}
+                  onPointerDown={e => e.preventDefault()}
+                  onClick={() => { setAttachOpen(false); fileInputRef.current?.click(); }}
+                  className="flex size-11 shrink-0 items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent)]">
+                  <Camera className="size-5" />
+                </button>
+              )}
 
             <motion.button
               type="button"
               onPointerDown={(e) => e.preventDefault()}
-              whileHover={composerBusy || !trimmedInput ? {} : { scale: 1.05 }}
-              whileTap={composerBusy || !trimmedInput ? {} : { scale: 0.92 }}
-              onClick={() => handleSend()}
-              disabled={composerBusy || !trimmedInput}
+              whileTap={composerBusy || (!trimmedInput && !showMic) ? {} : { scale: 0.92 }}
+              onClick={() => (showMic ? setRecording(true) : handleSend())}
+              disabled={composerBusy || (!trimmedInput && !showMic)}
               aria-busy={pendingSendCount > 0 || uploading}
               className="mb-0 flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white shadow-lg shadow-[var(--accent)]/25 transition-all hover:shadow-[var(--accent)]/40 disabled:bg-[var(--text-secondary)] disabled:opacity-80 disabled:shadow-none"
-              aria-label="Send"
+              aria-label={showMic ? 'Record a voice message' : editing ? 'Save changes' : 'Send'}
             >
-              {uploading ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-[18px]" />}
+              {uploading ? <Loader2 className="size-5 animate-spin" /> : showMic ? <Mic className="size-5" /> : editing ? <Check className="size-5" /> : <Send className="size-[18px]" />}
             </motion.button>
+            </>)}
           </div>
         </div>
+      )}
+
+      {searchPanel && activePartnerId && (
+        <ChatSearchPanel
+          partnerId={activePartnerId.toString()}
+          partnerName={partnerName}
+          userId={user?._id}
+          starredOnly={searchPanel === 'starred'}
+          onPick={jumpToMessage}
+          onClose={() => setSearchPanel(null)}
+        />
+      )}
+      {forwardMsg && (
+        <ForwardSheet
+          conversations={conversations}
+          preview={quoteText(replyQuote(forwardMsg))}
+          onSend={forwardTo}
+          onClose={() => setForwardMsg(null)}
+        />
       )}
 
       <AnimatePresence>

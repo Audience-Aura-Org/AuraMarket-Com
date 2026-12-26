@@ -27,6 +27,7 @@ const UPLOAD_LIMITS = {
   logo: { image: 5 * MB, file: 5 * MB },
   chat: { video: 10 * MB, image: 10 * MB, file: 10 * MB },
   'chat-media': { video: 10 * MB, image: 10 * MB, file: 10 * MB },
+  'chat-files': { file: 15 * MB },
 };
 
 const IMAGE_PROFILES = {
@@ -192,6 +193,12 @@ async function uploadViaApi(file, folder, fieldName = 'image') {
 }
 
 export const uploadService = {
+  /** A chat document or voice note, sent exactly as it is. */
+  uploadChatFile: (file) => {
+    assertUploadLimit(file, 'chat-files');
+    return uploadViaApi(file, 'chat-files', 'file');
+  },
+
   uploadSingle: async (file, type = 'general', options = {}) => {
     const { onProgress } = options;
     const folder = normalizeUploadFolder(type || 'general');

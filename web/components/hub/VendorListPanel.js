@@ -15,6 +15,7 @@ import { useChat } from '@/context/ChatContext';
 import { useLanguage } from '@/context/LanguageContext';
 
 import Pagination from '@/components/common/Pagination';
+import { isOnlineNow } from '@/lib/presence';
 
 const getVendorId = (vendor) => (vendor?.vendor_id?._id || vendor?.vendor_id || vendor?._id)?.toString();
 const getVendorUserId = (vendor) => (vendor?.vendor_id?.user_id?._id || vendor?.vendor_id?.user_id || vendor?.user_id?._id || vendor?.user_id)?.toString();
@@ -44,9 +45,10 @@ export default function VendorListPanel({ onOpenChat, followedStatuses = [], onO
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
+  // Skeletons only on the first load: later refreshes (follow sync, reconnect)
+  // update the list in place instead of swapping it out, which made it jump.
   const fetchVendors = useCallback(async () => {
     try {
-      setLoading(true);
       // Do not filter a single paginated public-vendors response. That hid
       // follows which fell outside its first page. This endpoint is the
       // complete, populated list for the current customer.
@@ -221,16 +223,13 @@ function VendorRow({ vendor, index, onClick, onOpenChat, hasStatus, hasNewStatus
   
   const userId = getVendorUserId(vendor);
   const liveOnline = userId ? onlineUsersMap[userId] : undefined;
-  const isOnline = typeof liveOnline === 'boolean' ? liveOnline : (userInfo?.is_online ?? false);
+  const isOnline = isOnlineNow(userInfo, liveOnline);
   const lastSeen = formatLastSeen(userInfo?.last_seen, t);
   const snippet = vendor.latest_product?.name || getVendorDescription(vendor) || t('vendor.browseCatalog', 'Browse our latest catalog');
   const isVerified = vendor.vendor_id?.verified || vendor.verified || false;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.02 }}
+    <div
       onClick={onClick}
       role="button"
       tabIndex={0}
@@ -240,7 +239,7 @@ function VendorRow({ vendor, index, onClick, onOpenChat, hasStatus, hasNewStatus
           onClick();
         }
       }}
-      className="w-full flex items-center gap-4 px-4 py-4 hover:bg-[var(--accent)]/5 active:bg-[var(--accent)]/10 border-b border-[var(--glass-border)]/20 transition-all text-left group cursor-pointer"
+      className="w-full flex items-center gap-4 px-4 py-4 hover:bg-[var(--accent)]/5 active:bg-[var(--accent)]/10 border-b border-[var(--glass-border)]/20 transition-colors text-left group cursor-pointer"
     >
       {/* WhatsApp-style Avatar with status bubble */}
       <div className="relative shrink-0" onClick={(e) => { if (hasStatus) { e.stopPropagation(); onOpenStatus(); } }}>
@@ -314,7 +313,7 @@ function VendorRow({ vendor, index, onClick, onOpenChat, hasStatus, hasNewStatus
         </button>
         <ChevronRight className="w-4 h-4 text-[var(--accent)] transition-all" />
       </div>
-    </motion.div>
+    </div>
   );
 }
 

@@ -42,13 +42,13 @@
 		<string>remote-notification</string>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Auradime uses your location to find nearby addresses, show deliveries on the map and price a delivery by distance.</string>
+	<string>Auradime uses your location to find nearby addresses, show deliveries on the map, price a delivery by distance and share your location in a chat when you choose to.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Riders who are online share their location so customers and their agency can follow a delivery, even when the app is in the background. Go offline to stop.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Auradime uses the camera to take photos of products, statuses and delivery proof.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Auradime uses the microphone when you record a video for a status or product.</string>
+	<string>Auradime uses the microphone when you record a voice message or a video for a status or product.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Auradime lets you choose photos for products, statuses, messages and your profile.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

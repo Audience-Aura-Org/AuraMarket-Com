@@ -13,12 +13,15 @@ const router = express.Router();
  */
 const memoryStorage = multer.memoryStorage();
 
+const { CHAT_FILE_TYPES } = require('../controllers/upload.controller');
+
 const fileFilter = (req, file, cb) => {
-  // Accept images and videos (for statuses)
-  if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/')) {
+  // Images and videos everywhere; chat documents and voice notes only into
+  // the chat-files folder (checked again in uploadSingle). No HTML or SVG.
+  if ((file.mimetype.startsWith('image/') && file.mimetype !== 'image/svg+xml') || file.mimetype.startsWith('video/') || CHAT_FILE_TYPES.has(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Only image and video files are allowed'), false);
+    cb(new Error('This file type cannot be uploaded.'), false);
   }
 };
 

@@ -36,7 +36,7 @@ const derivePartnerFromMessages = (messages, partnerId, currentUserId) => {
 };
 
 function ChatContent() {
-  const { user, loading: authLoading } = useAuthStore();
+  const { user, loading: authLoading, hasHydrated } = useAuthStore();
   const {
     initialPartnerData,
     notificationTitle: contextNotificationTitle,
@@ -99,10 +99,13 @@ function ChatContent() {
   }, []);
 
   useEffect(() => {
+    // Until the saved session has loaded, "no user" does not mean signed out.
+    // Redirecting then lost the conversation the link was for.
+    if (hasHydrated === false) return;
     if (!authLoading && !user) {
       router.push('/login?from=chat');
     }
-  }, [user, authLoading, router]);
+  }, [user, authLoading, hasHydrated, router]);
 
   useEffect(() => {
     if (!vendorId || closingRef.current || seededPartnerRef.current === vendorId) return;

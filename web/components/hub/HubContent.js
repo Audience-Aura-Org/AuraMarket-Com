@@ -15,6 +15,7 @@ import ProductCard from '@/components/ProductCard';
 import socketService from '@/services/socket';
 import { useChat } from '@/context/ChatContext';
 import { TOP_NAV_HEIGHT, TOP_NAV_HEIGHT_LG } from '@/components/layout/TopNav';
+import { isOnlineNow } from '@/lib/presence';
 
 export default function HubContent() {
   const { user } = useAuthStore();
@@ -678,7 +679,7 @@ function ChatLink({ chat }) {
   const unreadCount = typeof chat.unread_count === 'number' ? chat.unread_count : (!chat.read_status && chat.snippet ? 1 : 0);
 
   const liveOnline = partnerId ? onlineUsersMap[partnerId.toString()] : undefined;
-  const isOnline = typeof liveOnline === 'boolean' ? liveOnline : (partner?.is_online ?? false);
+  const isOnline = isOnlineNow(partner, liveOnline);
 
   const handleClick = () => {
     if (!partnerId) return;

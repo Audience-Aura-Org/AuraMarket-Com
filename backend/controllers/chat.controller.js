@@ -133,12 +133,13 @@ const getConversation = async (req, res, next) => {
         .populate('sender_id', 'name avatar role branding store_name is_online last_seen')
         .populate('receiver_id', 'name avatar role branding store_name is_online last_seen')
         .populate('product_reference', PRODUCT_REFERENCE_SELECT)
+        .select('+starred_by')
         .sort({ createdAt: -1, _id: -1 })
         .limit(limit + 1)
         .lean();
       const has_more = older.length > limit;
       const page = older.slice(0, limit);
-      return res.status(200).json({ success: true, count: page.length, data: { messages: page.map(sanitizeMessageProductReference).reverse(), has_more, limit } });
+      return res.status(200).json({ success: true, count: page.length, data: { messages: page.map((m) => forViewer(sanitizeMessageProductReference(m), req.user._id)).reverse(), has_more, limit } });
     }
 
     const total = await Message.countDocuments({
@@ -159,6 +160,7 @@ const getConversation = async (req, res, next) => {
       .populate('sender_id', 'name avatar role branding store_name is_online last_seen')
       .populate('receiver_id', 'name avatar role branding store_name is_online last_seen')
       .populate('product_reference', PRODUCT_REFERENCE_SELECT)
+        .select('+starred_by')
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
@@ -168,7 +170,7 @@ const getConversation = async (req, res, next) => {
       success: true,
       count: messages.length,
       data: {
-        messages: messages.map(sanitizeMessageProductReference).reverse(),
+        messages: messages.map((m) => forViewer(sanitizeMessageProductReference(m), req.user._id)).reverse(),
         total,
         page,
         limit,
@@ -261,7 +263,7 @@ const getUserInbox = async (req, res, next) => {
           partner,
           partnerName: partner.branding?.store_name || partner.name || 'Merchant',
           partnerAvatar: partner.avatar || partner.branding?.logo,
-          snippet: msg.text || (msg.product_reference ? '[Product Shared]' : ''),
+          snippet: inboxSnippet(msg),
           unread_count: unreadCount,
           read_status: unreadCount === 0,
           date: msg.createdAt,
@@ -280,6 +282,11 @@ const getUserInbox = async (req, res, next) => {
 // @access  Private
 // ─────────────────────────────────────────────
 /** Quote snapshot for a reply; null if the message is not in this conversation or was deleted. */
+const { forViewer, cleanAttachment, attachmentPreview } = require('../utils/chatMessage');
+
+/** The line under a name in the inbox. */
+const inboxSnippet = (msg) => msg.text || attachmentPreview(msg.attachment) || (msg.image_url ? '📷 Photo' : msg.product_reference ? '[Product Shared]' : '');
+
 const buildReplySnapshot = async (replyToId, me, partner) => {
   if (!replyToId || !mongoose.isValidObjectId(replyToId) || !mongoose.isValidObjectId(partner)) return null;
   const original = await Message.findOne({
@@ -287,12 +294,12 @@ const buildReplySnapshot = async (replyToId, me, partner) => {
     $or: [{ sender_id: me, receiver_id: partner }, { sender_id: partner, receiver_id: me }],
     deleted_for: { $ne: me },
     deleted_everyone: { $ne: true },
-  }).select('sender_id text image_url product_reference').lean();
+  }).select('sender_id text image_url product_reference attachment').lean();
   if (!original) return null;
   return {
     message_id: original._id,
     sender_id: original.sender_id,
-    text: String(original.text || '').slice(0, 160),
+    text: String(original.text || attachmentPreview(original.attachment) || '').slice(0, 160),
     has_image: Boolean(original.image_url),
     has_product: Boolean(original.product_reference),
   };
@@ -301,9 +308,14 @@ const buildReplySnapshot = async (replyToId, me, partner) => {
 const sendMessage = async (req, res, next) => {
   try {
     const { receiver_id, text, product_reference, metadata, image_url, client_id } = req.body;
+    const attachment = cleanAttachment(req.body.attachment);
+    const forwarded = req.body.forwarded === true;
 
     if (!receiver_id) {
       return res.status(400).json({ success: false, message: 'Receiver ID is required.' });
+    }
+    if (req.body.attachment && !attachment) {
+      return res.status(400).json({ success: false, message: 'That attachment cannot be sent.' });
     }
     const reply_to = req.body.reply_to ? await buildReplySnapshot(req.body.reply_to, req.user._id, receiver_id) : null;
     if (req.body.reply_to && !reply_to) {
@@ -362,6 +374,8 @@ const sendMessage = async (req, res, next) => {
             metadata: metadata || null,
             image_url: image_url || null,
             reply_to,
+            attachment,
+            forwarded,
             delivered_status: false,
             client_id,
           },
@@ -381,6 +395,8 @@ const sendMessage = async (req, res, next) => {
         metadata: metadata || null,
         image_url: image_url || null,
         reply_to,
+        attachment,
+        forwarded,
         // Presence alone is not delivery; wait for a receipt from the client.
         delivered_status: false,
         client_id: null,
@@ -441,6 +457,8 @@ const sendMessage = async (req, res, next) => {
         if (text && text.trim()) {
           // Trim to 100 chars for a cleaner banner — long texts get cut at 97
           body = text.length > 100 ? text.slice(0, 97) + '…' : text;
+        } else if (attachment) {
+          body = attachmentPreview(attachment);
         } else if (image_url) {
           body = '📷 Photo';
         } else if (product_reference) {
@@ -546,7 +564,7 @@ const getAllMessagesAdmin = async (req, res, next) => {
       success: true,
       count: messages.length,
       data: {
-        messages: messages.map(sanitizeMessageProductReference).reverse(),
+        messages: messages.map((m) => forViewer(sanitizeMessageProductReference(m), req.user._id)).reverse(),
         total,
         page,
         limit,
@@ -602,7 +620,7 @@ const getSystemWideInbox = async (req, res, next) => {
           _id: `${item._id.a}_${item._id.b}`,
           partner: msg.sender_id,
           partnerB: msg.receiver_id,
-          snippet: msg.text || (msg.product_reference ? '[Product Shared]' : ''),
+          snippet: inboxSnippet(msg),
           date: msg.createdAt,
           isSystemWide: true
         };
@@ -644,6 +662,8 @@ const deleteMessage = async (req, res, next) => {
       message.text = 'This message was deleted';
       message.product_reference = null;
       message.image_url = null;
+      message.attachment = null;
+      message.reactions = [];
       message.deleted_everyone = true;
       await message.save();
 

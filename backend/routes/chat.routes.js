@@ -4,6 +4,7 @@
  */
 
 const express = require('express');
+const { reactToMessage, editMessage, toggleStar, searchConversation } = require('../controllers/chatExtras.controller');
 const router = express.Router();
 
 const { getConversation, getUserInbox, sendMessage, markAsRead, getAllMessagesAdmin, getSystemWideInbox, deleteMessage } = require('../controllers/chat.controller');
@@ -22,6 +23,10 @@ router.get('/', getUserInbox);                 // List of all active distinct co
 router.post('/', sendMessage);                // Send a new message
 router.get('/:userId', getConversation);       // Historical loop between current user and the dynamically requested User ID
 router.patch('/read/:userId', markAsRead);     // Mark all incoming messages from this user as read
+router.post('/message/:messageId/react', reactToMessage);   // One emoji per person ('' removes it)
+router.post('/message/:messageId/star', toggleStar);        // Private star, toggles
+router.patch('/message/:messageId', editMessage);           // Sender, within 15 minutes
+router.get('/:userId/search', searchConversation);          // ?q= and/or ?starred=1
 router.delete('/message/:messageId', deleteMessage); // Delete single message for me or for everyone
 
 module.exports = router;
