@@ -350,6 +350,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Percentage heights inherit the viewport through the existing zoom. */
+@media (max-width: 1023px), (pointer: coarse) {
+  html { height: 100dvh; }
+  body { min-height: 100%; }
+}
+
 html.ios-keyboard-recovering,
 html.ios-keyboard-recovering body {
   overflow-x: hidden;
@@ -372,13 +378,10 @@ html.chat-open #chat-root {
   top: var(--chat-shell-offset-top, 0) !important;
   left: 0 !important;
   width: 100% !important;
-  /* JS sets --chat-shell-height when the keyboard is open; otherwise dvh/svh.
-     vh is the fallback for iOS <15.4 and any browser without dvh/svh support. */
-  height: var(--chat-shell-height, 100vh) !important;
-  height: var(--chat-shell-height, 100dvh) !important;
-  height: var(--chat-shell-height, 100svh) !important;
-  max-height: var(--chat-shell-height, 100vh) !important;
-  max-height: var(--chat-shell-height, 100svh) !important;
+  /* Only the keyboard should reduce the full-height mobile panel. */
+  bottom: 0 !important;
+  height: var(--chat-shell-height, var(--page-height, auto)) !important;
+  max-height: none !important;
   overflow: hidden !important;
 }
 
@@ -730,6 +733,7 @@ video {
      layout scaling for spacing/boxes. */
   html {
     zoom: 1 !important;
+    height: var(--page-height, 100%);
     font-size: calc(16px * 0.7);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;

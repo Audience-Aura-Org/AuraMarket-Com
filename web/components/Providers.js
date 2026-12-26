@@ -39,6 +39,35 @@ const FloatingUploadBadge = dynamic(() => import('@/components/ui/FloatingUpload
 
 export default function Providers({ children }) {
   const pathname = usePathname();
+  useEffect(() => {
+    // WebKit can keep the previous CSS viewport height after browser chrome
+    // collapses or a standalone app resumes. Keep keyboard sizing in chat.
+    const root = document.documentElement;
+    const viewport = window.visualViewport;
+    const updateHeight = () => {
+      if (window.innerHeight > 0) {
+        root.style.setProperty('--page-height', `${window.innerHeight}px`);
+      }
+    };
+    let settleTimer;
+    const syncHeight = () => {
+      updateHeight();
+      // Some WebKit resize events precede the final innerHeight update.
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(updateHeight, 180);
+    };
+    syncHeight();
+    window.addEventListener('resize', syncHeight);
+    window.addEventListener('pageshow', syncHeight);
+    viewport?.addEventListener('resize', syncHeight);
+    return () => {
+      clearTimeout(settleTimer);
+      window.removeEventListener('resize', syncHeight);
+      window.removeEventListener('pageshow', syncHeight);
+      viewport?.removeEventListener('resize', syncHeight);
+      root.style.removeProperty('--page-height');
+    };
+  }, []);
   const router = useRouter();
   const logout = useAuthStore((state) => state.logout);
   const normalizedPath = pathname?.replace(/\/+$/, '') || '/';
