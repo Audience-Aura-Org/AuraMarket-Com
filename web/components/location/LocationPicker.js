@@ -28,7 +28,8 @@ const spotLabel = (v) => [v.place_name, v.quartier, v.city].filter((x,i,a) => x 
 // One id per typing session: Google bills a session's suggestions and the pick once.
 const newSession = () => (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `s${Date.now()}${Math.random().toString(36).slice(2, 10)}`);
 
-export default function LocationPicker({ value = {}, onChange, label = 'Location' }) {
+export default function LocationPicker({ value = {}, onChange, label = 'Location', compact = false, savedPlaces = [], onSearchStart }) {
+  const [focused,setFocused] = useState(false);
   const [query, setQuery] = useState(() => spotLabel(value));
   const shown = useRef(spotLabel(value)); // text we put in the box ourselves: not a search
   const session = useRef(newSession());
@@ -151,7 +152,7 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
   const choose = async (r) => {
     const seq = ++resolveSeq.current;
     setError(''); setAccuracy(null); setChecking(false); setLocating(false); setPicking(false);
-    setResults([]); setResolution(null); setShowMap(false); setCenter(null);
+    setFocused(false); setResults([]); setResolution(null); setShowMap(false); setCenter(null);
     showInBox([r.name, r.kind === 'place' ? r.quartier : null].filter(Boolean).join(', '));
     if (r.google_place_id && !r.point) {
       // A Google place: its exact position is fetched only now that it is picked.
@@ -190,6 +191,7 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
   };
 
   const changeSearch = (text) => {
+    onSearchStart?.();
     resolveSeq.current++;
     setChecking(false); setPicking(false); setLocating(false); setAccuracy(null);
     setError(''); setResolution(null); setResults([]);
@@ -224,13 +226,14 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
     <div className="space-y-2.5">
       <p className={LABEL.replace("mb-1.5 ", "")}>{label}</p>
 
-      <div className="relative">
+      <div className="relative" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)) setFocused(false);}}>
         <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[var(--text-secondary)]" aria-hidden="true" />
         <input
           value={query}
+          onFocus={e=>{setFocused(true);if(compact) e.currentTarget.select();}}
           onChange={(e) => changeSearch(e.target.value)}
           onKeyDown={e => {
-            if (e.key === 'Escape') setResults([]);
+            if (e.key === 'Escape') { setFocused(false); setResults([]); }
             if (e.key === 'Enter' && results.length) { e.preventDefault(); choose(results[0]); }
           }}
           autoComplete="off"
@@ -241,6 +244,19 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
         {searching || picking
           ? <Loader2 className="absolute right-3.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-[var(--text-secondary)]" aria-hidden="true" />
           : query && <button type="button" aria-label="Clear the search" onClick={() => changeSearch('')} className="absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--accent)]/10"><X className="size-4" /></button>}
+        {compact && focused && savedPlaces.length > 0 && (!query || query===shown.current) && (
+          <ul role="listbox" aria-label="Saved addresses" className="absolute inset-x-0 top-full z-30 mt-1 max-h-60 overflow-y-auto rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-1 shadow-lg">
+            {savedPlaces.map(place=><li key={place.address_id}>
+              <button type="button" role="option" aria-selected={value.address_id===place.address_id}
+                onMouseDown={e=>e.preventDefault()}
+                onClick={()=>{setFocused(false);setResults([]);showInBox(spotLabel(place));onChange(place);}}
+                className="block w-full rounded-xl px-3 py-2 text-left hover:bg-[var(--bg-secondary)]">
+                <span className="block text-fs-13 font-semibold">{place.label || place.place_name || place.quartier}</span>
+                <span className="block truncate text-fs-12 text-[var(--text-secondary)]">{spotLabel(place)}</span>
+              </button>
+            </li>)}
+          </ul>
+        )}
         {results.length > 0 && (
           <ul role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] py-1 shadow-lg">
             {results.map((r) => (
@@ -262,7 +278,7 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
         <button type="button" onClick={useMyLocation} disabled={locating} className={SMALL_BUTTON}>
           {locating ? <Loader2 className="size-3.5 animate-spin" /> : <Crosshair className="size-3.5 text-[var(--accent)]" />} Use my current location
         </button>
-        {!showMap && (
+        {!compact && !showMap && (
           <button type="button" onClick={() => setShowMap(true)} className={SMALL_BUTTON}>
             <MapPin className="size-3.5 text-[var(--accent)]" /> Adjust on map
           </button>
@@ -292,7 +308,7 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
         </p>
       )}
 
-      {resolution?.nearby?.length > 0 && (
+      {!compact && resolution?.nearby?.length > 0 && (
         <div className="space-y-2">
           <p className="text-fs-12 font-semibold">Nearby landmarks · tap to add directions</p>
           <div className="flex flex-wrap gap-2">
@@ -305,7 +321,7 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
           </div>
         </div>
       )}
-      {value.location && <details className="text-fs-12 text-[var(--text-secondary)]">
+      {!compact && value.location && <details className="text-fs-12 text-[var(--text-secondary)]">
         <summary className="cursor-pointer py-2">{value.landmark || '+ Add entrance directions'}</summary>
         <input
         value={value.landmark || ''}

@@ -13,7 +13,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { AlertCircle, Check, CheckCircle2, Loader2, Lock, MapPin, ShieldCheck, Smartphone, Store, X } from 'lucide-react';
+import { AlertCircle, Check, CheckCircle2, Loader2, Lock, ShieldCheck, Smartphone, Store, X } from 'lucide-react';
 import { useAuthStore } from '@/hooks/useAuth';
 import { clearGuestSession, ensureGuestSession } from '@/lib/guestSession';
 import { authConfigFor, failInstantOrder, placeInstantOrder } from '@/lib/instantBuy';
@@ -41,6 +41,7 @@ export default function InstantBuySheet({ open, item, quantity = 1, variant, sel
   const [orderIds, setOrderIds] = useState([]);
   const [paid, setPaid] = useState(0);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const edited = useRef(false);
   const stopPolling = useRef(null);
   const configRef = useRef({});
 
@@ -51,8 +52,9 @@ export default function InstantBuySheet({ open, item, quantity = 1, variant, sel
     if (!open || !needsAddress || !user) return;
     let active = true;
     loadSavedAddresses().then((saved) => {
-      if (!active) return;
-      const def = saved.find((a) => a.isDefault) || saved.find((a) => a._id !== 'vendor_pickup');
+      if (!active || edited.current) return;
+      const addresses = saved.filter(a=>a._id!=='vendor_pickup' && a.location?.lat!=null && a.location?.lng!=null && a.zone_id);
+      const def = addresses.find(a=>a.isDefault) || addresses[0];
       if (!def) return;
       setSpot((s) => (s.quartier ? s : spotFromSaved(def)));
       setContact((c) => ({ full_name: c.full_name || def.recipient_name || '', phone: c.phone || def.contact_phone || '' }));
@@ -68,7 +70,7 @@ export default function InstantBuySheet({ open, item, quantity = 1, variant, sel
     [subtotal, gateway, provider, feeRates],
   );
   const contactPhone = contact.phone.trim() || phone.trim();
-  const canPay = phone.replace(/\D/g, '').length >= 9 && (!needsAddress || Boolean(spot.quartier && spot.location)) && !busy;
+  const canPay = phone.replace(/\D/g, '').length >= 9 && (!needsAddress || Boolean(spot.quartier && spot.zone_id && spot.location)) && !busy;
 
   const pay = async () => {
     setBusy(true);
@@ -166,11 +168,19 @@ export default function InstantBuySheet({ open, item, quantity = 1, variant, sel
             <div className={BODY}>
               {needsAddress && (
                 <section className="space-y-3 rounded-3xl border border-[var(--glass-border)] p-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)]/10 text-[var(--accent)]"><MapPin className="size-4" /></span>
-                    <p className="text-fs-14 font-semibold">Where should the seller deliver?</p>
-                  </div>
-                  <AddressField label="Delivery address" value={spot} showSaved={Boolean(user)} onChange={setSpot} />
+                  <AddressField compact label="Delivery address" value={spot} showSaved={Boolean(user)}
+                    onSearchStart={()=>{edited.current=true;}}
+                    onChange={value=>{
+                      edited.current=true;
+                      setSpot(value);
+                      if(value.address_id || spot.address_id) {
+                        setContact({full_name:value.recipient_name || user?.name || '',phone:value.contact_phone || ''});
+                      }
+                    }} />
+                  <details>
+                    <summary className="cursor-pointer text-fs-12 font-semibold text-[var(--accent)]">
+                      {contact.phone ? [contact.full_name,contact.phone].filter(Boolean).join(' / ') : 'Add recipient details (optional)'}
+                    </summary>
                   <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
                     <div>
                       <label htmlFor="ib-name" className={LABEL}>Your name</label>
@@ -181,6 +191,7 @@ export default function InstantBuySheet({ open, item, quantity = 1, variant, sel
                       <input id="ib-contact" type="tel" inputMode="tel" value={contact.phone} onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value }))} placeholder={phone || '6XX XX XX XX'} className={FIELD} autoComplete="tel" />
                     </div>
                   </div>
+                  </details>
                   <p className="flex items-start gap-2 rounded-2xl bg-[var(--bg-secondary)] px-3 py-2.5 text-fs-12 text-[var(--text-secondary)]">
                     <Store className="mt-0.5 size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                     <span><span className="font-semibold text-[var(--text-primary)]">Seller delivers.</span> Want a delivery company instead?{' '}
@@ -226,7 +237,7 @@ export default function InstantBuySheet({ open, item, quantity = 1, variant, sel
             </div>
             <footer className={FOOTER}>
               {error && <p className={ERROR} role="alert">{error}</p>}
-              {needsAddress && (!spot.quartier || !spot.location) && <p className="mb-2.5 text-center text-fs-12 text-[var(--text-secondary)]">Choose where to deliver to continue.</p>}
+              {needsAddress && (!spot.quartier || !spot.zone_id || !spot.location) && <p className="mb-2.5 text-center text-fs-12 text-[var(--text-secondary)]">Choose where to deliver to continue.</p>}
               <button type="button" onClick={pay} disabled={!canPay} className={BUTTON}>
                 {busy ? <Loader2 className="size-5 animate-spin" /> : <><Lock className="size-4" aria-hidden="true" />{`Pay ${fmt(total)} XAF`}</>}
               </button>

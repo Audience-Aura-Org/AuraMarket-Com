@@ -70,6 +70,7 @@ const fillAddressAndPay = async ({ phone = '677123456', spot = 'Blue gate' } = {
 describe('InstantBuySheet', () => {
   it('guest: gives the address before paying; the seller delivers; no details step after', async () => {
     open();
+    fireEvent.click(await screen.findByText('Add recipient details (optional)'));
     fireEvent.change(await screen.findByLabelText('Your name'), { target: { value: 'Marie Ngo' } });
     fireEvent.change(screen.getByLabelText('Phone'), { target: { value: '699000111' } });
     await fillAddressAndPay();

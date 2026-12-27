@@ -8,9 +8,9 @@ vi.mock('@/services/api', () => ({ default: { get } }));
 vi.mock('./withMapFallback', () => ({ default: () => ({onPinChange}) =>
   <button onClick={() => onPinChange({lat:4.1,lng:9.74})}>Move pin</button> }));
 
-function Form() {
+function Form(props) {
   const [value, setValue] = useState({zone_id:'old', quartier:'Old', location:{lat:4,lng:9}});
-  return <><LocationPicker value={value} onChange={setValue} /><output data-testid="spot">{JSON.stringify(value)}</output></>;
+  return <><LocationPicker {...props} value={value} onChange={setValue} /><output data-testid="spot">{JSON.stringify(value)}</output></>;
 }
 const spot = () => JSON.parse(screen.getByTestId('spot').textContent);
 afterEach(() => {cleanup();get.mockReset();});
@@ -57,4 +57,16 @@ it('uses one Google address selection even between two supported areas',async()=
   await waitFor(()=>expect(spot().zone_id).toBe('q'));
   expect(spot()).toMatchObject({location:{lat:4.05,lng:9.72},place_name:'Cafe, 1 Main Road, Douala'});
   expect(screen.queryByText('Move pin')).toBeNull();
+});
+
+it('keeps Buy Now to one search field and offers saved addresses on focus',()=>{
+  render(<Form compact savedPlaces={[{address_id:'a',label:'Home',place_name:'Cafe',quartier:'Akwa',zone_id:'q',location:{lat:4.05,lng:9.72}}]}/>);
+  expect(screen.getAllByRole('textbox')).toHaveLength(1);
+  expect(screen.queryByText('Adjust on map')).toBeNull();
+  expect(screen.queryByText('Home')).toBeNull();
+  fireEvent.focus(screen.getByRole('textbox'));
+  fireEvent.click(screen.getByText('Home'));
+  expect(spot()).toMatchObject({address_id:'a',zone_id:'q',location:{lat:4.05,lng:9.72}});
+  expect(screen.getByRole('textbox').value).toBe('Cafe, Akwa');
+  expect(screen.queryByText('Home')).toBeNull();
 });

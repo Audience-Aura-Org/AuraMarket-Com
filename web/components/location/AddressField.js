@@ -46,7 +46,7 @@ export const spotFromSaved = (a) => ({
 /** Short line for a saved address: place, quartier, city. */
 export const savedLine = (a) => [a.place_name, a.quartier, a.city].filter((v, i, all) => v && all.indexOf(v) === i).join(' · ');
 
-export default function AddressField({ label = 'Address', value = {}, onChange, showSaved = true, onSavedLoaded }) {
+export default function AddressField({ label = 'Address', value = {}, onChange, showSaved = true, compact = false, onSearchStart, onSavedLoaded }) {
   const [saved, setSaved] = useState([]);
   const owner = useAuthStore(state => state.user?._id);
 
@@ -62,7 +62,7 @@ export default function AddressField({ label = 'Address', value = {}, onChange, 
   return (
     <div className="space-y-2.5">
       {/* Saved places only when there are some. */}
-      {showSaved && usable.length > 0 && (
+      {!compact && showSaved && usable.length > 0 && (
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <p className={LABEL.replace("mb-1.5 ", "")}>Saved places</p>
@@ -88,12 +88,15 @@ export default function AddressField({ label = 'Address', value = {}, onChange, 
         </div>
       )}
       <LocationPicker
-        label={showSaved && usable.length ? 'Or search a place' : label}
+        compact={compact}
+        onSearchStart={onSearchStart}
+        savedPlaces={compact && showSaved ? usable.map(a=>({...spotFromSaved(a),label:a.label})) : []}
+        label={!compact && showSaved && usable.length ? 'Or search a place' : label}
         value={value}
         onChange={(v) => {
           // Editing the description keeps the saved address; moving the spot makes it a new one.
           const moved = v.location?.lat !== value.location?.lat || v.location?.lng !== value.location?.lng || v.zone_id !== value.zone_id;
-          onChange(moved ? { ...v, address_id: '' } : v);
+          onChange(moved && !v.address_id ? { ...v, address_id: '' } : v);
         }}
       />
     </div>
