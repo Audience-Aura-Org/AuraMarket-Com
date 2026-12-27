@@ -209,6 +209,8 @@ const ShipmentSchema = new mongoose.Schema(
       attempts: { type: Number, default: 0 },
       last_checked_at: Date,
       unassigned_alerted_at: { type: Date, default: undefined },
+      // When the rider search started (once ready for a rider); drives the widening rings.
+      search_started_at: { type: Date, default: undefined },
     },
     // Secure share link (/delivery/track?t=): only the SHA-256 of the token is stored.
     tracking_token_hash: { type: String, default: undefined, select: false },

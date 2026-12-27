@@ -13,6 +13,11 @@
  * fresh rider location (≤ 10 min) exist; riders with no fresh location come after
  * those with one, then fewest deliveries today, then longest idle.
  *
+ * Widening search (services/dispatchRings.js): when the pickup point is known,
+ * only riders inside the current ring (3 → 6 → 10 km, one ring a minute from
+ * dispatch.search_started_at) are offered; riders without a fresh location join
+ * once the rings run out and the whole agency is searched.
+ *
  * Riders may also take a waiting delivery themselves from their open deliveries
  * list (claim), including one offered to another rider who has not answered yet. The pickup point is the customer's map pin, or else the centre of
  * the pickup quartier (approximate, and the reason says so). Online riders report
@@ -33,6 +38,7 @@ const PlatformSettings = require('../models/PlatformSettings.model');
 const { readFlags, isEnabled } = require('../utils/featureFlags');
 const { sendNotification } = require('../utils/notifier');
 const { withLock } = require('../utils/locks');
+const { ringRadiusKm } = require('./dispatchRings');
 
 const OFFER_SECONDS = () => Number(process.env.RIDER_OFFER_TIMEOUT_SECONDS || 120);
 const FRESH_LOCATION_MS = 10 * 60 * 1000;
@@ -89,7 +95,7 @@ const readyFilter = () => ({
 });
 
 /** Ranked eligible riders for a shipment: [{ profile, distance_km, today, reason }]. */
-const rankRiders = async (shipment) => {
+const rankRiders = async (shipment, { now = new Date(), ring = true } = {}) => {
   const tried = await DeliveryAssignment.distinct('rider_id', { shipment_id: shipment._id, status: { $in: ['rejected', 'expired'] } });
   const profiles = await RiderProfile.find({ agency_id: shipment.logistics_id, status: 'active', availability: { $in: ['online', 'busy'] }, user_id: { $nin: tried } })
     .populate('user_id', 'name is_active').lean();
@@ -107,7 +113,7 @@ const rankRiders = async (shipment) => {
   const today = new Map(todayCounts.map((r) => [r._id.toString(), r.n]));
   const pickup = await pickupPoint(shipment.pickup_address);
 
-  const ranked = eligible.map((p) => {
+  const sorted = eligible.map((p) => {
     const fresh = p.last_location?.at && Date.now() - new Date(p.last_location.at).getTime() <= FRESH_LOCATION_MS &&
       Number.isFinite(p.last_location.lat) && Number.isFinite(p.last_location.lng) &&
       (p.last_location.accuracy_m == null || p.last_location.accuracy_m <= 150);
@@ -131,6 +137,12 @@ const rankRiders = async (shipment) => {
     }
     return a.carrying - b.carrying || a.today - b.today || a.idle_since - b.idle_since;
   });
+  // Widening search: only riders inside the current ring, unless the rings ran out
+  // or the pickup point is unknown. `outside` tells autoDispatch to wait, not alert.
+  const radius = pickup && ring ? ringRadiusKm(shipment.dispatch?.search_started_at, now) : Infinity;
+  const ranked = radius === Infinity ? sorted : sorted.filter((x) => x.distance_km != null && x.distance_km <= radius);
+  ranked.radius_km = radius;
+  ranked.outside = sorted.length - ranked.length;
   if (!process.env.ORS_API_KEY || !pickup || pickup.approx) return ranked;
   const shortlist = ranked.filter(x => x.distance_km != null && !x.carrying &&
     (!shipment.package_details?.preferred_vehicle || x.profile.vehicle_type === shipment.package_details.preferred_vehicle) &&
@@ -182,7 +194,16 @@ const autoDispatch = async (shipmentId, app = null) => {
   if (!readyForRider(shipment)) return { skipped: 'not_ready' };
   if (await DeliveryAssignment.exists({ shipment_id: shipment._id, active: true })) return { skipped: 'already_offered' };
 
+  // The search clock starts the first time the delivery is ready for a rider.
+  if (!shipment.dispatch?.search_started_at) {
+    const startedAt = new Date();
+    const r = await Shipment.updateOne({ _id: shipment._id, 'dispatch.search_started_at': null }, { $set: { 'dispatch.search_started_at': startedAt } }, { timestamps: false });
+    shipment.dispatch = { ...(shipment.dispatch || {}),
+      search_started_at: r.modifiedCount ? startedAt : (await Shipment.findById(shipment._id).select('dispatch.search_started_at').lean())?.dispatch?.search_started_at };
+  }
+
   const ranked = await rankRiders(shipment);
+  if (!ranked.length && ranked.outside > 0) return { assigned: false, reason: 'widening_search', radius_km: ranked.radius_km };
   if (!ranked.length) {
     if (mode === 'on' && !shipment.dispatch?.unassigned_alerted_at) {
       await Shipment.updateOne({ _id: shipment._id }, { $set: { 'dispatch.unassigned_alerted_at': new Date() } });

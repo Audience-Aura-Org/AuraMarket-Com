@@ -38,7 +38,7 @@ const getAssignment = async (req, res) => {
     if (!shipment) return res.status(404).json({ success: false, message: 'Shipment not found.' });
     const [history, ranked] = await Promise.all([
       DeliveryAssignment.find({ shipment_id: shipment._id }).sort({ createdAt: -1 }).limit(20).populate('rider_id', 'name avatar').lean(),
-      dispatch.rankRiders(shipment),
+      dispatch.rankRiders(shipment, { ring: false }), // agencies choosing by hand see every eligible rider
     ]);
     const profiles = await RiderProfile.find({ agency_id: agency._id, status: 'active' }).populate('user_id', 'name avatar').lean();
     res.json({ success: true, data: {

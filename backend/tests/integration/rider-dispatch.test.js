@@ -35,6 +35,8 @@ const parcel = (extra = {}) => Shipment.create({
   other_party: { name: 'Jean', phone: '699987654' }, package_details: { category: 'clothing', weight_tier: 'light', description: 'Shoes' },
   shipment_logs: [{ status: 'pending', timestamp: new Date() }], ...extra,
 })
+// Rings exhausted: the whole agency is searched (riders beyond 3 km are eligible at once).
+const longSearch = () => ({ dispatch: { search_started_at: new Date(Date.now() - 600_000) } })
 const waitFor = async (fn, ms = 3000) => { const end = Date.now() + ms; let v; while (Date.now() < end) { v = await fn(); if (v) return v; await new Promise((r) => setTimeout(r, 50)) } return v }
 
 beforeEach(async () => {
@@ -84,7 +86,7 @@ describe('Automatic dispatch', () => {
 
   it('moves to the next rider on reject and on timeout, never re-offering the same rider', async () => {
     await setMode('on')
-    const s = await parcel()
+    const s = await parcel(longSearch())
     const first = await dispatch.autoDispatch(s._id)
     await request(app).post(`/api/v1/riders/me/offers/${first.assignment_id}/reject`).set(authHeader(signToken(near))).send({ reason: 'Flat tyre' }).expect(200)
     const second = await DeliveryAssignment.findOne({ shipment_id: s._id, active: true })
@@ -180,7 +182,7 @@ describe('Proximity from live positions', () => {
   it('a rider coming online picks up a waiting delivery straight away', async () => {
     await setMode('on')
     await RiderProfile.updateMany({}, { $set: { availability: 'offline' } })
-    const s = await parcel()
+    const s = await parcel(longSearch())
     await request(app).patch('/api/v1/riders/me/availability').set(authHeader(signToken(far))).send({ availability: 'online' })
     const offered = await waitFor(() => DeliveryAssignment.findOne({ shipment_id: s._id, status: 'offered' }).lean())
     expect(offered.rider_id.toString()).toBe(far._id.toString())
@@ -225,7 +227,7 @@ describe('Several deliveries per rider', () => {
     expect(r.offered.toString()).toBe(near._id.toString())
     // A free rider comes online: they are preferred over the busy one, even farther away.
     await RiderProfile.updateOne({ user_id: far._id }, { $set: { availability: 'online' } })
-    expect((await dispatch.autoDispatch((await parcel())._id)).offered.toString()).toBe(far._id.toString())
+    expect((await dispatch.autoDispatch((await parcel(longSearch()))._id)).offered.toString()).toBe(far._id.toString())
 
     // Limit of 2: near holds 1 accepted + 1 offer, so no more for near.
     await LogisticsCompany.updateOne({ _id: firm._id }, { $set: { max_active_per_rider: 2 } })
