@@ -81,17 +81,17 @@ const ACCOUNT_NAV = [
 
 const LOGISTICS_NAV = [
   { icon: 'home',                label: 'Marketplace',  href: '/shop' },
-  { icon: 'dashboard_customize', label: 'Dashboard',    href: '/logistics/dashboard' },
+  { icon: 'dashboard_customize', label: 'Deliveries',   href: '/logistics/dashboard' },
   { icon: 'workspace_premium',   label: 'Subscription', href: '/subscribe?role=logistics' },
-  { icon: 'list_alt',            label: 'Manifests',    href: '/logistics/manifests' },
-  { icon: 'add_box',             label: 'Add Package',  href: '/logistics/packages' },
+  { icon: 'list_alt',            label: 'All shipments', href: '/logistics/manifests' },
+  { icon: 'add_box',             label: 'New package',  href: '/logistics/packages' },
   { icon: 'two_wheeler',         label: 'Riders',       href: '/logistics/riders' },
-  { icon: 'payments',            label: 'Route Pricing',href: '/logistics/pricing' },
-  { icon: 'location_on',         label: 'Live Tracking',href: '/logistics/tracking' },
+  { icon: 'payments',            label: 'Prices',       href: '/logistics/pricing' },
+  { icon: 'location_on',         label: 'Live map',     href: '/logistics/tracking' },
   { icon: 'analytics',           label: 'Performance',  href: '/logistics/analytics' },
   { icon: 'auto_awesome',        label: 'Aura Stories', href: '/discovery?tab=status' },
   { icon: 'chat',                label: 'Messages',     href: '/logistics/messages', badge: 'messages' },
-  { icon: 'hub',                 label: 'Relay Nodes',  href: '/logistics/nodes' },
+  { icon: 'hub',                 label: 'Relay points', href: '/logistics/nodes' },
   { icon: 'account_balance_wallet',   label: 'Wallet',           href: '/logistics/wallet' },
 ];
 
