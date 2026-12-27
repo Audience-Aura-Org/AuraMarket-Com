@@ -19,8 +19,8 @@ export default function TripMap({ pickup, dropoff, route, full, via = [] }) {
     try {
       const stops = [pickup, ...via, dropoff].map(p => p && [p.lng, p.lat]);
       m = createMap({
-        container: container.current, style: MAP_STYLE, center: stops[0] || stops[1],
-        zoom: 15, attributionControl: { compact: true }, dragRotate: false,
+        container: container.current, style: MAP_STYLE, center: stops.find(Boolean) || [9.7043, 4.0511], // Douala until an address is chosen
+        zoom: stops.some(Boolean) ? 15 : 11.5, attributionControl: { compact: true }, dragRotate: false,
         pitchWithRotate: false, scrollZoom: false,
       });
       map.current = m;
@@ -35,10 +35,13 @@ export default function TripMap({ pickup, dropoff, route, full, via = [] }) {
         new maplibregl.Marker({ element: el }).setLngLat(point).addTo(m);
       });
       fit.current = () => {
+        if (!stops.some(Boolean)) return;
         const bounds = new maplibregl.LngLatBounds();
         for (const point of stops) if (point) bounds.extend(point);
         for (const point of line.current || []) bounds.extend(point);
-        m.fitBounds(bounds, { padding: 49, maxZoom: 16, duration: 0 });
+        // Tall maps (desktop) sit under the floating nav and distance pill: leave room at the bottom.
+        const tall = m.getContainer().clientHeight > 500;
+        m.fitBounds(bounds, { padding: tall ? { top: 70, bottom: 130, left: 70, right: 70 } : 49, maxZoom: 16, duration: 0 });
       };
       fit.current();
       timer = setTimeout(() => setFailed(true), 12000);

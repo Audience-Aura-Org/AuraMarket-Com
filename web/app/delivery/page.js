@@ -1,6 +1,12 @@
 'use client';
-
+/**
+ * Package delivery, one screen (ride-hailing style): map on top, From / To rows
+ * that open a full-screen address search, one-tap package size and timing, couriers
+ * priced as soon as both addresses are set, and one Book button with the total.
+ * Rare options (extra stops, vehicle, pickup PIN, note) fold into "More options".
+ */
 import { useState, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuthStore } from '@/hooks/useAuth';
@@ -8,324 +14,245 @@ import api from '@/services/api';
 import { resolveConfiguredCameroonMobileMoneyGateway } from '@/services/paymentProvider';
 import { paymentMessage } from '@/lib/paymentLabels';
 import WhatsAppSupport from '@/components/logistics/WhatsAppSupport';
-import DeliveryRoute from '@/components/location/DeliveryRoute';
-import { swapStops, missingStop, sortQuotes } from '@/lib/deliveryTrip';
-import AddressField, { spotFromSaved, loadSavedAddresses } from '@/components/location/AddressField';
-import { FIELD, LABEL, SMALL_BUTTON, HINT } from '@/lib/formStyles';
+import AddressSheet from '@/components/location/AddressSheet';
+import { spotFromSaved, loadSavedAddresses } from '@/components/location/AddressField';
+import { swapStops, sortQuotes } from '@/lib/deliveryTrip';
+import { FIELD, HINT } from '@/lib/formStyles';
 import NetworkLogo from '@/components/wallet/NetworkLogo';
 import { detectPawaPayProvider, estimateMobileMoneyFee, useMobileMoneyFeeRates } from '@/lib/mobileMoneyFees';
-
 import {
-  Package, Send, ArrowDownToLine, ChevronRight, MapPin, Clock, Loader2,
-  CheckCircle2, Check, Pencil, User as UserIcon, X, Smartphone, AlertCircle, Truck, Search, Phone, Mail, Info,
+  ArrowUpDown, ChevronDown, Clock, Loader2, CheckCircle2, Package, Pencil, X, AlertCircle, Truck, Search,
+  History, Plus, Trash2, UserRound, Bike, Car,
 } from 'lucide-react';
-import { useLanguage } from '@/context/LanguageContext';
 
-// The package step only asks for weight and an optional description; bookings
-// still send category "other" (form default), which the backend expects.
-const WEIGHT_TIERS = [
-  { value: 'light', label: 'Light (under 5 kg)' },
-  { value: 'medium', label: 'Medium (5–15 kg)' },
-  { value: 'heavy', label: 'Heavy (15–30 kg)' },
-  { value: 'extra_heavy', label: 'Extra Heavy (30+ kg)' },
+const TripMap = dynamic(() => import('@/components/location/TripMap'), { ssr: false, loading: () => <div className="h-full w-full bg-[var(--bg-secondary)]" /> });
+
+const SIZES = [
+  { value: 'light', label: 'Small', sub: 'under 5 kg' },
+  { value: 'medium', label: 'Medium', sub: '5–15 kg' },
+  { value: 'heavy', label: 'Large', sub: '15–30 kg' },
+  { value: 'extra_heavy', label: 'XL', sub: '30 kg +' },
 ];
+const VEHICLES = [
+  { value: '', label: 'Any' }, { value: 'motorcycle', label: 'Motorbike', icon: Bike }, { value: 'car', label: 'Car', icon: Car },
+  { value: 'van', label: 'Van', icon: Truck }, { value: 'truck', label: 'Truck', icon: Truck },
+];
+const CM_PHONE = /^(?:(?:\+|00)?237)?6\d{8}$/;
+const cleanPhone = (v = '') => v.replace(/[()\s-]/g, '');
 
 // Earliest selectable pickup: now, in the local "YYYY-MM-DDTHH:mm" format datetime-local expects.
 const minPickupDateTime = () => {
   const now = new Date();
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 };
+const placeText = (form, prefix) => [...new Set(['street', 'quartier', 'city'].map((f) => form[prefix + '_' + f]).filter(Boolean))].join(', ');
+const spotOf = (form, prefix) => ({
+  address_id: form[prefix + '_address_id'] || '', zone_id: form[prefix + '_zone_id'], quartier: form[prefix + '_quartier'], district: form[prefix + '_district'],
+  city: form[prefix + '_city'], location: form[prefix + '_location'] || null, place_name: form[prefix + '_street'] || '', landmark: form[prefix + '_landmark'] || '',
+});
+const located = (form, prefix) => Boolean(form[prefix + '_location'] && form[prefix + '_zone_id']);
 
-const CARD = 'space-y-5 rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-5 sm:p-6';
-
-/** One-tap choices instead of a dropdown. options: [{ value, label }]. */
-function Chips({ label, options, value, onChange }) {
-  return (
-    <div role="radiogroup" aria-label={label}>
-      <p className={LABEL}>{label}</p>
-      <div className="flex flex-wrap gap-1.5">
-        {options.map((o) => (
-          <button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}
-            className={`inline-flex min-h-10 items-center rounded-xl border px-3 text-fs-12 font-semibold transition-colors ${value === o.value ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]' : 'border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[var(--text-primary)]'}`}>{o.label}</button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** A selectable card (courier, payment method) with a radio dot. */
-function Choice({ selected, onClick, icon: Icon, leading = null, title, sub, right = null }) {
-  return (
-    <button type="button" role="radio" aria-checked={selected} onClick={onClick}
-      className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors ${selected ? 'border-[var(--accent)] bg-[var(--accent)]/5' : 'border-[var(--glass-border)] bg-[var(--bg-primary)] hover:border-[var(--accent)]/40'}`}>
-      {leading || <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${selected ? 'bg-[var(--accent)] text-white' : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)]'}`}><Icon className="size-5" /></span>}
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-fs-13 font-semibold">{title}</span>
-        {sub && <span className="block truncate text-fs-12 text-[var(--text-secondary)]">{sub}</span>}
-      </span>
-      {right}
-      <span className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 ${selected ? 'border-[var(--accent)] bg-[var(--accent)]' : 'border-[var(--glass-border)]'}`}>{selected && <span className="size-1.5 rounded-full bg-white" />}</span>
-    </button>
-  );
-}
+/** One-tap choice chip. */
+const chip = (on) => `inline-flex min-h-11 shrink-0 flex-col items-center justify-center rounded-2xl border px-3 py-1.5 text-fs-13 font-semibold transition-colors ${on ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]' : 'border-[var(--glass-border)] bg-[var(--bg-primary)] text-[var(--text-primary)]'}`;
 
 export default function DeliveryPage() {
   const router = useRouter();
   const { user } = useAuthStore();
 
-
-  const { t } = useLanguage();
-
-
   const [direction, setDirection] = useState('send');
-  const [step, setStep] = useState(1); // Pickup, delivery, package, courier and payment, done
+  const [step, setStep] = useState(1); // 1 = booking, 5 = booked / waiting for MoMo
   const [loading, setLoading] = useState(false);
+  const [quoting, setQuoting] = useState(false);
   const [error, setError] = useState('');
   const [sortMode, setSortMode] = useState('price');
   const [quotes, setQuotes] = useState([]);
+  const [quoteError, setQuoteError] = useState('');
   const [selectedQuote, setSelectedQuote] = useState(null);
   const [zones, setZones] = useState([]);
   const [success, setSuccess] = useState(null);
   const [pendingPayment, setPendingPayment] = useState(null); // { gateway, reference }
+  const [sheet, setSheet] = useState(null); // 'pickup' | 'dropoff' | stop index
+  const [editingMe, setEditingMe] = useState(false);
+  const [route, setRoute] = useState(null);
   const paymentPollRef = useRef(null);
+  const otherNameRef = useRef(null);
 
-  // Form state
   const [form, setForm] = useState({
     pickup_name: '', pickup_phone: '', pickup_email: '',
     pickup_street: '', pickup_city: '', pickup_district: '', pickup_quartier: '', pickup_zone_id: '',
     dropoff_name: '', dropoff_phone: '', dropoff_email: '',
     dropoff_street: '', dropoff_city: '', dropoff_district: '', dropoff_quartier: '', dropoff_zone_id: '',
-    extra_stops: [], require_pickup_pin:false, category: 'other', preferred_vehicle: '', priority: 'price', weight_tier: 'light', declared_value: '',
-    description: '', prohibited_confirmed: false,
-    scheduled: false, scheduled_date: '',
-    other_user_id: null,
-
-    momo_phone: '',
+    extra_stops: [], require_pickup_pin: false, category: 'other', preferred_vehicle: '', weight_tier: 'light', declared_value: '',
+    description: '', scheduled: false, scheduled_date: '', other_user_id: null, momo_phone: '',
   });
 
-  // Lookup
+  // Find the other person on Auradime (fills their name, phone and address).
   const [lookupQuery, setLookupQuery] = useState('');
   const [lookupResult, setLookupResult] = useState(null);
   const [lookupResults, setLookupResults] = useState([]);
   const [lookupLoading, setLookupLoading] = useState(false);
-  const [editingMyBox, setEditingMyBox] = useState(false);
-  const [editingOtherBox, setEditingOtherBox] = useState(false);
+  const [lookupMsg, setLookupMsg] = useState('');
   const [findOpen, setFindOpen] = useState(false);
-
-  // Fetch saved addresses for signed-in user
   const [userAddresses, setUserAddresses] = useState([]);
 
   useEffect(() => {
-    api.get('/logistics/zones').then(res => {
-      if (res.data?.success) setZones(res.data.data.zones || []);
-    }).catch(() => {});
+    api.get('/logistics/zones').then((res) => { if (res.data?.success) setZones(res.data.data.zones || []); }).catch(() => {});
   }, []);
 
   useEffect(() => {
     let active = true;
     setUserAddresses([]);
-    if (user?._id) loadSavedAddresses(true).then(list => {
-      if (active) setUserAddresses(list.filter(a => a._id !== 'vendor_pickup'));
-    });
+    if (user?._id) loadSavedAddresses(true).then((list) => { if (active) setUserAddresses(list.filter((a) => a._id !== 'vendor_pickup')); });
     return () => { active = false; };
   }, [user?._id]);
 
-  const quartiers = zones.filter(z => z.type === 'quartier');
+  const mine = direction === 'send' ? 'pickup' : 'dropoff';
+  const other = direction === 'send' ? 'dropoff' : 'pickup';
   const editedStop = useRef({ pickup: false, dropoff: false });
+
   const reverseTrip = () => {
     const { pickup, dropoff } = editedStop.current;
     editedStop.current = { pickup: dropoff, dropoff: pickup };
-    setForm(previous => ({...swapStops(previous),extra_stops:[...previous.extra_stops].reverse()}));
-    setDirection(value => value === 'send' ? 'request_pickup' : 'send');
-    if (step <= 2) setStep(1);
-    setEditingMyBox(false);
-    setEditingOtherBox(false);
+    setForm((previous) => ({ ...swapStops(previous), extra_stops: [...previous.extra_stops].reverse() }));
+    setDirection((value) => (value === 'send' ? 'request_pickup' : 'send'));
     setError('');
   };
 
-  // Populate a saved place atomically. Late responses must never change a manual pin.
+  // My side starts at my default address and my contact. Late responses never overwrite a spot I chose.
   useEffect(() => {
     if (!user) return;
     const addresses = userAddresses.length ? userAddresses : (user.addresses || []);
-    const saved = addresses.find(a => a.isDefault) || addresses[0];
+    const saved = addresses.find((a) => a.isDefault) || addresses[0];
     const spot = saved ? spotFromSaved(saved) : user.onboarding_location || {};
-    const prefix = direction === 'send' ? 'pickup_' : 'dropoff_';
-    const matches = zones.filter(z => z.type === 'quartier' && z.name.toLowerCase() === spot.quartier?.toLowerCase());
-    setForm(prev => ({
+    const prefix = mine + '_';
+    const matches = zones.filter((z) => z.type === 'quartier' && z.name.toLowerCase() === spot.quartier?.toLowerCase());
+    setForm((prev) => ({
       ...prev,
-      [prefix+'name']: prev[prefix+'name'] || user.name || '',
-      [prefix+'phone']: prev[prefix+'phone'] || saved?.contact_phone || user.phone || '',
-      [prefix+'email']: prev[prefix+'email'] || user.email || '',
+      [prefix + 'name']: prev[prefix + 'name'] || user.name || '',
+      [prefix + 'phone']: prev[prefix + 'phone'] || saved?.contact_phone || user.phone || '',
+      [prefix + 'email']: prev[prefix + 'email'] || user.email || '',
       momo_phone: prev.momo_phone || user.phone || '',
-      ...(!editedStop.current[prefix.slice(0,-1)] && {
-        [prefix+'street']: spot.place_name || saved?.street || spot.address_description || '',
-        [prefix+'landmark']: spot.landmark || '',
-        [prefix+'location']: spot.location || null,
-        [prefix+'address_id']: spot.address_id || '',
-        [prefix+'city']: spot.city || '',
-        [prefix+'district']: spot.district || saved?.region || spot.zone || '',
-        [prefix+'quartier']: spot.quartier || '',
-        [prefix+'zone_id']: spot.zone_id || (matches.length === 1 ? matches[0]._id : ''),
+      ...(!editedStop.current[mine] && {
+        [prefix + 'street']: spot.place_name || saved?.street || spot.address_description || '',
+        [prefix + 'landmark']: spot.landmark || '',
+        [prefix + 'location']: spot.location || null,
+        [prefix + 'address_id']: spot.address_id || '',
+        [prefix + 'city']: spot.city || '',
+        [prefix + 'district']: spot.district || saved?.region || spot.zone || '',
+        [prefix + 'quartier']: spot.quartier || '',
+        [prefix + 'zone_id']: spot.zone_id || (matches.length === 1 ? matches[0]._id : ''),
       }),
     }));
-  }, [user, direction, userAddresses, zones]);
+  }, [user, direction, userAddresses, zones]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The "other" prefix is the side the other party fills
-  const otherPrefix = direction === 'send' ? 'dropoff' : 'pickup';
-
-  const [lookupMsg, setLookupMsg] = useState('');
+  const setStop = (prefix, v) => {
+    editedStop.current[prefix] = true;
+    setForm((p) => ({
+      ...p,
+      [`${prefix}_address_id`]: v.address_id || '', [`${prefix}_zone_id`]: v.zone_id || '', [`${prefix}_quartier`]: v.quartier || '',
+      [`${prefix}_district`]: v.district || '', [`${prefix}_city`]: v.city || '', [`${prefix}_location`]: v.location || null,
+      [`${prefix}_street`]: v.place_name || '', [`${prefix}_landmark`]: v.landmark || '',
+      // A saved address brings its contact when the fields are still empty.
+      ...(v.address_id ? { [`${prefix}_name`]: p[`${prefix}_name`] || v.recipient_name || '', [`${prefix}_phone`]: p[`${prefix}_phone`] || v.contact_phone || '' } : {}),
+    }));
+  };
 
   const selectLookupUser = (found) => {
     const addr = found.address || {};
-    editedStop.current[otherPrefix] = true;
-    setLookupResult(found);
-    setLookupResults([]);
-
+    editedStop.current[other] = true;
+    setLookupResult(found); setLookupResults([]); setFindOpen(false);
+    const quartiers = zones.filter((z) => z.type === 'quartier');
     let zoneId = addr.zone_id || '';
-    if (!zoneId && addr.quartier && quartiers.length) {
-      const match = quartiers.find(z => z.name.toLowerCase() === addr.quartier.toLowerCase());
-      if (match) zoneId = match._id;
-    }
-
-    setForm(prev => ({
-      ...prev,
-      other_user_id: found._id,
-      [otherPrefix+'_location']: addr.location || null,
-      [otherPrefix+'_landmark']: addr.landmark_description || '',
-      [otherPrefix+'_address_id']: '',
-      [`${otherPrefix}_name`]: found.name || '',
-      [`${otherPrefix}_phone`]: found.phone || '',
-      [`${otherPrefix}_email`]: found.email || '',
-      [`${otherPrefix}_street`]: addr.street || '',
-      [`${otherPrefix}_city`]: addr.city || '',
-      [`${otherPrefix}_district`]: addr.district || '',
-      [`${otherPrefix}_quartier`]: addr.quartier || '',
-      [`${otherPrefix}_zone_id`]: zoneId,
+    if (!zoneId && addr.quartier) zoneId = quartiers.find((z) => z.name.toLowerCase() === addr.quartier.toLowerCase())?._id || '';
+    setForm((prev) => ({
+      ...prev, other_user_id: found._id,
+      [`${other}_location`]: addr.location || null, [`${other}_landmark`]: addr.landmark_description || '', [`${other}_address_id`]: '',
+      [`${other}_name`]: found.name || '', [`${other}_phone`]: found.phone || '', [`${other}_email`]: found.email || '',
+      [`${other}_street`]: addr.street || '', [`${other}_city`]: addr.city || '', [`${other}_district`]: addr.district || '',
+      [`${other}_quartier`]: addr.quartier || '', [`${other}_zone_id`]: zoneId,
     }));
   };
 
   const handleLookup = async () => {
-    if (!lookupQuery || lookupQuery.length < 3) return;
-    setLookupLoading(true);
-    setLookupMsg('');
-    setLookupResult(null);
-    setLookupResults([]);
+    if (lookupQuery.length < 3) return;
+    setLookupLoading(true); setLookupMsg(''); setLookupResults([]);
     try {
       const res = await api.get(`/p2p/lookup?q=${encodeURIComponent(lookupQuery)}`);
       if (res.data?.success && res.data.data.found) {
         const { users, multiple } = res.data.data;
-        if (multiple && users?.length > 1) {
-          setLookupResults(users);
-        } else {
-          selectLookupUser(users?.[0] || res.data.data.user);
-        }
-      } else {
-        setLookupMsg('No user found with that username, phone, or email');
-      }
-    } catch (err) {
-      setLookupMsg(err.response?.data?.message || 'Lookup failed — please try again');
-    }
+        if (multiple && users?.length > 1) setLookupResults(users);
+        else selectLookupUser(users?.[0] || res.data.data.user);
+      } else setLookupMsg('No one found with that username, phone or email.');
+    } catch (err) { setLookupMsg(err.response?.data?.message || 'Search failed. Try again.'); }
     setLookupLoading(false);
   };
 
-  const attempt = useRef(null);
-  const quoteRequestRef = useRef(0);
-  const formTopRef = useRef(null);
-  // Payment edits keep the quote; trip edits invalidate it and any in-flight request.
-  const quoteData = JSON.stringify(Object.fromEntries(Object.entries(form).filter(([key]) => !['payment_method', 'momo_phone'].includes(key))));
+  const clearLookup = () => {
+    setLookupResult(null); setLookupQuery(''); setLookupMsg('');
+    setForm((p) => ({ ...p, other_user_id: null }));
+  };
 
-  const handleGetQuote = async (clearError = false) => {
-    const request = ++quoteRequestRef.current;
-    if (clearError) setError('');
-    if (!form.pickup_zone_id || !form.dropoff_zone_id || !form.pickup_location || !form.dropoff_location) {
-      setError('Choose both addresses on the map');
-      return;
-    }
-    if (!form.prohibited_confirmed) {
-      setError('Please confirm no prohibited items are included');
-      return;
-    }
+  // ── Route preview and quotes, as soon as the trip is complete ─────────────
+  const tripReady = located(form, 'pickup') && located(form, 'dropoff') && form.extra_stops.every((s) => s.zone_id && s.location);
+  const a = form.pickup_location;
+  const b = form.dropoff_location;
+  const via = form.extra_stops.map((s) => s.location).filter(Boolean);
+  const routeKey = JSON.stringify([a?.lat, a?.lng, b?.lat, b?.lng, via]);
+  useEffect(() => {
+    setRoute(null);
+    if (!a || !b) return undefined;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await api.post('/locations/route', { via, pickup: { lat: a.lat, lng: a.lng }, dropoff: { lat: b.lat, lng: b.lng } }, { signal: controller.signal });
+        const r = res.data?.data?.route;
+        if (!controller.signal.aborted) setRoute(r?.coordinates?.length > 1 ? r : null);
+      } catch { /* the preview is optional */ }
+    }, 400);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [routeKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    setLoading(true);
+  const quoteKey = JSON.stringify([form.pickup_zone_id, form.dropoff_zone_id, a, b, form.weight_tier, form.extra_stops.map(({ location, zone_id }) => ({ location, zone_id }))]);
+  const quoteSeq = useRef(0);
+  const fetchQuotes = async () => {
+    const seq = ++quoteSeq.current;
+    setQuoting(true); setQuoteError('');
     try {
       const res = await api.post('/p2p/quote', {
-        pickup_zone_id: form.pickup_zone_id,
-        dropoff_zone_id: form.dropoff_zone_id,
-        weight_tier: form.weight_tier,
-        // Exact spots let distance-priced agencies quote the real trip.
-        extra_stops: form.extra_stops.map(({location,zone_id})=>({location,zone_id})),
-        pickup_location: form.pickup_location || undefined,
-        dropoff_location: form.dropoff_location || undefined,
+        pickup_zone_id: form.pickup_zone_id, dropoff_zone_id: form.dropoff_zone_id, weight_tier: form.weight_tier,
+        extra_stops: form.extra_stops.map(({ location, zone_id }) => ({ location, zone_id })),
+        pickup_location: a || undefined, dropoff_location: b || undefined,
       });
-      if (request !== quoteRequestRef.current) return;
+      if (seq !== quoteSeq.current) return;
       if (res.data?.success && res.data.data.coverage && res.data.data.quotes?.length) {
-        const ordered = sortQuotes(res.data.data.quotes, form.priority);
-        setSortMode(form.priority);
+        const ordered = sortQuotes(res.data.data.quotes, sortMode);
         setQuotes(ordered);
-        setSelectedQuote(ordered[0]);
-      } else {
-        setError(res.data?.data?.reason || 'No coverage for this route');
-      }
+        setSelectedQuote((current) => ordered.find((q) => q.provider_id === current?.provider_id) || ordered[0]);
+      } else { setQuotes([]); setSelectedQuote(null); setQuoteError(res.data?.data?.reason || 'No courier covers this trip yet.'); }
     } catch (err) {
-      if (request === quoteRequestRef.current) setError(err.response?.data?.message || 'Failed to get quote');
-    }
-    if (request === quoteRequestRef.current) setLoading(false);
+      if (seq === quoteSeq.current) { setQuotes([]); setSelectedQuote(null); setQuoteError(err.response?.data?.message || 'Could not load prices. Try again.'); }
+    } finally { if (seq === quoteSeq.current) setQuoting(false); }
   };
-
   useEffect(() => {
-    setQuotes([]);
-    setSelectedQuote(null);
-    quoteRequestRef.current++;
-    // Fixing what was missing clears the message (quote errors come back from the refetch).
-    setError('');
-  }, [direction, quoteData]);
+    quoteSeq.current++;
+    setQuotes([]); setSelectedQuote(null); setQuoteError(''); setQuoting(false);
+    if (!tripReady || step !== 1) return undefined;
+    setQuoting(true);
+    const timer = setTimeout(fetchQuotes, 450);
+    return () => clearTimeout(timer);
+  }, [quoteKey, tripReady, step]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    if (step === 4) handleGetQuote();
-    else setLoading(false);
-    return () => { quoteRequestRef.current++; };
-  }, [step, direction, quoteData]);
-
-  useEffect(() => {
-    formTopRef.current?.scrollIntoView({ behavior: window.matchMedia('(min-width: 640px) and (prefers-reduced-motion: no-preference)').matches ? 'smooth' : 'instant', block: 'start' });
-  }, [step]);
-
-  const goToStep = (next) => { setError(''); setStep(next); };
-  const handleContinue = () => {
-    const missing = [];
-    for (const [i, prefix] of ['pickup', 'dropoff'].entries()) {
-      const needed = missingStop(form, prefix);
-      if (needed.length) {
-        setStep(i + 1);
-        if (i + 1 === step) setError(STEPS[i] + ' needs ' + needed.join(', ') + '.');
-        return;
-      }
-    }
-    if (step <= 2) { goToStep(3); return; }
-    if (form.scheduled && form.scheduled_date && new Date(form.scheduled_date) <= new Date()) {
-      setError('Choose a future pickup time.');
-      return;
-    }
-    if (form.extra_stops.some(stop=>!stop.zone_id || !stop.location || !stop.contact?.trim() || !/^(?:\+?237|00237)?6\d{8}$/.test((stop.phone || '').replace(/[()\s-]/g,'')))) missing.push('an address, name and Cameroon phone for each stop');
-    if (!form.prohibited_confirmed) missing.push('confirmation that there are no prohibited items');
-    if (form.scheduled && !form.scheduled_date) missing.push('scheduled pickup date and time');
-    if (missing.length) { setError('Please provide: ' + missing.join(', ') + '.'); return; }
-    goToStep(step + 1);
-  };
-
-  // Poll the payment verify endpoint until confirmed or failed
+  // ── Payment polling ───────────────────────────────────────────────────────
   const startPaymentPolling = (gateway, reference, code) => {
     if (paymentPollRef.current) clearInterval(paymentPollRef.current);
     let attempts = 0;
     let checking = false;
-    const maxAttempts = 60; // ~5 minutes at 5s intervals
     const timer = setInterval(async () => {
       if (checking) return;
       attempts++;
-      if (attempts > maxAttempts) {
-        clearInterval(paymentPollRef.current);
-        paymentPollRef.current = null;
-        setPendingPayment(prev => prev ? { ...prev, timedOut: true } : null);
+      if (attempts > 60) { // ~5 minutes
+        clearInterval(paymentPollRef.current); paymentPollRef.current = null;
+        setPendingPayment((prev) => (prev ? { ...prev, timedOut: true } : null));
         return;
       }
       try {
@@ -334,276 +261,105 @@ export default function DeliveryPage() {
         if (paymentPollRef.current !== timer) return;
         const status = res.data?.status || res.data?.data?.status;
         if (status === 'SUCCESSFUL') {
-          const tracking = await api.get('/p2p/track/' + encodeURIComponent(code), {skipClientCache:true});
+          const tracking = await api.get('/p2p/track/' + encodeURIComponent(code), { skipClientCache: true });
           if (paymentPollRef.current !== timer) return;
           const shipment = tracking.data?.data?.shipment;
           if (shipment?.status === 'cancelled') {
-            clearInterval(timer);
-            paymentPollRef.current = null;
-            setPendingPayment(prev => ({...prev, timedOut:true, cancelled:true}));
+            clearInterval(timer); paymentPollRef.current = null;
+            setPendingPayment((prev) => ({ ...prev, timedOut: true, cancelled: true }));
             return;
           }
           if (shipment?.payment_status !== 'paid') return;
-          clearInterval(paymentPollRef.current);
-          paymentPollRef.current = null;
+          clearInterval(paymentPollRef.current); paymentPollRef.current = null;
           setPendingPayment(null);
-          setSuccess(prev => prev ? { ...prev, payment_status: 'paid' } : prev);
+          setSuccess((prev) => (prev ? { ...prev, payment_status: 'paid' } : prev));
         } else if (status === 'FAILED') {
           attempt.current = null;
-          clearInterval(paymentPollRef.current);
-          paymentPollRef.current = null;
+          clearInterval(paymentPollRef.current); paymentPollRef.current = null;
           setPendingPayment(null);
           setError(res.data?.reason || 'Payment was declined. Please try again.');
-          setStep(4);
+          setStep(1);
         }
-      } catch (_) { /* keep polling on network errors */ }
-      finally { checking = false; }
+      } catch { /* keep polling on network errors */ } finally { checking = false; }
     }, 5000);
     paymentPollRef.current = timer;
   };
+  useEffect(() => () => { if (paymentPollRef.current) clearInterval(paymentPollRef.current); paymentPollRef.current = null; }, []);
 
-  // Cleanup polling on unmount
-  useEffect(() => {
-    return () => {
-      if (paymentPollRef.current) clearInterval(paymentPollRef.current);
-      paymentPollRef.current = null;
-    };
-  }, []);
-
+  // ── Book ─────────────────────────────────────────────────────────────────
+  const attempt = useRef(null);
   const handleBook = async () => {
-    if (!user) { router.push('/login?redirect=/delivery'); return; }
-    if (!/^(?:(?:\+|00)?237)?6\d{8}$/.test(form.momo_phone.replace(/[()\s-]/g, ''))) {
-      setError('Enter a valid Cameroon Mobile Money number.');
-      return;
-    }
-    if (form.scheduled && new Date(form.scheduled_date) <= new Date()) {
-      setError('Pickup time has passed. Edit the package to choose a new time.');
-      return;
-    }
     setError('');
+    if (!located(form, 'pickup')) { setSheet('pickup'); return; }
+    if (!located(form, 'dropoff')) { setSheet('dropoff'); return; }
+    if (!form[`${other}_name`].trim() || !CM_PHONE.test(cleanPhone(form[`${other}_phone`]))) {
+      setError(`Add the ${other === 'dropoff' ? 'recipient' : 'sender'}'s name and Cameroon phone number.`);
+      otherNameRef.current?.focus();
+      return;
+    }
+    if (!form[`${mine}_name`].trim() || !form[`${mine}_phone`].trim()) { setEditingMe(true); setError('Add your name and phone number.'); return; }
+    if (form.extra_stops.some((s) => !s.zone_id || !s.location || !s.contact?.trim() || !CM_PHONE.test(cleanPhone(s.phone)))) {
+      setError('Each extra stop needs an address, a name and a Cameroon phone number (More options).'); return;
+    }
+    if (form.scheduled && (!form.scheduled_date || new Date(form.scheduled_date) <= new Date())) { setError('Choose a future pickup time.'); return; }
+    if (!selectedQuote) { setError(quoteError || 'Wait for the prices, then choose a courier.'); return; }
+    if (!user) { router.push('/login?redirect=/delivery'); return; }
+    if (!CM_PHONE.test(cleanPhone(form.momo_phone))) { setError('Enter a valid Cameroon Mobile Money number.'); return; }
+
     setLoading(true);
     try {
-
-      const otherPfx = direction === 'send' ? 'dropoff' : 'pickup';
-
+      const stopAddress = (p) => ({
+        name: form[p + '_name'], phone: form[p + '_phone'], email: form[p + '_email'], street: form[p + '_street'], city: form[p + '_city'],
+        quartier: form[p + '_quartier'], zone_id: form[p + '_zone_id'],
+        ...(form[p + '_location'] && { location: form[p + '_location'] }), ...(form[p + '_landmark'] && { landmark: form[p + '_landmark'] }),
+      });
       const payload = {
-        direction,
-        provider_id: selectedQuote?.provider_id,
-        quoted_price:selectedQuote?.price,
-        extra_stops:form.extra_stops,
-        require_pickup_pin:form.require_pickup_pin,
-        pickup_address: {
-          name: form.pickup_name, phone: form.pickup_phone, email: form.pickup_email,
-          street: form.pickup_street, city: form.pickup_city,
-          quartier: form.pickup_quartier, zone_id: form.pickup_zone_id,
-          ...(form.pickup_location && { location: form.pickup_location }),
-          ...(form.pickup_landmark && { landmark: form.pickup_landmark }),
-        },
-        dropoff_address: {
-          name: form.dropoff_name, phone: form.dropoff_phone, email: form.dropoff_email,
-          street: form.dropoff_street, city: form.dropoff_city,
-          quartier: form.dropoff_quartier, zone_id: form.dropoff_zone_id,
-          ...(form.dropoff_location && { location: form.dropoff_location }),
-          ...(form.dropoff_landmark && { landmark: form.dropoff_landmark }),
-        },
+        direction, provider_id: selectedQuote.provider_id, quoted_price: selectedQuote.price,
+        extra_stops: form.extra_stops, require_pickup_pin: form.require_pickup_pin,
+        pickup_address: stopAddress('pickup'), dropoff_address: stopAddress('dropoff'),
         package_details: {
           category: form.category, preferred_vehicle: form.preferred_vehicle || undefined, weight_tier: form.weight_tier,
-          declared_value: Number(form.declared_value) || 0,
-          description: form.description,
-          prohibited_items_confirmed: true,
+          declared_value: Number(form.declared_value) || 0, description: form.description,
+          prohibited_items_confirmed: true, // confirmed by booking (notice above the button)
         },
-        other_party: {
-          user_id: form.other_user_id,
-          name: form[`${otherPfx}_name`],
-          phone: form[`${otherPfx}_phone`],
-          email: form[`${otherPfx}_email`],
-        },
+        other_party: { user_id: form.other_user_id, name: form[`${other}_name`], phone: form[`${other}_phone`], email: form[`${other}_email`] },
         scheduled_pickup: form.scheduled ? new Date(form.scheduled_date).toISOString() : null,
         payment_method: (await resolveConfiguredCameroonMobileMoneyGateway(form.momo_phone)).gateway,
         momo_phone: form.momo_phone || undefined,
       };
-
       const fingerprint = JSON.stringify([user?._id, payload]);
       if (attempt.current?.fingerprint !== fingerprint) {
         const bytes = crypto.getRandomValues(new Uint8Array(16));
-        attempt.current = { fingerprint, key: Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('') };
+        attempt.current = { fingerprint, key: Array.from(bytes, (x) => x.toString(16).padStart(2, '0')).join('') };
       }
-      const res = await api.post('/p2p/book', {...payload, booking_key: attempt.current.key});
+      const res = await api.post('/p2p/book', { ...payload, booking_key: attempt.current.key });
       if (res.data?.success) {
         const { shipment: shipmentData, payment, payment_error } = res.data.data;
         if (payment?.reference) {
-          // MoMo payment initiated — show waiting screen and poll for confirmation
           setSuccess({ ...shipmentData, gross_amount: payment.gross_amount });
           setPendingPayment(payment);
           setStep(5);
+          window.scrollTo({ top: 0 });
           startPaymentPolling(payment.gateway, payment.reference, shipmentData.tracking_code);
-        } else if (payment_error) {
-          setError(`Shipment booked but payment failed: ${payment_error}. Please try paying from your deliveries.`);
-        } else {
-          setError('Payment could not be verified. Check My deliveries before trying again.');
-        }
-      } else {
-        setError(res.data?.message || 'Booking failed');
-      }
-    } catch (err) {
-      setError(err.response?.data?.message || 'Failed to book delivery');
-    }
+        } else if (payment_error) setError(`Delivery booked but payment failed: ${payment_error}. Pay from My deliveries.`);
+        else setError('Payment could not be verified. Check My deliveries before trying again.');
+      } else setError(res.data?.message || 'Booking failed');
+    } catch (err) { setError(err.response?.data?.message || 'Failed to book delivery'); }
     setLoading(false);
   };
 
-  // One side of the trip. Pickup is always the sender, delivery the recipient.
-  // Filled sides (your own, or an Auradime user you found) fold into a summary with Edit.
-  const renderAddressBox = (prefix, isMyBox) => {
-    const isOther = !isMyBox;
-    const isPickup = prefix === 'pickup';
-    const person = isPickup ? 'Sender' : 'Recipient';
-    const otherHasLookup = isOther && lookupResult && user;
-    const editing = isMyBox ? editingMyBox : editingOtherBox;
-    const setEditing = isMyBox ? setEditingMyBox : setEditingOtherBox;
-    const hasPlace = Boolean(form[prefix + "_zone_id"] && form[prefix + "_location"]);
-    const canSummarise = ((isMyBox && user) || otherHasLookup) && hasPlace && !missingStop(form, prefix).length;
-    const showSummary = canSummarise && !editing;
-    const placeLine = [form[`${prefix}_street`], form[`${prefix}_quartier`], form[`${prefix}_city`]].filter((v, i, a) => v && a.indexOf(v) === i).join(', ');
-    const who = isMyBox && user ? 'You' : otherHasLookup ? lookupResult.name?.split(' ')[0] : null;
-
-    const clearLookup = () => {
-      setLookupResult(null); setLookupResults([]); setLookupQuery(''); setLookupMsg(''); setEditingOtherBox(false); setFindOpen(false);
-      setForm(p => ({
-        ...p, other_user_id: null,
-        [`${prefix}_name`]: '', [`${prefix}_phone`]: '', [`${prefix}_email`]: '',
-        [`${prefix}_street`]: '', [`${prefix}_city`]: '', [`${prefix}_district`]: '',
-        [`${prefix}_quartier`]: '', [`${prefix}_zone_id`]: '', [`${prefix}_location`]: null, [`${prefix}_landmark`]: '', [`${prefix}_address_id`]: '',
-      }));
-    };
-
-    return (
-      // No heading: the progress line above already names the step.
-      <section aria-label={isPickup ? 'Pickup' : 'Delivery'} className={CARD}>
-
-        {showSummary ? (
-          // The saved details, one per line so they are easy to check before continuing.
-          <div className="space-y-3 rounded-2xl bg-[var(--bg-secondary)] p-4">
-            <div className="flex items-center gap-3">
-              {otherHasLookup && lookupResult.avatar
-                ? <img src={lookupResult.avatar} className="size-11 shrink-0 rounded-full object-cover" alt="" />
-                : <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)]/10 text-fs-15 font-bold text-[var(--accent)]">{(form[`${prefix}_name`] || '?')[0]}</span>}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-fs-15 font-semibold">{form[`${prefix}_name`]}</p>
-                <p className="text-fs-12 text-[var(--text-secondary)]">{who === 'You' ? `You · ${person.toLowerCase()}` : person}{otherHasLookup && lookupResult.username ? ` · @${lookupResult.username}` : ''}</p>
-              </div>
-              <div className="flex shrink-0 gap-1">
-                <button type="button" onClick={() => setEditing(true)} aria-label={`Edit ${isPickup ? 'pickup' : 'delivery'}`} className={`${SMALL_BUTTON} justify-center`}><Pencil className="size-4" /> Edit</button>
-                {otherHasLookup && <button type="button" onClick={clearLookup} aria-label="Remove this person" className={`${SMALL_BUTTON} justify-center text-rose-500`}><X className="size-4" /></button>}
-              </div>
-            </div>
-            <dl className="space-y-2 border-t border-[var(--glass-border)] pt-3 text-fs-13">
-              {form[`${prefix}_phone`] && (
-                <div className="flex items-start gap-2.5"><dt className="sr-only">Phone</dt><Phone className="mt-0.5 size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" /><dd className="tabular-nums">{form[`${prefix}_phone`]}</dd></div>
-              )}
-              {form[`${prefix}_email`] && (
-                <div className="flex items-start gap-2.5"><dt className="sr-only">Email</dt><Mail className="mt-0.5 size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" /><dd className="min-w-0 break-words">{form[`${prefix}_email`]}</dd></div>
-              )}
-              <div className="flex items-start gap-2.5"><dt className="sr-only">Place</dt><MapPin className="mt-0.5 size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-                <dd className="min-w-0">
-                  <span className="block">{placeLine || '—'}</span>
-                  <span className={`block text-fs-12 ${form[`${prefix}_location`] ? 'text-emerald-600' : 'text-amber-600'}`}>{form[`${prefix}_location`] ? 'Address selected' : 'Search for an address'}</span>
-                </dd>
-              </div>
-              {form[`${prefix}_landmark`] && (
-                <div className="flex items-start gap-2.5"><dt className="sr-only">Description</dt><Info className="mt-0.5 size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" /><dd className="min-w-0 italic">“{form[`${prefix}_landmark`]}”</dd></div>
-              )}
-            </dl>
-          </div>
-        ) : (
-          <>
-            {/* Send to (or collect from) someone on Auradime: fills their details in one go. */}
-            {isOther && user && !lookupResult && (
-              findOpen || lookupResults.length > 0 ? (
-                <div className="space-y-2 rounded-2xl border border-[var(--glass-border)] p-3">
-                  <div className="flex gap-2">
-                    <input value={lookupQuery} onChange={e => setLookupQuery(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleLookup()}
-                      className={`${FIELD} min-w-0`} placeholder="Username, phone or email" aria-label="Find an Auradime user" autoFocus />
-                    <button type="button" onClick={handleLookup} disabled={lookupLoading || lookupQuery.length < 3} className={`${SMALL_BUTTON} shrink-0`}>
-                      {lookupLoading ? <Loader2 className="size-4 animate-spin" /> : 'Find'}
-                    </button>
-                  </div>
-                  {lookupMsg && <p className="text-fs-12 text-rose-500">{lookupMsg}</p>}
-                  {lookupResults.length > 1 && (
-                    <div className="space-y-1.5">
-                      <p className="text-fs-12 text-[var(--text-secondary)]">Several accounts match. Choose one:</p>
-                      {lookupResults.map(u => (
-                        <button key={u._id} type="button" onClick={() => selectLookupUser(u)} className="flex w-full items-center gap-3 rounded-2xl border border-[var(--glass-border)] p-2.5 text-left hover:border-[var(--accent)]/40">
-                          {u.avatar ? <img src={u.avatar} className="size-9 rounded-full object-cover" alt="" /> : <span className="flex size-9 items-center justify-center rounded-full bg-[var(--accent)]/10 text-fs-13 font-bold text-[var(--accent)]">{u.name?.[0]}</span>}
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-fs-13 font-semibold">{u.name}</span>
-                            <span className="block truncate text-fs-11 text-[var(--text-secondary)]">{[u.username && `@${u.username}`, [u.address?.quartier, u.address?.city].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}</span>
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  <button type="button" onClick={() => { setFindOpen(false); setLookupResults([]); setLookupMsg(''); }} className={SMALL_BUTTON}>Cancel</button>
-                </div>
-              ) : (
-                <button type="button" onClick={() => setFindOpen(true)} className={SMALL_BUTTON}>
-                  <UserIcon className="size-4 text-[var(--accent)]" /> Find the {person.toLowerCase()} on Auradime
-                </button>
-              )
-            )}
-            {otherHasLookup && (
-              <p className="flex items-center gap-2 rounded-2xl bg-[var(--accent)]/5 px-3 py-2 text-fs-12 text-[var(--text-secondary)]">
-                <UserIcon className="size-4 text-[var(--accent)]" /> Linked to {lookupResult.name}
-              </p>
-            )}
-
-            <div className="space-y-5">
-              <h3 className={LABEL}>Where</h3>
-                <AddressField
-                  key={prefix + direction}
-                  showSaved={Boolean(user)}
-                  label={isPickup ? 'Pickup place' : 'Delivery place'}
-                  value={{ address_id: form[`${prefix}_address_id`] || '', zone_id: form[`${prefix}_zone_id`], quartier: form[`${prefix}_quartier`], district: form[`${prefix}_district`], city: form[`${prefix}_city`], location: form[`${prefix}_location`] || null, place_name: form[`${prefix}_street`] || '', landmark: form[`${prefix}_landmark`] || '' }}
-                  onChange={(v) => { editedStop.current[prefix] = true; setForm(p => ({
-                    ...p,
-                    [`${prefix}_address_id`]: v.address_id || '',
-                    [`${prefix}_zone_id`]: v.zone_id || '', [`${prefix}_quartier`]: v.quartier || '', [`${prefix}_district`]: v.district || '',
-                    [`${prefix}_city`]: v.city || '', [`${prefix}_location`]: v.location || null,
-                    [`${prefix}_street`]: v.place_name || '', [`${prefix}_landmark`]: v.landmark || '',
-                    // A saved address brings its contact when the fields are still empty.
-                    ...(v.address_id ? { [`${prefix}_name`]: p[`${prefix}_name`] || v.recipient_name || '', [`${prefix}_phone`]: p[`${prefix}_phone`] || v.contact_phone || '' } : {}),
-                  })); }}
-                />
-            </div>
-            <div className="space-y-5">
-              <h3 className={LABEL}>Who</h3>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div><label className={LABEL} htmlFor={`${prefix}-name`}>{person}&apos;s name</label><input id={`${prefix}-name`} value={form[`${prefix}_name`]} onChange={e => setForm(p => ({ ...p, [`${prefix}_name`]: e.target.value }))} className={FIELD} placeholder="Full name" autoComplete="off" /></div>
-                <div><label className={LABEL} htmlFor={`${prefix}-phone`}>Phone</label><input id={`${prefix}-phone`} type="tel" inputMode="tel" value={form[`${prefix}_phone`]} onChange={e => setForm(p => ({ ...p, [`${prefix}_phone`]: e.target.value }))} className={`${FIELD} tabular-nums`} placeholder="677 12 34 56" autoComplete="off" /></div>
-              </div>
-              <details open={Boolean(form[`${prefix}_email`])}>
-                <summary className="cursor-pointer list-none text-fs-12 font-semibold text-[var(--accent)]">+ Add email (optional)</summary>
-                <input type="email" value={form[`${prefix}_email`]} onChange={e => setForm(p => ({ ...p, [`${prefix}_email`]: e.target.value }))} className={`${FIELD} mt-2`} placeholder="email@example.com" aria-label={`${person}'s email`} />
-              </details>
-
-            </div>
-
-            {canSummarise && editing && (
-              <button type="button" onClick={() => setEditing(false)} className={`${SMALL_BUTTON} w-full justify-center`}><Check className="size-4 text-emerald-600" /> Done</button>
-            )}
-          </>
-        )}
-      </section>
-    );
-  };
-
-  // ── Payment strategy ──────────────────────────────────────────────
+  // ── Payment estimate ─────────────────────────────────────────────────────
   const rates = useMobileMoneyFeeRates();
   const provider = detectPawaPayProvider(form.momo_phone);
   const gateway = provider === 'ORANGE_MONEY_CMR' && !rates.pawapay_orange_enabled ? 'payunit' : 'pawapay';
   const estimate = estimateMobileMoneyFee(selectedQuote?.price, gateway, { provider, rates });
-  const STEPS = ['Pickup', 'Delivery', 'Package', 'Courier & payment', 'Done'];
-  const patchStop = (index,patch) => setForm(prev=>({...prev,extra_stops:prev.extra_stops.map((x,i)=>index===i ? {...x,...patch} : x)}));
-  const packageSummary = [WEIGHT_TIERS.find(o => o.value === form.weight_tier)?.label, form.description.trim(), form.scheduled ? form.scheduled_date.replace('T', ' ') : 'As soon as possible'].filter(Boolean).join(' \u00b7 ');
+  const patchStop = (index, patch) => setForm((prev) => ({ ...prev, extra_stops: prev.extra_stops.map((x, i) => (index === i ? { ...x, ...patch } : x)) }));
+  const moreCount = [form.extra_stops.length > 0, form.preferred_vehicle, form.require_pickup_pin, form.description.trim()].filter(Boolean).length;
+
+  const sheetValue = typeof sheet === 'number' ? (form.extra_stops[sheet] || {}) : sheet ? spotOf(form, sheet) : {};
+  const sheetTitle = typeof sheet === 'number' ? `Stop ${sheet + 1}` : sheet === 'pickup' ? 'Pick up from' : sheet === 'dropoff' ? 'Deliver to' : '';
+  const onSheetChange = (v) => { if (typeof sheet === 'number') patchStop(sheet, v); else setStop(sheet, v); };
+
   const errorNote = error ? (
     <div role="alert" className="flex items-start gap-3 rounded-2xl border border-rose-500/25 bg-rose-500/5 p-3.5">
       <AlertCircle className="mt-0.5 size-4 shrink-0 text-rose-500" />
@@ -612,246 +368,306 @@ export default function DeliveryPage() {
     </div>
   ) : null;
 
+  const tripRow = (prefix, i) => {
+    const text = placeText(form, prefix);
+    return (
+      <button type="button" key={prefix} onClick={() => setSheet(prefix)}
+        className="relative flex min-h-[60px] w-full items-center gap-3 rounded-2xl px-2 text-left hover:bg-[var(--bg-secondary)]">
+        <span className={'relative z-[1] size-3 shrink-0 rounded-full ' + (i ? 'border-[3px] border-slate-900 bg-white dark:border-white dark:bg-black' : 'bg-[var(--accent)] ring-4 ring-[var(--accent)]/20')} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-fs-11 text-[var(--text-secondary)]">{i ? 'To' : 'From'}{prefix === mine ? ' · you' : ''}</span>
+          <span className={'block truncate text-fs-15 font-semibold ' + (text ? '' : 'text-[var(--text-secondary)]')}>{text || (i ? 'Where to?' : 'Pickup address')}</span>
+        </span>
+      </button>
+    );
+  };
+
   return (
-    <div className="min-h-screen bg-[var(--bg-secondary)] pb-32 pt-4 sm:pt-6">
-      <div ref={formTopRef} className="mx-auto w-full max-w-[720px] scroll-mt-24 space-y-4 px-3 sm:px-4">
-        {/* Header with quick links */}
-        <header className="flex items-center gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent)] text-white"><Truck className="size-5" /></span>
-          <div className="min-w-0 flex-1">
-            <h1 className="text-fs-18 font-bold leading-tight">Package delivery</h1>
-            <p className="text-fs-12 text-[var(--text-secondary)]">Door-to-door courier service</p>
+    <div className="min-h-screen bg-[var(--bg-primary)] lg:grid lg:grid-cols-[minmax(0,1fr)_460px] lg:bg-[var(--bg-secondary)]">
+      {/* Map: top of the screen on phones, the left side on desktop. */}
+      {step === 1 && (
+        <div className="relative h-[32dvh] min-h-[200px] lg:sticky lg:top-[53px] lg:h-[calc(100dvh/0.7-53px)]">
+          <TripMap full via={via} key={routeKey} pickup={a} dropoff={b} route={route} />
+          {route && (
+            <p className="pointer-events-none absolute bottom-8 left-3 rounded-full bg-[var(--bg-primary)] px-3 py-1.5 text-fs-12 font-semibold shadow-md lg:bottom-4">
+              {(route.distance_m / 1000).toFixed(1)} km · {Math.max(1, Math.round(route.duration_s / 60))} min
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className={'relative z-[2] mx-auto w-full max-w-[640px] rounded-t-3xl bg-[var(--bg-primary)] px-4 pb-40 pt-4 lg:max-w-none lg:rounded-none lg:pb-10 ' + (step === 1 ? '-mt-5 lg:mt-0' : '')}>
+        <header className="mb-3 flex items-center gap-2">
+          <div role="radiogroup" aria-label="What do you want to do?" className="flex rounded-full bg-[var(--bg-secondary)] p-1">
+            {[['send', 'Send'], ['request_pickup', 'Receive']].map(([value, label]) => (
+              <button key={value} type="button" role="radio" aria-checked={direction === value} disabled={step !== 1}
+                onClick={() => { if (direction !== value) reverseTrip(); }}
+                className={`min-h-9 rounded-full px-4 text-fs-13 font-semibold transition-colors ${direction === value ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-secondary)]'}`}>{label}</button>
+            ))}
           </div>
-          <Link href="/delivery/track" className={`${SMALL_BUTTON} shrink-0`}><Search className="size-4 text-[var(--accent)]" /> Track</Link>
+          <span className="flex-1" />
+          {user && <Link href="/delivery/history" aria-label="My deliveries" className="grid size-10 place-items-center rounded-full bg-[var(--bg-secondary)]"><History className="size-[18px]" /></Link>}
+          <Link href="/delivery/track" aria-label="Track a delivery" className="grid size-10 place-items-center rounded-full bg-[var(--bg-secondary)]"><Search className="size-[18px]" /></Link>
         </header>
 
-        {step === 1 && <div className="space-y-5">
-            <div role="radiogroup" aria-label="What do you want to do?" className="grid grid-cols-2 gap-1 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] p-1">
-              {[['send', 'Send a package', Send], ['request_pickup', 'Request a pickup', ArrowDownToLine]].map(([value, label, Icon]) => (
-                <button key={value} type="button" role="radio" aria-checked={direction === value} onClick={() => { if (direction !== value) reverseTrip(); }}
-                  className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl text-fs-13 font-semibold transition-colors ${direction === value ? 'bg-[var(--bg-primary)] text-[var(--accent)] shadow-sm' : 'text-[var(--text-secondary)]'}`}>
-                  <Icon className="size-4" /> {label}
+        {step === 1 && (
+          <div className="space-y-5">
+            {/* From / To */}
+            <section aria-label="Your trip" className="relative rounded-3xl border border-[var(--glass-border)] p-1.5">
+              <span className="absolute left-[22px] top-[38px] h-[calc(100%-76px)] border-l-2 border-dotted border-[var(--text-secondary)]/40" aria-hidden="true" />
+              {tripRow('pickup', 0)}
+              {form.extra_stops.map((s, i) => (
+                <button key={s.key} type="button" onClick={() => setSheet(i)} className="flex min-h-11 w-full items-center gap-3 rounded-2xl px-2 text-left hover:bg-[var(--bg-secondary)]">
+                  <span className="relative z-[1] grid size-3 shrink-0 place-items-center rounded-full bg-amber-500" />
+                  <span className="truncate text-fs-13">{s.place_name || s.quartier || `Stop ${i + 1}: choose address`}</span>
                 </button>
               ))}
-            </div>
-            <p className="-mt-2 text-fs-12 text-[var(--text-secondary)]">
-              {direction === 'send' ? 'A rider collects from you and delivers to someone.' : 'A rider collects from someone and brings it to you.'}
-            </p>
+              {tripRow('dropoff', 1)}
+              <button type="button" aria-label="Swap pickup and delivery" onClick={reverseTrip}
+                className="absolute right-3 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] text-[var(--text-primary)]">
+                <ArrowUpDown className="size-[18px]" />
+              </button>
+            </section>
 
-        </div>}
-
-        {step < 5 && (
-          <DeliveryRoute form={form} account={user?._id} estimate={step <= 3}
-            restore={stops => {
-              editedStop.current = {pickup:true,dropoff:true};
-              setForm(prev => ({...prev,...stops,pickup_address_id:'',dropoff_address_id:'',
-                [direction === 'send' ? 'dropoff_name':'pickup_name']:'',
-                [direction === 'send' ? 'dropoff_phone':'pickup_phone']:'',
-                [direction === 'send' ? 'dropoff_email':'pickup_email']:''}));
-              goToStep(1);
-              setEditingOtherBox(true);
-            }} disabled={loading} reverse={reverseTrip}
-            edit={next => {
-              goToStep(next);
-              const mine = (next === 1) === (direction === 'send');
-              if (mine) setEditingMyBox(true);
-              else setEditingOtherBox(true);
-            }} />
-        )}
-        <div className="flex items-center gap-3" aria-live="polite">
-          <span className="flex gap-1" aria-hidden="true">
-            {[1, 2, 3].map(n => <span key={n} className={'h-1.5 w-6 rounded-full ' + (n <= Math.max(1, step - 1) ? 'bg-[var(--accent)]' : 'bg-[var(--glass-border)]')} />)}
-          </span>
-          <h2 className="text-fs-14 font-semibold">{step < 5 ? 'Step ' + Math.max(1,step-1) + ' of 3 · ' : ''}{STEPS[step-1]}</h2>
-        </div>
-        {step === 4 && <button type="button" disabled={loading} onClick={() => goToStep(3)}
-          className="flex w-full items-center gap-3 rounded-2xl bg-[var(--bg-primary)] p-4 text-left text-fs-13">
-          <Package className="size-5 shrink-0 text-[var(--accent)]" /><span className="min-w-0 flex-1 break-words">{packageSummary}</span><Pencil className="size-4" />Edit
-        </button>}
-
-        {/* Steps 1-3: one set of details at a time */}
-        {step <= 3 && (
-          <div className="space-y-6">
-            {step === 1 && renderAddressBox('pickup', direction === 'send')}
-            {step === 2 && renderAddressBox('dropoff', direction === 'request_pickup')}
-
-            {step === 3 && <section aria-label="Package" className={CARD}>
-              {<div className="space-y-3">
-                <h3 className="font-semibold">Additional drop-offs</h3>
-                <p className={HINT}>These stops come before the final destination. Each leg is priced separately and paid together.</p>
-                {form.extra_stops.map((s,i)=><div key={s.key} className="space-y-2 rounded-2xl border border-[var(--glass-border)] p-3">
-                  <div className="flex justify-between"><strong>Stop {i+1}</strong>
-                    <button type="button" onClick={()=>setForm(p=>({...p,extra_stops:p.extra_stops.filter((_,j)=>j!==i)}))}>Remove</button>
+            {/* The other person, then me (prefilled). */}
+            <section aria-label="Contacts" className="space-y-2">
+              <div className="flex items-center justify-between">
+                <p className="text-fs-13 font-semibold">{other === 'dropoff' ? 'Recipient' : 'Sender'}</p>
+                {user && !lookupResult && <button type="button" onClick={() => setFindOpen((v) => !v)} className="text-fs-12 font-semibold text-[var(--accent)]">Find on Auradime</button>}
+                {lookupResult && <button type="button" onClick={clearLookup} className="inline-flex items-center gap-1 text-fs-12 font-semibold text-[var(--text-secondary)]"><UserRound className="size-3.5" /> {lookupResult.name?.split(' ')[0]} · unlink</button>}
+              </div>
+              {findOpen && !lookupResult && (
+                <div className="space-y-2 rounded-2xl bg-[var(--bg-secondary)] p-2.5">
+                  <div className="flex gap-2">
+                    <input value={lookupQuery} onChange={(e) => setLookupQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleLookup()} autoFocus
+                      className={`${FIELD} min-w-0 bg-[var(--bg-primary)]`} placeholder="Username, phone or email" aria-label="Find someone on Auradime" />
+                    <button type="button" onClick={handleLookup} disabled={lookupLoading || lookupQuery.length < 3} className="min-h-11 shrink-0 rounded-2xl bg-[var(--accent)] px-4 text-fs-13 font-semibold text-white disabled:opacity-50">
+                      {lookupLoading ? <Loader2 className="size-4 animate-spin" /> : 'Find'}
+                    </button>
                   </div>
-                  <AddressField label={'Stop '+(i+1)} value={s} onChange={v=>patchStop(i,v)} />
-                  <input className={FIELD} aria-label={'Recipient '+(i+1)} placeholder="Recipient name" value={s.contact||''} onChange={e=>patchStop(i,{contact:e.target.value})} />
-                  <input className={FIELD} type="tel" aria-label={'Stop phone '+(i+1)} placeholder="Phone" value={s.phone||''} onChange={e=>patchStop(i,{phone:e.target.value})} />
-                </div>)}
-                {form.extra_stops.length<2 && <button type="button" className={SMALL_BUTTON} onClick={()=>{const key=Date.now();setForm(p=>({...p,extra_stops:[...p.extra_stops,{key}]}));}}>+ Add drop-off</button>}
-              </div>}
-              <label className="flex items-start gap-3 text-fs-13">
-                <input type="checkbox" className="size-5 shrink-0" checked={form.require_pickup_pin} onChange={e=>setForm(p=>({...p,require_pickup_pin:e.target.checked}))} />
-                Require a pickup PIN. After payment, open tracking and give the code to the person handing over the parcel.
-              </label>
-              <div>
-                <label className={LABEL} htmlFor="vehicle-choice">Preferred vehicle</label>
-                <select id="vehicle-choice" className={FIELD} value={form.preferred_vehicle} onChange={e => setForm(p => ({...p, preferred_vehicle:e.target.value}))}>
-                  <option value="">Best available</option>
-                  <option value="motorcycle">Motorbike</option>
-                  <option value="car">Car</option>
-                  <option value="van">Van</option>
-                  <option value="truck">Truck</option>
-                </select>
-                <p className={HINT}>Your courier may send another vehicle depending on availability.</p>
+                  {lookupMsg && <p className="text-fs-12 text-rose-500">{lookupMsg}</p>}
+                  {lookupResults.map((u) => (
+                    <button key={u._id} type="button" onClick={() => selectLookupUser(u)} className="flex w-full items-center gap-3 rounded-xl bg-[var(--bg-primary)] p-2.5 text-left">
+                      <span className="grid size-9 place-items-center rounded-full bg-[var(--accent)]/10 text-fs-13 font-bold text-[var(--accent)]">{u.name?.[0]}</span>
+                      <span className="min-w-0"><span className="block truncate text-fs-13 font-semibold">{u.name}</span>
+                        <span className="block truncate text-fs-11 text-[var(--text-secondary)]">{[u.username && `@${u.username}`, u.address?.quartier].filter(Boolean).join(' · ')}</span></span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="grid grid-cols-[1fr_1fr] gap-2">
+                <input ref={otherNameRef} value={form[`${other}_name`]} onChange={(e) => setForm((p) => ({ ...p, [`${other}_name`]: e.target.value }))} className={FIELD} placeholder="Name" aria-label={`${other === 'dropoff' ? 'Recipient' : 'Sender'} name`} autoComplete="off" />
+                <input type="tel" inputMode="tel" value={form[`${other}_phone`]} onChange={(e) => setForm((p) => ({ ...p, [`${other}_phone`]: e.target.value }))} className={`${FIELD} tabular-nums`} placeholder="Phone" aria-label={`${other === 'dropoff' ? 'Recipient' : 'Sender'} phone`} autoComplete="off" />
               </div>
-              <Chips label="Compare couriers by" options={[{value:'price',label:'Lowest price'},{value:'fast',label:'Fastest estimate'}]} value={form.priority} onChange={priority => setForm(p => ({...p,priority}))} />
-              <div>
-                <label className={LABEL} htmlFor="pkg-weight">Weight</label>
-                <select id="pkg-weight" value={form.weight_tier} onChange={e => setForm(p => ({ ...p, weight_tier: e.target.value }))} className={FIELD}>
-                  {WEIGHT_TIERS.map(w => <option key={w.value} value={w.value}>{w.label}</option>)}
-                </select>
+              {editingMe ? (
+                <div className="grid grid-cols-[1fr_1fr_auto] gap-2">
+                  <input value={form[`${mine}_name`]} onChange={(e) => setForm((p) => ({ ...p, [`${mine}_name`]: e.target.value }))} className={FIELD} placeholder="Your name" aria-label="Your name" />
+                  <input type="tel" inputMode="tel" value={form[`${mine}_phone`]} onChange={(e) => setForm((p) => ({ ...p, [`${mine}_phone`]: e.target.value }))} className={`${FIELD} tabular-nums`} placeholder="Your phone" aria-label="Your phone" />
+                  <button type="button" onClick={() => setEditingMe(false)} aria-label="Done" className="grid size-11 place-items-center rounded-2xl bg-[var(--bg-secondary)]"><CheckCircle2 className="size-5 text-[var(--accent)]" /></button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setEditingMe(true)} className="flex w-full items-center gap-2 text-left text-fs-12 text-[var(--text-secondary)]">
+                  <span className="truncate">{mine === 'pickup' ? 'Sender' : 'Recipient'}: {[form[`${mine}_name`], form[`${mine}_phone`]].filter(Boolean).join(' · ') || 'add your name and phone'}</span>
+                  <Pencil className="size-3.5 shrink-0" />
+                </button>
+              )}
+            </section>
+
+            {/* Package size and timing */}
+            <section aria-label="Package" className="space-y-2">
+              <p className="text-fs-13 font-semibold">Package size</p>
+              <div role="radiogroup" aria-label="Package size" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+                {SIZES.map((s) => (
+                  <button key={s.value} type="button" role="radio" aria-checked={form.weight_tier === s.value} onClick={() => setForm((p) => ({ ...p, weight_tier: s.value }))} className={chip(form.weight_tier === s.value) + ' min-w-[84px] flex-1'}>
+                    <span>{s.label}</span><span className="text-fs-10 font-medium opacity-70">{s.sub}</span>
+                  </button>
+                ))}
               </div>
-              <div>
-                <label className={LABEL} htmlFor="pkg-desc">Description <span className="font-normal text-[var(--text-secondary)]">(optional)</span></label>
-                <textarea id="pkg-desc" rows={2} value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} className={`${FIELD} resize-none py-3`} placeholder="e.g. Shoes" />
-              </div>
-              <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-[var(--bg-secondary)] p-3.5">
-                <input type="checkbox" checked={form.prohibited_confirmed} onChange={e => setForm(p => ({ ...p, prohibited_confirmed: e.target.checked }))} className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]" />
-                <span className="min-w-0 flex-1 text-fs-13 leading-snug text-[var(--text-primary)]">No prohibited items inside (weapons, drugs, dangerous or illegal goods).</span>
-              </label>
-              <div className="space-y-5 border-t border-[var(--glass-border)] pt-5">
-                <h3 className={LABEL}>Pickup time</h3>
-                <Chips label="When" options={[{ value: 'now', label: 'As soon as possible' }, { value: 'later', label: 'Schedule' }]} value={form.scheduled ? 'later' : 'now'}
-                  onChange={(v) => setForm(p => ({ ...p, scheduled: v === 'later' }))} />
-                {(form.scheduled || error?.includes('not currently available')) && (
-                  <label className={`${LABEL} relative block`}>
+              <div role="radiogroup" aria-label="Pickup time" className="flex gap-2 pt-1">
+                {[[false, 'Now'], [true, 'Schedule']].map(([later, label]) => (
+                  <button key={label} type="button" role="radio" aria-checked={form.scheduled === later} onClick={() => setForm((p) => ({ ...p, scheduled: later }))} className={chip(form.scheduled === later) + ' flex-row gap-1.5'}>
+                    {later && <Clock className="size-4" />}{label}
+                  </button>
+                ))}
+                {form.scheduled && (
+                  <label className="relative min-w-0 flex-1">
                     <span className="sr-only">Pickup date and time</span>
-                    <input type="datetime-local" value={form.scheduled_date} onChange={e => setForm(p => ({ ...p, scheduled_date: e.target.value }))}
-                      min={minPickupDateTime()} className={`${FIELD} appearance-none`} style={form.scheduled_date ? undefined : { color: 'transparent' }} />
-                    {/* iOS Safari / Android WebView draw an empty datetime field as a blank box: show our own prompt */}
-                    {!form.scheduled_date && (
-                      <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center gap-2 text-fs-13 text-[var(--text-secondary)]">
-                        <Clock className="size-4 text-[var(--accent)]" /> Tap to choose the date and time
-                      </span>
-                    )}
+                    <input type="datetime-local" value={form.scheduled_date} min={minPickupDateTime()} onChange={(e) => setForm((p) => ({ ...p, scheduled_date: e.target.value }))}
+                      className={`${FIELD} appearance-none`} style={form.scheduled_date ? undefined : { color: 'transparent' }} />
+                    {!form.scheduled_date && <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-fs-13 text-[var(--text-secondary)]">Choose date & time</span>}
                   </label>
                 )}
               </div>
-            </section>}
-
-            {errorNote}
-
-            <div className="flex flex-col-reverse gap-3 sm:flex-row">
-            <button type="button" hidden={step === 1} disabled={step === 1} onClick={() => goToStep(step - 1)} className={`${SMALL_BUTTON} min-h-12 justify-center`}>Back</button>
-            <button type="button" onClick={handleContinue} disabled={loading}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] text-fs-14 font-semibold text-white disabled:opacity-50">
-              {loading ? <Loader2 className="size-4 animate-spin" /> : null} {step === 3 ? "Compare couriers" : step === 1 && missingStop(form, "dropoff").length ? "Choose destination" : "Continue"} <ChevronRight className="size-4" />
-            </button>
-            </div>
-            {user && <Link href="/delivery/history" className="block text-center text-fs-12 font-semibold text-[var(--accent)]">My deliveries</Link>}
-          </div>
-        )}
-
-        {/* Step 4: courier and payment */}
-        {step === 4 && (
-          <div className="space-y-6">
-            <section aria-labelledby="courier-title" className={CARD}>
-              <p id="courier-title" className="text-fs-13 text-[var(--text-secondary)]">{loading ? 'Finding couriers for your trip...' : `${quotes.length} courier${quotes.length === 1 ? '' : 's'} available for this trip`}</p>
-              {loading && <p role="status" className={HINT}>Loading quotes...</p>}
-              {!loading && !quotes.length && <button type="button" className={SMALL_BUTTON} onClick={() => handleGetQuote(true)}>Retry quotes</button>}
-              <div role="radiogroup" aria-labelledby="courier-title" className="space-y-2">
-                {quotes.length > 1 && <div className="mb-3 flex gap-2">
-                  {[['price','Lowest price'],['fast','Fastest']].map(([id,label]) => (
-                    <button type="button" key={id} aria-pressed={sortMode === id} onClick={() => setSortMode(id)}
-                      className="rounded-full bg-[var(--bg-secondary)] px-4 py-2 text-fs-12 font-semibold aria-pressed:bg-[var(--accent)] aria-pressed:text-white">{label}</button>
-                  ))}
-                </div>}
-                {sortQuotes(quotes, sortMode).map(q => (
-                  <Choice key={q.provider_id} selected={selectedQuote?.provider_id === q.provider_id} onClick={() => setSelectedQuote(q)}
-                    leading={q.provider_logo ? <img src={q.provider_logo} className="size-10 rounded-xl object-cover" alt="" /> : null}
-                    icon={Truck} title={q.provider_name}
-                    sub={[Number.isFinite(q.distance_km) && (q.approx ? 'About ' : '') + q.distance_km.toFixed(1) + ' km', Number.isFinite(Number(q.estimated_delivery_minutes)) && Number(q.estimated_delivery_minutes) >= 1 && Number(q.estimated_delivery_minutes) <= 600 && `~${q.estimated_delivery_minutes} min`, q.provider_rating > 0 && `★ ${q.provider_rating.toFixed(1)}`].filter(Boolean).join(' · ') || 'Delivery partner'}
-                    right={<span className="shrink-0 text-fs-14 font-bold tabular-nums">{q.price?.toLocaleString()} <span className="text-fs-11 font-semibold text-[var(--text-secondary)]">XAF</span></span>} />
-                ))}
-              </div>
-              <div className="space-y-5 border-t border-[var(--glass-border)] pt-5">
-                <h3 id="pay-title" className={LABEL}>Payment</h3>
-                <div className="flex items-center gap-3">
-                  <Smartphone className="size-6 text-[var(--accent)]" />
-                  <div><p className="text-fs-15 font-semibold">Mobile Money</p>
-                    <p className={HINT}>MTN MoMo or Orange Money · Approve the prompt on your phone.</p></div>
-                </div>
-                  <div className="space-y-5 rounded-2xl bg-[var(--bg-secondary)] p-4">
-                    <div><label className={LABEL} htmlFor="momo-phone">Mobile Money number</label>
-                      <div className="relative"><input id="momo-phone" type="tel" inputMode="tel" value={form.momo_phone} onChange={e => setForm(prev => ({ ...prev, momo_phone: e.target.value }))} placeholder="6XX XXX XXX" className={`${FIELD} pr-14 tabular-nums`} /><NetworkLogo phone={form.momo_phone} /></div></div>
-                    {selectedQuote && <dl className="space-y-2 text-fs-13 tabular-nums">
-                      <div className="flex justify-between"><dt>Courier</dt><dd>{estimate.netAmount.toLocaleString()} XAF</dd></div>
-                      <div className="flex justify-between"><dt>Estimated MoMo fee</dt><dd>{estimate.fee.toLocaleString()} XAF</dd></div>
-                      <div className="flex justify-between border-t border-[var(--glass-border)] pt-3 font-bold"><dt>Estimated total</dt><dd>{estimate.grossAmount.toLocaleString()} XAF</dd></div>
-                    </dl>}
-                  </div>
-              </div>
             </section>
 
-            {errorNote}
+            {/* Rare options */}
+            <details className="group rounded-2xl border border-[var(--glass-border)]" open={form.extra_stops.length > 0}>
+              <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-fs-13 font-semibold">
+                More options{moreCount ? <span className="rounded-full bg-[var(--accent)]/10 px-2 text-fs-11 text-[var(--accent)]">{moreCount}</span> : null}
+                <ChevronDown className="ml-auto size-4 transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="space-y-4 px-4 pb-4">
+                <div className="space-y-2">
+                  <p className="text-fs-12 font-semibold">Extra drop-offs <span className="font-normal text-[var(--text-secondary)]">· before the final address, each leg priced</span></p>
+                  {form.extra_stops.map((s, i) => (
+                    <div key={s.key} className="space-y-2 rounded-2xl bg-[var(--bg-secondary)] p-2.5">
+                      <div className="flex items-center gap-2">
+                        <button type="button" onClick={() => setSheet(i)} className="min-w-0 flex-1 truncate text-left text-fs-13 font-semibold">{s.place_name || s.quartier || `Stop ${i + 1}: choose address`}</button>
+                        <button type="button" aria-label={`Remove stop ${i + 1}`} onClick={() => setForm((p) => ({ ...p, extra_stops: p.extra_stops.filter((_, j) => j !== i) }))} className="grid size-9 place-items-center rounded-full text-rose-500"><Trash2 className="size-4" /></button>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <input className={`${FIELD} bg-[var(--bg-primary)]`} aria-label={`Stop ${i + 1} name`} placeholder="Name" value={s.contact || ''} onChange={(e) => patchStop(i, { contact: e.target.value })} />
+                        <input className={`${FIELD} bg-[var(--bg-primary)] tabular-nums`} type="tel" aria-label={`Stop ${i + 1} phone`} placeholder="Phone" value={s.phone || ''} onChange={(e) => patchStop(i, { phone: e.target.value })} />
+                      </div>
+                    </div>
+                  ))}
+                  {form.extra_stops.length < 2 && (
+                    <button type="button" className="inline-flex items-center gap-1.5 text-fs-12 font-semibold text-[var(--accent)]"
+                      onClick={() => { const key = Date.now(); setForm((p) => ({ ...p, extra_stops: [...p.extra_stops, { key }] })); setSheet(form.extra_stops.length); }}>
+                      <Plus className="size-4" /> Add a drop-off
+                    </button>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <p className="text-fs-12 font-semibold">Vehicle</p>
+                  <div role="radiogroup" aria-label="Preferred vehicle" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+                    {VEHICLES.map((v) => (
+                      <button key={v.value} type="button" role="radio" aria-checked={form.preferred_vehicle === v.value} onClick={() => setForm((p) => ({ ...p, preferred_vehicle: v.value }))} className={chip(form.preferred_vehicle === v.value) + ' flex-row gap-1.5'}>
+                        {v.icon && <v.icon className="size-4" />}{v.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className={HINT}>The courier may send another vehicle depending on availability.</p>
+                </div>
+                <div>
+                  <label htmlFor="pkg-desc" className="mb-1.5 block text-fs-12 font-semibold">Note for the rider</label>
+                  <input id="pkg-desc" value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} className={FIELD} placeholder="What is it? e.g. Shoes, fragile" />
+                </div>
+                <label className="flex items-start gap-3 text-fs-13">
+                  <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]" checked={form.require_pickup_pin} onChange={(e) => setForm((p) => ({ ...p, require_pickup_pin: e.target.checked }))} />
+                  <span>Pickup PIN <span className="block text-fs-12 text-[var(--text-secondary)]">The rider must enter a code from the person handing over the parcel. You find it on the tracking page.</span></span>
+                </label>
+              </div>
+            </details>
 
-            <div className="flex flex-col-reverse gap-3 sm:grid sm:grid-cols-[1fr_2fr]">
-              <button type="button" disabled={loading} onClick={() => goToStep(3)} className="min-h-12 rounded-2xl border border-[var(--glass-border)] text-fs-14 font-semibold">Back</button>
-              <button type="button" onClick={handleBook} disabled={loading || !selectedQuote}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] text-fs-14 font-semibold text-white disabled:opacity-50">
-                {loading ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />} {user ? 'Confirm & pay with MoMo' : 'Sign in to pay'}
+            {/* Couriers */}
+            {tripReady && (
+              <section aria-labelledby="courier-title" className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <p id="courier-title" className="text-fs-13 font-semibold">Courier</p>
+                  {quotes.length > 1 && (
+                    <div className="flex gap-1 rounded-full bg-[var(--bg-secondary)] p-0.5">
+                      {[['price', 'Cheapest'], ['fast', 'Fastest']].map(([id, label]) => (
+                        <button type="button" key={id} aria-pressed={sortMode === id} onClick={() => setSortMode(id)}
+                          className="rounded-full px-3 py-1 text-fs-11 font-semibold text-[var(--text-secondary)] aria-pressed:bg-[var(--bg-primary)] aria-pressed:text-[var(--text-primary)] aria-pressed:shadow-sm">{label}</button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {quoting && [0, 1].map((n) => <div key={n} className="h-[68px] animate-pulse rounded-2xl bg-[var(--bg-secondary)]" />)}
+                {!quoting && quoteError && (
+                  <div className="flex items-center gap-3 rounded-2xl bg-[var(--bg-secondary)] p-3.5 text-fs-13">
+                    <span className="flex-1">{quoteError}</span>
+                    <button type="button" onClick={fetchQuotes} className="font-semibold text-[var(--accent)]">Retry</button>
+                  </div>
+                )}
+                {!quoting && (
+                  <div role="radiogroup" aria-labelledby="courier-title" className="space-y-2">
+                    {sortQuotes(quotes, sortMode).map((q) => {
+                      const on = selectedQuote?.provider_id === q.provider_id;
+                      const minutes = Number(q.estimated_delivery_minutes);
+                      const sub = [Number.isFinite(minutes) && minutes >= 1 && minutes <= 600 && `~${minutes} min`, q.provider_rating > 0 && `★ ${q.provider_rating.toFixed(1)}`].filter(Boolean).join(' · ');
+                      return (
+                        <button key={q.provider_id} type="button" role="radio" aria-checked={on} onClick={() => setSelectedQuote(q)}
+                          className={`flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left transition-colors ${on ? 'border-[var(--accent)] bg-[var(--accent)]/5' : 'border-transparent bg-[var(--bg-secondary)]'}`}>
+                          {q.provider_logo ? <img src={q.provider_logo} className="size-11 rounded-xl object-cover" alt="" /> : <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--bg-primary)] text-[var(--accent)]"><Truck className="size-5" /></span>}
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-fs-14 font-semibold">{q.provider_name}</span>
+                            <span className="block truncate text-fs-12 text-[var(--text-secondary)]">{sub || 'Delivery partner'}</span>
+                          </span>
+                          <span className="shrink-0 text-fs-15 font-bold tabular-nums">{q.price?.toLocaleString()} <span className="text-fs-11 font-semibold text-[var(--text-secondary)]">XAF</span></span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* Pay */}
+            {selectedQuote && (
+              <section aria-label="Payment" className="space-y-2">
+                <label htmlFor="momo-phone" className="text-fs-13 font-semibold">Pay with Mobile Money</label>
+                <div className="relative">
+                  <input id="momo-phone" type="tel" inputMode="tel" value={form.momo_phone} onChange={(e) => setForm((prev) => ({ ...prev, momo_phone: e.target.value }))} placeholder="6XX XXX XXX" className={`${FIELD} pr-14 tabular-nums`} />
+                  <NetworkLogo phone={form.momo_phone} />
+                </div>
+                <p className={HINT}>MTN MoMo or Orange Money. Approve the prompt on your phone. Includes {estimate.fee.toLocaleString()} XAF Mobile Money fee.</p>
+              </section>
+            )}
+
+            {errorNote}
+            <WhatsAppSupport inline />
+
+            {/* Book bar: always reachable, above the bottom navigation on phones. */}
+            <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+76px)] z-10 -mx-4 border-t border-[var(--glass-border)] bg-[var(--bg-primary)] px-4 pb-3 pt-3 lg:bottom-0">
+              <p className="mb-2 text-center text-fs-11 text-[var(--text-secondary)]">Booking confirms no weapons, drugs or dangerous goods inside.</p>
+              <button type="button" onClick={handleBook} disabled={loading}
+                className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-5 text-fs-15 font-semibold text-white disabled:opacity-50">
+                {loading && <Loader2 className="size-4 animate-spin" />}
+                {!located(form, 'dropoff') ? 'Choose where to deliver'
+                  : !selectedQuote ? (quoting ? 'Finding couriers…' : 'Book delivery')
+                  : !user ? 'Sign in to book'
+                  : <>Book · <span className="tabular-nums">{estimate.grossAmount.toLocaleString()} XAF</span></>}
               </button>
             </div>
           </div>
         )}
 
-        {/* Step 5: booked, or waiting for Mobile Money approval */}
+        {/* Booked, or waiting for Mobile Money approval */}
         {step === 5 && success && (
-          <div className="space-y-6">
+          <div className="space-y-4 pt-2">
             {pendingPayment && !pendingPayment.timedOut && (
-              <section aria-labelledby="done-title" className={`${CARD} text-center`}>
-                <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-amber-500 text-white"><Loader2 className="size-7 animate-spin" /></span>
-                <h2 id="done-title" className="text-fs-16 font-semibold">Approve the payment on your phone</h2>
-                <p className="text-fs-13 text-[var(--text-secondary)]">A Mobile Money prompt was sent. Enter your PIN to confirm.</p>
-                <p className="text-fs-22 font-bold tabular-nums text-amber-600">{(pendingPayment.gross_amount || success.price)?.toLocaleString()} XAF</p>
-                {pendingPayment.collection_fee > 0 && <p className="text-fs-11 text-[var(--text-secondary)]">Includes {pendingPayment.collection_fee?.toLocaleString()} XAF Mobile Money fee</p>}
+              <section className="space-y-2 py-6 text-center">
+                <span className="mx-auto grid size-16 place-items-center rounded-full bg-amber-500/15 text-amber-600"><Loader2 className="size-8 animate-spin" /></span>
+                <h2 className="text-fs-18 font-bold">Approve on your phone</h2>
+                <p className="text-fs-13 text-[var(--text-secondary)]">A Mobile Money prompt was sent. Enter your PIN to pay.</p>
+                <p className="text-fs-24 font-bold tabular-nums">{(pendingPayment.gross_amount || success.price)?.toLocaleString()} XAF</p>
               </section>
             )}
             {pendingPayment?.timedOut && (
-              <section aria-labelledby="done-title" className={`${CARD} text-center`}>
-                <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-rose-500 text-white"><AlertCircle className="size-7" /></span>
-                <h2 id="done-title" className="text-fs-16 font-semibold">{pendingPayment.cancelled ? 'Delivery cancelled' : 'Payment not confirmed yet'}</h2>
-                <p className="text-fs-13 text-[var(--text-secondary)]">{pendingPayment.cancelled ? 'Payment received after cancellation. Check your refund status with support.' : 'Your payment may still go through. Check its status before starting another booking.'}</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => router.push(`/delivery/track?code=${success.tracking_code}`)} className="min-h-12 rounded-2xl bg-[var(--accent)] text-fs-14 font-semibold text-white">Track</button>
-                  <button type="button" onClick={() => { setPendingPayment({ ...pendingPayment, timedOut: false }); startPaymentPolling(pendingPayment.gateway, pendingPayment.reference, success.tracking_code); }} className="min-h-12 rounded-2xl border border-[var(--glass-border)] text-fs-14 font-semibold">Check again</button>
-                </div>
+              <section className="space-y-2 py-6 text-center">
+                <span className="mx-auto grid size-16 place-items-center rounded-full bg-rose-500/15 text-rose-600"><AlertCircle className="size-8" /></span>
+                <h2 className="text-fs-18 font-bold">{pendingPayment.cancelled ? 'Delivery cancelled' : 'Payment not confirmed yet'}</h2>
+                <p className="text-fs-13 text-[var(--text-secondary)]">{pendingPayment.cancelled ? 'Payment arrived after cancellation. Your refund is being reviewed.' : 'It may still go through. Check before booking again.'}</p>
+                <button type="button" onClick={() => { setPendingPayment({ ...pendingPayment, timedOut: false }); startPaymentPolling(pendingPayment.gateway, pendingPayment.reference, success.tracking_code); }}
+                  className="mt-2 min-h-11 rounded-2xl border border-[var(--glass-border)] px-5 text-fs-13 font-semibold">Check again</button>
               </section>
             )}
             {!pendingPayment && (
-              <section aria-labelledby="done-title" className={`${CARD} text-center`}>
-                <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-600 text-white"><CheckCircle2 className="size-7" /></span>
-                <h2 id="done-title" className="text-fs-16 font-semibold">Payment confirmed</h2>
-                <p className="text-fs-13 text-[var(--text-secondary)]">{(success.gross_amount || success.price)?.toLocaleString()} XAF paid · your delivery is booked</p>
-                <div className="rounded-2xl bg-[var(--bg-secondary)] p-3.5">
-                  <p className="text-fs-11 text-[var(--text-secondary)]">Tracking code</p>
-                  <p className="font-mono text-fs-18 font-bold tracking-wider text-[var(--accent)]">{success.tracking_code}</p>
-                </div>
+              <section className="space-y-2 py-6 text-center">
+                <span className="mx-auto grid size-16 place-items-center rounded-full bg-emerald-600 text-white"><CheckCircle2 className="size-8" /></span>
+                <h2 className="text-fs-18 font-bold">Booked · finding your rider</h2>
+                <p className="text-fs-13 text-[var(--text-secondary)]">{(success.gross_amount || success.price)?.toLocaleString()} XAF paid</p>
               </section>
             )}
-            <div className="grid grid-cols-2 gap-2 text-fs-13">
-              <div className="rounded-2xl border border-[var(--glass-border)] p-3.5"><p className="text-fs-11 text-[var(--text-secondary)]">{pendingPayment && !pendingPayment.cancelled ? 'Amount due' : 'Amount paid'}</p><p className="mt-0.5 text-fs-16 font-bold tabular-nums">{(success.gross_amount || success.price)?.toLocaleString()} XAF</p></div>
-              <div className="rounded-2xl border border-[var(--glass-border)] p-3.5"><p className="text-fs-11 text-[var(--text-secondary)]">Payment</p>
-                <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-fs-12 font-semibold ${success.payment_status === 'paid' ? 'bg-emerald-500/15 text-emerald-700' : 'bg-amber-500/15 text-amber-700'}`}>{pendingPayment?.cancelled ? 'Under review' : success.payment_status === 'paid' ? 'Paid' : 'Pending'}</span></div>
+            <div className="rounded-2xl bg-[var(--bg-secondary)] p-4 text-center">
+              <p className="text-fs-11 text-[var(--text-secondary)]">Tracking code</p>
+              <p className="font-mono text-fs-18 font-bold tracking-wider">{success.tracking_code}</p>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => router.push(`/delivery/track?code=${success.tracking_code}`)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] text-fs-14 font-semibold text-white"><Package className="size-4" /> Track it</button>
-              <button type="button" disabled={Boolean(pendingPayment && !pendingPayment.cancelled)} onClick={() => { attempt.current = null; goToStep(1); setSuccess(null); setPendingPayment(null); if (paymentPollRef.current) clearInterval(paymentPollRef.current); paymentPollRef.current = null; setQuotes([]); setSelectedQuote(null); }} className="min-h-12 rounded-2xl border border-[var(--glass-border)] text-fs-14 font-semibold">Book another</button>
+              <button type="button" onClick={() => router.push(`/delivery/track?code=${success.tracking_code}`)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] text-fs-14 font-semibold text-white"><Package className="size-4" /> Track</button>
+              <button type="button" disabled={Boolean(pendingPayment && !pendingPayment.cancelled)}
+                onClick={() => { attempt.current = null; setStep(1); setSuccess(null); setPendingPayment(null); if (paymentPollRef.current) clearInterval(paymentPollRef.current); paymentPollRef.current = null; }}
+                className="min-h-12 rounded-2xl border border-[var(--glass-border)] text-fs-14 font-semibold disabled:opacity-50">Book another</button>
             </div>
+            <WhatsAppSupport inline />
           </div>
         )}
-        <WhatsAppSupport inline />
       </div>
+
+      <AddressSheet open={sheet !== null} title={sheetTitle} value={sheetValue} owner={user?._id} showSaved={Boolean(user)}
+        onChange={onSheetChange} onClose={() => setSheet(null)} />
     </div>
   );
 }

@@ -28,7 +28,7 @@ const spotLabel = (v) => [v.place_name, v.quartier, v.city].filter((x,i,a) => x 
 // One id per typing session: Google bills a session's suggestions and the pick once.
 const newSession = () => (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `s${Date.now()}${Math.random().toString(36).slice(2, 10)}`);
 
-export default function LocationPicker({ value = {}, onChange, label = 'Location', compact = false, savedPlaces = [], onSearchStart }) {
+export default function LocationPicker({ value = {}, onChange, label = 'Location', compact = false, savedPlaces = [], onSearchStart, inline = false, autoFocus = false }) {
   const [focused,setFocused] = useState(false);
   const [query, setQuery] = useState(() => spotLabel(value));
   const shown = useRef(spotLabel(value)); // text we put in the box ourselves: not a search
@@ -228,10 +228,10 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
   const pin = value.location ? { lat: value.location.lat, lng: value.location.lng } : null;
   return (
     <div className="space-y-2.5">
-      <p className={LABEL.replace("mb-1.5 ", "")}>{label}</p>
+      <p className={inline ? 'sr-only' : LABEL.replace("mb-1.5 ", "")}>{label}</p>
 
       <div className="relative" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)) setFocused(false);}}>
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[var(--text-secondary)]" aria-hidden="true" />
+        <Search className="pointer-events-none absolute left-3.5 top-[22px] size-4 -translate-y-1/2 text-[var(--text-secondary)]" aria-hidden="true" />
         <input
           value={query}
           onFocus={e=>{setFocused(true);if(compact) e.currentTarget.select();}}
@@ -241,13 +241,14 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
             if (e.key === 'Enter' && results.length) { e.preventDefault(); choose(results[0]); }
           }}
           autoComplete="off"
+          autoFocus={autoFocus}
           placeholder="Search an address, landmark or Maps link"
           aria-label={`${label}: search`}
           className={`${FIELD} pl-10 pr-10`}
         />
         {searching || picking
-          ? <Loader2 className="absolute right-3.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-[var(--text-secondary)]" aria-hidden="true" />
-          : query && <button type="button" aria-label="Clear the search" onClick={() => changeSearch('')} className="absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--accent)]/10"><X className="size-4" /></button>}
+          ? <Loader2 className="absolute right-3.5 top-[22px] size-4 -translate-y-1/2 animate-spin text-[var(--text-secondary)]" aria-hidden="true" />
+          : query && <button type="button" aria-label="Clear the search" onClick={() => changeSearch('')} className="absolute right-2 top-[22px] flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--accent)]/10"><X className="size-4" /></button>}
         {compact && focused && savedPlaces.length > 0 && (!query || query===shown.current) && (
           <ul role="listbox" aria-label="Saved addresses" className="absolute inset-x-0 top-full z-30 mt-1 max-h-60 overflow-y-auto rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-1 shadow-lg">
             {savedPlaces.map(place=><li key={place.address_id}>
@@ -262,14 +263,14 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
           </ul>
         )}
         {results.length > 0 && (
-          <ul role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] py-1 shadow-lg">
+          <ul role="listbox" className={inline ? 'mt-2 divide-y divide-[var(--glass-border)]' : 'absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] py-1 shadow-lg'}>
             {results.map((r) => (
               <li key={`${r.kind}-${r.id}`}>
-                <button type="button" role="option" aria-selected="false" onClick={() => choose(r)} className="flex w-full items-start gap-2.5 px-3.5 py-2.5 text-left hover:bg-[var(--accent)]/5">
+                <button type="button" role="option" aria-selected="false" onClick={() => choose(r)} className={'flex w-full items-start gap-3 text-left hover:bg-[var(--accent)]/5 ' + (inline ? 'px-1 py-3.5' : 'px-3.5 py-2.5')}>
                   {r.kind === 'place' ? <Landmark className="mt-0.5 size-4 shrink-0 text-[var(--accent)]" /> : r.kind === 'quartier' ? <MapPin className="mt-0.5 size-4 shrink-0 text-[var(--accent)]" /> : <Building2 className="mt-0.5 size-4 shrink-0 text-[var(--text-secondary)]" />}
                   <span className="min-w-0">
-                    <span className="block truncate text-fs-12 font-semibold text-[var(--text-primary)]">{r.name}</span>
-                    <span className="block truncate text-fs-10 text-[var(--text-secondary)]">{r.address || <>{r.place_kind === 'street' ? 'Street' : KIND_LABEL[r.kind]}{placeLine(r) ? ` · ${placeLine(r)}` : ''}</>}</span>
+                    <span className={'block truncate font-semibold text-[var(--text-primary)] ' + (inline ? 'text-fs-14' : 'text-fs-12')}>{r.name}</span>
+                    <span className={'block truncate text-[var(--text-secondary)] ' + (inline ? 'text-fs-12' : 'text-fs-10')}>{r.address || <>{r.place_kind === 'street' ? 'Street' : KIND_LABEL[r.kind]}{placeLine(r) ? ` · ${placeLine(r)}` : ''}</>}</span>
                   </span>
                 </button>
               </li>
@@ -284,7 +285,7 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
         </button>
         {!compact && !showMap && (
           <button type="button" onClick={() => setShowMap(true)} className={SMALL_BUTTON}>
-            <MapPin className="size-3.5 text-[var(--accent)]" /> Adjust on map
+            <MapPin className="size-3.5 text-[var(--accent)]" /> {inline ? 'Choose on map' : 'Adjust on map'}
           </button>
         )}
       </div>
