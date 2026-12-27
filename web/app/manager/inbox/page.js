@@ -32,19 +32,24 @@ const statusCell = (r) => <span className={`m-pill m-fs-11 !py-0.5 capitalize ${
 const ageCell = (r) => <span className={`m-num ${TONE.neutral}`}>{timeAgo(r.at)}</span>;
 const byDate = (r) => new Date(r.at).getTime();
 
+const TYPE_DOT = { order: 'bg-amber-500', shipment: 'bg-sky-500', message: 'bg-emerald-500', kyc: 'bg-violet-500', dispute: 'bg-rose-500' };
+
 const QUEUE_COLUMNS = [
   {
     key: 'title',
-    header: 'Waiting on you',
+    header: 'To do',
     mobile: 'primary',
     render: (t) => (
-      <span className="block min-w-0">
-        <span className="block truncate font-semibold">{t.title}</span>
-        <span className="block m-fs-12 m-muted md:hidden truncate">{TASK_TYPE_LABEL[t.type]} · {t.account}</span>
+      <span className="flex min-w-0 items-start gap-3">
+        <span className={`mt-1.5 size-2.5 shrink-0 rounded-full ${TYPE_DOT[t.type] || 'bg-slate-400'}`} aria-hidden="true" />
+        <span className="block min-w-0">
+          <span className="block truncate font-semibold">{t.title}</span>
+          {t.detail && <span className="block truncate m-fs-12 m-muted">{t.detail}</span>}
+          <span className="block m-fs-12 m-muted md:hidden truncate">{t.account}</span>
+        </span>
       </span>
     ),
   },
-  { key: 'type', header: 'Type', mobile: 'hidden', render: (t) => <span className="m-muted">{TASK_TYPE_LABEL[t.type] || t.type}</span> },
   { key: 'account', header: 'Account', mobile: 'hidden', render: accountCell },
   {
     key: 'at',
@@ -54,6 +59,13 @@ const QUEUE_COLUMNS = [
     sortValue: byDate,
     mobile: 'meta',
     render: (t) => <span className={`m-num ${TONE[ageTone(t.at)]}`}>{timeAgo(t.at)}</span>,
+  },
+  {
+    key: 'action',
+    header: '',
+    align: 'right',
+    mobile: 'hidden',
+    render: (t) => <span className="inline-flex h-8 items-center rounded-full bg-[var(--m-brand)] px-3.5 m-fs-12 font-semibold text-white whitespace-nowrap">{t.action || 'Open'}</span>,
   },
 ];
 

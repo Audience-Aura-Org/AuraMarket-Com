@@ -99,6 +99,7 @@ async function collectTasks(scope, limit = 200) {
     })
       .sort({ createdAt: 1 })
       .limit(limit)
+      .populate('sender_id', 'name')
       .lean(),
 
     // KYC needing attention
@@ -120,42 +121,63 @@ async function collectTasks(scope, limit = 200) {
       .lean(),
   ]);
 
-  const task = (type, userId, item, title, page) => ({
+  // Each task says what to do, on which item, with one line of detail.
+  const task = (type, userId, item, title, page, { detail = '', action = 'Open', at = item.createdAt } = {}) => ({
     type,
     id: item._id,
     userId: String(userId),
     title,
-    at: item.createdAt,
+    detail,
+    action,
+    at,
     href: `/manager/as/${userId}/${page}`,
   });
+  const ref = (id) => String(id).slice(-8).toUpperCase();
+  const xaf = (n) => `${Number(n || 0).toLocaleString('en-US')} XAF`;
+  const items = (o) => {
+    const n = (o.products || []).reduce((sum, p) => sum + (Number(p.quantity) || 1), 0);
+    return n ? ` · ${n} item${n === 1 ? '' : 's'}` : '';
+  };
+  const route = (x) => [x.pickup_address?.quartier || x.pickup_address?.city, x.delivery_address?.quartier || x.delivery_address?.city].filter(Boolean).join(' → ');
+  const clip = (t, n = 60) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
+
+  // One reply task per conversation, not one per unread message.
+  const threads = new Map();
+  for (const m of messages) {
+    const sender = m.sender_id?._id || m.sender_id;
+    const key = `${m.receiver_id}:${sender}`;
+    const t = threads.get(key) || { first: m, last: m, count: 0, sender, name: m.sender_id?.name };
+    t.count += 1;
+    t.last = m;
+    threads.set(key, t);
+  }
 
   return [
     ...orders.map((x) =>
-      task(
-        'order',
-        scope.vendorUser[String(x.vendor_id)],
-        x,
-        'New order to accept',
-        'orders'
-      )
+      task('order', scope.vendorUser[String(x.vendor_id)], x, `Accept order #${ref(x._id)}`, 'orders',
+        { detail: `${xaf(x.total_amount)}${items(x)}`, action: 'Accept' })
     ),
     ...shipments.map((x) =>
-      task(
-        'shipment',
-        scope.logisticsUser[String(x.logistics_id)],
-        x,
-        'Delivery waiting',
-        'manifests'
-      )
+      task('shipment', scope.logisticsUser[String(x.logistics_id)], x,
+        x.rider_id || x.status === 'assigned' ? `Get ${x.tracking_code} picked up` : `Find a rider for ${x.tracking_code}`, 'manifests',
+        { detail: route(x), action: x.rider_id || x.status === 'assigned' ? 'Check pickup' : 'Assign rider' })
     ),
-    ...messages.map((x) =>
-      task('message', x.receiver_id, x, 'Unread message', 'messages')
-    ),
+    ...[...threads.values()].map((t) => {
+      const text = t.last.text?.trim();
+      const preview = text ? `“${clip(text)}”` : 'Photo or product';
+      return {
+        ...task('message', t.first.receiver_id, t.first, `Reply to ${t.name || 'a customer'}`, `messages?partnerId=${t.sender}`,
+          { detail: t.count > 1 ? `${t.count} unread · ${preview}` : preview, action: 'Reply' }),
+        id: t.last._id,
+      };
+    }),
     ...kyc.map((x) =>
-      task('kyc', x.user_id, x, 'KYC needs fixing', 'dashboard')
+      task('kyc', x.user_id, x, x.status === 'rejected' ? 'Fix the rejected verification' : 'Verification waiting for review', 'dashboard',
+        { detail: x.status === 'rejected' ? (x.admin_feedback ? clip(x.admin_feedback, 80) : 'Upload clearer documents') : 'Nothing to do until the team reviews it', action: x.status === 'rejected' ? 'Fix' : 'View' })
     ),
     ...disputes.map((x) =>
-      task('dispute', x.initiator_id, x, 'Open dispute', 'disputes')
+      task('dispute', x.initiator_id, x, x.order_id ? `Follow up dispute on order #${ref(x.order_id)}` : 'Follow up an open dispute', 'disputes',
+        { detail: String(x.reason || '').replace(/_/g, ' ') || 'Open dispute', action: 'Open' })
     ),
   ]
     .filter((i) => i.userId && i.userId !== 'undefined')

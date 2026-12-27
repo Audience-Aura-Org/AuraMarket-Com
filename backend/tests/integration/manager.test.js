@@ -197,6 +197,40 @@ describe('Manager space — overview & tasks', () => {
     expect(orderTask.href).toBe(`/manager/as/${vendorUser._id}/orders`)
   })
 
+  it('says what to do for each task, on which item, in plain words', async () => {
+    const { manager, vendor, customer } = await setup()
+    const order = await makeOrder(customer, vendor, { total_amount: 15000 })
+    const { user: firmUser, firm } = await makeLogistics()
+    await assign(manager, firmUser)
+    await Shipment.create({
+      vendor_id: new mongoose.Types.ObjectId(), logistics_id: firm._id, tracking_code: 'AURA-CLEAR1', price: 1500,
+      pickup_address: { quartier: 'Akwa', city: 'Douala' }, delivery_address: { quartier: 'Bonapriso', city: 'Douala' },
+    })
+
+    const tasks = (await request(app).get('/api/v1/manager/tasks').set(asUser(manager)).expect(200)).body.data
+    const o = tasks.find((t) => t.type === 'order')
+    expect(o.title).toBe(`Accept order #${String(order._id).slice(-8).toUpperCase()}`)
+    expect(o.detail).toContain('15,000 XAF')
+    expect(o.action).toBe('Accept')
+    const s = tasks.find((t) => t.type === 'shipment')
+    expect(s.title).toBe('Find a rider for AURA-CLEAR1')
+    expect(s.detail).toBe('Akwa → Bonapriso')
+    expect(s.action).toBe('Assign rider')
+  })
+
+  it('groups unread messages into one reply task per conversation', async () => {
+    const { manager, vendorUser } = await setup()
+    const jean = await createUser({ name: 'Jean Mbarga' })
+    await Message.create({ sender_id: jean._id, receiver_id: vendorUser._id, text: 'Hello?' })
+    await Message.create({ sender_id: jean._id, receiver_id: vendorUser._id, text: 'Is it still available?' })
+
+    const tasks = (await request(app).get('/api/v1/manager/tasks').set(asUser(manager)).expect(200)).body.data
+    const replies = tasks.filter((t) => t.type === 'message')
+    expect(replies).toHaveLength(1)
+    expect(replies[0]).toMatchObject({ title: 'Reply to Jean Mbarga', detail: '2 unread · “Is it still available?”', action: 'Reply' })
+    expect(replies[0].href).toBe(`/manager/as/${vendorUser._id}/messages?partnerId=${jean._id}`)
+  })
+
   it('excludes cancelled/refunded orders from revenue', async () => {
     const { manager, vendor, customer } = await setup()
     await makeOrder(customer, vendor, { total_amount: 5000, order_status: 'completed' })

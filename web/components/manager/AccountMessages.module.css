@@ -22,15 +22,23 @@
 .conversationHeader { display: flex; align-items: center; gap: 12px; padding: 16px; border-bottom: 1px solid var(--glass-border); }
 .conversationHeader h2 { font-size: calc(10.5px * var(--fs-k)); font-weight: 600; overflow-wrap: anywhere; }
 .conversationHeader .back { display: none; }
-.messages { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; flex: 1; padding: 20px; min-height: 240px; max-height: 55vh; overflow-y: auto; }
-.bubble { max-width: 90%; padding: 12px 16px; background: var(--bg-secondary); border-radius: 16px; overflow-wrap: anywhere; }
-.bubble[data-own=true] { align-self: flex-end; background: color-mix(in srgb,var(--accent) 9%,var(--bg-primary)); }
-.bubble strong { font-size: calc(8.5px * var(--fs-k)); font-weight: 600; }
-.bubble p { white-space: pre-wrap; font-size: calc(10px * var(--fs-k)); line-height: 1.7; margin: 4px 0; }
-.bubble time { font-size: calc(8px * var(--fs-k)); color: var(--text-secondary); }
-.form { padding: 16px; display: flex; align-items: flex-end; gap: 12px; border-top: 1px solid var(--glass-border); }
-.form textarea { width: 100%; min-width: 0; resize: vertical; min-height: 80px; max-height: 180px; border: 1px solid var(--glass-border); border-radius: 14px; padding: 12px; background: var(--bg-secondary); font-size: calc(11px * var(--fs-k)); }
-.form button { background: var(--accent); color: white; }
+/* Chat: the account's own messages on the right in green, the other side on the left. */
+.messages { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1; padding: 20px; min-height: 320px; max-height: 60vh; overflow-y: auto; background: var(--bg-secondary); }
+.messages > button { align-self: center; min-height: 34px; padding: 6px 14px; border-radius: 999px; background: var(--bg-primary); }
+.bubble { max-width: min(75%, 520px); padding: 8px 12px 6px; background: var(--bg-primary); border-radius: 18px 18px 18px 6px; overflow-wrap: anywhere; box-shadow: 0 1px 1px rgba(0,0,0,.06); }
+.bubble[data-own=true] { align-self: flex-end; background: var(--accent); color: #fff; border-radius: 18px 18px 6px 18px; }
+.bubble strong { display: block; font-size: calc(9px * var(--fs-k)); font-weight: 600; color: var(--accent); }
+.bubble p { white-space: pre-wrap; font-size: calc(11px * var(--fs-k)); line-height: 1.45; margin: 0; }
+.bubble time { display: block; margin-top: 2px; text-align: right; font-size: calc(8px * var(--fs-k)); color: var(--text-secondary); }
+.bubble[data-own=true] time { color: rgba(255,255,255,.75); }
+.bubble[data-own=true] .quote { background: rgba(255,255,255,.15); border-left-color: #fff; }
+.bubble[data-own=true] .quote b, .bubble[data-own=true] .context b { color: #fff; }
+.bubble[data-own=true] .quote small, .bubble[data-own=true] .context small { color: rgba(255,255,255,.8); }
+.form { padding: 10px 12px; display: flex; align-items: flex-end; gap: 8px; border-top: 1px solid var(--glass-border); background: var(--bg-primary); }
+.form textarea { width: 100%; min-width: 0; resize: none; height: 44px; min-height: 44px; max-height: 140px; border: 1px solid var(--glass-border); border-radius: 22px; padding: 11px 16px; background: var(--bg-secondary); font-size: calc(11px * var(--fs-k)); line-height: 1.4; overflow-y: auto; }
+.form textarea:focus { border-color: var(--accent); outline: none; }
+.page .send { flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 999px; background: var(--accent); color: #fff; }
+.hint { padding: 0 16px 10px; font-size: calc(8.5px * var(--fs-k)); color: var(--text-secondary); background: var(--bg-primary); }
 .empty { padding: 32px 20px; font-size: calc(9.5px * var(--fs-k)); line-height: 1.8; color: var(--text-secondary); }
 .error { margin: 12px 16px; padding: 12px; border-radius: 12px; background: #ef44440a; color: #dc2626; font-size: calc(9.5px * var(--fs-k)); }
 @media(max-width: 767px) {
@@ -44,7 +52,6 @@
  .conversationHeader .back { display: inline-flex; }
  .search input { font-size: calc(11px * var(--fs-k)); }
  .messages { padding: 16px; max-height: 50dvh; }
- .form { flex-direction: column; align-items: stretch; }
 }
 
 /* Product, status reply and quote inside a bubble: same accent highlight as the main messaging */

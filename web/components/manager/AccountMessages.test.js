@@ -12,6 +12,16 @@ beforeEach(()=>{
  mocks.get.mockImplementation(async path=>({data:{success:true,data:path==='/chat'?{activeChats:[{partner:{_id:'buyer',name:'Buyer'},partnerName:'Buyer',snippet:'Hello',unread_count:1}]}:path.includes('threads')?{threads:[]}:{messages:[{_id:'message',text:'Hello from buyer',sender_id:{_id:'buyer',name:'Buyer'},createdAt:'2026-10-23T10:00:00Z'}],total:1}}}));
 });
 describe('managed account messages',()=>{
+ it('sends on Enter like a normal chat box and keeps Shift+Enter for a new line',async()=>{
+  render(<AccountMessages/>);fireEvent.click(await screen.findByRole('button',{name:/Buyer.*Hello/}));
+  await screen.findByText('Hello from buyer');
+  const draft=screen.getByRole('textbox',{name:'Message as managed account'});
+  fireEvent.change(draft,{target:{value:'On my way'}});
+  fireEvent.keyDown(draft,{key:'Enter',shiftKey:true});expect(mocks.post).not.toHaveBeenCalled();
+  fireEvent.keyDown(draft,{key:'Enter'});
+  await waitFor(()=>expect(mocks.post).toHaveBeenCalledWith('/chat',expect.objectContaining({text:'On my way',receiver_id:'buyer'}),expect.any(Object)));
+  expect(screen.queryByText(/Sent as/)).toBeNull();
+ });
  it('binds requests to the managed account and keeps drafts and idempotency keys on failed sends',async()=>{
   render(<AccountMessages/>);fireEvent.click(await screen.findByRole('button',{name:/Buyer.*Hello/}));
   await screen.findByText('Hello from buyer');

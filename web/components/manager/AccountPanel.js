@@ -93,7 +93,10 @@ export default function AccountPanel({ account, open, onClose }) {
                 {tasks.data.slice(0, 8).map((t) => (
                   <li key={`${t.type}-${t.id}`}>
                     <Link href={t.href} className="flex items-center justify-between gap-3 py-2.5 hover:text-[var(--m-text)]">
-                      <span className="truncate">{t.title}</span>
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{t.title}</span>
+                        {t.detail && <span className="block truncate m-fs-12 m-muted">{t.detail}</span>}
+                      </span>
                       <span className="m-num m-fs-12 m-muted shrink-0">{timeAgo(t.at)}</span>
                     </Link>
                   </li>
