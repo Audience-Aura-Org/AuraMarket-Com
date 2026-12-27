@@ -5,9 +5,9 @@ const supportedMtnPhone = value => {
   const phone = pawapay.normalizePhone(value);
   return /^237(?:65[0-4]\d{6}|6[78]\d{7})$/.test(phone);
 };
-// MTN always; Orange (655-659, 69x) only once PAWAPAY_ORANGE_ENABLED is on.
+// MTN always; Orange (655-659, 69x, 62x) only once PAWAPAY_ORANGE_ENABLED is on.
 const supportedPawaPayoutPhone = value => supportedMtnPhone(value) || (
-  pawapay.isOrangeEnabled() && typeof value === 'string' && /^237(?:65[5-9]\d{6}|69\d{7})$/.test(pawapay.normalizePhone(value))
+  pawapay.isOrangeEnabled() && typeof value === 'string' && /^237(?:65[5-9]\d{6}|6[29]\d{7})$/.test(pawapay.normalizePhone(value))
 );
 const isAutoEligible = (request, policy) => Boolean(
   policy?.enabled && policy.epoch && policy.activated_at &&
