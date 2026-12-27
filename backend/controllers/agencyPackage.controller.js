@@ -86,7 +86,7 @@ const createPackage = async (req, res, next) => {
     // The agency's own price (district list, or distance from pickup to drop-off);
     // it may still set its own fee on its own package.
     let quoted;
-    if (isDistance(firm)) {
+    if (isDistance(firm,drop.address)) {
       const q = await priceDelivery(firm, { pickup: pickup.address, dropoff: drop.address });
       quoted = q.error ? null : q.fee;
     } else {
@@ -95,7 +95,7 @@ const createPackage = async (req, res, next) => {
     const entered = b.fee === undefined || b.fee === null || b.fee === '' ? null : Math.round(Number(b.fee));
     if (entered !== null && (!Number.isFinite(entered) || entered < 0)) return fail(res, 400, 'The delivery fee must be a whole XAF amount.');
     const fee = entered ?? quoted;
-    if (fee === null) return fail(res, 400, isDistance(firm)
+    if (fee === null) return fail(res, 400, isDistance(firm,drop.address)
       ? 'Your distance prices do not cover this trip (e.g. cross-city is off). Enter the delivery fee or update Route Pricing.'
       : `You have no price for ${drop.zone.name} yet. Enter the delivery fee or add it in Route Pricing.`);
 
@@ -114,7 +114,7 @@ const createPackage = async (req, res, next) => {
       agency_package: {
         reference: text(b.reference, 40) || null, payer, payment_arrangement: arrangement,
         amount_due_on_delivery: arrangement === 'pay_on_delivery' ? fee : 0,
-        fee_source: entered === null || entered === quoted ? (isDistance(firm) ? 'distance' : 'district') : 'manual',
+        fee_source: entered === null || entered === quoted ? (isDistance(firm,drop.address) ? 'distance' : 'district') : 'manual',
         photo_url: /^https:\/\//.test(b.photo_url || '') ? b.photo_url : null,
         created_by: req.user._id,
       },

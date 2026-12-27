@@ -21,7 +21,7 @@ const { recordAudit } = require('../utils/auditTrail');
 const RiderCashHandover = require('../models/RiderCashHandover.model');
 const riderCash = require('../services/riderCash.service');
 
-const VEHICLES = ['motorcycle', 'bicycle', 'car', 'van', 'on_foot'];
+const VEHICLES = ['motorcycle', 'bicycle', 'car', 'van', 'truck', 'on_foot'];
 const fail = (res, status, message) => res.status(status).json({ success: false, message });
 
 const myAgency = (user) => LogisticsCompany.findOne({ user_id: user._id }).select('_id company_name').lean();

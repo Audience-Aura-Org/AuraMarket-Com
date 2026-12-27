@@ -116,6 +116,8 @@ export default function RiderPage() {
   const availability = jobs?.data?.availability || rider.availability;
   const online = availability !== "offline";
   const firstName = (user?.name || "").split(" ")[0];
+  const activeCount = jobs?.data?.active?.length || 0;
+  const summary = <RiderSummary refreshKey={jobs?.data?.recent?.[0]?.assignment_id || availability} compact />;
   return (
     <div className={RIDER_PAGE}>
       <RiderPageHeader
@@ -131,25 +133,39 @@ export default function RiderPage() {
         aria-checked={online}
         disabled={busy || availability === "busy"}
         onClick={() => act(() => api.patch("/riders/me/availability", { availability: online ? "offline" : "online" }), online ? "You are offline." : "You are online and can receive deliveries.")}
-        className={`flex w-full items-center gap-4 rounded-[28px] p-5 text-left shadow-sm transition-colors disabled:opacity-80 ${availability === "busy" ? "bg-amber-500 text-white" : online ? "bg-emerald-600 text-white" : "border border-[var(--glass-border)] bg-[var(--bg-primary)]"}`}
+        className={`flex w-full items-center gap-4 rounded-[28px] p-5 text-left shadow-sm transition-colors disabled:opacity-80 ${availability === "busy" ? "bg-amber-500 text-white" : online ? "bg-[var(--accent)] text-white" : "border border-[var(--glass-border)] bg-[var(--bg-primary)]"}`}
       >
         <span className={`flex size-14 items-center justify-center rounded-full ${online ? "bg-white/20" : "bg-[var(--bg-secondary)] text-[var(--text-secondary)]"}`}>{busy ? <Loader2 className="size-6 animate-spin" /> : <Power className="size-6" />}</span>
         <span className="min-w-0 flex-1">
           <span className="block text-fs-17 font-bold">{availability === "busy" ? "On a delivery" : online ? "You are online" : "You are offline"}</span>
           <span className={`block text-fs-11 ${online ? "text-white/85" : "text-[var(--text-secondary)]"}`}>{availability === "busy" ? "You can still accept more deliveries below." : online ? "Tap to stop receiving deliveries." : "Tap to go online and get deliveries."}</span>
         </span>
+        <span className="relative h-7 w-12 shrink-0 rounded-full bg-black/20">
+          <span className={'absolute top-1 size-5 rounded-full bg-white shadow-sm transition-all ' + (online ? 'right-1' : 'left-1')} />
+        </span>
       </button>
 
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-fs-12">
+        <span className="flex items-center gap-2 font-medium" role="status">
+          <span className={jobs?.gps === 'sharing' ? 'size-2 rounded-full bg-emerald-500' : 'size-2 rounded-full bg-amber-500'} />
+          {activeCount} active · {jobs?.data?.offers?.length || 0} offers
+        </span>
+        <Link href="/rider/map" className="flex items-center gap-1.5 rounded-full bg-[var(--accent)]/10 px-4 py-2 font-semibold text-[var(--accent)]">
+          <MapIcon className="size-4" /> Open route
+        </Link>
+      </div>
       <RiderOffers />
+      {!activeCount && summary}
 
       <section id="current" className="scroll-mt-20 space-y-2">
         {(jobs?.data?.active?.length || 0) > 1 && <h2 className="text-fs-13 font-bold">My deliveries now <span className="font-normal text-[var(--text-secondary)]">({jobs.data.active.length})</span></h2>}
         <RiderDeliveries showRecent={false} />
       </section>
 
+      {activeCount > 0 && summary}
       <RiderOpenDeliveries />
 
-      <RiderSummary refreshKey={availability} compact />
+
 
       <nav aria-label="Rider shortcuts" className="grid grid-cols-2 gap-2">
         {QUICK.map(({ href, label, sub, icon: Icon }) => (

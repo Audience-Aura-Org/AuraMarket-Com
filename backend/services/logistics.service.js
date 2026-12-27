@@ -114,7 +114,8 @@ const getCompatibleFirms = async (quartier, vendorIds, options = {}) => {
   }
 
   // 5. Pickup zone conditions (separate $and — a firm must BOTH deliver AND pick up)
-  const andConditions = [eligibilityClause, { $or: deliveryConditions }];
+  const pinned = isDistance(null,options.dropoff);
+  const andConditions = pinned ? [eligibilityClause] : [eligibilityClause, { $or: deliveryConditions }];
 
   if (pickupZoneIds.length > 0) {
     // Primary: zone_id-based. Empty supported_pickup_zone_ids = pickup-agnostic.
@@ -151,7 +152,7 @@ const getCompatibleFirms = async (quartier, vendorIds, options = {}) => {
         { ancestors: cityId },
       ],
     });
-    if (cityZoneIds.length > 0) {
+    if (!pinned && cityZoneIds.length > 0) {
       andConditions.push({
         $or: [{ 'quartier_prices.zone_id': { $in: cityZoneIds } }, { 'pricing.mode': 'distance' }],
       });
@@ -165,11 +166,11 @@ const getCompatibleFirms = async (quartier, vendorIds, options = {}) => {
 
   // Distance-priced agencies: keep those serving these cities (cross-city only when
   // they take it; food never crosses cities).
-  if (firms.some(isDistance)) {
+  if (pinned || firms.some(f=>isDistance(f))) {
     const toCity = await cityOf(options.dropoff?.zone_id || options.dropoff?.city ? options.dropoff : { zone_id: targetZone?._id, quartier });
     const fromCities = await Promise.all(vendors.map((v) => cityOf(v.pickup_address)));
     firms = firms.filter((f) => {
-      if (!isDistance(f)) return true;
+      if (!isDistance(f,options.dropoff)) return true;
       return (fromCities.length ? fromCities : [null]).every((from) => {
         const cross = from && toCity && cityKey(from) !== cityKey(toCity);
         if (cross && options.city_zone_id) return false;
@@ -286,7 +287,7 @@ const calculateShipmentFees = async (vendors, quartier, logisticsId, options = {
 
   // Distance pricing: each vendor's own trip, pickup spot to the customer's spot
   // (quartier centre when no exact spot was pinned).
-  if (isDistance(firm)) {
+  if (isDistance(firm,options.dropoff)) {
     const docs = vendors.every((v) => v && v.pickup_address !== undefined)
       ? vendors
       : await Vendor.find({ _id: { $in: vendors.map((v) => v?._id || v) } }).select('pickup_address').lean();

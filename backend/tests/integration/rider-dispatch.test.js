@@ -278,3 +278,65 @@ describe('Several deliveries per rider', () => {
     expect((await request(app).patch('/api/v1/logistics/rider-rules').set(auth).send({ max_active_per_rider: 4 })).body.data.max_active_per_rider).toBe(4)
   })
 })
+
+describe('Delivery readiness', () => {
+  it('keeps unpaid and future pickups out of automatic offers and open deliveries', async () => {
+    await setMode('on')
+    const pending = await parcel({ type: 'p2p', payment_status: 'pending' })
+    const scheduled = await parcel({ type: 'p2p', scheduled_pickup: new Date(Date.now() + 60000) })
+    for (const s of [pending, scheduled]) {
+      expect(await dispatch.autoDispatch(s._id)).toEqual({ skipped: 'not_ready' })
+    }
+    expect(await dispatch.sweepUndispatched()).toBe(0)
+    expect(await DeliveryAssignment.countDocuments()).toBe(0)
+    await Shipment.updateOne({ _id: scheduled._id }, { scheduled_pickup: new Date(Date.now()-1000) })
+    expect(await dispatch.sweepUndispatched()).toBe(1)
+    expect(await DeliveryAssignment.countDocuments({ shipment_id: scheduled._id })).toBe(1)
+  })
+})
+
+it('rejects wallet and cash before creating a delivery or contacting a payment provider', async () => {
+  const customer = await createUser()
+  for (const payment_method of ['wallet', 'cash', 'pay_on_delivery']) {
+    const res = await request(app).post('/api/v1/p2p/book').set(authHeader(signToken(customer))).send({ payment_method })
+    expect(res.status).toBe(400)
+    expect(res.body.message).toMatch(/Mobile Money/)
+  }
+  expect(await Shipment.countDocuments()).toBe(0)
+})
+
+it('protects pickup and only accepts the next handoff on a multi-stop delivery', async () => {
+  const s = await parcel({type:'p2p',status:'assigned',booked_by:owner._id,require_pickup_pin:true,pickup_pin:'284511',
+    extra_stops:[{contact:'One',quartier:'First'},{contact:'Two',quartier:'Second'}]})
+  const profile = await RiderProfile.findOne({user_id:near._id})
+  const auth = authHeader(signToken(near))
+  const offered = await request(app).post('/api/v1/logistics/shipments/'+s._id+'/assign').set(authHeader(signToken(owner))).send({rider_id:profile._id}).expect(201)
+  await request(app).post('/api/v1/riders/me/offers/'+offered.body.data.assignment._id+'/accept').set(auth).expect(200)
+  const track = '/api/v1/p2p/track/'+s.tracking_code
+  const publicView = await request(app).get(track).expect(200)
+  expect(publicView.body.data.shipment.pickup_pin).toBeUndefined()
+  expect(publicView.body.data.shipment.extra_stops).toBeUndefined()
+  const mine = await request(app).get(track).set(authHeader(signToken(owner))).expect(200)
+  expect(mine.body.data.shipment.pickup_pin).toBe('284511')
+  const step = body => request(app).post('/api/v1/riders/me/deliveries/'+s._id+'/status').set(auth).send(body)
+  await step({status:'in_transit'}).expect(400)
+  await step({status:'picked_up',pickup_pin:'111111'}).expect(400)
+  await step({status:'picked_up',pickup_pin:'284511'}).expect(200)
+  await step({status:'delivered',note:'Received'}).expect(409)
+  const confirm = i => step({status:'stop_completed',stop_id:String(s.extra_stops[i]._id)})
+  await confirm(1).expect(409)
+  await confirm(0).expect(200)
+  await confirm(0).expect(409)
+  await confirm(1).expect(200)
+  expect((await Shipment.findById(s._id)).extra_stops.every(x=>x.completed_at)).toBe(true)
+})
+
+it('sums every leg and only lists couriers covering the whole journey',async () => {
+  const {quoteTrip,normalizeStops} = require('../../services/deliveryStops')
+  expect(normalizeStops([{}, {}, {}])).toBeNull()
+  const trip = {pickup_zone_id:'A',dropoff_zone_id:'C'}
+  const quote = async leg => ({coverage:true,quotes:[{provider_id:'all',price:leg.pickup_zone_id==='A'?500:700,platform_fee:50,base_price:450},{provider_id:leg.pickup_zone_id,price:100}]})
+  const result = await quoteTrip(quote,trip,[{zone_id:'B'}])
+  expect(result.quotes).toHaveLength(1)
+  expect(result.quotes[0]).toMatchObject({provider_id:'all',price:1200,platform_fee:100})
+})

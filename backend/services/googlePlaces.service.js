@@ -103,4 +103,19 @@ const placeDetails = async (placeId, { session } = {}) => {
   }
 };
 
-module.exports = { suggest, placeDetails, enabled };
+// Opt in separately: reverse geocoding uses a different Google API.
+async function streetAt({lat,lng}) {
+  const key = process.env.GOOGLE_GEOCODING_API_KEY;
+  if (!key) return null;
+  try {
+    const url = new URL('https://maps.googleapis.com/maps/api/geocode/json');
+    url.search = new URLSearchParams({latlng:lat+','+lng, key, result_type:'street_address|premise|subpremise|route'});
+    const response = await fetch(url,{signal:AbortSignal.timeout(2000)});
+    if (!response.ok) return null;
+    const {results} = await response.json();
+    const result = results?.find(r => r.geometry?.location &&
+      Math.hypot(r.geometry.location.lat-lat,r.geometry.location.lng-lng) < 0.0009);
+    return result?.formatted_address || null;
+  } catch { return null; }
+}
+module.exports = { suggest, placeDetails, enabled, streetAt };

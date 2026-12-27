@@ -178,6 +178,9 @@ const onboardVendor = async (req, res, next) => {
       onboarded: true,
       phone: phone || req.user.phone || '',
       onboarding_location: location ? {
+        location:confirmedPoint(location.location) || undefined,
+        zone_id:location.zone_id || null,
+        place_name:location.place_name || '',
         city: location.city || '',
         zone: location.zone || '',
         quartier: location.quartier || '',

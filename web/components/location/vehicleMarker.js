@@ -99,6 +99,9 @@ function vehicleCore({ vehicle = 'motorcycle', color = '#2563eb', label = 'Rider
   el.append(ring, body);
 
   let pos = null;
+  let rendered = null;
+  let heading = 0;
+  let lastFix = 0;
   let frame = null;
   const core = {
     element: el,
@@ -107,17 +110,30 @@ function vehicleCore({ vehicle = 'motorcycle', color = '#2563eb', label = 'Rider
     getPosition() { return pos; },
     /** Glide to a new fix and face the direction of travel (ignores sub-5 m jitter). */
     moveTo(next) {
-      if (!pos) { pos = { lat: next.lat, lng: next.lng }; place(pos); return; }
-      if (metres(pos, next) < 5) return;
-      body.style.transform = `rotate(${bearing(pos, next)}deg)`;
-      const from = { ...pos };
+      if (!Number.isFinite(next?.lat) || !Number.isFinite(next?.lng)) return;
+      const fix = next.at ? Date.parse(next.at) : 0;
+      if (fix && fix < lastFix) return;
+      const elapsed = lastFix && fix ? fix - lastFix : 0;
+      if (fix) lastFix = fix;
+      if (!pos) { pos = rendered = { lat: next.lat, lng: next.lng }; place(pos); return; }
+      const distance = metres(pos, next);
+      if (distance < Math.max(5, Math.min(18, (next.accuracy_m || 0) / 3))) return;
+      heading += ((bearing(pos, next) - heading + 540) % 360 + 360) % 360 - 180;
+      body.style.transform = `rotate(${heading}deg)`;
+      const from = rendered;
       pos = { lat: next.lat, lng: next.lng };
       if (frame) cancelAnimationFrame(frame);
+      if (distance > 400 || elapsed > 30000 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        rendered = pos;
+        place(pos);
+        return;
+      }
+      const duration = elapsed ? Math.min(4500, Math.max(500, elapsed * 0.85)) : glideMs;
       const start = performance.now();
       const step = (t) => {
-        const k = Math.min(1, (t - start) / glideMs);
-        const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; // ease in-out
-        place({ lat: from.lat + (next.lat - from.lat) * e, lng: from.lng + (next.lng - from.lng) * e });
+        const k = Math.max(0, Math.min(1, (t - start) / duration));
+        rendered = { lat: from.lat + (next.lat - from.lat) * k, lng: from.lng + (next.lng - from.lng) * k };
+        place(rendered);
         frame = k < 1 ? requestAnimationFrame(step) : null;
       };
       frame = requestAnimationFrame(step);

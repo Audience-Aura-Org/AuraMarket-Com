@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import LocationPicker from '@/components/location/LocationPicker';
 import BrandLogo from '@/components/common/BrandLogo';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
@@ -20,14 +21,14 @@ import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { useLanguage } from '@/context/LanguageContext';
 
 const STEPS = [
-  { id: 'location', title: 'Your Location', subtitle: 'City, zone & contact', icon: MapPin, color: 'emerald' },
+  { id: 'location', title: 'Your Location', subtitle: 'Delivery address & contact', icon: MapPin, color: 'emerald' },
   { id: 'vendors', title: 'Follow Vendors', subtitle: 'Pick 2+ stores you love', icon: Users, color: 'blue' },
   { id: 'done', title: 'All Set!', subtitle: 'Enter the marketplace', icon: CheckCircle2, color: 'accent' },
 ];
 
 const VENDOR_STEPS = [
   { id: 'profile', title: 'Your Brand', subtitle: 'Name, phone & description', icon: Store, color: 'amber' },
-  { id: 'location', title: 'Pickup Base', subtitle: 'City & zone for logistics', icon: MapPin, color: 'emerald' },
+  { id: 'location', title: 'Pickup Base', subtitle: 'Store pickup address', icon: MapPin, color: 'emerald' },
   { id: 'done', title: 'Go Live!', subtitle: 'Launch your store', icon: Sparkles, color: 'accent' },
 ];
 
@@ -69,7 +70,10 @@ export default function OnboardingFlow() {
   const [vendors, setVendors] = useState([]);
   const [categories, setCategories] = useState([]);
   const [zones, setZones] = useState([]);
-  const [zonesLoading, setZonesLoading] = useState(false);
+  // idle → loading → ready | failed. Only "idle" fetches, so a failed or empty
+  // list is never asked for again on its own; "Try again" sets it back to idle.
+  const [zonesStatus, setZonesStatus] = useState('idle');
+  const zonesLoading = zonesStatus === 'idle' || zonesStatus === 'loading';
 
   // Selections
   const [followedVendors, setFollowedVendors] = useState([]);
@@ -113,7 +117,7 @@ export default function OnboardingFlow() {
       // Backward compat: old data stored district name in `quartier`; new model has `zone` + `quartier`
       const zone = ol.zone || (!ol.zone && ol.quartier ? ol.quartier : '');
       const quartier = ol.zone ? (ol.quartier || '') : '';
-      setLocation({ city: ol.city || '', zone, quartier, address_description: ol.address_description || '' });
+      setLocation({ ...ol, city: ol.city || '', zone, quartier, address_description: ol.address_description || '' });
     }
     if (user.phone) setPhone(user.phone);
     // Read vendor_type intent stored during signup
@@ -212,14 +216,20 @@ export default function OnboardingFlow() {
   // Defer zones fetch until relevant step
   useEffect(() => {
     const locationStep = isLogistics ? 1 : isVendor ? 1 : 0;
-    if (step === locationStep && zones.length === 0 && !zonesLoading) {
-      setZonesLoading(true);
+    if (isLogistics && step === locationStep && zonesStatus === 'idle') {
+      setZonesStatus('loading');
       api.get('/logistics/zones')
-        .then(res => setZones(res.data.data?.zones || []))
-        .catch(() => toast.error('Failed to load zones.'))
-        .finally(() => setZonesLoading(false));
+        .then(res => { setZones(res.data.data?.zones || []); setZonesStatus('ready'); })
+        .catch(() => { setZonesStatus('failed'); toast.error('Could not load the cities.'); });
     }
-  }, [step, zones.length, zonesLoading, isVendor, isLogistics]);
+  }, [step, zonesStatus, isVendor, isLogistics]);
+
+  const zonesRetry = zonesStatus === 'failed' && (
+    <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
+      <p className="text-fs-12 font-semibold text-amber-700">The cities did not load. Check your connection.</p>
+      <button type="button" onClick={() => setZonesStatus('idle')} className="shrink-0 rounded-lg bg-[var(--accent)] px-3 py-2 text-fs-12 font-semibold text-white">Try again</button>
+    </div>
+  );
 
   const handleToggleFollow = useCallback(async (vId) => {
     const isFollowing = followedVendors.includes(vId);
@@ -273,8 +283,8 @@ export default function OnboardingFlow() {
     if (isVendor) {
       if (step === 0 && (!vendorProfile.store_name || !vendorProfile.description || !phone))
         return toast.error('Store name, description and phone are required.');
-      if (step === 1 && (!location.city || !location.address_description))
-        return toast.error('City and store pickup address details are required.');
+      if (step === 1 && (!location.zone_id || !location.location))
+        return toast.error('Select your pickup address from search.');
     } else if (isLogistics) {
       if (step === 0 && (!logisticsProfile.company_name || !phone || logisticsProfile.vehicle_types.length === 0))
         return toast.error('Company name, phone and fleet type are required.');
@@ -282,8 +292,8 @@ export default function OnboardingFlow() {
         return toast.error('Select at least 1 service region.');
     } else {
       // Customer steps: Location (0) -> Vendors (1) -> done (2)
-      if (step === 0 && (!location.city || !phone))
-        return toast.error('City and phone are required.');
+      if (step === 0 && (!location.zone_id || !location.location || !phone))
+        return toast.error('Select your address and enter a phone number.');
       if (step === 1 && followedVendors.length < 2) 
         return toast.error('Follow at least 2 vendors.');
     }
@@ -417,44 +427,6 @@ export default function OnboardingFlow() {
 
     return Array.from(cityMap.values()).sort((a, b) => a.name.localeCompare(b.name));
   }, [zones]);
-
-  const quartiers = useMemo(() => {
-    if (!location.city) return [];
-
-    return zones
-      .filter((zone) => {
-        const type = String(zone?.type || '').toLowerCase();
-        const name = getZoneName(zone);
-        // Include district, quartier, and neighbourhood-type zones
-        if (!name || (type && !['district', 'quartier', 'zone', 'neighbourhood', 'neighborhood'].includes(type))) return false;
-
-        const parentName = getZoneParentName(zone);
-        return parentName === location.city || zone?.city === location.city || zone?.region === location.city;
-      })
-      .map((zone) => ({ ...zone, name: getZoneName(zone) }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [zones, location.city]);
-
-  // District zone selected by the user (needed to filter sub-quartiers)
-  const selectedDistrictZone = useMemo(() => {
-    if (!location.zone) return null;
-    return quartiers.find(z => z.name === location.zone) || null;
-  }, [quartiers, location.zone]);
-
-  // Sub-quartiers: zones whose parent_id matches the selected district
-  const subQuartiers = useMemo(() => {
-    if (!selectedDistrictZone) return [];
-    const districtId = selectedDistrictZone._id?.toString();
-    if (!districtId) return [];
-    return zones
-      .filter(z => {
-        const parentId = (z.parent_id?._id || z.parent_id)?.toString();
-        return parentId === districtId;
-      })
-      .map(z => ({ ...z, name: getZoneName(z) }))
-      .filter(z => z.name)
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [zones, selectedDistrictZone]);
 
   const isLastStep = step === STEPS_ACTIVE.length - 1;
 
@@ -723,274 +695,11 @@ export default function OnboardingFlow() {
                 </div>
               )}
 
-              {/* City Picker Card */}
-              <div className="rounded-2xl bg-[var(--bg-primary)] border border-[var(--glass-border)] shadow-sm overflow-hidden">
-                {/* Card header strip */}
-                <div className="bg-emerald-500 px-4 py-3.5 flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="size-7 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
-                      <MapPin className="size-3.5 text-white" />
-                    </div>
-                    <div>
-                      <p className="text-fs-11 font-semibold text-white/70 font-[Poppins]">
-                        {isVendor ? 'Store Pickup City' : 'Your City'}
-                      </p>
-                      <p className="text-fs-14 font-bold text-white leading-none font-[Poppins]">
-                        {location.city || 'Choose a city'}
-                      </p>
-                    </div>
-                  </div>
-                  {location.city && (
-                    <div className="size-6 rounded-full bg-white/20 flex items-center justify-center">
-                      <Check className="size-3.5 text-white" />
-                    </div>
-                  )}
-                </div>
-
-                {/* Content */}
-                <div className="p-4">
-                  {zonesLoading ? (
-                    <div className="flex items-center gap-2 py-3 text-[var(--text-secondary)]">
-                      <Loader2 className="size-4 animate-spin" />
-                      <span className="text-fs-12 font-semibold">Loading cities...</span>
-                    </div>
-                  ) : cities.length === 0 ? (
-                    <p className="text-fs-12 font-semibold text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">No cities available yet.</p>
-                  ) : (
-                    <div className="space-y-3">
-                      <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-[var(--text-secondary)] pointer-events-none" />
-                        <input
-                          type="text"
-                          placeholder="Search cities..."
-                          value={citySearch}
-                          onChange={e => setCitySearch(e.target.value)}
-                          className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-9 pr-3 py-2.5 text-fs-12 font-semibold outline-none focus:border-emerald-500 transition-all placeholder:text-[var(--text-secondary)]/40"
-                        />
-                      </div>
-                      {(() => {
-                        const filtered = cities.filter(z => !citySearch || z.name.toLowerCase().includes(citySearch.toLowerCase()));
-                        return filtered.length === 0 ? (
-                          <p className="text-fs-11 text-[var(--text-secondary)] font-medium py-1">No cities match "{citySearch}"</p>
-                        ) : (
-                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                            {filtered.map((z) => {
-                              const active = location.city === z.name;
-                              return (
-                                <button
-                                  key={z._id || z.id || z.name}
-                                  type="button"
-                                  onClick={() => { setLocation(p => ({ ...p, city: z.name, zone: '', quartier: '' })); setCitySearch(''); }}
-                                  className={`flex items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-left transition-all active:scale-[0.96] ${
-                                    active
-                                      ? 'bg-emerald-500 border-emerald-500 text-white shadow-md shadow-emerald-500/25'
-                                      : 'bg-[var(--bg-secondary)] border-[var(--glass-border)] text-[var(--text-primary)] hover:border-emerald-400 hover:bg-[var(--bg-primary)]'
-                                  }`}
-                                >
-                                  <MapPin className={`size-3.5 shrink-0 ${active ? 'text-white' : 'text-[var(--text-secondary)]'}`} />
-                                  <span className="flex-1 text-fs-12 font-semibold font-[Poppins] truncate">{z.name}</span>
-                                  {active && <Check className="size-3.5 text-white shrink-0" />}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Zone Picker */}
-              <AnimatePresence mode="wait">
-                {location.city && (
-                  <motion.div
-                    key="zone-card"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 6 }}
-                    transition={{ duration: 0.2, ease: 'easeOut' }}
-                    className="rounded-2xl bg-[var(--bg-primary)] border border-[var(--glass-border)] shadow-sm overflow-hidden"
-                  >
-                    <div className="bg-indigo-500 px-4 py-3.5 flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <div className="size-7 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
-                          <Globe className="size-3.5 text-white" />
-                        </div>
-                        <div>
-                          <p className="text-fs-11 font-semibold text-white/70 font-[Poppins]">District / Zone <span className="text-white/40">(optional)</span></p>
-                          <p className="text-fs-14 font-bold text-white leading-none font-[Poppins]">
-                            {location.zone || `Districts in ${location.city}`}
-                          </p>
-                        </div>
-                      </div>
-                      {location.zone && (
-                        <div className="size-6 rounded-full bg-white/20 flex items-center justify-center">
-                          <Check className="size-3.5 text-white" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="p-4">
-                      {zonesLoading ? (
-                        <div className="flex items-center gap-2 py-3 text-[var(--text-secondary)]">
-                          <Loader2 className="size-4 animate-spin" />
-                          <span className="text-fs-12 font-semibold">Loading zones...</span>
-                        </div>
-                      ) : quartiers.length === 0 ? (
-                        <p className="text-fs-12 font-semibold text-amber-600">No zones found for {location.city}.</p>
-                      ) : (
-                        <div className="space-y-3">
-                          <div className="relative">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-[var(--text-secondary)] pointer-events-none" />
-                            <input
-                              type="text"
-                              placeholder="Search zones..."
-                              value={zoneSearch}
-                              onChange={e => setZoneSearch(e.target.value)}
-                              className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-9 pr-3 py-2.5 text-fs-12 font-semibold outline-none focus:border-indigo-500 transition-all placeholder:text-[var(--text-secondary)]/40"
-                            />
-                          </div>
-                          {(() => {
-                            const filtered = quartiers.filter(z => !zoneSearch || z.name.toLowerCase().includes(zoneSearch.toLowerCase()));
-                            return filtered.length === 0 ? (
-                              <p className="text-fs-11 text-[var(--text-secondary)] font-medium py-1">No zones match "{zoneSearch}"</p>
-                            ) : (
-                              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                                {filtered.map((z) => {
-                                  const active = location.zone === z.name;
-                                  return (
-                                    <button
-                                      key={z._id || z.id || z.name}
-                                      type="button"
-                                      disabled={zonesLoading}
-                                      onClick={() => { setLocation(p => ({ ...p, zone: z.name, quartier: '' })); setZoneSearch(''); setQuartierSearch(''); }}
-                                      className={`flex items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-left transition-all active:scale-[0.96] disabled:opacity-40 ${
-                                        active
-                                          ? 'bg-indigo-500 border-indigo-500 text-white shadow-md shadow-indigo-500/25'
-                                          : 'bg-[var(--bg-secondary)] border-[var(--glass-border)] text-[var(--text-primary)] hover:border-indigo-400 hover:bg-[var(--bg-primary)]'
-                                      }`}
-                                    >
-                                      <Globe className={`size-3.5 shrink-0 ${active ? 'text-white' : 'text-[var(--text-secondary)]'}`} />
-                                      <span className="flex-1 text-fs-12 font-semibold font-[Poppins] truncate">{z.name}</span>
-                                      {active && <Check className="size-3.5 text-white shrink-0" />}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            );
-                          })()}
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Quartier Picker */}
-              <AnimatePresence mode="wait">
-                {location.zone && subQuartiers.length > 0 && (
-                  <motion.div
-                    key="quartier-card"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 6 }}
-                    transition={{ duration: 0.2, ease: 'easeOut' }}
-                    className="rounded-2xl bg-[var(--bg-primary)] border border-[var(--glass-border)] shadow-sm overflow-hidden"
-                  >
-                    <div className="bg-green-700 px-4 py-3.5 flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <div className="size-7 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
-                          <MapPin className="size-3.5 text-white" />
-                        </div>
-                        <div>
-                          <p className="text-fs-11 font-semibold text-white/70 font-[Poppins]">Quartier <span className="text-white/40">(optional)</span></p>
-                          <p className="text-fs-14 font-bold text-white leading-none font-[Poppins]">
-                            {location.quartier || `Quartiers in ${location.zone}`}
-                          </p>
-                        </div>
-                      </div>
-                      {location.quartier && (
-                        <div className="size-6 rounded-full bg-white/20 flex items-center justify-center">
-                          <Check className="size-3.5 text-white" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="p-4 space-y-3">
-                      <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-[var(--text-secondary)] pointer-events-none" />
-                        <input
-                          type="text"
-                          placeholder="Search quartiers..."
-                          value={quartierSearch}
-                          onChange={e => setQuartierSearch(e.target.value)}
-                          className="w-full bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl pl-9 pr-3 py-2.5 text-fs-12 font-semibold outline-none focus:border-green-700 transition-all placeholder:text-[var(--text-secondary)]/40"
-                        />
-                      </div>
-                      {(() => {
-                        const filtered = subQuartiers.filter(z => !quartierSearch || z.name.toLowerCase().includes(quartierSearch.toLowerCase()));
-                        return filtered.length === 0 ? (
-                          <p className="text-fs-11 text-[var(--text-secondary)] font-medium py-1">No quartiers match "{quartierSearch}"</p>
-                        ) : (
-                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                            {filtered.map((z) => {
-                              const active = location.quartier === z.name;
-                              return (
-                                <button
-                                  key={z._id || z.id || z.name}
-                                  type="button"
-                                  onClick={() => { setLocation(p => ({ ...p, quartier: z.name })); setQuartierSearch(''); }}
-                                  className={`flex items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-left transition-all active:scale-[0.96] ${
-                                    active
-                                      ? 'bg-green-700 border-green-700 text-white shadow-md shadow-green-700/25'
-                                      : 'bg-[var(--bg-secondary)] border-[var(--glass-border)] text-[var(--text-primary)] hover:border-green-600 hover:bg-[var(--bg-primary)]'
-                                  }`}
-                                >
-                                  <MapPin className={`size-3.5 shrink-0 ${active ? 'text-white' : 'text-[var(--text-secondary)]'}`} />
-                                  <span className="flex-1 text-fs-12 font-semibold font-[Poppins] truncate">{z.name}</span>
-                                  {active && <Check className="size-3.5 text-white shrink-0" />}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Address Notes */}
-              <AnimatePresence mode="wait">
-                {location.city && (
-                  <motion.div
-                    key="address-card"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 6 }}
-                    transition={{ duration: 0.2, delay: 0.05, ease: 'easeOut' }}
-                    className="rounded-2xl bg-[var(--bg-primary)] border border-[var(--glass-border)] shadow-sm overflow-hidden group focus-within:border-[var(--accent)]/50 transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[var(--glass-border)] bg-[var(--bg-secondary)]">
-                      <div className="size-7 rounded-lg bg-[var(--accent)] flex items-center justify-center shrink-0">
-                        <MapPin className="size-3.5 text-white" />
-                      </div>
-                      <div>
-                        <p className="text-fs-12 font-semibold text-[var(--text-secondary)] font-[Poppins]">
-                          {isVendor ? 'Pickup address notes' : 'Address notes'}
-                        </p>
-                        <p className="text-fs-11 text-[var(--text-secondary)] opacity-50 font-medium">Landmarks, floor, gate...</p>
-                      </div>
-                    </div>
-                    <textarea
-                      placeholder={isVendor ? "e.g. Opposite Total Station, 2nd floor, gate #4..." : "e.g. Door #5, blue building near the market..."}
-                      value={location.address_description}
-                      onChange={e => setLocation(p => ({ ...p, address_description: e.target.value }))}
-                      rows={3}
-                      className="w-full bg-transparent px-4 py-3.5 text-fs-13 font-medium outline-none resize-none placeholder:text-[var(--text-secondary)]/30 text-[var(--text-primary)] leading-relaxed"
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <section className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-4">
+                <LocationPicker label={isVendor ? 'Pickup address' : 'Delivery address'}
+                  value={{...location,landmark:location.landmark ?? location.address_description}}
+                  onChange={v=>setLocation({...v,zone:v.district || '',address_description:v.landmark || v.place_name || v.quartier || ''})} />
+              </section>
             </div>
           )}
 
@@ -1311,6 +1020,7 @@ export default function OnboardingFlow() {
                   Loading service regions...
                 </div>
               )}
+              {zonesRetry}
             </div>
           )}
 

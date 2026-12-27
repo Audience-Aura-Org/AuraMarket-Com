@@ -1,10 +1,10 @@
 'use client';
 /**
  * Customer tracking page: the rider's live position while the delivery is under
- * way (feature flag `live_tracking`). Polls every 10 s while the tab is visible.
+ * way (feature flag `live_tracking`). Polls only while the tab is visible.
  * Pass `token` for secure tracking links, or `code` for a signed-in sender/recipient.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import withMapFallback from '@/components/location/withMapFallback';
 import { Bike, Loader2, Phone } from 'lucide-react';
 import api from '@/services/api';
@@ -14,7 +14,7 @@ import api from '@/services/api';
 const LiveMap = withMapFallback(() => import('@/components/location/google/GoogleLiveMap'), () => import('@/components/location/LiveMap'),
   () => <div className="flex h-56 items-center justify-center rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] sm:h-64"><Loader2 className="size-5 animate-spin text-[var(--accent)]" /></div>);
 
-const POLL_MS = 10000;
+const POLL_MS = 5000;
 const VEHICLE = { motorcycle: 'Motorcycle', bicycle: 'Bicycle', car: 'Car', van: 'Van', on_foot: 'On foot' };
 const ago = (iso) => {
   const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
@@ -22,27 +22,42 @@ const ago = (iso) => {
 };
 
 export default function LiveRiderCard({ token, code, destination }) {
-  const [live, setLive] = useState(null);
+  const [snapshot, setSnapshot] = useState(null);
+  const url = token ? `/track/${encodeURIComponent(token)}/live` : `/p2p/track/${encodeURIComponent(code)}/live`;
+  const live = snapshot?.url === url ? snapshot.data : null;
   const [, tick] = useState(0);
 
-  const load = useCallback(async () => {
-    const url = token ? `/track/${encodeURIComponent(token)}/live` : `/p2p/track/${encodeURIComponent(code)}/live`;
-    try { const res = await api.get(url, { skipClientCache: true }); setLive(res.data?.data || null); } catch { /* keep the last position */ }
-  }, [token, code]);
-
   useEffect(() => {
+    const controller = new AbortController();
+    let busy = false;
+    let next = 0;
+    const load = async () => {
+      if (busy || document.visibilityState === 'hidden' || Date.now() < next) return;
+      busy = true;
+      try {
+        const res = await api.get(url, { skipClientCache: true, signal: controller.signal });
+        if (controller.signal.aborted) return;
+        const data = res.data?.data;
+        setSnapshot({ url, data });
+        if (!data?.live) next = Date.now() + 10000;
+      } catch (error) {
+        if ([401,403,404].includes(error.response?.status)) setSnapshot(null);
+        next = Date.now() + 10000;
+      } finally { busy = false; }
+    };
     load();
     const poll = setInterval(() => { if (document.visibilityState === 'visible') load(); }, POLL_MS);
     const clock = setInterval(() => tick((n) => n + 1), 5000);
     const onVisible = () => { if (document.visibilityState === 'visible') load(); };
     document.addEventListener('visibilitychange', onVisible);
-    return () => { clearInterval(poll); clearInterval(clock); document.removeEventListener('visibilitychange', onVisible); };
-  }, [load]);
+    return () => { controller.abort(); clearInterval(poll); clearInterval(clock); document.removeEventListener('visibilitychange', onVisible); };
+  }, [url]);
 
   if (!live || live.reason === 'disabled' || live.reason === 'not_under_way' || live.reason === 'no_rider') return null;
 
   const who = live.rider_info;
-  const route = live.live ? live.route : null;
+  const stale = live.live && Date.now() - Date.parse(live.rider.at) > 45000;
+  const route = live.live && !stale ? live.route : null;
   const eta = route ? (route.heading_to === 'pickup' ? route.pickup_eta_min : route.dropoff_eta_min) : null;
   return (
     <div className="space-y-2.5 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/20 p-3">
@@ -72,14 +87,14 @@ export default function LiveRiderCard({ token, code, destination }) {
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 text-fs-12 font-bold text-[var(--text-primary)]">
           <span className="relative flex size-2">
-            {live.live && <span className="absolute inline-flex size-full animate-ping rounded-full bg-blue-500 opacity-60" />}
-            <span className={`relative inline-flex size-2 rounded-full ${live.live ? 'bg-blue-600' : 'bg-[var(--text-secondary)]/40'}`} />
+            {live.live && !stale && <span className="absolute inline-flex size-full animate-ping rounded-full bg-blue-500 opacity-60" />}
+            <span className={`relative inline-flex size-2 rounded-full ${live.live && !stale ? 'bg-blue-600' : 'bg-[var(--text-secondary)]/40'}`} />
           </span>
-          <Bike className="size-4" /> {live.live ? 'Rider location' : 'Waiting for the rider’s location'}
+          <Bike className="size-4" /> {stale ? 'Last known position' : live.live ? 'Rider location' : 'Waiting for the rider’s location'}
         </p>
         {live.live && <span className="text-fs-10 tabular-nums text-[var(--text-secondary)]">Updated {ago(live.rider.at)}</span>}
       </div>
-      {live.live && <LiveMap rider={live.rider} destination={destination || route?.dropoff} route={route} />}
+      {live.live && <LiveMap key={url} rider={live.rider} destination={destination || route?.dropoff} route={route} />}
       {eta != null && <p className="text-fs-10 text-[var(--text-secondary)]">Times are estimates from the road network and do not include traffic.</p>}
     </div>
   );

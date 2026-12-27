@@ -48,6 +48,14 @@ const ShipmentSchema = new mongoose.Schema(
       ],
       default: 'pending',
     },
+    extra_stops: [{zone_id:mongoose.Schema.Types.ObjectId, contact:String, phone:String, quartier:String,
+      city:String, landmark:String, place_name:String, location:{lat:Number,lng:Number}, completed_at:Date}],
+    require_pickup_pin: Boolean,
+    pickup_pin: {type:String, select:false},
+    pickup_attempts: {type:Number,default:0},
+    pickup_last_attempt: Date,
+    quoted_road_km: {type:Number, min:0},
+    booking_key: { type: String, select: false },
     tracking_code: {
       type: String,
       unique: true,
@@ -164,6 +172,7 @@ const ShipmentSchema = new mongoose.Schema(
       },
     },
     package_details: {
+      preferred_vehicle: {type:String, enum:['motorcycle','car','van','truck']},
       category: {
         type: String,
         enum: ['document', 'fragile', 'food', 'electronics', 'clothing', 'household', 'other'],
@@ -198,6 +207,7 @@ const ShipmentSchema = new mongoose.Schema(
       suggested_at: { type: Date, default: undefined },
       reason: { type: String, default: undefined },
       attempts: { type: Number, default: 0 },
+      last_checked_at: Date,
       unassigned_alerted_at: { type: Date, default: undefined },
     },
     // Secure share link (/delivery/track?t=): only the SHA-256 of the token is stored.
@@ -227,6 +237,7 @@ const ShipmentSchema = new mongoose.Schema(
 );
 
 // ── Indexes ──────────────────────────────────────────────────────────
+ShipmentSchema.index({ booked_by: 1, booking_key: 1 }, { unique: true, partialFilterExpression: { booking_key: { $type: 'string' } } });
 ShipmentSchema.index({ vendor_id: 1, status: 1, createdAt: -1 });
 ShipmentSchema.index({ logistics_id: 1, status: 1, createdAt: -1 });
 ShipmentSchema.index({ tracking_token_hash: 1 }, { unique: true, sparse: true });

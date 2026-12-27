@@ -1,7 +1,7 @@
 /**
  * Instant Buy Now: order calls made by the Buy Now popup. They reuse the
- * normal checkout endpoints; the order is created with only the delivery area
- * (`delivery_details_pending`) and the buyer sends the rest after paying.
+ * normal checkout endpoints. The seller delivers to the address the buyer gives
+ * before paying; buyers who want a delivery company use full checkout.
  */
 import api from '@/services/api';
 import { getGuestSession } from '@/lib/guestSession';
@@ -18,28 +18,36 @@ export const authConfigFor = (user) => {
 const newKey = () => (globalThis.crypto?.randomUUID?.() || `ib-${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
 /**
- * @param {{ productId, quantity, variant?, selected_options?, area: { quartier, city?, zone_id? },
- *           logisticsCompanyId, phone, fulfilment_type?, scheduled_for? }} input
+ * The seller delivers to the address given before paying. With `escrow`, the
+ * money is held until the buyer confirms delivery (the escrow fee comes out of
+ * the seller's share, so the buyer's total is unchanged).
+ *
+ * @param {{ productId, quantity, variant?, selected_options?, phone, escrow?,
+ *           address: { quartier, city?, zone_id?, place_name?, landmark?, location?, full_name?, phone? } | null,
+ *           fulfilment_type?, scheduled_for? }} input
  * @returns {Promise<{ orderIds: string[] }>}
  */
 export const placeInstantOrder = async ({
-  productId, quantity = 1, variant, selected_options = [], area = {}, logisticsCompanyId = VENDOR_MANAGED,
+  productId, quantity = 1, variant, selected_options = [], address = null, escrow = false,
   phone, fulfilment_type, scheduled_for,
 }, config = {}) => {
-  const vendorManaged = !logisticsCompanyId || logisticsCompanyId === VENDOR_MANAGED;
+  const a = address || {};
   const payload = {
     shipping_address: {
-      quartier: area.quartier || undefined,
-      city: area.city || undefined,
-      zone_id: area.zone_id || undefined,
-      phone,
+      quartier: a.quartier || undefined,
+      city: a.city || undefined,
+      zone_id: a.zone_id || undefined,
+      place_name: a.place_name || undefined,
+      landmark: a.landmark || undefined,
+      location: a.location || undefined,
+      full_name: a.full_name || undefined,
+      phone: a.phone || phone,
     },
-    escrow_enabled: false,
+    escrow_enabled: Boolean(escrow),
     payment_method: 'pawapay',
-    shipping_method: vendorManaged ? VENDOR_MANAGED : 'logistics_partner',
-    logistics_company_id: vendorManaged ? null : logisticsCompanyId,
-    delivery_quartier: area.quartier || undefined,
-    delivery_details_pending: true,
+    shipping_method: VENDOR_MANAGED,
+    logistics_company_id: null,
+    delivery_quartier: a.quartier || undefined,
     items: [{ product_id: productId, quantity, variant, selected_options }],
     ...(fulfilment_type ? { fulfilment_type } : {}),
     ...(scheduled_for ? { scheduled_for } : {}),

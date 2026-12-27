@@ -298,6 +298,8 @@ const settleGatewayTransaction = async (transaction, gatewayData, app, webUrl, p
     }
 
     let newWalletBalance;
+    let reviewRefund = false;
+    let funded = false;
     const isP2PPayment = claimed.metadata?.type === 'p2p' && claimed.metadata?.shipment_id;
 
     if (isSubscriptionTransaction(claimed)) {
@@ -306,15 +308,29 @@ const settleGatewayTransaction = async (transaction, gatewayData, app, webUrl, p
       await settleOrdersInSession(claimed.user_id, claimed.order_ids, app, session, true, webUrl, paymentGateway);
     } else if (isP2PPayment) {
       // P2P delivery payment — mark shipment as paid, upgrade to assigned, credit platform fee
-      await Shipment.findByIdAndUpdate(
-        claimed.metadata.shipment_id,
+      const assigned = await Shipment.findOneAndUpdate(
+        { _id: claimed.metadata.shipment_id, type:'p2p', status:'pending', payment_status: { $in:['pending','unpaid'] } },
         {
           $set: { payment_status: 'paid', payment_reference: claimed.reference, status: 'assigned' },
           $push: { shipment_logs: { status: 'assigned', timestamp: new Date(), note: 'Payment confirmed — assigned to provider' } },
         },
         { session }
       );
-      if (claimed.metadata.platform_fee > 0) {
+      funded = Boolean(assigned);
+      if (!assigned) {
+        // The charge succeeded after cancellation, or a different payment
+        // already funded the job. Link the exception to its original collection.
+        const current = await Shipment.findById(claimed.metadata.shipment_id).session(session);
+        if (current?.payment_reference !== claimed.reference || current?.status === 'cancelled') {
+          reviewRefund = true;
+          await Transaction.create([{
+            user_id:claimed.user_id, type:'refund', amount:claimed.amount, currency:claimed.currency || 'XAF',
+            reference:'P2P-REVIEW-' + claimed._id, gateway:paymentGateway, status:'pending',
+            description:'Delivery payment needs refund review',
+            metadata:{shipment_id:claimed.metadata.shipment_id, payment_reference:claimed.reference, review_required:true},
+          }],{session});
+        }
+      } else if (claimed.metadata.platform_fee > 0) {
         const settings = await PlatformSettings.getSettings(session);
         settings.platform_wallet_balance = (settings.platform_wallet_balance || 0) + claimed.metadata.platform_fee;
         await settings.save({ session });
@@ -333,6 +349,18 @@ const settleGatewayTransaction = async (transaction, gatewayData, app, webUrl, p
     await session.commitTransaction();
 
     // Post-commit side-effects
+    if (isP2PPayment && !funded) {
+      if (reviewRefund) {
+        await Promise.allSettled([
+          notifyAdmins(app,{title:'Delivery refund review',type:'system_alert',
+            message:'Review Mobile Money payment '+claimed.reference+' for '+claimed.metadata.tracking_code+'. Delivery was not dispatched.',
+            metadata:{link:'/admin/transactions'}}),
+          sendNotification(app,claimed.user_id,{title:'Delivery payment under review',type:'p2p_status',
+            message:'We received a payment for '+claimed.metadata.tracking_code+' that could not be applied. A refund review is pending.'}),
+        ]);
+      }
+      return;
+    }
     if (isP2PPayment) {
       const trackingCode = claimed.metadata.tracking_code;
       const trackLink = `/delivery/track?code=${trackingCode}`;

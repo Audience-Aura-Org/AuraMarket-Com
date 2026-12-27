@@ -58,7 +58,21 @@ const reportLocation = async (userId, body) => {
 
   const last = profile.last_location?.at ? new Date(profile.last_location.at).getTime() : 0;
   if (Date.now() - last < MIN_WRITE_MS) return { ok: true, stored: false };
-  await RiderProfile.updateOne({ _id: profile._id }, { $set: { last_location: { ...fix, at: new Date() } } });
+  const elapsed = (Date.now() - last) / 1000;
+  const previous = profile.last_location;
+  if (last && elapsed < 120 && require('./routing.service').metres(previous, fix) >
+      65 * elapsed + (previous.accuracy_m || 0) + (fix.accuracy_m || 0) + 100) {
+    return { ok:true, stored:false, reason:'implausible_jump' };
+  }
+  // Keep one movement reference, never a trail of past coordinates.
+  const now = new Date();
+  const old = previous?.anchor;
+  const anchor = profile.availability !== 'busy' || fix.accuracy_m == null || fix.accuracy_m > 50 ? undefined :
+    old?.since && elapsed < 90 && require('./routing.service').metres(old,fix) < 75
+      ? old : {lat:fix.lat,lng:fix.lng,since:now};
+  const result = await RiderProfile.updateOne({ _id:profile._id, status:'active', availability:profile.availability,
+    'last_location.at': previous?.at || null }, { $set: { last_location: { ...fix, at:now, anchor } } });
+  if (!result.modifiedCount) return {ok:true,stored:false};
   return { ok: true, stored: true };
 };
 
@@ -95,20 +109,22 @@ const routeForShipment = async (shipment, rider) => {
   const { pickupPoint } = require('./riderDispatch.service');
   const { routeFor } = require('./routing.service');
   const toPickup = shipment.status === 'assigned';
-  const [pickup, dropoff] = await Promise.all([toPickup ? pickupPoint(shipment.pickup_address) : null, pickupPoint(shipment.delivery_address)]);
+  const intermediate = require('./deliveryStops').nextStop(shipment);
+  const [pickup, dropoff] = await Promise.all([toPickup ? pickupPoint(shipment.pickup_address) : null, pickupPoint(intermediate || shipment.delivery_address)]);
   if (!dropoff || (toPickup && !pickup)) return null;
-  const r = await routeFor(`${shipment._id}:${toPickup ? 'pickup' : 'dropoff'}`, rider, toPickup ? [pickup, dropoff] : [dropoff]);
+  const r = await routeFor(`${shipment._id}:${toPickup ? 'pickup' : intermediate?._id || 'dropoff'}`, rider, toPickup ? [pickup, dropoff] : [dropoff], {navigation:true});
   if (!r) return null;
   const mins = (s) => Math.max(1, Math.round(s / 60));
   return {
     heading_to: toPickup ? 'pickup' : 'dropoff',
     coordinates: r.coordinates,
+    next_turn: r.next_turn,
     pickup: toPickup ? { lat: pickup.lat, lng: pickup.lng } : null,
     dropoff: { lat: dropoff.lat, lng: dropoff.lng, approx: dropoff.approx },
     distance_km: Math.round(r.distance_m / 100) / 10,
     pickup_eta_min: toPickup ? mins(r.legs[0]?.duration_s ?? r.duration_s) : null,
     dropoff_eta_min: mins(r.duration_s),
-    computed_at: new Date(),
+    computed_at: r.computed_at || new Date(),
   };
 };
 

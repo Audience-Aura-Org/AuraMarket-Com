@@ -79,6 +79,14 @@ const pickupPoint = async (address) => {
 };
 
 const dispatchMode = async () => readFlags(await PlatformSettings.getSettings()).auto_rider_dispatch;
+const readyForRider = (shipment) => shipment.type !== 'p2p' ||
+  (shipment.payment_status === 'paid' && (!shipment.scheduled_pickup || new Date(shipment.scheduled_pickup) <= new Date()));
+const readyFilter = () => ({
+  $or: [
+    { type: { $ne: 'p2p' } },
+    { type: 'p2p', payment_status: 'paid', $or: [{ scheduled_pickup: null }, { scheduled_pickup: { $lte: new Date() } }] },
+  ],
+});
 
 /** Ranked eligible riders for a shipment: [{ profile, distance_km, today, reason }]. */
 const rankRiders = async (shipment) => {
@@ -99,8 +107,10 @@ const rankRiders = async (shipment) => {
   const today = new Map(todayCounts.map((r) => [r._id.toString(), r.n]));
   const pickup = await pickupPoint(shipment.pickup_address);
 
-  return eligible.map((p) => {
-    const fresh = p.last_location?.at && Date.now() - new Date(p.last_location.at).getTime() <= FRESH_LOCATION_MS && p.last_location.lat != null;
+  const ranked = eligible.map((p) => {
+    const fresh = p.last_location?.at && Date.now() - new Date(p.last_location.at).getTime() <= FRESH_LOCATION_MS &&
+      Number.isFinite(p.last_location.lat) && Number.isFinite(p.last_location.lng) &&
+      (p.last_location.accuracy_m == null || p.last_location.accuracy_m <= 150);
     const distance_km = pickup && fresh ? Math.round(distanceKm(pickup, p.last_location) * 10) / 10 : null;
     const n = today.get(p.user_id._id.toString()) || 0;
     const carrying = load.get(p.user_id._id.toString()) || 0;
@@ -109,13 +119,37 @@ const rankRiders = async (shipment) => {
       reason: carrying ? `${base} · already carrying ${carrying}` : base };
   }).sort((a, b) => {
     if ((a.carrying > 0) !== (b.carrying > 0)) return a.carrying > 0 ? 1 : -1; // free riders first
+    const preference = shipment.package_details?.preferred_vehicle;
+    if (preference && a.distance_km != null && b.distance_km != null &&
+        (a.profile.vehicle_type === preference) !== (b.profile.vehicle_type === preference)) {
+      return a.profile.vehicle_type === preference ? -1 : 1;
+    }
     if (a.distance_km != null || b.distance_km != null) {
       if (a.distance_km == null) return 1;
       if (b.distance_km == null) return -1;
       if (a.distance_km !== b.distance_km) return a.distance_km - b.distance_km;
     }
-    return a.today - b.today || a.idle_since - b.idle_since;
+    return a.carrying - b.carrying || a.today - b.today || a.idle_since - b.idle_since;
   });
+  if (!process.env.ORS_API_KEY || !pickup || pickup.approx) return ranked;
+  const shortlist = ranked.filter(x => x.distance_km != null && !x.carrying &&
+    (!shipment.package_details?.preferred_vehicle || x.profile.vehicle_type === shipment.package_details.preferred_vehicle) &&
+    ['car','van','motorcycle'].includes(x.profile.vehicle_type)).slice(0,3);
+  if (shortlist.length < 2 || shortlist[0] !== ranked[0]) return ranked;
+  const { routeFor } = require('./routing.service');
+  const routes = await Promise.all(shortlist.map(x => routeFor(
+    'dispatch:' + shipment._id + ':' + x.profile._id, x.profile.last_location, [pickup], {timeout:1800}
+  )));
+  if (routes.every(r => r?.duration_s > 0 && Date.now() - new Date(r.computed_at).getTime() < 60000)) {
+    shortlist.forEach((x,i) => {
+      x.pickup_seconds = routes[i].duration_s;
+      x.reason += ' / about ' + Math.ceil(x.pickup_seconds / 60) + ' min by road';
+    });
+    const best = shortlist.sort((a,b) => a.pickup_seconds - b.pickup_seconds)[0];
+    ranked.splice(ranked.indexOf(best),1);
+    ranked.unshift(best);
+  }
+  return ranked;
 };
 
 /** Creates the single live offer for a shipment. Throws 409 if one already exists. */
@@ -145,6 +179,7 @@ const autoDispatch = async (shipmentId, app = null) => {
   if (mode === 'off') return { skipped: 'off' };
   const shipment = await Shipment.findById(shipmentId).lean();
   if (!shipment || shipment.rider_id || !DISPATCHABLE.includes(shipment.status)) return { skipped: 'not_dispatchable' };
+  if (!readyForRider(shipment)) return { skipped: 'not_ready' };
   if (await DeliveryAssignment.exists({ shipment_id: shipment._id, active: true })) return { skipped: 'already_offered' };
 
   const ranked = await rankRiders(shipment);
@@ -176,10 +211,12 @@ const autoDispatch = async (shipmentId, app = null) => {
 const manualOffer = async ({ shipmentId, agencyId, riderProfileId, actorId, app }) => {
   const shipment = await Shipment.findOne({ _id: shipmentId, logistics_id: agencyId }).lean();
   if (!shipment) throw err(404, 'Shipment not found.');
+  if (!readyForRider(shipment)) throw err(409, 'Wait for payment and the scheduled pickup time.');
   if (!DISPATCHABLE.includes(shipment.status) || shipment.rider_id) throw err(400, 'This delivery already has a rider or cannot be assigned at this stage.');
   const profile = mongoose.isValidObjectId(riderProfileId) ? await RiderProfile.findOne({ _id: riderProfileId, agency_id: agencyId }).lean() : null;
   if (!profile) throw err(404, 'Rider not found.');
   if (profile.status !== 'active') throw err(400, 'This rider is not active.');
+  if (SMALL_VEHICLES.includes(profile.vehicle_type) && HEAVY.includes(shipment.package_details?.weight_tier)) throw err(400, 'This package is too heavy for this vehicle.');
   const [cap, load] = await Promise.all([capFor(agencyId), loadOf([profile.user_id])]);
   const holding = load.get(profile.user_id.toString()) || 0;
   if (holding >= cap) throw err(400, `This rider already has ${holding} deliveries (your limit is ${cap} at a time).`);
@@ -201,7 +238,7 @@ const accept = async ({ assignmentId, rider, app }) => {
       const carrying = await DeliveryAssignment.countDocuments({ rider_id: rider._id, status: 'accepted', active: true, _id: { $ne: assignment._id } }).session(session);
       const cap = await capFor(assignment.agency_id);
       if (carrying >= cap) throw err(409, `You already carry ${carrying} deliveries, your agency's limit. Finish one first.`);
-      shipment = await Shipment.findOne({ _id: assignment.shipment_id, rider_id: null }).session(session);
+      shipment = await Shipment.findOne({ _id: assignment.shipment_id, rider_id: null, status: { $in: DISPATCHABLE }, ...readyFilter() }).session(session);
       if (!shipment) throw err(409, 'This delivery already has a rider.');
       shipment.rider_id = rider._id;
       shipment.rider_assigned_at = new Date();
@@ -233,7 +270,7 @@ const announceRider = async (shipment, rider, app, verb) => {
 const OPEN_DAYS = 3;
 const openFilter = (agencyId) => ({
   logistics_id: agencyId, rider_id: null, status: { $in: DISPATCHABLE }, createdAt: { $gte: new Date(Date.now() - OPEN_DAYS * 864e5) },
-  $or: [{ type: { $ne: 'p2p' } }, { payment_status: 'paid' }], // unpaid P2P bookings never go out
+  ...readyFilter(),
 });
 
 /**
@@ -249,6 +286,10 @@ const openDeliveries = async (rider) => {
     .select('tracking_code status type price pickup_address delivery_address package_details agency_package order_id createdAt')
     .populate('order_id', 'payment_method payment_status total_amount').sort({ createdAt: 1 }).limit(40).lean();
   const live = await DeliveryAssignment.find({ shipment_id: { $in: shipments.map((s) => s._id) }, active: true }).select('shipment_id rider_id status').lean();
+  // Open jobs expose only shared quartier centres for the demand layer.
+  const zoneIds = shipments.map(s => s.pickup_address?.zone_id).filter(Boolean);
+  const centres = new Map((zoneIds.length ? await LogisticZone.find({_id:{$in:zoneIds},type:'quartier'})
+    .select('centroid').lean() : []).map(z => [String(z._id),z.centroid?.coordinates]));
   const liveBy = new Map(live.map((a) => [a.shipment_id.toString(), a]));
   const fresh = profile.last_location?.lat != null && Date.now() - new Date(profile.last_location.at).getTime() <= FRESH_LOCATION_MS;
   const rows = [];
@@ -259,6 +300,7 @@ const openDeliveries = async (rider) => {
     rows.push({
       id: s._id, tracking_code: s.tracking_code, status: s.status, type: s.type || 'order', price: s.price, created_at: s.createdAt,
       // Place and description, never phone numbers, until the rider takes it.
+      pickup_centre: centres.get(String(s.pickup_address?.zone_id)) || null,
       pickup: { quartier: s.pickup_address?.quartier || null, place_name: s.pickup_address?.place_name || s.pickup_address?.street || null, description: s.pickup_address?.description || s.pickup_address?.landmark || null, city: s.pickup_address?.city || null },
       delivery: { quartier: s.delivery_address?.quartier || null, place_name: s.delivery_address?.place_name || null, description: s.delivery_address?.description || s.delivery_address?.landmark || null, city: s.delivery_address?.city || null },
       package: { category: s.package_details?.category, weight_tier: s.package_details?.weight_tier, description: s.package_details?.description },
@@ -386,8 +428,19 @@ const settleAfterStatus = async (shipmentId, status) => {
 const sweepUndispatched = async (app = null) => {
   if ((await dispatchMode()) === 'off') return 0;
   const since = new Date(Date.now() - 24 * 3600 * 1000);
-  const waiting = await Shipment.find({ status: { $in: ['pending', 'assigned'] }, rider_id: null, createdAt: { $gte: since },
-    $or: [{ type: { $ne: 'p2p' } }, { payment_status: 'paid' }] }).select('_id').sort({ createdAt: 1 }).limit(20).lean();
+  // Skip active offers before limiting the batch. Rotate attempts so a busy
+  // agency cannot block newer bookings or a pickup scheduled days in advance.
+  const waiting = await Shipment.aggregate([
+    { $match: { status: { $in: ['pending', 'assigned'] }, rider_id: null, ...readyFilter(),
+      $and: [{ $or: [{ createdAt: { $gte: since } }, { scheduled_pickup: { $gte: since } }] }] } },
+    { $sort: { 'dispatch.last_checked_at': 1, createdAt: 1 } },
+    { $lookup: { from: DeliveryAssignment.collection.name, localField: '_id', foreignField: 'shipment_id',
+      pipeline: [{ $match: { active: true } }, { $limit: 1 }, { $project: { _id: 1 } }], as: 'live' } },
+    { $match: { 'live.0': { $exists: false } } },
+    { $limit: 20 }, { $project: { _id: 1 } },
+  ]);
+  if (waiting.length) await Shipment.updateMany({ _id: { $in: waiting.map(s => s._id) } },
+    { $set: { 'dispatch.last_checked_at': new Date() } }, { timestamps: false });
   let n = 0;
   for (const s of waiting) {
     const r = await autoDispatch(s._id, app).catch((e) => { console.error('[riderDispatch] sweep:', e.message); return null; });

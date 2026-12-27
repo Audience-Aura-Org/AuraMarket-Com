@@ -32,7 +32,11 @@ const resolveLocation = async (req, res, next) => {
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 1 || lat > 13.5 || lng < 8 || lng > 16.5) {
       return res.status(400).json({ success: false, message: 'Choose a location inside Cameroon.' });
     }
-    res.json({ success: true, data: await locationService.resolvePoint({ lat, lng }) });
+    const [data, street] = await Promise.all([
+      locationService.resolvePoint({ lat, lng }),
+      req.query.street === '1' ? googlePlaces.streetAt({lat,lng}) : null,
+    ]);
+    res.json({ success: true, data: street ? {...data,street} : data });
   } catch (err) { next(err); }
 };
 
@@ -44,4 +48,21 @@ const placeLocation = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-module.exports = { searchLocations, resolveLocation, placeLocation };
+// Preview only. The booking and quote endpoints independently price each trip.
+const previewRoute = async (req, res, next) => {
+  const { confirmedPoint } = require('../utils/geoPoint');
+  const from = confirmedPoint(req.body?.pickup);
+  const to = confirmedPoint(req.body?.dropoff);
+  const via = Array.isArray(req.body?.via) && req.body.via.length <= 2 ? req.body.via.map(confirmedPoint) : [];
+  if (via.some(point => !point)) return res.status(400).json({success:false,message:'Choose a valid intermediate pin.'});
+  if (!from || !to) return res.status(400).json({ success: false, message: 'Choose two pins inside Cameroon.' });
+  try {
+    const { routeFor } = require('../services/routing.service');
+    const key = ['preview', from.lat, from.lng, ...via.flatMap(p=>[p.lat,p.lng]), to.lat, to.lng].join(':');
+    const route = await routeFor(key, from, [...via,to]);
+    res.set('Cache-Control', 'no-store');
+    res.json({ success: true, data: { route } });
+  } catch (err) { next(err); }
+};
+
+module.exports = { searchLocations, resolveLocation, placeLocation, previewRoute };

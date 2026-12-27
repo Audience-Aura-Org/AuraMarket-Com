@@ -14,9 +14,10 @@ const { isShipmentParty, redactShipmentForPublic } = require('../utils/trackingP
 const { confirmedPoint } = require('../utils/geoPoint');
 const { rememberLater } = require('../services/savedAddress.service');
 const { withMobileMoneyFallback } = require('../services/payment/mobileMoneyFallback');
+const {normalizeStops,quoteTrip,nextStop} = require('../services/deliveryStops');
 const { getQuotes, getQuoteForProvider } = require('../services/p2p.service');
 const LogisticsCompany = require('../models/LogisticsCompany.model');
-const { debitBalance, creditBalance } = require('../services/wallet.service');
+const { creditBalance } = require('../services/wallet.service');
 const { sendNotification } = require('../utils/notifier');
 const { sendEmail } = require('../utils/emailService');
 const { uploadToS3, isS3Enabled } = require('../utils/s3');
@@ -175,17 +176,20 @@ const getP2PQuote = async (req, res) => {
   try {
     const { pickup_zone_id, dropoff_zone_id, weight_tier, pickup_location, dropoff_location } = req.body;
 
-    if (!pickup_zone_id || !dropoff_zone_id) {
-      return res.status(400).json({ success: false, message: 'pickup_zone_id and dropoff_zone_id are required' });
+    if (!confirmedPoint(pickup_location) || !confirmedPoint(dropoff_location)) return res.status(400).json({success:false,message:'Select pickup and delivery addresses from search.'});
+    if (!mongoose.isValidObjectId(pickup_zone_id) || !mongoose.isValidObjectId(dropoff_zone_id)) {
+      return res.status(400).json({ success: false, message: 'Select supported pickup and delivery addresses.' });
     }
 
-    const result = await getQuotes({
+    const stops = normalizeStops(req.body.extra_stops);
+    if (!stops) return res.status(400).json({success:false,message:'Choose up to two additional pinned stops.'});
+    const result = await quoteTrip(getQuotes, {
       pickup_zone_id,
       dropoff_zone_id,
       weight_tier: weight_tier || 'light',
       pickup_location: confirmedPoint(pickup_location),
       dropoff_location: confirmedPoint(dropoff_location),
-    });
+    }, stops);
 
     return res.json({ success: true, data: result });
   } catch (err) {
@@ -197,6 +201,23 @@ const getP2PQuote = async (req, res) => {
 // ── CREATE P2P SHIPMENT ────────────────────────────────────────────────
 
 const createP2PShipment = async (req, res) => {
+  if (!req.user) return res.status(401).json({ success: false, message: 'Sign in to pay with Mobile Money.' });
+  if (!['pawapay', 'payunit', 'eversend'].includes(req.body?.payment_method)) {
+    return res.status(400).json({ success: false, message: 'Delivery bookings require Mobile Money.' });
+  }
+  const stops = normalizeStops(req.body.extra_stops,true);
+  if (!stops) return res.status(400).json({success:false,message:'Confirm an address, name and phone for each extra stop.'});
+  const bookingKey = req.body.booking_key;
+  if (bookingKey !== undefined && (typeof bookingKey !== 'string' || !/^[a-zA-Z0-9-]{16,80}$/.test(bookingKey))) {
+    return res.status(400).json({ success:false, message:'Invalid booking identifier.' });
+  }
+  const momoPhone = String(req.body.momo_phone || req.user.phone || '').replace(/[()\s-]/g, '');
+  if (!/^(?:(?:\+|00)?237)?6\d{8}$/.test(momoPhone)) {
+    return res.status(400).json({ success: false, message: 'Enter a valid Cameroon Mobile Money number.' });
+  }
+  if (req.body.scheduled_pickup && !(Date.parse(req.body.scheduled_pickup) > Date.now())) {
+    return res.status(400).json({ success: false, message: 'Choose a future pickup time.' });
+  }
   const session = await mongoose.startSession();
   session.startTransaction();
 
@@ -216,7 +237,6 @@ const createP2PShipment = async (req, res) => {
       other_party,
       scheduled_pickup,
       payment_method,
-      guest_session_id,
       provider_id,
     } = req.body;
 
@@ -252,26 +272,34 @@ const createP2PShipment = async (req, res) => {
     }
 
     // Validate zone IDs
-    if (!pickup_address?.zone_id || !dropoff_address?.zone_id) {
+    if (!confirmedPoint(pickup_address?.location) || !confirmedPoint(dropoff_address?.location)) {
       await session.abortTransaction();
-      return res.status(400).json({ success: false, message: 'Pickup and delivery zones are required — please select quartiers' });
+      return res.status(400).json({success:false,message:'Select pickup and delivery addresses from search.'});
+    }
+    if (!mongoose.isValidObjectId(pickup_address?.zone_id) || !mongoose.isValidObjectId(dropoff_address?.zone_id)) {
+      await session.abortTransaction();
+      return res.status(400).json({ success: false, message: 'Select supported pickup and delivery addresses.' });
     }
 
     // Validate provider is enabled and get quote for this specific provider
-    const quote = await getQuoteForProvider({
+    const quote = await quoteTrip(getQuoteForProvider, {
       provider_id,
       pickup_zone_id: pickup_address.zone_id,
       dropoff_zone_id: dropoff_address.zone_id,
       weight_tier: package_details?.weight_tier || 'light',
       pickup_location: confirmedPoint(pickup_address.location),
       dropoff_location: confirmedPoint(dropoff_address.location),
-    });
+    }, stops);
 
     if (!quote.coverage) {
       await session.abortTransaction();
       return res.status(400).json({ success: false, message: quote.reason || 'No coverage for this route' });
     }
 
+    if (req.body.quoted_price != null && req.body.quoted_price !== quote.price) {
+      await session.abortTransaction();
+      return res.status(409).json({success:false,message:'The delivery price changed. Refresh the courier quotes before paying.'});
+    }
     // Fetch provider doc for shipment reference
     const provider = await LogisticsCompany.findById(provider_id).lean();
     if (!provider) {
@@ -284,11 +312,19 @@ const createP2PShipment = async (req, res) => {
 
     // Build shipment data
     const shipmentData = {
+      extra_stops: stops,
+      require_pickup_pin: req.body.require_pickup_pin === true,
+      pickup_pin: req.body.require_pickup_pin === true ? crypto.randomInt(100000,1000000).toString() : undefined,
+      booking_key: bookingKey,
+      quoted_road_km: quote.road_km || undefined,
       type: 'p2p',
       direction,
       logistics_id: provider._id,
       tracking_code: trackingCode,
-      status: 'assigned', // P2P shipments start as assigned since provider is already selected
+      status: 'pending',
+      payment_status: 'pending',
+      booked_by: req.user._id,
+      paid_by: req.user._id,
       price: quote.price,
       base_price: quote.base_price || quote.price,
       platform_fee: quote.platform_fee || 0,
@@ -315,6 +351,7 @@ const createP2PShipment = async (req, res) => {
       delivery_description: pickup_address.landmark_description || dropoff_address.landmark_description || null,
       package_details: {
         category: package_details.category,
+        preferred_vehicle: package_details.preferred_vehicle || undefined,
         weight_tier: package_details.weight_tier || 'light',
         declared_value: declaredValue,
         description: package_details.description,
@@ -322,12 +359,12 @@ const createP2PShipment = async (req, res) => {
       },
       scheduled_pickup: scheduled_pickup || null,
       estimated_delivery: quote.estimated_delivery_minutes
-        ? new Date(Date.now() + quote.estimated_delivery_minutes * 60_000)
+        ? new Date((scheduled_pickup ? Date.parse(scheduled_pickup) : Date.now()) + quote.estimated_delivery_minutes * 60_000)
         : null,
       shipment_logs: [{
-        status: 'assigned',
-        updated_by: req.user?._id || null,
-        note: 'P2P shipment created and assigned to provider',
+        status: 'pending',
+        updated_by: req.user._id,
+        note: 'Waiting for Mobile Money confirmation',
       }],
     };
 
@@ -342,179 +379,59 @@ const createP2PShipment = async (req, res) => {
       };
     }
 
-    // Set booker identity
-    if (req.user) {
-      shipmentData.booked_by = req.user._id;
-      shipmentData.paid_by = req.user._id;
-    } else {
-      shipmentData.guest_booker = {
-        name: req.body.booker_name,
-        phone: req.body.booker_phone,
-        email: req.body.booker_email,
-        guest_session_id: guest_session_id,
-      };
-    }
-
-    // Process payment
-    if (payment_method === 'wallet' && req.user) {
-      // Wallet debit
-      const debited = await debitBalance(req.user._id, quote.price, session);
-      if (!debited) {
-        await session.abortTransaction();
-        return res.status(400).json({ success: false, message: 'Insufficient wallet balance' });
-      }
-
-      // Create payment transaction
-      await Transaction.create([{
-        user_id: req.user._id,
-        type: 'payment',
-        amount: quote.price,
-        reference: genRef('P2P-PAY'),
-        status: 'completed',
-        description: `P2P delivery payment — ${trackingCode}`,
-        gateway: 'wallet',
-        metadata: { tracking_code: trackingCode, type: 'p2p' },
-      }], { session });
-
-      shipmentData.payment_status = 'paid';
-      shipmentData.payment_reference = genRef('P2P-PAY');
-      shipmentData._walletDebited = { userId: req.user._id, balance: debited.wallet_balance, amount: quote.price };
-
-      // Pre-commit platform fee
-      if (quote.platform_fee > 0) {
-        settings.platform_wallet_balance = (settings.platform_wallet_balance || 0) + quote.platform_fee;
-        await settings.save({ session });
-      }
-    } else {
-      // Gateway payment — shipment created as pending, payment initiated after commit
-      if (!req.user) {
-        await session.abortTransaction();
-        return res.status(400).json({ success: false, message: 'Mobile money payment requires an account. Please sign in.' });
-      }
-      const momoPhone = req.body.momo_phone || req.user.phone || '';
-      if (!momoPhone) {
-        await session.abortTransaction();
-        return res.status(400).json({ success: false, message: 'Phone number is required for mobile money payment' });
-      }
-      shipmentData.payment_status = 'pending';
-      // Don't assign to provider until payment is confirmed
-      shipmentData.status = 'pending';
-      shipmentData.shipment_logs = [{
-        status: 'pending',
-        updated_by: req.user._id,
-        note: 'P2P shipment created — awaiting mobile money payment',
-      }];
-      shipmentData._gatewayPayment = {
-        gateway: payment_method,
-        phone: momoPhone,
-        amount: quote.price,
-        platformFee: quote.platform_fee || 0,
-      };
-    }
+    const gatewayPayment = {
+      gateway: payment_method, phone: momoPhone.replace(/^00237/, '+237'),
+      amount: quote.price, platformFee: quote.platform_fee || 0,
+    };
 
     const [shipment] = await Shipment.create([shipmentData], { session });
     await session.commitTransaction();
 
     console.log(`✅ [P2P] Shipment ${trackingCode} created successfully with status=${shipment.status}, logistics_id=${shipment.logistics_id}`);
 
-    // Emit wallet:debited after transaction commits so frontend updates instantly
-    if (shipmentData._walletDebited) {
-      const io = req.app.get('io');
-      if (io) {
-        const { userId, balance, amount } = shipmentData._walletDebited;
-        const room = userId.toString();
-        const payload = { balance, amount, type: 'p2p_payment' };
-        io.to(room).emit('wallet:debited', payload);
-        io.to(`user:${room}`).emit('wallet:debited', payload);
-      }
-    }
-
-    // Paid from the wallet: the delivery can go to a rider straight away.
-    if (shipment.payment_status === 'paid') {
-      require('../services/riderDispatch.service').dispatchAfterPayment({ _id: shipment._id }, { app: req.app });
-    }
-
     // Initiate gateway payment AFTER DB commit (external API calls must not be
     // inside the Mongo transaction — a rollback can't undo a PawaPay deposit).
     let paymentResult = null;
-    if (shipmentData._gatewayPayment) {
-      try {
-        // The customer chose "Mobile Money": start with the gateway picked for their
-        // number and fall back (PawaPay → PayUnit → Eversend) only when one clearly
-        // failed before charging. A gateway given up on has its pending record closed.
-        const { amount: gwAmount, gateway: firstGateway } = shipmentData._gatewayPayment;
-        paymentResult = await withMobileMoneyFallback(firstGateway, gwAmount, (gateway) => initiateP2PGatewayPayment({
-          ...shipmentData._gatewayPayment,
-          gateway,
-          user: req.user,
-          shipment,
-          trackingCode,
-          req,
-        }), {
-          onFallback: (gateway, err) => Transaction.updateMany(
-            { 'metadata.shipment_id': shipment._id, gateway, status: 'pending' },
-            { $set: { status: 'failed', 'metadata.failure_reason': `Not started (${String(err.message).slice(0, 120)}); tried the next Mobile Money route` } },
-          ).catch(() => {}),
-        });
-        // Store payment reference on shipment
-        await Shipment.findByIdAndUpdate(shipment._id, {
-          $set: { payment_reference: paymentResult.reference },
-        });
-        console.log(`[P2P] Gateway payment initiated for ${trackingCode}: ${paymentResult.gateway} ref=${paymentResult.reference}`);
-      } catch (paymentErr) {
-        console.error(`[P2P] Gateway payment initiation failed for ${trackingCode}:`, paymentErr.message);
-        // Shipment exists but payment failed — caller can retry payment
-        return res.status(201).json({
-          success: true,
-          message: 'Shipment created but payment could not be initiated. Please try again.',
-          data: {
-            shipment: {
-              _id: shipment._id,
-              tracking_code: shipment.tracking_code,
-              status: shipment.status,
-              price: shipment.price,
-              payment_status: shipment.payment_status,
-              direction: shipment.direction,
-            },
-            payment_error: paymentErr.message,
+    try {
+      // The customer chose "Mobile Money": start with the gateway picked for their
+      // number and fall back (PawaPay → PayUnit → Eversend) only when one clearly
+      // failed before charging. A gateway given up on has its pending record closed.
+      const { amount: gwAmount, gateway: firstGateway } = gatewayPayment;
+      paymentResult = await withMobileMoneyFallback(firstGateway, gwAmount, (gateway) => initiateP2PGatewayPayment({
+        ...gatewayPayment,
+        gateway,
+        user: req.user,
+        shipment,
+        trackingCode,
+        req,
+      }), {
+        onFallback: (gateway, err) => Transaction.updateMany(
+          { 'metadata.shipment_id': shipment._id, gateway, status: 'pending' },
+          { $set: { status: 'failed', 'metadata.failure_reason': `Not started (${String(err.message).slice(0, 120)}); tried the next Mobile Money route` } },
+        ).catch(() => {}),
+      });
+      // Store payment reference on shipment
+      await Shipment.findByIdAndUpdate(shipment._id, {
+        $set: { payment_reference: paymentResult.reference },
+      });
+      console.log(`[P2P] Gateway payment initiated for ${trackingCode}: ${paymentResult.gateway} ref=${paymentResult.reference}`);
+    } catch (paymentErr) {
+      console.error(`[P2P] Gateway payment initiation failed for ${trackingCode}:`, paymentErr.message);
+      // Shipment exists but payment failed — caller can retry payment
+      return res.status(201).json({
+        success: true,
+        message: 'Shipment created but payment could not be initiated. Please try again.',
+        data: {
+          shipment: {
+            _id: shipment._id,
+            tracking_code: shipment.tracking_code,
+            status: shipment.status,
+            price: shipment.price,
+            payment_status: shipment.payment_status,
+            direction: shipment.direction,
           },
-        });
-      }
-    }
-
-    // Non-blocking notifications — only for paid shipments (wallet).
-    // Gateway payments send notifications when payment is confirmed (payment.controller.js).
-    if (shipment.payment_status === 'paid') {
-      setImmediate(async () => {
-        try {
-          if (req.user) {
-            await sendNotification(req.app, req.user._id, {
-              title: 'Delivery Booked',
-              message: `Your delivery ${trackingCode} has been booked. We'll notify you when a rider is assigned.`,
-              type: 'p2p_status',
-              metadata: { target_id: shipment._id, tracking_code: trackingCode, link: `/delivery/track?code=${trackingCode}` },
-            });
-          }
-          // Notify other party if they have an account
-          if (other_party?.user_id) {
-            await sendNotification(req.app, other_party.user_id, {
-              title: direction === 'send' ? 'Package Coming Your Way' : 'Pickup Requested',
-              message: `A delivery (${trackingCode}) has been booked. Track it in your deliveries.`,
-              type: 'p2p_status',
-              metadata: { target_id: shipment._id, tracking_code: trackingCode, link: `/delivery/track?code=${trackingCode}` },
-            });
-          }
-          // Email guest other party
-          if (other_party?.email && !other_party?.user_id) {
-            await sendEmail({
-              to: other_party.email,
-              subject: `Delivery ${trackingCode} — ${direction === 'send' ? 'Package on the way' : 'Pickup requested'}`,
-              html: `<p>A delivery has been booked for you on Auradime.</p><p>Tracking code: <strong>${trackingCode}</strong></p><p>Track your delivery at: <a href="https://auradime.com/delivery/track?code=${trackingCode}">auradime.com/delivery/track</a></p><hr style="margin:24px 0;border:none;border-top:1px solid #e5e7eb"/><p style="color:#4b5563">Create a free <a href="https://auradime.com/register" style="color:#166534;font-weight:600">Auradime account</a> to easily track all your deliveries, receive instant notifications, and manage future shipments.</p>`,
-            });
-          }
-        } catch (notifyErr) {
-          console.error('[p2p] notification error:', notifyErr.message);
-        }
+          payment_error: paymentErr.message,
+        },
       });
     }
 
@@ -543,6 +460,9 @@ const createP2PShipment = async (req, res) => {
     });
   } catch (err) {
     if (session.inTransaction()) await session.abortTransaction();
+    if (err.code === 11000 && err.keyPattern?.booking_key) {
+      return res.status(409).json({ success:false, message:'This booking already exists. Check My deliveries for payment status.' });
+    }
     console.error('[p2p] createP2PShipment error:', err.message);
     return res.status(500).json({ success: false, message: err.message || 'Failed to create shipment' });
   } finally {
@@ -630,7 +550,7 @@ const trackP2PShipment = async (req, res) => {
       tracking_code: trackingCode.toUpperCase(),
       type: 'p2p',
     })
-      .select('tracking_code status direction price payment_status pickup_address delivery_address package_details shipment_logs proof_of_delivery estimated_delivery createdAt booked_by guest_booker other_party logistics_id scheduled_pickup')
+      .select('tracking_code status direction price payment_status pickup_address delivery_address package_details shipment_logs proof_of_delivery estimated_delivery createdAt booked_by guest_booker other_party logistics_id scheduled_pickup rider_id extra_stops +pickup_pin')
       .populate('booked_by', 'name email phone')
       .populate('logistics_id', 'company_name avg_delivery_minutes user_id')
       .lean();
@@ -638,10 +558,16 @@ const trackP2PShipment = async (req, res) => {
     if (!shipment) {
       return res.status(404).json({ success: false, message: 'Shipment not found' });
     }
+    res.set('Cache-Control','private, no-store');
+    const booker = req.user && String(req.user._id) === String(shipment.booked_by?._id);
+    if (!booker || shipment.status !== 'assigned' || shipment.payment_status !== 'paid') delete shipment.pickup_pin;
+    if (!booker) delete shipment.extra_stops;
+    shipment.has_rider = Boolean(shipment.rider_id);
+    delete shipment.rider_id;
     // Compute ETA on-the-fly for existing shipments that lack it
     if (!shipment.estimated_delivery && shipment.logistics_id?.avg_delivery_minutes && shipment.createdAt) {
       shipment.estimated_delivery = new Date(
-        new Date(shipment.createdAt).getTime() + shipment.logistics_id.avg_delivery_minutes * 60_000
+        new Date(shipment.scheduled_pickup || shipment.createdAt).getTime() + shipment.logistics_id.avg_delivery_minutes * 60_000
       );
     }
 
@@ -696,7 +622,8 @@ const cancelP2PShipment = async (req, res) => {
       cancellationFee = settings.p2p_cancellation_fee || 0;
     }
 
-    const refundAmount = shipment.price - cancellationFee;
+    const refundAmount = shipment.payment_status === 'paid' && shipment.paid_by
+      ? Math.max(0, shipment.price - cancellationFee) : 0;
 
     // Refund to booker if paid
     if (shipment.payment_status === 'paid' && refundAmount > 0 && shipment.paid_by) {
@@ -814,6 +741,10 @@ const verifyPodOtp = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Shipment not found or not out for delivery' });
     }
 
+    if (nextStop(shipment)) {
+      await session.abortTransaction();
+      return res.status(409).json({success:false,message:'Finish the intermediate deliveries first.'});
+    }
     // Check attempts
     if (shipment.pod_otp_attempts >= 3) {
       await session.abortTransaction();

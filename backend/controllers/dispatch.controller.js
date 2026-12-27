@@ -74,6 +74,8 @@ const cancelAssignment = async (req, res) => {
 
 const shipmentCard = (s) => s && ({
   id: s._id, tracking_code: s.tracking_code, status: s.status, type: s.type, price: s.price,
+  require_pickup_pin:s.require_pickup_pin,
+  extra_stops:s.extra_stops || [],
   package: { category: s.package_details?.category, weight_tier: s.package_details?.weight_tier, description: s.package_details?.description },
   pickup: { ...s.pickup_address, contact: s.guest_booker?.name || s.booked_by?.name || null, phone: s.pickup_address?.phone || s.guest_booker?.phone || s.booked_by?.phone || null },
   // The rider gets the confirmed destination only (never a live customer position).
@@ -110,12 +112,12 @@ const myMap = async (req, res) => {
     if (!profile) return res.status(403).json({ success: false, message: 'You are not an active rider.' });
     const { routeForShipment } = require('../services/liveTracking.service');
     const active = await DeliveryAssignment.find({ rider_id: req.user._id, status: 'accepted', active: true })
-      .populate('shipment_id', 'tracking_code status pickup_address delivery_address').sort({ responded_at: 1 }).lean();
+      .populate('shipment_id', 'tracking_code status pickup_address delivery_address extra_stops').sort({ responded_at: 1 }).lean();
     const loc = profile.last_location;
     const me = loc?.lat != null ? { lat: loc.lat, lng: loc.lng, at: loc.at } : null;
     const jobs = await Promise.all(active.filter((a) => a.shipment_id).map(async (a) => {
       const s = a.shipment_id;
-      const [pickup, dropoff] = await Promise.all([dispatch.pickupPoint(s.pickup_address), dispatch.pickupPoint(s.delivery_address)]);
+      const [pickup, dropoff] = await Promise.all([dispatch.pickupPoint(s.pickup_address), dispatch.pickupPoint(require('../services/deliveryStops').nextStop(s) || s.delivery_address)]);
       const route = me ? await routeForShipment(s, me).catch(() => null) : null;
       return {
         shipment_id: s._id, tracking_code: s.tracking_code, status: s.status,
@@ -124,6 +126,14 @@ const myMap = async (req, res) => {
         route,
       };
     }));
+    // Keep the rider's job order stable. Suggest the shortest next leg only
+    // when all ETAs are comparable and the rider's position is current.
+    if (jobs.length > 1 && me && Date.now()-new Date(me.at).getTime() < 60000) {
+      const eta = j => j.status === 'assigned' ? j.route?.pickup_eta_min : j.route?.dropoff_eta_min;
+      if (jobs.every(j => Number.isFinite(eta(j)))) {
+        jobs.reduce((a,b) => eta(a) <= eta(b) ? a : b).nearest = true;
+      }
+    }
     res.json({ success: true, data: { availability: profile.availability, vehicle_type: profile.vehicle_type, me, jobs } });
   } catch (e) { fail(res, e, 'Could not load your map.'); }
 };
@@ -169,10 +179,23 @@ const riderRules = async (req, res) => {
 };
 
 const riderStatus = async (req, res, next) => {
-  if (!RIDER_STATUSES.includes(req.body?.status)) return res.status(400).json({ success: false, message: 'Choose picked up, on the way, delivered or failed.' });
+  if (req.body?.status !== 'stop_completed' && !RIDER_STATUSES.includes(req.body?.status)) return res.status(400).json({ success: false, message: 'Choose picked up, on the way, delivered or failed.' });
   if (!mongoose.isValidObjectId(req.params.shipmentId)) return res.status(404).json({ success: false, message: 'Delivery not found.' });
   const live = await DeliveryAssignment.exists({ shipment_id: req.params.shipmentId, rider_id: req.user._id, status: 'accepted', active: true });
   if (!live) return res.status(403).json({ success: false, message: 'This delivery is not assigned to you.' });
+  if (req.body.status === 'stop_completed') {
+    const filter = {_id:req.params.shipmentId,rider_id:req.user._id,type:'p2p',status:{$in:['picked_up','in_transit','out_for_delivery']}};
+    const current = await Shipment.findOne(filter).select('extra_stops').lean();
+    const index = current?.extra_stops?.findIndex(x => !x.completed_at) ?? -1;
+    if (index < 0 || String(current.extra_stops[index]._id) !== req.body.stop_id) {
+      return res.status(409).json({success:false,message:'Refresh to see the next delivery stop.'});
+    }
+    const path = 'extra_stops.' + index;
+    const saved = await Shipment.updateOne({...filter,[path+'._id']:req.body.stop_id,[path+'.completed_at']:null},
+      {$set:{[path+'.completed_at']:new Date()}});
+    if (!saved.modifiedCount) return res.status(409).json({success:false,message:'Stop already updated.'});
+    return res.json({success:true});
+  }
   req.params.id = req.params.shipmentId;
   req.riderContext = true;
   return withAssignmentSync(modifyShipmentStatus)(req, res, next);

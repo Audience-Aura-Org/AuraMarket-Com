@@ -121,3 +121,17 @@ describe('Route and arrival time', () => {
     expect(r.body.data).toMatchObject({ live: false, reason: 'no_signal', rider_info: { name: 'Paul' } })
   })
 })
+
+it('keeps a stationary anchor and ignores an implausible jump',async () => {
+  const since = new Date(Date.now()-700000)
+  const seed = () => RiderProfile.updateOne({user_id:riderUser._id},{$set:{last_location:{
+    ...FIX, at:new Date(Date.now()-10000), anchor:{lat:FIX.lat,lng:FIX.lng,since}
+  }}})
+  await seed()
+  await report({...FIX,lat:5.2})
+  expect((await RiderProfile.findOne({user_id:riderUser._id})).last_location.lat).toBe(FIX.lat)
+  await report({...FIX,lat:FIX.lat+0.0001})
+  const rider = await RiderProfile.findOne({user_id:riderUser._id})
+  expect(rider.last_location.anchor.since).toEqual(since)
+  expect(rider.last_location.lat).toBe(FIX.lat+0.0001)
+})

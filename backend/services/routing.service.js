@@ -17,14 +17,14 @@ const cache = new Map(); // key -> { at, from, result }
 
 const metres = (a, b) => Math.hypot((b.lat - a.lat) * 111320, (b.lng - a.lng) * 111320 * Math.cos((a.lat * Math.PI) / 180));
 
-const fetchRoute = async (points) => {
+const fetchRoute = async (points, navigation = false, timeout = 8000) => {
   const key = process.env.ORS_API_KEY;
   if (!key) return null;
   const res = await fetch(ORS_URL, {
     method: 'POST',
     headers: { Authorization: key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ coordinates: points.map((p) => [p.lng, p.lat]), instructions: false }),
-    signal: AbortSignal.timeout(8000),
+    body: JSON.stringify({ coordinates: points.map((p) => [p.lng, p.lat]), instructions: navigation }),
+    signal: AbortSignal.timeout(timeout),
   });
   if (!res.ok) throw new Error(`ORS ${res.status}`);
   const json = await res.json();
@@ -36,6 +36,7 @@ const fetchRoute = async (points) => {
     coordinates: feature.geometry.coordinates,
     distance_m: Math.round(feature.properties.summary.distance),
     duration_s: Math.round(feature.properties.summary.duration),
+    next_turn: segments[0]?.steps?.find(step => step.type !== 11)?.instruction || null,
     legs: segments.map((s) => ({ distance_m: Math.round(s.distance), duration_s: Math.round(s.duration) })),
   };
 };
@@ -45,11 +46,14 @@ const fetchRoute = async (points) => {
  * its phase (e.g. "<shipmentId>:pickup"), so each delivery reuses its last route.
  * Returns null when no key is set or the service fails (the map then shows no line).
  */
-const routeFor = async (key, rider, stops) => {
+const routeFor = async (key, rider, stops, {navigation = false, timeout} = {}) => {
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < RECALC_MS && metres(hit.from, rider) < RECALC_METRES) return hit.result;
+  const offRoute = navigation && hit?.result?.coordinates?.length && Date.now() - hit.at > 15000 &&
+    hit.result.coordinates.every(([lng, lat]) => metres(rider, {lat, lng}) > 70);
+  if (!offRoute && hit && Date.now() - hit.at < RECALC_MS && metres(hit.from, rider) < RECALC_METRES) return hit.result;
   try {
-    const result = await fetchRoute([rider, ...stops]);
+    const route = await fetchRoute([rider, ...stops], navigation, timeout);
+    const result = route && { ...route, computed_at: new Date() };
     if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value);
     cache.set(key, { at: Date.now(), from: { lat: rider.lat, lng: rider.lng }, result });
     return result;
@@ -67,7 +71,7 @@ const distances = new Map(); // key -> { at, km }
 const ROAD_FACTOR = 1.3;
 
 const roadDistanceKm = async (a, b) => {
-  const r = (v) => Number(v).toFixed(3);
+  const r = (v) => Number(v).toFixed(6);
   const key = `${r(a.lat)},${r(a.lng)}>${r(b.lat)},${r(b.lng)}`;
   const hit = distances.get(key);
   if (hit && Date.now() - hit.at < DISTANCE_TTL_MS) return { km: hit.km, approx: false };

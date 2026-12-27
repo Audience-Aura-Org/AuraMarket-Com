@@ -1,7 +1,7 @@
 "use client";
 /**
  * Rider: while `enabled` (online with automatic dispatch, or on a delivery), watches
- * the phone's GPS and sends a fix about every 10 s. Stops as soon as it is disabled.
+ * the phone's GPS and sends a fix at most every 5 s. Stops as soon as it is disabled.
  *
  * In the Android app it uses a location foreground service, so fixes keep coming
  * with the screen off or the app in the background (Android shows a "sharing your
@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import api from "@/services/api";
 
-const SEND_EVERY_MS = 10000;
+const SEND_EVERY_MS = 5000;
 const isAndroidApp = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
 let BackgroundGeolocation = null;
 const backgroundPlugin = () => (BackgroundGeolocation ||= registerPlugin("BackgroundGeolocation"));
@@ -32,12 +32,18 @@ export default function useShareLocation(enabled, onFix) {
   useEffect(() => {
     if (!enabled) { setState("off"); return undefined; }
 
+    lastSent.current = 0;
+    let sending = false;
     const send = ({ lat, lng, accuracy }) => {
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
       setState("sharing");
       fixHandler.current?.({ lat, lng, accuracy });
-      if (Date.now() - lastSent.current < SEND_EVERY_MS) return;
+      if (sending || Date.now() - lastSent.current < SEND_EVERY_MS) return;
       lastSent.current = Date.now();
-      api.post("/riders/me/location", { lat, lng, accuracy_m: accuracy }).catch(() => {});
+      sending = true;
+      api.post("/riders/me/location", { lat, lng, accuracy_m: accuracy })
+        .catch(() => setState("unavailable"))
+        .finally(() => { sending = false; });
     };
 
     if (isAndroidApp()) {
@@ -49,9 +55,10 @@ export default function useShareLocation(enabled, onFix) {
           backgroundMessage: "Sharing your location for deliveries. Go offline to stop.",
           requestPermissions: true,
           stale: false,
-          distanceFilter: 15,
+          distanceFilter: 8,
         },
         (location, error) => {
+          if (stopped) return;
           if (error) { setState(error.code === "NOT_AUTHORIZED" ? "denied" : "unavailable"); return; }
           if (location) send({ lat: location.latitude, lng: location.longitude, accuracy: location.accuracy });
         }

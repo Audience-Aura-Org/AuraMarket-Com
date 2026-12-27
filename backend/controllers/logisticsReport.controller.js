@@ -65,6 +65,8 @@ const liveMap = async (req, res, next) => {
           rider_id: p.user_id._id, name: p.user_id.name, agency: p.agency_id?.company_name || null,
           availability: p.availability, vehicle_type: p.vehicle_type,
           lat: p.last_location.lat, lng: p.last_location.lng, at: p.last_location.at,
+          stationary_minutes: routes[i] && p.last_location.anchor?.since
+            ? Math.floor((new Date(p.last_location.at) - new Date(p.last_location.anchor.since))/60000) : 0,
           job: routes[i],
         })),
         deliveries: shipments.map((s, i) => ({

@@ -23,33 +23,33 @@ describe('authConfigFor', () => {
 });
 
 describe('placeInstantOrder', () => {
-  it('creates a pending-details order with only the area and the MoMo phone', async () => {
+  it('creates a seller-delivered order with the full address and the MoMo phone', async () => {
     post.mockResolvedValue({ data: { success: true, data: { orderIds: ['o1'] } } });
     const out = await placeInstantOrder({
-      productId: 'p1', quantity: 2, variant: { color: 'red' }, selected_options: [],
-      area: { quartier: 'Akwa', city: 'Douala', zone_id: 'z1' }, logisticsCompanyId: 'vendor_managed', phone: '677123456',
+      productId: 'p1', quantity: 2, variant: { color: 'red' }, selected_options: [], phone: '677123456',
+      address: { quartier: 'Akwa', city: 'Douala', zone_id: 'z1', place_name: 'Total Akwa', landmark: 'Blue gate', location: { lat: 4.05, lng: 9.7 }, full_name: 'Marie', phone: '699000111' },
     }, guestConfig);
     expect(out).toEqual({ orderIds: ['o1'] });
     const [url, body, config] = post.mock.calls[0];
     expect(url).toBe('/orders/cart-split');
     expect(body).toMatchObject({
-      delivery_details_pending: true,
       payment_method: 'pawapay',
       shipping_method: 'vendor_managed',
       logistics_company_id: null,
+      escrow_enabled: false,
       delivery_quartier: 'Akwa',
       items: [{ product_id: 'p1', quantity: 2, variant: { color: 'red' }, selected_options: [] }],
-      shipping_address: { quartier: 'Akwa', city: 'Douala', zone_id: 'z1', phone: '677123456' },
+      shipping_address: { quartier: 'Akwa', city: 'Douala', zone_id: 'z1', place_name: 'Total Akwa', landmark: 'Blue gate', full_name: 'Marie', phone: '699000111' },
     });
-    expect(body.shipping_address.street).toBeUndefined();
+    expect(body.delivery_details_pending).toBeUndefined();
     expect(config.headers).toMatchObject({ Authorization: 'Bearer gtok' });
     expect(config.headers['Idempotency-Key']).toBeTruthy();
   });
 
-  it('uses the delivery company when one is chosen', async () => {
+  it('turns escrow on when asked, and falls back to the MoMo phone for contact', async () => {
     post.mockResolvedValue({ data: { success: true, data: { orderIds: ['o2'] } } });
-    await placeInstantOrder({ productId: 'p1', quantity: 1, area: { quartier: 'Akwa' }, logisticsCompanyId: 'firm1', phone: '6' }, {});
-    expect(post.mock.calls[0][1]).toMatchObject({ shipping_method: 'logistics_partner', logistics_company_id: 'firm1' });
+    await placeInstantOrder({ productId: 'p1', quantity: 1, escrow: true, address: { quartier: 'Akwa' }, phone: '677000222' }, {});
+    expect(post.mock.calls[0][1]).toMatchObject({ escrow_enabled: true, shipping_method: 'vendor_managed', shipping_address: { phone: '677000222' } });
   });
 });
 

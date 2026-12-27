@@ -161,10 +161,13 @@ describe('Checkout and orders', () => {
     expect(shipment.price).toBe(1234) // what the customer paid, even if the road distance changes later
   })
 
-  it('leaves district-priced agencies exactly as before', async () => {
+  it('uses address distance for pinned orders and preserves unpinned district orders', async () => {
     firm.pricing.mode = 'district'
     await firm.save()
-    expect(await logistics.calculateShipmentFees([vendor._id], 'Simbock', firm._id, { dropoff: { location: SIMBOCK } })).toEqual({ perShipmentFee: 1000, totalFee: 1000 })
+    const trip = await logistics.calculateShipmentFees([vendor._id], 'Simbock', firm._id, { dropoff: { location: SIMBOCK } })
+    expect(trip.totalFee).toBe(up50(Math.max(700,500+150*roadKm(ETOUG_EBE,SIMBOCK))))
+    expect(trip.quotes[0].distance_km).toBe(roadKm(ETOUG_EBE,SIMBOCK))
+    expect(await logistics.calculateShipmentFees([vendor._id], 'Simbock', firm._id)).toEqual({perShipmentFee:1000,totalFee:1000})
   })
 })
 
@@ -177,4 +180,19 @@ describe('Agency packages', () => {
     expect(res.status).toBe(201)
     expect(res.body.data.shipment).toMatchObject({ price: up50(Math.max(700, 500 + 150 * roadKm(ETOUG_EBE, SIMBOCK))), agency_package: { fee_source: 'distance' } })
   })
+})
+
+it('quotes the selected addresses even for a district courier, and recomputes the same fare at booking',async()=>{
+  const {getQuoteForProvider}=require('../../services/p2p.service')
+  firm.pricing.mode='district'
+  await firm.save()
+  await PlatformSettings.updateOne({},{$set:{p2p_enabled:true,p2p_logistics_provider_ids:[firm._id],p2p_commission_percent:0}})
+  const trip={pickup_zone_id:String(etougEbe._id),dropoff_zone_id:String(simbock._id),pickup_location:ETOUG_EBE,dropoff_location:SIMBOCK,weight_tier:'light'}
+  const quote=async body=>(await request(app).post('/api/v1/p2p/quote').send(body).expect(200)).body.data.quotes[0]
+  const far=await quote(trip)
+  const near=await quote({...trip,dropoff_location:{lat:3.851,lng:11.475}})
+  expect(far.distance_km).toBe(roadKm(ETOUG_EBE,SIMBOCK))
+  expect(far.price).toBeGreaterThan(near.price)
+  expect(far.approx).toBe(true)
+  expect((await getQuoteForProvider({...trip,provider_id:String(firm._id)})).price).toBe(far.price)
 })

@@ -37,6 +37,7 @@ async function runScheduledPickupDispatch(app) {
       // Find P2P shipments with scheduled_pickup time in the past, not yet assigned
       const shipments = await Shipment.find({
         type: 'p2p',
+        payment_status: 'paid',
         status: 'pending',
         scheduled_pickup: { $lte: now, $ne: null },
       }).populate('logistics_id booked_by other_party.user_id');

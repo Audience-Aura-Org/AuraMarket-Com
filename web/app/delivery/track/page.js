@@ -190,7 +190,7 @@ function TrackContent() {
     if (!clean) return;
     if (!background) { setLoading(true); setError(''); }
     try {
-      const res = await api.get(`/p2p/track/${encodeURIComponent(clean)}`);
+      const res = await api.get(`/p2p/track/${encodeURIComponent(clean)}`, {skipClientCache:true});
       if (res.data?.success) {
         setShipment(res.data.data.shipment);
         if (!background) {
@@ -269,7 +269,15 @@ function TrackContent() {
     return () => { clearInterval(iv); document.removeEventListener('visibilitychange', onShow); };
   }, [activeId, activeCode, tokenParam, fetchShipment, fetchByToken, fetchMsgs]);
 
-  const m = shipment ? STATUS_META[shipment.status] || STATUS_META.pending : null;
+  const waiting = shipment?.status === 'assigned' && shipment.has_rider === false;
+  const scheduled = waiting && new Date(shipment.scheduled_pickup).getTime() > Date.now();
+  const m = waiting ? {
+    ...STATUS_META.assigned,
+    label: scheduled ? 'Pickup scheduled' : 'Waiting for a rider',
+    sub: scheduled ? new Date(shipment.scheduled_pickup).toLocaleString() : 'Your courier is arranging pickup',
+  } : shipment?.status === 'assigned' && shipment.has_rider ? {
+    ...STATUS_META.assigned, label:'Rider confirmed', sub:'Your rider has accepted the pickup',
+  } : shipment ? STATUS_META[shipment.status] || STATUS_META.pending : null;
   const isTerminal = shipment && ['delivered', 'cancelled', 'failed'].includes(shipment.status);
   // The second-by-second clock only matters while the countdown is on screen.
   useLiveClock(Boolean(shipment?.estimated_delivery && shipment.status === 'pending'));
@@ -430,7 +438,7 @@ function TrackContent() {
               <div className="flex items-start gap-3">
                 <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-primary)] ${m.color}`}><m.icon className="size-5" /></span>
                 <div className="min-w-0 flex-1">
-                  <p className={`text-fs-17 font-bold leading-tight ${m.color}`}>{m.label}</p>
+                  <p className={`text-fs-17 font-bold leading-tight ${m.color} ${waiting && !scheduled ? "motion-safe:animate-pulse" : ""}`}>{m.label}</p>
                   <p className="text-fs-12 text-[var(--text-secondary)]">{m.sub}{lastLog?.timestamp ? ` · updated ${timeAgo(lastLog.timestamp)}` : ''}</p>
                 </div>
                 <button type="button" onClick={share} aria-label="Share this tracking page" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:text-[var(--accent)]">
@@ -452,6 +460,14 @@ function TrackContent() {
             <StatusStepper status={shipment.status} showLabel={false} />
 
             {/* ── Live rider position (link holders and signed-in parties) ── */}
+            {shipment.pickup_pin && <section className="rounded-2xl bg-emerald-500/10 p-4">
+              <h3 className="font-semibold">Pickup PIN</h3>
+              <p className="my-2 text-2xl font-bold tracking-widest">{shipment.pickup_pin}</p>
+              <p className="text-fs-12">Share with the rider only when handing over the parcel. Never share a Mobile Money PIN.</p>
+            </section>}
+            {shipment.extra_stops?.map((s,i)=><p key={s._id} className="rounded-xl bg-[var(--bg-secondary)] p-3 text-fs-13">
+              Stop {i+1} &middot; {s.place_name || s.quartier} &middot; {s.completed_at ? 'Delivered' : 'Pending'}
+            </p>)}
             {liveTracking && !isTerminal && (tokenParam || !shipment.redacted) && (
               <LiveRiderCard token={tokenParam || null} code={shipment.tracking_code} destination={shipment.delivery_address?.location} />
             )}

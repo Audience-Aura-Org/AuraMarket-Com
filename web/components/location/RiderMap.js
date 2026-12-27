@@ -29,6 +29,7 @@ export default function RiderMap({ me, vehicle = 'motorcycle', job = null, recen
   const stops = useRef([]);
   const ready = useRef(false);
   const framedJob = useRef(null);
+  const follow = useRef(false);
   const latest = useRef({ me, job });
   latest.current = { me, job };
 
@@ -36,6 +37,7 @@ export default function RiderMap({ me, vehicle = 'motorcycle', job = null, recen
     const start = me ? [me.lng, me.lat] : job?.dropoff ? [job.dropoff.lng, job.dropoff.lat] : YAOUNDE;
     const m = createMap({ container: container.current, style: MAP_STYLE, center: start, zoom: me ? 15 : 12.5, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
     m.touchZoomRotate.disableRotation();
+    m.on('dragstart', () => { follow.current = false; });
     // Draw the route as soon as the style is ready ('load' waits for every tile).
     m.once('style.load', () => {
       m.addSource(ROUTE, { type: 'geojson', data: line(latest.current.job?.route?.coordinates) });
@@ -52,8 +54,13 @@ export default function RiderMap({ me, vehicle = 'motorcycle', job = null, recen
   useEffect(() => {
     const m = map.current;
     if (!m || !me) return;
-    if (!meMarker.current) meMarker.current = createVehicleMarker(maplibregl, { vehicle, label: 'You' }).moveTo(me).addTo(m);
-    else meMarker.current.moveTo(me);
+    if (!meMarker.current) {
+      meMarker.current = createVehicleMarker(maplibregl, { vehicle, label: 'You' }).moveTo(me).addTo(m);
+      if (!latest.current.job) m.easeTo({center: [me.lng, me.lat], zoom: 15, duration: 500});
+    } else {
+      meMarker.current.moveTo(me);
+      if (follow.current) m.easeTo({ center: [me.lng, me.lat], duration: 700 });
+    }
   }, [me?.lat, me?.lng, vehicle]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Stops and route for the current delivery; frame rider + stops once per delivery step.
@@ -63,7 +70,7 @@ export default function RiderMap({ me, vehicle = 'motorcycle', job = null, recen
     const m = map.current;
     if (!m) return;
     const draw = () => m.getSource(ROUTE)?.setData(line(job?.route?.coordinates));
-    if (ready.current) draw(); else m.once('style.load', () => setTimeout(draw, 0));
+    if (ready.current) draw();
     stops.current.forEach((s) => s.remove());
     stops.current = [];
     if (!job) return;
@@ -73,6 +80,7 @@ export default function RiderMap({ me, vehicle = 'motorcycle', job = null, recen
       ? new maplibregl.Marker({ element: dot('#15803d', 20, true) }).setLngLat([job.dropoff.lng, job.dropoff.lat]).addTo(m)
       : new maplibregl.Marker({ color: '#15803d' }).setLngLat([job.dropoff.lng, job.dropoff.lat]).addTo(m));
     if (framedJob.current !== jobKey) {
+      follow.current = false;
       framedJob.current = jobKey;
       const b = new maplibregl.LngLatBounds();
       if (latest.current.me) b.extend([latest.current.me.lng, latest.current.me.lat]);
@@ -87,6 +95,7 @@ export default function RiderMap({ me, vehicle = 'motorcycle', job = null, recen
   useEffect(() => {
     const m = map.current;
     if (!m || !recenterKey || !latest.current.me) return;
+    follow.current = true;
     m.easeTo({ center: [latest.current.me.lng, latest.current.me.lat], zoom: Math.max(m.getZoom(), 15.5), duration: 500 });
   }, [recenterKey]);
 

@@ -20,16 +20,20 @@ export default function GooglePinMap({ pin, center, zoom = 16, onPinChange, clas
   const map = useRef(null);
   const marker = useRef(null);
   const onChange = useRef(onPinChange);
+  const latest = useRef();
+  latest.current = { pin, center };
   onChange.current = onPinChange;
 
   useEffect(() => {
     let cancelled = false;
     loadGoogleMaps().then(({ Map, AdvancedMarkerElement }) => {
       if (cancelled || !container.current) return;
+      const { pin, center } = latest.current;
       const start = pin || center || DOUALA;
-      const m = new Map(container.current, baseMapOptions({ center: start, zoom: pin ? zoom : 13 }));
+      const m = new Map(container.current, { ...baseMapOptions({ center: start, zoom: pin ? zoom : 13 }), mapTypeControl: true });
       guardGoogleMap(container.current); // billing/key errors → free map
       const mk = new AdvancedMarkerElement({ map: m, position: start, content: pinElement(), gmpDraggable: true, title: 'Delivery spot' });
+      if (!pin) mk.map = null;
       // position may be a LatLng (methods) or a plain { lat, lng }.
       const read = (p) => ({ lat: typeof p.lat === 'function' ? p.lat() : p.lat, lng: typeof p.lng === 'function' ? p.lng() : p.lng });
       mk.addListener('dragend', () => onChange.current?.(read(mk.position)));
@@ -37,6 +41,7 @@ export default function GooglePinMap({ pin, center, zoom = 16, onPinChange, clas
       m.addListener('click', (e) => {
         const p = { lat: e.latLng.lat(), lng: e.latLng.lng() };
         mk.position = p;
+        mk.map = m;
         onChange.current?.(p);
       });
       map.current = m;
@@ -48,7 +53,13 @@ export default function GooglePinMap({ pin, center, zoom = 16, onPinChange, clas
   }, []);
 
   useEffect(() => {
-    if (!pin || !map.current || !marker.current) return;
+    if (!map.current || !marker.current) return;
+    if (!pin) {
+      marker.current.map = null;
+      if (center) { map.current.panTo(center); map.current.setZoom(14); }
+      return;
+    }
+    marker.current.map = map.current;
     const cur = marker.current.position;
     const lat = typeof cur?.lat === 'function' ? cur.lat() : cur?.lat;
     const lng = typeof cur?.lng === 'function' ? cur.lng() : cur?.lng;
@@ -56,7 +67,7 @@ export default function GooglePinMap({ pin, center, zoom = 16, onPinChange, clas
     marker.current.position = pin;
     map.current.panTo(pin);
     if (map.current.getZoom() < zoom) map.current.setZoom(zoom);
-  }, [pin, zoom]);
+  }, [pin, center, zoom]);
 
   return <div ref={container} className={`h-56 w-full overflow-hidden rounded-2xl border border-[var(--glass-border)] sm:h-64 ${className}`} role="application" aria-label="Map: tap or drag the pin to the exact spot" />;
 }

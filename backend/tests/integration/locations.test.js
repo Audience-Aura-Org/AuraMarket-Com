@@ -73,3 +73,14 @@ describe('GET /locations/resolve', () => {
     expect(res.status).toBe(400)
   })
 })
+
+it('suggests only nearby approved landmarks for rider directions', async () => {
+  const res = await request(app).get('/api/v1/locations/resolve?lat=4.0951&lng=9.7431')
+  expect(res.body.data.nearby).toEqual([{ name: 'Carrefour Bonamoussadi', distance_m: 0 }])
+})
+
+it('rejects a route preview outside the delivery area before requesting directions', async () => {
+  await request(app).post('/api/v1/locations/route').send({
+    pickup: { lat: 4.05, lng: 9.7 }, dropoff: { lat: 0, lng: 0 }
+  }).expect(400)
+})

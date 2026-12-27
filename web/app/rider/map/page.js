@@ -5,7 +5,7 @@
  * road route, time and distance to the next stop, and the next step one tap away.
  * Directions open in the rider's chosen navigation app (Account → Settings).
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Check, Crosshair, Loader2, Navigation, Phone, Power } from "lucide-react";
@@ -34,14 +34,33 @@ export default function RiderMapPage() {
   const [selected, setSelected] = useState(null); // shipment shown when carrying several
   const [toggling, setToggling] = useState(false);
 
+  const [disconnected, setDisconnected] = useState(false);
+  const request = useRef(null);
   const load = useCallback(async () => {
-    try { const res = await api.get("/riders/me/map", { skipClientCache: true }); setMap(res.data?.data || null); } catch { /* keep last */ }
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    try {
+      const res = await api.get("/riders/me/map", { skipClientCache: true, signal: controller.signal });
+      if (!controller.signal.aborted) { setDisconnected(false); setMap(res.data?.data || null); }
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        if ([401,403].includes(err.response?.status)) setMap(null);
+        setDisconnected(true);
+      }
+    }
+    finally { if (request.current === controller) request.current = null; }
   }, []);
-  const activeKey = (jobs?.data?.active || []).map((a) => `${a.shipment.id}:${a.shipment.status}`).join(",");
+  const activeKey = (jobs?.data?.active || []).map((a) => `${a.shipment.id}:${a.shipment.status}:${a.shipment.extra_stops?.find(s=>!s.completed_at)?._id || ""}`).join(",");
   useEffect(() => {
     load();
-    const t = setInterval(load, 20000);
-    return () => clearInterval(t);
+    const refresh = () => { if (!document.hidden && !request.current) load(); };
+    const t = setInterval(refresh, activeKey ? 10000 : 30000);
+    const offline = () => setDisconnected(true);
+    window.addEventListener("online", load);
+    window.addEventListener("offline", offline);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { window.removeEventListener("online",load); window.removeEventListener("offline",offline); request.current?.abort(); clearInterval(t); document.removeEventListener("visibilitychange", refresh); };
   }, [load, activeKey]);
 
   const job = map?.jobs?.find((j) => String(j.shipment_id) === String(selected)) || map?.jobs?.[0] || null;
@@ -49,10 +68,12 @@ export default function RiderMapPage() {
   const me = jobs?.position || map?.me || null;
   const availability = jobs?.data?.availability || map?.availability;
   const toPickup = job?.status === "assigned";
-  const stop = card ? (toPickup ? card.pickup : card.delivery) : null;
+  const intermediate = card?.extra_stops?.find(x=>!x.completed_at);
+  const stop = card ? (toPickup ? card.pickup : intermediate || card.delivery) : null;
   const point = job ? (toPickup ? job.pickup : job.dropoff) : null;
   const eta = job?.route ? (toPickup ? job.route.pickup_eta_min : job.route.dropoff_eta_min) : null;
-  const next = card && NEXT_STEP[card.status];
+  const confirmOnCard = toPickup ? card?.require_pickup_pin : intermediate;
+  const next = card && !confirmOnCard && NEXT_STEP[card.status];
 
   const goOnline = async () => {
     setToggling(true);
@@ -70,6 +91,7 @@ export default function RiderMapPage() {
         <span className={`pointer-events-auto inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-fs-12 font-semibold shadow-md ${availability === "busy" ? "bg-amber-500 text-white" : availability === "online" ? "bg-emerald-600 text-white" : "bg-[var(--bg-primary)] text-[var(--text-secondary)]"}`}>
           <span className="size-2 rounded-full bg-current opacity-80" /> {availability === "busy" ? "On a delivery" : availability === "online" ? "Online" : "Offline"}
         </span>
+        {disconnected && <button type="button" onClick={load} className="pointer-events-auto rounded-xl bg-amber-100 px-3 py-2 text-fs-12 text-amber-950">Map updates paused. Retry</button>}
         <button type="button" onClick={() => setRecenter((n) => n + 1)} disabled={!me} aria-label="Centre the map on me" className="pointer-events-auto flex size-11 items-center justify-center rounded-full bg-[var(--bg-primary)] text-[var(--accent)] shadow-md disabled:opacity-40"><Crosshair className="size-5" /></button>
       </div>
 
@@ -83,7 +105,7 @@ export default function RiderMapPage() {
               return (
                 <button key={j.shipment_id} type="button" role="tab" aria-selected={on} onClick={() => setSelected(j.shipment_id)}
                   className={`min-h-10 shrink-0 rounded-full px-3.5 text-fs-12 font-semibold shadow-md ${on ? "bg-[var(--accent)] text-white" : "bg-[var(--bg-primary)]"}`}>
-                  {i + 1}. {j.status === "assigned" ? j.pickup?.quartier : j.dropoff?.quartier}{eta != null ? ` · ${eta} min` : ""}
+                  {j.nearest && !disconnected ? "Quickest stop " : ""}{i + 1}. {j.status === "assigned" ? j.pickup?.quartier : j.dropoff?.quartier}{eta != null ? ` · ${eta} min` : ""}
                 </button>
               );
             })}
@@ -106,6 +128,7 @@ export default function RiderMapPage() {
                   </div>
                 )}
               </div>
+              {!disconnected && job.route?.next_turn && <p className="text-fs-14 font-semibold" aria-live="polite">{job.route.next_turn}</p>}
               <div className="grid grid-cols-[auto_1fr] gap-2">
                 {stop?.phone
                   ? <a href={`tel:${stop.phone}`} aria-label={`Call ${stop.contact || "this stop"}`} className="flex size-12 items-center justify-center rounded-2xl border border-[var(--glass-border)]"><Phone className="size-5" /></a>
@@ -117,7 +140,7 @@ export default function RiderMapPage() {
                   {jobs.busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} {next.label}
                 </button>
               ) : (
-                <Link href="/rider#current" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 text-fs-13 font-bold text-white"><Check className="size-4" /> Finish delivery</Link>
+                <Link href="/rider#current" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 text-fs-13 font-bold text-white"><Check className="size-4" /> {confirmOnCard ? 'Confirm handoff' : 'Finish delivery'}</Link>
               )}
             </>
           ) : availability === "offline" ? (

@@ -32,7 +32,6 @@ const NumInput = ({ value, onChange, min, max, step = 1 }) => (
 // Rollout switches (PlatformSettings.features, see backend utils/featureFlags.js), in
 // the recommended order of turning them on. All start off.
 const FEATURES = [
-  { key: 'location_picker', label: 'Map pin when choosing addresses', hint: 'Customers search their quartier and drop a pin on a map for the exact spot. Prices still follow the district list.' },
   { key: 'tracking_links', label: 'Secure tracking links', hint: 'Agencies share a private tracking link (e.g. over WhatsApp) instead of a guessable code.' },
   { key: 'agency_packages', label: 'Agencies add their own packages', hint: 'Delivery agencies register packages from walk-in customers and send them a tracking link.' },
   { key: 'rider_accounts', label: 'Rider accounts', hint: 'Agencies invite riders by email; riders get the Rider page to go online and take deliveries.' },

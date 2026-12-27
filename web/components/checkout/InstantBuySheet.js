@@ -1,10 +1,11 @@
 'use client';
 /**
- * Instant Buy Now: pay by Mobile Money first, give the delivery details after.
+ * Instant Buy Now: one form, then pay by Mobile Money. The seller delivers;
+ * buyers who want a delivery company use full checkout instead.
  *
- *   pay      area (prices the delivery) · delivery · total · MoMo number · Pay
- *   waiting  approve the prompt on the phone (polls like checkout)
- *   details  guests: name, phone, exact spot · signed-in: confirm saved address
+ *   pay      where to deliver (saved place or search) · name · phone ·
+ *            escrow switch · total · MoMo number · Pay
+ *   waiting  approve the prompt on the phone (polls like checkout), can cancel
  *   done     order number; guests are invited to create an account
  *
  * Visitors without an account get a hidden guest session (lib/guestSession);
@@ -12,21 +13,17 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { AlertCircle, Check, CheckCircle2, ChevronDown, Loader2, Lock, MapPin, Smartphone, Truck, X } from 'lucide-react';
-import api from '@/services/api';
+import { AlertCircle, Check, CheckCircle2, Loader2, Lock, MapPin, ShieldCheck, Smartphone, Store, X } from 'lucide-react';
 import { useAuthStore } from '@/hooks/useAuth';
 import { clearGuestSession, ensureGuestSession } from '@/lib/guestSession';
-import { authConfigFor, failInstantOrder, placeInstantOrder, sendDeliveryDetails } from '@/lib/instantBuy';
+import { authConfigFor, failInstantOrder, placeInstantOrder } from '@/lib/instantBuy';
 import { initiateSmartCameroonCollection, pollTransactionStatus } from '@/services/paymentProvider';
 import { detectPawaPayProvider, estimateMobileMoneyFee, useMobileMoneyFeeRates } from '@/lib/mobileMoneyFees';
 import AddressField, { loadSavedAddresses, spotFromSaved } from '@/components/location/AddressField';
 import NetworkLogo from '@/components/wallet/NetworkLogo';
 import { FIELD, LABEL } from '@/lib/formStyles';
 
-const SELLER = 'vendor_managed';
 const fmt = (n) => Number(n || 0).toLocaleString('fr-CM');
-// "Bépanda" matches "bepanda": lower case, accents dropped.
-const fold = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const BUTTON = 'flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-4 text-fs-15 font-semibold text-white transition-opacity disabled:opacity-40';
 
 export default function InstantBuySheet({ open, item, quantity = 1, variant, selectedOptions = [], fulfilmentType = null, onClose }) {
@@ -35,87 +32,43 @@ export default function InstantBuySheet({ open, item, quantity = 1, variant, sel
   const needsAddress = !['pickup', 'dine_in'].includes(fulfilmentType);
 
   const [step, setStep] = useState('pay');
-  const [zones, setZones] = useState([]);
-  const [zoneId, setZoneId] = useState('');
-  const [areaQuery, setAreaQuery] = useState('');
-  const [pickingArea, setPickingArea] = useState(false);
-  const [firms, setFirms] = useState([]);
-  const [intercity, setIntercity] = useState(false);
-  const [firmId, setFirmId] = useState(SELLER);
-  const [choosing, setChoosing] = useState(false);
   const [phone, setPhone] = useState(user?.phone || '');
+  const [spot, setSpot] = useState({});
+  const [contact, setContact] = useState({ full_name: user?.name || '', phone: '' });
+  const [escrow, setEscrow] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [orderIds, setOrderIds] = useState([]);
   const [paid, setPaid] = useState(0);
-  const [details, setDetails] = useState({ full_name: user?.name || '', phone: '', spot: {} });
   const [confirmCancel, setConfirmCancel] = useState(false);
   const stopPolling = useRef(null);
   const configRef = useRef({});
 
   useEffect(() => () => stopPolling.current?.(), []);
 
-  // Areas, and the saved default address for signed-in buyers.
+  // Signed-in buyers start from their default saved address.
   useEffect(() => {
-    if (!open || !needsAddress) return;
+    if (!open || !needsAddress || !user) return;
     let active = true;
-    api.get('/logistics/zones').then((res) => {
+    loadSavedAddresses().then((saved) => {
       if (!active) return;
-      const list = (res?.data?.data?.zones || []).filter((z) => z.type === 'quartier');
-      setZones(list);
-      if (!user) return;
-      loadSavedAddresses().then((saved) => {
-        if (!active) return;
-        const def = saved.find((a) => a.isDefault) || saved[0];
-        if (!def) return;
-        const match = list.find((z) => z.name.toLowerCase() === String(def.quartier || '').toLowerCase());
-        if (match) setZoneId(match._id);
-        setDetails((d) => ({ ...d, full_name: def.recipient_name || d.full_name, phone: def.contact_phone || d.phone, spot: spotFromSaved(def) }));
-      });
-    }).catch(() => {});
+      const def = saved.find((a) => a.isDefault) || saved.find((a) => a._id !== 'vendor_pickup');
+      if (!def) return;
+      setSpot((s) => (s.quartier ? s : spotFromSaved(def)));
+      setContact((c) => ({ full_name: c.full_name || def.recipient_name || '', phone: c.phone || def.contact_phone || '' }));
+    });
     return () => { active = false; };
   }, [open, needsAddress, user]);
 
-  const zone = zones.find((z) => z._id === zoneId) || null;
-  const [areaOpen, setAreaOpen] = useState(false);
-  // Dropdown: every area when opened, narrowed as the buyer types.
-  const areaMatches = useMemo(() => {
-    const q = fold(areaQuery);
-    const list = q ? zones.filter((z) => fold(z.name).includes(q) || fold(z.parent_id?.name).includes(q)) : zones;
-    return [...list].sort((a, b) => a.name.localeCompare(b.name));
-  }, [zones, areaQuery]);
-  const showAreaList = areaOpen && areaMatches.length > 0;
-  const pickArea = (id) => { setZoneId(id); setAreaQuery(''); setAreaOpen(false); setPickingArea(false); };
-
-  // Delivery companies for the area. Distance-priced ones need the exact spot, so they stay in full checkout.
-  useEffect(() => {
-    if (!zone) return;
-    let active = true;
-    const params = new URLSearchParams({ vendor_ids: String(item?.vendorId || ''), quartier: zone.name, zone_id: zone._id });
-    api.get(`/logistics/compatible-firms?${params}`).then((res) => {
-      if (!active) return;
-      const data = res?.data?.data || {};
-      setIntercity(Boolean(data.is_intercity));
-      // A delivery company first (cheapest); the seller ships only when none covers the area.
-      const usable = (data.firms || [])
-        .filter((f) => f.pricing_mode !== 'distance' && f.fee_estimate != null)
-        .sort((a, b) => Number(a.fee_estimate) - Number(b.fee_estimate));
-      setFirms(usable);
-      setFirmId(usable[0]?._id || SELLER);
-    }).catch(() => { if (active) setFirms([]); });
-    return () => { active = false; };
-  }, [zone, item?.vendorId]);
-
-  const firm = firms.find((f) => f._id === firmId) || null;
   const subtotal = Number(item?.price || 0) * quantity;
-  const delivery = firm ? Number(firm.fee_estimate || 0) : 0;
   const provider = detectPawaPayProvider(phone);
   const gateway = provider === 'ORANGE_MONEY_CMR' && !feeRates.pawapay_orange_enabled ? 'payunit' : 'pawapay';
   const total = useMemo(
-    () => estimateMobileMoneyFee(subtotal + delivery, gateway, { provider, rates: feeRates }).grossAmount,
-    [subtotal, delivery, gateway, provider, feeRates],
+    () => estimateMobileMoneyFee(subtotal, gateway, { provider, rates: feeRates }).grossAmount,
+    [subtotal, gateway, provider, feeRates],
   );
-  const canPay = phone.replace(/\D/g, '').length >= 9 && (!needsAddress || zone) && !intercity && !busy;
+  const contactPhone = contact.phone.trim() || phone.trim();
+  const canPay = phone.replace(/\D/g, '').length >= 9 && (!needsAddress || Boolean(spot.quartier && spot.location)) && !busy;
 
   const pay = async () => {
     setBusy(true);
@@ -123,8 +76,12 @@ export default function InstantBuySheet({ open, item, quantity = 1, variant, sel
     try {
       const order = {
         productId: item.productId, quantity, variant, selected_options: selectedOptions,
-        area: zone ? { quartier: zone.name, zone_id: zone._id } : {}, logisticsCompanyId: firmId, phone,
-        fulfilment_type: fulfilmentType || undefined,
+        phone, escrow, fulfilment_type: fulfilmentType || undefined,
+        address: needsAddress ? {
+          quartier: spot.quartier, city: spot.city || undefined, zone_id: spot.zone_id || undefined,
+          place_name: spot.place_name || undefined, landmark: spot.landmark || undefined, location: spot.location || undefined,
+          full_name: contact.full_name.trim() || undefined, phone: contactPhone,
+        } : null,
       };
       const place = async () => {
         if (!user) await ensureGuestSession();
@@ -147,10 +104,9 @@ export default function InstantBuySheet({ open, item, quantity = 1, variant, sel
       const reference = res?.data?.reference || res?.data?.transaction_id;
       if (!res?.success || !reference) throw new Error(res?.message || 'The payment could not start.');
       setPaid(Number(res.data?.gross_amount) || total);
-      setDetails((d) => ({ ...d, phone: d.phone || phone }));
       setStep('waiting');
       stopPolling.current = pollTransactionStatus(res.gateway || gateway, reference, {
-        onSuccess: () => setStep(needsAddress ? 'details' : 'done'),
+        onSuccess: () => setStep('done'),
         onFailed: ({ reason } = {}) => fail(ids, reason || 'The payment was declined.'),
         onTimeout: () => fail(ids, 'The payment was not approved in time.'),
       }, 5000, 300000, config);
@@ -179,29 +135,10 @@ export default function InstantBuySheet({ open, item, quantity = 1, variant, sel
     setStep('failed');
   };
 
-  const sendDetails = async () => {
-    setBusy(true);
-    setError('');
-    try {
-      const { spot } = details;
-      await sendDeliveryDetails(orderIds[0], {
-        full_name: details.full_name.trim() || undefined,
-        phone: details.phone.trim(),
-        landmark: spot.landmark || undefined,
-        place_name: spot.place_name || undefined,
-        location: spot.location || undefined,
-      }, configRef.current);
-      setStep('done');
-    } catch (err) {
-      setError(err?.response?.data?.message || 'Could not save the address. Please try again.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
   if (!open || !item) return null;
   const canClose = step !== 'waiting' && !busy;
   const orderRef = orderIds[0] ? `#${String(orderIds[0]).slice(-6).toUpperCase()}` : '';
+  const checkoutHref = `/checkout?productId=${item.productId}&quantity=${quantity}`;
 
   return (
     <div className="fixed inset-0 z-[9500] flex items-end justify-center bg-black/60 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Buy now">
@@ -221,93 +158,66 @@ export default function InstantBuySheet({ open, item, quantity = 1, variant, sel
               </button>
             )}
           </div>
-          <Steps step={step} needsAddress={needsAddress} />
+          <Steps step={step} />
         </header>
 
         {step === 'pay' && (
           <>
             <div className={BODY}>
-              <div className="divide-y divide-[var(--glass-border)] rounded-3xl border border-[var(--glass-border)]">
-                {needsAddress && (
-                  <Row icon={MapPin}>
-                    {zone && !pickingArea ? (
-                      // Saved or chosen area: shown, not asked again.
-                      <div className="flex min-h-11 items-center justify-between gap-2">
-                        <span className="min-w-0"><span className="block text-fs-11 text-[var(--text-secondary)]">Delivering to</span> <span className="block truncate text-fs-14 font-semibold">{zone.name}</span></span>
-                        <button type="button" onClick={() => setPickingArea(true)} aria-label="Change area" className={CHANGE}>Change</button>
-                      </div>
-                    ) : (
-                      <>
-                        <label htmlFor="ib-area" className={LABEL}>Delivery area</label>
-                        <div className="relative">
-                          <input id="ib-area" type="text" value={areaQuery} onChange={(e) => { setAreaQuery(e.target.value); setAreaOpen(true); }} onFocus={() => setAreaOpen(true)} onClick={() => setAreaOpen(true)}
-                            onKeyDown={(e) => { if (e.key === 'Escape') setAreaOpen(false); if (e.key === 'Enter' && areaMatches[0]) pickArea(areaMatches[0]._id); }}
-                            placeholder="Choose or search your area" autoComplete="off" className={`${FIELD} pr-11`} role="combobox" aria-expanded={showAreaList} aria-controls="ib-area-list" />
-                          <button type="button" tabIndex={-1} aria-label="Show areas" onClick={() => setAreaOpen((v) => !v)} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-[var(--text-secondary)]">
-                            <ChevronDown className={`size-4 transition-transform ${showAreaList ? 'rotate-180' : ''}`} />
-                          </button>
-                        </div>
-                        {showAreaList && (
-                          <div id="ib-area-list" role="listbox" aria-label="Areas" className="mt-2 max-h-56 overflow-y-auto overscroll-contain rounded-2xl border border-[var(--glass-border)] p-1">
-                            {areaMatches.map((z) => (
-                              <button key={z._id} type="button" role="option" aria-selected={z._id === zoneId} aria-label={z.name} onClick={() => pickArea(z._id)}
-                                className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 text-left text-fs-13 hover:bg-[var(--bg-secondary)] ${z._id === zoneId ? 'bg-[var(--accent)]/10' : ''}`}>
-                                <span className="font-medium">{z.name}</span>
-                                {z.parent_id?.name && <span className="text-fs-11 text-[var(--text-secondary)]">{z.parent_id.name}</span>}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                        {areaQuery.trim() && zones.length > 0 && areaMatches.length === 0 && (
-                          <p className="mt-1.5 text-fs-12 text-[var(--text-secondary)]">No area found. Try another spelling.</p>
-                        )}
-                      </>
-                    )}
-                  </Row>
-                )}
-
-                {needsAddress && zone && !intercity && (
-                  <Row icon={Truck}>
-                    <div className="flex min-h-11 items-center justify-between gap-2">
-                      <span className="min-w-0"><span className="block text-fs-11 text-[var(--text-secondary)]">Delivered by</span><span className="block text-fs-14 font-semibold">{firm ? `${firm.company_name} · ${fmt(delivery)} XAF` : 'Seller delivers'}</span></span>
-                      {firms.length > 0 && <button type="button" onClick={() => setChoosing((v) => !v)} aria-expanded={choosing} className={CHANGE}>Change</button>}
-                    </div>
-                    {choosing && (
-                      <div className="mt-2 space-y-2" role="radiogroup" aria-label="Delivery">
-                        {[...firms, { _id: SELLER, company_name: 'Seller delivers', fee_estimate: 0 }].map((f) => (
-                          <label key={f._id} className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-2xl border px-3 text-fs-13 ${firmId === f._id ? 'border-[var(--accent)] bg-[var(--accent)]/5' : 'border-[var(--glass-border)]'}`}>
-                            <span className="flex min-w-0 items-center gap-2.5 font-medium">
-                              <input type="radio" name="ib-firm" checked={firmId === f._id} onChange={() => { setFirmId(f._id); setChoosing(false); }} aria-label={`${f.company_name} ${fmt(f.fee_estimate)} XAF`} className="size-4 shrink-0 accent-[var(--accent)]" />
-                              <span className="truncate">{f.company_name}</span>
-                            </span>
-                            <span className="shrink-0 text-fs-12 tabular-nums text-[var(--text-secondary)]">{f._id === SELLER ? 'No agency fee' : `${fmt(f.fee_estimate)} XAF`}</span>
-                          </label>
-                        ))}
-                      </div>
-                    )}
-                  </Row>
-                )}
-
-                <Row icon={Smartphone}>
-                  <label htmlFor="ib-phone" className={LABEL}>Mobile Money number</label>
-                  <div className="relative">
-                    <input id="ib-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="6XX XX XX XX" className={`${FIELD} pr-14 tabular-nums`} />
-                    <NetworkLogo phone={phone} />
+              {needsAddress && (
+                <section className="space-y-3 rounded-3xl border border-[var(--glass-border)] p-4">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)]/10 text-[var(--accent)]"><MapPin className="size-4" /></span>
+                    <p className="text-fs-14 font-semibold">Where should the seller deliver?</p>
                   </div>
-                </Row>
-              </div>
-
-              {intercity && (
-                <p className="rounded-2xl bg-amber-500/10 p-3.5 text-fs-13 text-amber-700 dark:text-amber-400">
-                  This area is in another city.{' '}
-                  <Link href={`/checkout?productId=${item.productId}&quantity=${quantity}`} className="font-semibold underline">Continue in checkout</Link>
-                </p>
+                  <AddressField label="Delivery address" value={spot} showSaved={Boolean(user)} onChange={setSpot} />
+                  <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
+                    <div>
+                      <label htmlFor="ib-name" className={LABEL}>Your name</label>
+                      <input id="ib-name" value={contact.full_name} onChange={(e) => setContact((c) => ({ ...c, full_name: e.target.value }))} className={FIELD} autoComplete="name" />
+                    </div>
+                    <div>
+                      <label htmlFor="ib-contact" className={LABEL}>Phone</label>
+                      <input id="ib-contact" type="tel" inputMode="tel" value={contact.phone} onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value }))} placeholder={phone || '6XX XX XX XX'} className={FIELD} autoComplete="tel" />
+                    </div>
+                  </div>
+                  <p className="flex items-start gap-2 rounded-2xl bg-[var(--bg-secondary)] px-3 py-2.5 text-fs-12 text-[var(--text-secondary)]">
+                    <Store className="mt-0.5 size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+                    <span><span className="font-semibold text-[var(--text-primary)]">Seller delivers.</span> Want a delivery company instead?{' '}
+                      <Link href={checkoutHref} className="whitespace-nowrap font-semibold text-[var(--accent)]">Go to checkout</Link></span>
+                  </p>
+                </section>
               )}
+
+              <button type="button" role="switch" aria-checked={escrow} onClick={() => setEscrow((v) => !v)}
+                className={`flex w-full items-center gap-3 rounded-3xl border p-4 text-left transition-colors ${escrow ? 'border-[var(--accent)] bg-[var(--accent)]/5' : 'border-[var(--glass-border)]'}`}>
+                <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${escrow ? 'bg-[var(--accent)] text-white' : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)]'}`}><ShieldCheck className="size-4" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-fs-14 font-semibold">Protect with escrow</span>
+                  <span className="block text-fs-12 text-[var(--text-secondary)]">{escrow ? 'We hold your money until you confirm delivery.' : 'The seller is paid as soon as you pay.'}</span>
+                </span>
+                <span className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${escrow ? 'bg-[var(--accent)]' : 'bg-[var(--glass-border)]'}`} aria-hidden="true">
+                  <span className={`size-5 rounded-full bg-white shadow transition-transform ${escrow ? 'translate-x-5' : ''}`} />
+                </span>
+              </button>
+
+              <div className="rounded-3xl border border-[var(--glass-border)] p-4">
+                <div className="flex gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)]/10 text-[var(--accent)]"><Smartphone className="size-4" /></span>
+                  <div className="min-w-0 flex-1">
+                    <label htmlFor="ib-phone" className={LABEL}>Mobile Money number</label>
+                    <div className="relative">
+                      <input id="ib-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="6XX XX XX XX" className={`${FIELD} pr-14 tabular-nums`} />
+                      <NetworkLogo phone={phone} />
+                    </div>
+                  </div>
+                </div>
+              </div>
 
               <dl className="space-y-2 rounded-3xl bg-[var(--bg-secondary)] p-4 text-fs-13 tabular-nums">
                 <Line label={`Items (${quantity})`} value={`${fmt(subtotal)} XAF`} />
-                {firm && <Line label="Delivery fee" value={`${fmt(delivery)} XAF`} />}
-                {total > subtotal + delivery && <Line label="Mobile Money fee" value={`${fmt(total - subtotal - delivery)} XAF`} />}
+                {needsAddress && <Line label="Delivery" value="Arranged by the seller" />}
+                {total > subtotal && <Line label="Mobile Money fee" value={`${fmt(total - subtotal)} XAF`} />}
                 <div className="flex items-baseline justify-between gap-3 border-t border-[var(--glass-border)] pt-2.5">
                   <dt className="font-semibold">Total</dt>
                   <dd className="text-fs-18 font-bold">{fmt(total)} XAF</dd>
@@ -316,44 +226,45 @@ export default function InstantBuySheet({ open, item, quantity = 1, variant, sel
             </div>
             <footer className={FOOTER}>
               {error && <p className={ERROR} role="alert">{error}</p>}
+              {needsAddress && (!spot.quartier || !spot.location) && <p className="mb-2.5 text-center text-fs-12 text-[var(--text-secondary)]">Choose where to deliver to continue.</p>}
               <button type="button" onClick={pay} disabled={!canPay} className={BUTTON}>
                 {busy ? <Loader2 className="size-5 animate-spin" /> : <><Lock className="size-4" aria-hidden="true" />{`Pay ${fmt(total)} XAF`}</>}
               </button>
               <p className="mt-2.5 text-center text-fs-11 text-[var(--text-secondary)]">
-                {needsAddress ? 'You give the exact spot right after paying.' : 'Mobile Money fee included.'}{' '}
-                <Link href={`/checkout?productId=${item.productId}&quantity=${quantity}`} className="whitespace-nowrap font-semibold text-[var(--accent)]">More payment options</Link>
+                Mobile Money fee included.{' '}
+                <Link href={checkoutHref} className="whitespace-nowrap font-semibold text-[var(--accent)]">More payment options</Link>
               </p>
             </footer>
           </>
         )}
 
         {step === 'waiting' && (
-          <div className={`${BODY} items-center py-10 text-center`}>
-            <span className="relative mx-auto flex size-20 items-center justify-center rounded-full bg-[var(--accent)]/10 text-[var(--accent)]">
-              <span className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-[var(--accent)] motion-reduce:animate-none" aria-hidden="true" />
-              <Smartphone className="size-9" />
-            </span>
-            <div role="status">
-              <p className="text-fs-17 font-semibold">Approve the prompt on your phone</p>
-              <p className="mt-1 text-fs-13 text-[var(--text-secondary)] tabular-nums">{fmt(paid)} XAF to {phone}</p>
-            </div>
-            <p className="mx-auto max-w-xs rounded-2xl bg-[var(--bg-secondary)] px-4 py-3 text-fs-12 text-[var(--text-secondary)]">Enter your Mobile Money PIN on your phone. Keep this page open.</p>
-          </div>
-        )}
-        {step === 'waiting' && (
-          <footer className={FOOTER}>
-            {confirmCancel ? (
-              <div role="alertdialog" aria-label="Cancel payment" className="space-y-3">
-                <p className="text-center text-fs-13"><span className="font-semibold">Cancel this payment?</span> Do not approve the prompt on your phone. If you already did, your payment still goes through and the order is placed.</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => setConfirmCancel(false)} className="min-h-12 rounded-2xl border border-[var(--glass-border)] text-fs-13 font-semibold">Keep waiting</button>
-                  <button type="button" onClick={cancelWaiting} className="min-h-12 rounded-2xl bg-red-500/10 text-fs-13 font-semibold text-red-600 dark:text-red-400">Yes, cancel</button>
-                </div>
+          <>
+            <div className={`${BODY} items-center py-10 text-center`}>
+              <span className="relative mx-auto flex size-20 items-center justify-center rounded-full bg-[var(--accent)]/10 text-[var(--accent)]">
+                <span className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-[var(--accent)] motion-reduce:animate-none" aria-hidden="true" />
+                <Smartphone className="size-9" />
+              </span>
+              <div role="status">
+                <p className="text-fs-17 font-semibold">Approve the prompt on your phone</p>
+                <p className="mt-1 text-fs-13 text-[var(--text-secondary)] tabular-nums">{fmt(paid)} XAF to {phone}</p>
               </div>
-            ) : (
-              <button type="button" onClick={() => setConfirmCancel(true)} className="min-h-12 w-full rounded-2xl border border-[var(--glass-border)] text-fs-13 font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Cancel</button>
-            )}
-          </footer>
+              <p className="mx-auto max-w-xs rounded-2xl bg-[var(--bg-secondary)] px-4 py-3 text-fs-12 text-[var(--text-secondary)]">Enter your Mobile Money PIN on your phone. Keep this page open.</p>
+            </div>
+            <footer className={FOOTER}>
+              {confirmCancel ? (
+                <div role="alertdialog" aria-label="Cancel payment" className="space-y-3">
+                  <p className="text-center text-fs-13"><span className="font-semibold">Cancel this payment?</span> Do not approve the prompt on your phone. If you already did, your payment still goes through and the order is placed.</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button type="button" onClick={() => setConfirmCancel(false)} className="min-h-12 rounded-2xl border border-[var(--glass-border)] text-fs-13 font-semibold">Keep waiting</button>
+                    <button type="button" onClick={cancelWaiting} className="min-h-12 rounded-2xl bg-red-500/10 text-fs-13 font-semibold text-red-600 dark:text-red-400">Yes, cancel</button>
+                  </div>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setConfirmCancel(true)} className="min-h-12 w-full rounded-2xl border border-[var(--glass-border)] text-fs-13 font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Cancel</button>
+              )}
+            </footer>
+          </>
         )}
 
         {step === 'failed' && (
@@ -371,41 +282,15 @@ export default function InstantBuySheet({ open, item, quantity = 1, variant, sel
           </>
         )}
 
-        {step === 'details' && (
-          <>
-            <div className={BODY}>
-              <p className="flex items-center gap-2.5 rounded-2xl bg-emerald-500/10 px-4 py-3 text-fs-13 font-semibold text-emerald-700 tabular-nums dark:text-emerald-400">
-                <CheckCircle2 className="size-5 shrink-0" /> Payment confirmed · {fmt(paid)} XAF
-              </p>
-              <p className="text-fs-16 font-semibold">{user ? 'Check where we deliver.' : 'Where should we deliver?'}</p>
-              <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
-                <div>
-                  <label htmlFor="ib-name" className={LABEL}>Your name</label>
-                  <input id="ib-name" value={details.full_name} onChange={(e) => setDetails((d) => ({ ...d, full_name: e.target.value }))} className={FIELD} autoComplete="name" />
-                </div>
-                <div>
-                  <label htmlFor="ib-contact" className={LABEL}>Phone</label>
-                  <input id="ib-contact" type="tel" value={details.phone} onChange={(e) => setDetails((d) => ({ ...d, phone: e.target.value }))} className={FIELD} autoComplete="tel" />
-                </div>
-              </div>
-              <AddressField label="Exact spot" value={details.spot} showSaved={Boolean(user)} onChange={(spot) => setDetails((d) => ({ ...d, spot }))} />
-            </div>
-            <footer className={FOOTER}>
-              {error && <p className={ERROR} role="alert">{error}</p>}
-              <button type="button" onClick={sendDetails} disabled={busy || !details.phone.trim()} className={BUTTON}>
-                {busy ? <Loader2 className="size-5 animate-spin" /> : user ? 'Confirm address' : 'Send delivery details'}
-              </button>
-            </footer>
-          </>
-        )}
-
         {step === 'done' && (
           <>
             <div className={`${BODY} py-10 text-center`}>
               <span className="mx-auto flex size-20 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500"><CheckCircle2 className="size-10" /></span>
               <div>
                 <p className="text-fs-20 font-semibold">Order placed</p>
-                <p className="mt-1 text-fs-13 text-[var(--text-secondary)]">Order {orderRef} · the seller has been told.</p>
+                <p className="mt-1 text-fs-13 text-[var(--text-secondary)] tabular-nums">Payment confirmed · {fmt(paid)} XAF</p>
+                <p className="mt-1 text-fs-13 text-[var(--text-secondary)]">Order {orderRef} · the seller has been told and will arrange delivery.</p>
+                {escrow && <p className="mx-auto mt-3 flex max-w-xs items-center justify-center gap-1.5 text-fs-12 font-medium text-[var(--accent)]"><ShieldCheck className="size-4" aria-hidden="true" />Held in escrow until you confirm delivery.</p>}
               </div>
             </div>
             <footer className={FOOTER}>
@@ -425,13 +310,12 @@ export default function InstantBuySheet({ open, item, quantity = 1, variant, sel
 
 const BODY = 'flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-5 py-5';
 const FOOTER = 'shrink-0 border-t border-[var(--glass-border)] px-5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-4';
-const CHANGE = 'min-h-11 shrink-0 px-2 text-fs-12 font-semibold text-[var(--accent)]';
 const ERROR = 'mb-3 rounded-2xl bg-red-500/10 px-3.5 py-2.5 text-fs-12 font-medium text-red-600 dark:text-red-400';
 
-/** Pay → Approve → Delivery (or Done when nothing is delivered). */
-function Steps({ step, needsAddress }) {
-  const labels = ['Pay', 'Approve', needsAddress ? 'Delivery' : 'Done'];
-  const current = { pay: 0, failed: 1, waiting: 1, details: 2, done: 3 }[step];
+/** Pay → Approve → Done. */
+function Steps({ step }) {
+  const labels = ['Pay', 'Approve', 'Done'];
+  const current = { pay: 0, failed: 1, waiting: 1, done: 2 }[step];
   return (
     <ol className="mt-4 flex gap-2" aria-label="Progress">
       {labels.map((label, i) => (
@@ -443,15 +327,6 @@ function Steps({ step, needsAddress }) {
         </li>
       ))}
     </ol>
-  );
-}
-
-function Row({ icon: Icon, children }) {
-  return (
-    <div className="flex gap-3 p-4">
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent)]/10 text-[var(--accent)]"><Icon className="size-5" /></span>
-      <div className="min-w-0 flex-1">{children}</div>
-    </div>
   );
 }
 

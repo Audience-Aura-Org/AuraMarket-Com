@@ -12,13 +12,21 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Check, MapPin } from 'lucide-react';
 import api from '@/services/api';
+import { useAuthStore } from '@/hooks/useAuth';
 import LocationPicker from './LocationPicker';
 import { LABEL } from '@/lib/formStyles';
 
-let cache = null; // one request shared by every field on the page
+let cache = null;
 export const loadSavedAddresses = (fresh = false) => {
-  if (!cache || fresh) cache = api.get('/addresses', { skipClientCache: true }).then((r) => r.data?.data?.addresses || []).catch(() => { cache = null; return []; });
-  return cache;
+  const owner = useAuthStore.getState().user?._id;
+  if (!owner) return Promise.resolve([]);
+  if (!fresh && cache?.owner === owner) return cache.pending;
+  const pending = api.get('/addresses', { skipClientCache: true })
+    .then(r => useAuthStore.getState().user?._id === owner ? r.data?.data?.addresses || [] : [])
+    .catch(() => [])
+    .finally(() => { if (cache?.pending === pending) cache = null; });
+  cache = { owner, pending };
+  return pending;
 };
 
 /** A saved address in the field's shape. */
@@ -27,9 +35,10 @@ export const spotFromSaved = (a) => ({
   zone_id: a.zone_id || '',
   quartier: a.quartier || '',
   city: a.city || '',
-  place_name: a.place_name || '',
+  place_name: a.place_name || a.street || '',
+  district: a.district || a.region || '',
   landmark: a.landmark_description || '',
-  location: a.location?.lat != null ? { lat: a.location.lat, lng: a.location.lng, source: 'saved' } : null,
+  location: a.location?.lat != null && a.location?.lng != null ? { lat: a.location.lat, lng: a.location.lng, source: 'saved' } : null,
   recipient_name: a.recipient_name || '',
   contact_phone: a.contact_phone || '',
 });
@@ -39,15 +48,17 @@ export const savedLine = (a) => [a.place_name, a.quartier, a.city].filter((v, i,
 
 export default function AddressField({ label = 'Address', value = {}, onChange, showSaved = true, onSavedLoaded }) {
   const [saved, setSaved] = useState([]);
+  const owner = useAuthStore(state => state.user?._id);
 
   useEffect(() => {
-    if (!showSaved) return;
+    setSaved([]);
+    if (!showSaved || !owner) return;
     let active = true;
     loadSavedAddresses().then((list) => { if (active) { setSaved(list); onSavedLoaded?.(list); } });
     return () => { active = false; };
-  }, [showSaved]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [showSaved, owner]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const usable = saved.filter((a) => a._id !== 'vendor_pickup');
+  const usable = saved.filter((a) => a._id !== 'vendor_pickup' && a.location?.lat != null && a.location?.lng != null);
   return (
     <div className="space-y-2.5">
       {/* Saved places only when there are some. */}

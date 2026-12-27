@@ -14,7 +14,10 @@
 const LogisticZone = require('../models/LogisticZone.model');
 const { roadDistanceKm } = require('./routing.service');
 
-const isDistance = (firm) => firm?.pricing?.mode === 'distance';
+// A confirmed customer pin opts the trip into distance pricing even for
+// agencies that still keep a district rate card for older orders.
+const hasPin = address => Number.isFinite(address?.location?.lat) && Number.isFinite(address?.location?.lng);
+const isDistance = (firm, dropoff) => hasPin(dropoff) || firm?.pricing?.mode === 'distance';
 
 // "Yaoundé" and "yaounde " are the same city.
 const cityKey = (name) => String(name || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
@@ -95,12 +98,16 @@ const priceDelivery = async (firm, { pickup, dropoff }) => {
   const crossCity = Boolean(fromCity && toCity && cityKey(fromCity) !== cityKey(toCity));
   const base = { cross_city: crossCity, from_city: fromCity || null, to_city: toCity || null };
 
-  const pair = crossCity ? pairPrice(p.cross_city, fromCity, toCity) : null;
+  const pair = crossCity && !hasPin(dropoff) ? pairPrice(p.cross_city, fromCity, toCity) : null;
   if (pair != null) return { ...base, fee: roundUp(pair, p.round_to), distance_km: null, approx: false, rule: 'city_pair' };
 
   if (!from || !to) return { error: 'We could not place the pickup or drop-off on the map. Choose the quartier or pin the spot.' };
   const { km, approx } = await roadDistanceKm(from, to);
-  const fee = roundUp(rate(crossCity ? p.cross_city || {} : p, km), p.round_to);
+  // Lean records created before pricing was introduced lack schema defaults.
+  const rates = crossCity
+    ? {base_fee:2000, min_fee:2000, per_km:50, ...p.cross_city?.toObject?.() || p.cross_city}
+    : {base_fee:500, min_fee:500, per_km:150, ...p.toObject?.() || p};
+  const fee = roundUp(rate(rates, km), p.round_to ?? 50);
   return { ...base, fee, distance_km: km, approx: approx || Boolean(from.approx || to.approx), rule: crossCity ? 'cross_city_km' : 'within_city' };
 };
 

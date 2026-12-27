@@ -250,6 +250,8 @@ export default function PWAInit() {
     statusComposerOpen ||
     (typeof window !== 'undefined' && isStandalonePWA()) ||
     pathname?.startsWith('/chat') ||
+    pathname?.startsWith('/delivery') ||
+    pathname?.startsWith('/rider') ||
     pathname?.startsWith('/messages') ||
     pathname?.startsWith('/admin/messages')
   ) {

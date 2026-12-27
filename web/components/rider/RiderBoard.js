@@ -8,10 +8,12 @@
  *     who has not answered); contacts show once it is theirs.
  * Data and actions come from RiderJobsContext.
  */
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Banknote, Check, Clock, Hand, Loader2, MapPin, PackageSearch, RefreshCw, X } from "lucide-react";
 import { secondsLeft, useRiderJobs } from "./RiderJobsContext";
 
+const DemandMap = dynamic(() => import("./DemandMap"), {ssr:false});
 const xaf = (n) => `${Number(n || 0).toLocaleString()} XAF`;
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const stop = (a) => [a?.place_name, a?.quartier].filter((v, i, all) => v && all.indexOf(v) === i).join(", ") || "—";
@@ -65,6 +67,7 @@ export function RiderOffers() {
 
 export function RiderOpenDeliveries() {
   const jobs = useRiderJobs();
+  const [showMap, setShowMap] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   if (!jobs?.data) return null;
   if (jobs.data.availability === "offline") return null;
@@ -76,6 +79,12 @@ export function RiderOpenDeliveries() {
         <h2 id="open-title" className="text-fs-13 font-bold">Waiting for a rider {list?.length ? <span className="font-normal text-[var(--text-secondary)]">({list.length})</span> : null}</h2>
         <button type="button" aria-label="Refresh" disabled={refreshing} onClick={async () => { setRefreshing(true); await jobs.loadOpen(); setRefreshing(false); }} className="flex size-9 items-center justify-center rounded-xl border border-[var(--glass-border)]"><RefreshCw className={`size-4 ${refreshing ? "animate-spin" : ""}`} /></button>
       </div>
+      {list?.some(job=>job.pickup_centre?.length===2 && !job.too_heavy) && <>
+        <button className="min-h-10 rounded-full bg-[var(--bg-secondary)] px-4 text-fs-12 font-semibold" type="button" aria-expanded={showMap} onClick={()=>setShowMap(v=>!v)}>
+          {showMap ? 'Hide demand map' : 'Show demand map'}
+        </button>
+        {showMap && <DemandMap jobs={list} />}
+      </>}
       {list === null ? (
         <div className="flex justify-center py-6"><Loader2 className="size-5 animate-spin text-[var(--accent)]" /></div>
       ) : !list.length ? (

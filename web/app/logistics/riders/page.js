@@ -20,6 +20,7 @@ const VEHICLES = [
   { value: "bicycle", label: "Bicycle" },
   { value: "car", label: "Car" },
   { value: "van", label: "Van" },
+  { value: "truck", label: "Truck" },
   { value: "on_foot", label: "On foot" },
 ];
 const STATUS_STYLE = {

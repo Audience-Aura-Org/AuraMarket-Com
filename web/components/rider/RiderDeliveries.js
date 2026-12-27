@@ -41,6 +41,7 @@ function Stop({ label, address, contact, phone, navApp }) {
 
 export default function RiderDeliveries({ showRecent = true }) {
   const jobs = useRiderJobs();
+  const [pins,setPins] = useState({});
   const [finishing, setFinishing] = useState(null); // { id, mode: 'delivered' | 'failed' }
   const [form, setForm] = useState({ note: "", cash: "", reason: "" });
   const { data, busy, gps, delivering, prefs } = jobs || {};
@@ -74,6 +75,8 @@ export default function RiderDeliveries({ showRecent = true }) {
 
       {data.active.map(({ assignment_id, shipment: s }) => {
         const next = NEXT_STEP[s.status];
+        const pending = s.extra_stops?.find(x => !x.completed_at);
+        const needsPin = s.require_pickup_pin && s.status === 'assigned';
         return (
           <div key={assignment_id} className="space-y-3 rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-4">
             <div className="flex items-center justify-between gap-2">
@@ -81,6 +84,8 @@ export default function RiderDeliveries({ showRecent = true }) {
               <span className="text-fs-10 tabular-nums text-[var(--text-secondary)]">{s.tracking_code}</span>
             </div>
             <Stop label="Pickup" address={s.pickup} contact={s.pickup?.contact} phone={s.pickup?.phone} navApp={prefs?.nav_app} />
+            {s.extra_stops?.map((stop,i) => <Stop key={stop._id} label={(stop.completed_at ? 'Completed ' : 'Stop ')+(i+1)} address={stop} contact={stop.contact} phone={stop.phone} navApp={prefs?.nav_app} />)}
+            {needsPin && <input aria-label="Pickup PIN" placeholder="6-digit pickup PIN from sender" autoComplete="off" inputMode="numeric" maxLength={6} value={pins[s.id] || ''} onChange={e=>setPins({...pins,[s.id]:e.target.value.replace(/\D/g,'')})} className="min-h-12 w-full rounded-xl border border-[var(--glass-border)] px-3" />}
             <Stop label="Delivery" address={s.delivery} contact={s.delivery?.contact} phone={s.delivery?.phone} navApp={prefs?.nav_app} />
             <Link href="/rider/map" className="flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-[var(--accent)]/40 bg-[var(--accent)]/5 text-fs-12 font-semibold text-[var(--accent)]"><MapIcon className="size-4" /> Open map with route</Link>
             {s.instructions && <p className="rounded-xl bg-[var(--bg-secondary)] px-3 py-2 text-fs-11">{s.instructions}</p>}
@@ -104,8 +109,10 @@ export default function RiderDeliveries({ showRecent = true }) {
               </div>
             ) : (
               <div className="grid gap-2">
-                {next ? (
-                  <button type="button" disabled={!!busy} onClick={() => step(s, { status: next.status }, null)} className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-2xl bg-[var(--accent)] text-fs-13 font-semibold text-white disabled:opacity-50">{busy ? <Loader2 className="size-4 animate-spin" /> : null}{next.label}</button>
+                {pending && s.status !== 'assigned' ? (
+                  <button type="button" disabled={!!busy} onClick={()=>step(s,{status:'stop_completed',stop_id:pending._id},'Stop confirmed')} className="min-h-12 rounded-2xl bg-emerald-700 text-white">Confirm handoff to {pending.contact}</button>
+                ) : next ? (
+                  <button type="button" disabled={!!busy || (needsPin && pins[s.id]?.length !== 6)} onClick={() => step(s, { status: next.status, pickup_pin:needsPin ? pins[s.id] : undefined }, null)} className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-2xl bg-[var(--accent)] text-fs-13 font-semibold text-white disabled:opacity-50">{busy ? <Loader2 className="size-4 animate-spin" /> : null}{next.label}</button>
                 ) : (
                   <button type="button" onClick={() => setFinishing({ id: s.id, mode: "delivered" })} className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-2xl bg-emerald-600 text-fs-13 font-semibold text-white"><Check className="size-4" /> Delivered</button>
                 )}

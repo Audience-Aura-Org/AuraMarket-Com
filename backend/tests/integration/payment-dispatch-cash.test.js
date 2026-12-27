@@ -114,3 +114,40 @@ describe('Rider cash', () => {
     expect(r.status).toBe(404)
   })
 })
+
+it('allows just one shipment per customer booking key', async () => {
+  await Shipment.createIndexes()
+  const key = '1234567890abcdef'
+  const results = await Promise.allSettled([1,2].map(() => Shipment.create(parcel({booked_by:riderUser._id, booking_key:key}))))
+  expect(results.filter(r=>r.status==='fulfilled')).toHaveLength(1)
+  expect(results.find(r=>r.status==='rejected').reason.code).toBe(11000)
+  await Shipment.create(parcel({booked_by:owner._id,booking_key:key}))
+})
+
+it('keeps a cancelled shipment closed when payment arrives late and flags it once', async () => {
+  const Transaction = require('../../models/Transaction.model')
+  const {settleGatewayTransaction} = require('../../controllers/payment.controller')
+  const shipment = await Shipment.create(parcel({status:'cancelled',payment_status:'pending',booked_by:riderUser._id}))
+  const payment = await Transaction.create({
+    user_id:riderUser._id, amount:1500, type:'payment', gateway:'pawapay', description:'Late payment', reference:'late-'+shipment._id,
+    metadata:{type:'p2p',shipment_id:shipment._id,tracking_code:shipment.tracking_code}
+  })
+  for(let i=0;i<2;i++) await settleGatewayTransaction(payment,{},app,'','pawapay')
+  expect((await Shipment.findById(shipment._id)).status).toBe('cancelled')
+  expect(await Transaction.countDocuments({type:'refund',status:'pending','metadata.payment_reference':payment.reference})).toBe(1)
+})
+
+it('applies the first collection only once and leaves a second charge for review', async () => {
+  const Transaction = require('../../models/Transaction.model')
+  const {settleGatewayTransaction} = require('../../controllers/payment.controller')
+  const shipment = await Shipment.create(parcel({status:'pending',payment_status:'pending',booked_by:riderUser._id}))
+  for (const prefix of ['first','second']) {
+    const payment = await Transaction.create({
+      user_id:riderUser._id, amount:1500, type:'payment', gateway:'pawapay', description:'Delivery', reference:prefix+shipment._id,
+      metadata:{type:'p2p',shipment_id:shipment._id,tracking_code:shipment.tracking_code}
+    })
+    await settleGatewayTransaction(payment,{},app,'','pawapay')
+  }
+  expect(await Shipment.findById(shipment._id)).toMatchObject({status:'assigned',payment_status:'paid',payment_reference:'first'+shipment._id})
+  expect(await Transaction.countDocuments({type:'refund',status:'pending','metadata.payment_reference':'second'+shipment._id})).toBe(1)
+})

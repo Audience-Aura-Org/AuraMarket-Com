@@ -17,7 +17,7 @@ const RiderProfileSchema = new mongoose.Schema(
     status: { type: String, enum: ['invited', 'active', 'inactive', 'declined'], default: 'invited' },
     availability: { type: String, enum: ['offline', 'online', 'busy'], default: 'offline' },
     phone: { type: String, default: null },
-    vehicle_type: { type: String, enum: ['motorcycle', 'bicycle', 'car', 'van', 'on_foot'], default: 'motorcycle' },
+    vehicle_type: { type: String, enum: ['motorcycle', 'bicycle', 'car', 'van', 'truck', 'on_foot'], default: 'motorcycle' },
     vehicle_plate: { type: String, default: null, maxlength: 20 },
     invited_by: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     invited_at: { type: Date, default: Date.now },
@@ -29,6 +29,7 @@ const RiderProfileSchema = new mongoose.Schema(
       lat: Number,
       lng: Number,
       accuracy_m: Number,
+      anchor: { lat:Number, lng:Number, since:Date },
       at: Date,
     },
     history: [{

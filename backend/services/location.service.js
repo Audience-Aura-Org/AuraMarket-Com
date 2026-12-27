@@ -98,11 +98,12 @@ const search = async (rawQuery, { limit = 10, session, bias } = {}) => {
   // Our quartiers and curated places first (they carry the pricing zone), then
   // Google's places (most complete), then OpenStreetMap streets and landmarks,
   // skipping names we already have.
-  const known = new Set(own.map((r) => r.name.toLowerCase()));
+  const resultKey = r => [r.name,r.address || r.city,r.quartier,r.point?.lat,r.point?.lng].join('|').toLowerCase();
+  const known = new Set(own.map(resultKey));
   const [google, osm] = await Promise.all([googlePlaces.suggest(q, { session, bias }), geocode(q)]);
   const extra = [];
   for (const r of [...google, ...osm]) {
-    const k = r.name?.toLowerCase();
+    const k = r.name && resultKey(r);
     if (!k || known.has(k)) continue;
     known.add(k);
     extra.push(r);
@@ -120,7 +121,15 @@ const resolvePoint = async ({ lat, lng }) => {
   ]);
   if (!nearest.length) return { zone: null, needs_confirmation: true, reason: 'no_coverage', alternatives: [] };
 
-  const related = await LogisticZone.find({ _id: { $in: nearest.flatMap((z) => z.ancestors || []) } }).select('name type').lean();
+  const [related, nearby] = await Promise.all([
+    LogisticZone.find({ _id: { $in: nearest.flatMap((z) => z.ancestors || []) } }).select('name type').lean(),
+    Place.aggregate([
+      { $geoNear: { near: { type: 'Point', coordinates: [lng, lat] }, key: 'location', distanceField: 'distance_m',
+        spherical: true, maxDistance: 250, query: { approved: true } } },
+      { $limit: 3 },
+      { $project: { _id: 0, name: 1, distance_m: { $round: ['$distance_m', 0] } } },
+    ]).catch(() => []),
+  ]);
   const byId = new Map(related.map((z) => [z._id.toString(), z]));
   const shape = (z) => ({ zone_id: z._id, name: z.name, ...zoneLabel(z, byId), distance_m: Math.round(z.distance_m) });
   const [best, second] = nearest;
@@ -128,6 +137,7 @@ const resolvePoint = async ({ lat, lng }) => {
   const tooClose = second && second.distance_m - best.distance_m < MIN_MARGIN_METERS;
   return {
     zone: shape(best),
+    nearby,
     needs_confirmation: Boolean(tooFar || tooClose),
     reason: tooFar ? 'far_from_known_quartiers' : tooClose ? 'between_quartiers' : null,
     alternatives: nearest.slice(1).map(shape),

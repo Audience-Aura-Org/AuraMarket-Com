@@ -72,6 +72,12 @@ export default function AdminLiveMapPage() {
       {error && <p className="rounded-2xl border border-rose-500/30 bg-rose-500/5 px-4 py-3 text-fs-11">{error}</p>}
 
       {/* Full width, and as tall as the screen allows. */}
+      {riders.filter(r => r.stationary_minutes >= 10).map(r => (
+        <div key={r.rider_id} role="status" className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-fs-13">
+          <strong>{r.name} &middot; {r.job?.tracking_code}</strong> stayed within 75 m for {r.stationary_minutes} min.
+          Last update {new Date(r.at).toLocaleTimeString()}.
+        </div>
+      ))}
       <FleetMap riders={riders} deliveries={deliveries} height="h-[calc(100dvh-220px)] min-h-[480px]" />
 
       <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-fs-11 text-[var(--text-secondary)]">

@@ -29,10 +29,16 @@ const payload = (d) => ({
 
 function Editor({ initial, onCancel, onSave, saving }) {
   const [d, setD] = useState(initial);
-  const ready = Boolean(d.zone_id || d.location);
+  const ready = Boolean(d.zone_id && d.location);
   return (
     <div className="space-y-3 rounded-3xl border border-[var(--accent)]/30 bg-[var(--bg-primary)] p-4">
       <input value={d.label || ''} onChange={(e) => setD({ ...d, label: e.target.value.slice(0, 40) })} placeholder="Name it (e.g. Home, Office)" aria-label="Address name" className={FIELD} />
+      <div className="flex flex-wrap gap-2">
+        {['Home', 'Work', 'School', 'Shop'].map(name => (
+          <button key={name} type="button" aria-pressed={d.label === name} onClick={() => setD({ ...d, label: name })}
+            className="rounded-full bg-[var(--bg-secondary)] px-4 py-2 text-fs-12 font-semibold aria-pressed:bg-[var(--accent)] aria-pressed:text-white">{name}</button>
+        ))}
+      </div>
       <LocationPicker label="Place" value={d} onChange={(v) => setD({ ...d, ...v })} />
       <div className="grid gap-2 sm:grid-cols-2">
         <input value={d.recipient_name || ''} onChange={(e) => setD({ ...d, recipient_name: e.target.value.slice(0, 80) })} placeholder="Who receives here (optional)" aria-label="Recipient name" className={FIELD} />
@@ -85,7 +91,13 @@ export default function SavedAddressesTab() {
             </p>
             <p className="truncate text-fs-11 text-[var(--text-secondary)]">{savedLine(a) || '—'}</p>
             {a.landmark_description && <p className="truncate text-fs-11 text-[var(--text-secondary)]">{a.landmark_description}</p>}
-            {a.location?.lat == null && <p className="text-fs-11 font-semibold text-amber-600">No exact spot yet. Edit it and search the place so riders find you.</p>}
+            {a.location?.lat != null && a.location?.lng != null && (
+              <a target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-fs-12 font-semibold text-[var(--accent)]"
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.location.lat + ',' + a.location.lng)}`}>
+                <MapPin className="size-3" /> View address in Maps
+              </a>
+            )}
+            {a.location?.lat == null && <p className="text-fs-11 font-semibold text-amber-600">Edit and select this address from search.</p>}
           </div>
           <div className="flex shrink-0 gap-1">
             {!a.isDefault && <button type="button" aria-label="Make default" title="Make default" onClick={() => run(() => api.patch(`/addresses/${a._id}`, { isDefault: true }), 'Default address changed.')} className="flex size-9 items-center justify-center rounded-xl hover:bg-[var(--accent)]/10"><Star className="size-4" /></button>}

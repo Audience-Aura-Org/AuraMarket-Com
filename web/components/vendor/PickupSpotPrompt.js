@@ -8,20 +8,20 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { MapPin } from 'lucide-react';
 import api from '@/services/api';
-import { useFeatureFlag } from '@/lib/featureFlags';
+
 
 export default function PickupSpotPrompt() {
-  const enabled = useFeatureFlag('location_picker');
+
   const [missing, setMissing] = useState(false);
 
   useEffect(() => {
-    if (!enabled) return;
+
     api.get('/vendors/me', { skipClientCache: true })
       .then((res) => setMissing(res.data?.data?.vendor?.pickup_address?.location?.lat == null))
       .catch(() => {});
-  }, [enabled]);
+  }, []);
 
-  if (!enabled || !missing) return null;
+  if (!missing) return null;
   return (
     <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
       <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600"><MapPin className="size-5" /></div>

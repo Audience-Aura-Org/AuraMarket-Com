@@ -183,16 +183,16 @@ const getSearchCompatibleFirms = async (req, res, next) => {
     // cannot take it (e.g. a city it does not serve).
     const distanceQuotes = new Map();
     if (dropoff) {
-      await Promise.all(firms.filter(isDistance).map(async (f) => {
+      await Promise.all(firms.filter(f=>isDistance(f,dropoff)).map(async (f) => {
         try {
           const fees = await logisticsService.calculateShipmentFees(vendorUserIds, quartier, f._id, { dropoff });
           distanceQuotes.set(f._id.toString(), fees);
         } catch (_) { distanceQuotes.set(f._id.toString(), null); }
       }));
-      firms = firms.filter((f) => !isDistance(f) || distanceQuotes.get(f._id.toString()));
+      firms = firms.filter((f) => !isDistance(f,dropoff) || distanceQuotes.get(f._id.toString()));
     }
     const annotatedFirms = firms.map(f => {
-      if (isDistance(f)) {
+      if (isDistance(f,dropoff)) {
         const raw = typeof f.toObject === 'function' ? f.toObject() : { ...f };
         const q = distanceQuotes.get(f._id.toString());
         return {
@@ -508,6 +508,29 @@ const modifyShipmentStatus = async (req, res, next) => {
       throw new Error('Access denied.');
     }
 
+    if (shipment.status === 'assigned' && shipment.require_pickup_pin &&
+        ['picked_up','in_transit','out_for_delivery','delivered'].includes(status)) {
+      const pinRecord = await Shipment.findById(id).select('+pickup_pin').session(session);
+      const recent = Date.now() - new Date(shipment.pickup_last_attempt || 0).getTime() < 300000;
+      if (recent && shipment.pickup_attempts >= 5) {
+        await session.abortTransaction();
+        await session.endSession();
+        return res.status(429).json({success:false,message:'Too many attempts. Wait five minutes.'});
+      }
+      if (status !== 'picked_up' || !pinRecord.pickup_pin || req.body.pickup_pin !== pinRecord.pickup_pin) {
+        await session.abortTransaction();
+        await session.endSession();
+        await Shipment.updateOne({_id:id,status:'assigned'},recent
+          ? {$inc:{pickup_attempts:1},$set:{pickup_last_attempt:new Date()}}
+          : {$set:{pickup_attempts:1,pickup_last_attempt:new Date()}});
+        return res.status(400).json({success:false,message:'Confirm pickup with the six-digit pickup PIN.'});
+      }
+    }
+    if (status === 'delivered' && require('../services/deliveryStops').nextStop(shipment)) {
+      await session.abortTransaction();
+      await session.endSession();
+      return res.status(409).json({success:false,message:'Confirm all intermediate deliveries first.'});
+    }
     const allowedTransitions = {
       pending: ['assigned', 'cancelled'],
       assigned: ['picked_up', 'in_transit', 'out_for_delivery', 'delivered', 'failed', 'cancelled'],

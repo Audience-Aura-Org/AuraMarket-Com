@@ -85,6 +85,9 @@ export default function RiderHistoryPage() {
               </div>
               <div className="shrink-0 text-right">
                 {d.earned != null && <p className={`text-fs-12 font-bold tabular-nums ${d.earned > 0 ? "text-emerald-600" : "text-[var(--text-secondary)]"}`}>+{xaf(d.earned)}</p>}
+                {d.quoted_road_km > 0 && d.earned > 0 && <p className="text-fs-10 text-[var(--text-secondary)]">
+                  {xaf(Math.round(d.earned/d.quoted_road_km))}/km<br />{d.quoted_road_km} km quoted
+                </p>}
                 {d.delivery_fee != null && <p className="text-fs-10 tabular-nums text-[var(--text-secondary)]">Fee {xaf(d.delivery_fee)}</p>}
               </div>
             </li>

@@ -97,8 +97,8 @@ export default function AgencyPackagesPage() {
 
   // What each step needs before moving on; the message says what is missing.
   const missing = (n) => {
-    if (n === 1) return !form.sender.name.trim() || !form.sender.phone.trim() ? "Enter the sender's name and phone." : !form.pickup.zone_id ? "Choose the pickup place." : "";
-    if (n === 2) return !form.recipient.name.trim() || !form.recipient.phone.trim() ? "Enter the recipient's name and phone." : !form.delivery.zone_id ? "Choose the delivery place." : "";
+    if (n === 1) return !form.sender.name.trim() || !form.sender.phone.trim() ? "Enter the sender's name and phone." : (!form.pickup.zone_id || !form.pickup.location) ? "Choose the pickup place." : "";
+    if (n === 2) return !form.recipient.name.trim() || !form.recipient.phone.trim() ? "Enter the recipient's name and phone." : (!form.delivery.zone_id || !form.delivery.location) ? "Choose the delivery place." : "";
     if (n === 3) return !form.description.trim() ? "Say what the package is." : "";
     return "";
   };

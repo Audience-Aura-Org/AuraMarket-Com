@@ -28,7 +28,7 @@ import { Capacitor } from '@capacitor/core';
 import AddressField, { spotFromSaved } from '@/components/location/AddressField';
 import { FIELD, LABEL } from '@/lib/formStyles';
 import NetworkLogo from '@/components/wallet/NetworkLogo';
-import { useFeatureFlag } from '@/lib/featureFlags';
+
 
 // Payment gateway return URLs must be public HTTPS URLs, never capacitor://localhost.
 const getPublicWebOrigin = () => {
@@ -127,7 +127,7 @@ function CheckoutContent() {
   const [blockReason, setBlockReason] = useState(null); // null | 'insufficient_wallet' | 'collection_failed'
   const [order, setOrder] = useState(null);
   const [cartItems, setCartItems] = useState([]);
-  const [savedAddresses, setSavedAddresses] = useState([]);
+
   const [createdOrderIds, setCreatedOrderIds] = useState(null);
   const [logisticsFirms, setLogisticsFirms] = useState([]);
   const [logisticsLoading, setLogisticsLoading] = useState(false);
@@ -139,7 +139,7 @@ function CheckoutContent() {
   // Exact delivery spot (place search / map pin), in LocationPicker's shape. Required
   // for delivery orders while the location picker is on; saved back to the chosen
   // saved address (which may predate exact spots) once the order is placed.
-  const exactSpotOn = useFeatureFlag('location_picker');
+
   const [deliverySpot, setDeliverySpot] = useState({});
   const [spotAddressId, setSpotAddressId] = useState(null);
   // A saved address in the address field's shape (its pin, place, quartier and description).
@@ -149,10 +149,11 @@ function CheckoutContent() {
     setDeliverySpot(v);
     setSpotAddressId(v.address_id || null);
     if (v.quartier) handleQuartierChange(v.quartier);
+    else setDeliveryQuartier('');
     setFormData((f) => ({
       ...f,
       city: v.city || f.city,
-      address: v.landmark ?? f.address,
+      address: v.place_name || v.quartier || '',
       ...(v.address_id ? { name: v.recipient_name || f.name, phone: v.contact_phone || f.phone } : {}),
     }));
   };
@@ -181,25 +182,6 @@ function CheckoutContent() {
     if (!normalized) return;
     deliveryQuartierTouchedRef.current = true;
     setDeliveryQuartier(normalized);
-  };
-
-  const applySavedAddress = (addr) => {
-    setDeliverySpot(spotFromAddress(addr));
-    setSpotAddressId(addr?._id || null);
-    setFormData((f) => ({
-      ...f,
-      name: addr.recipient_name || f.name,
-      phone: addr.contact_phone || f.phone,
-      city: addr.city || f.city,
-      address: addr.street || f.address,
-    }));
-    if (addr.quartier) {
-      const normalized = normalizeZoneName(addr.quartier);
-      if (normalized) {
-        deliveryQuartierTouchedRef.current = true;
-        setDeliveryQuartier(normalized);
-      }
-    }
   };
 
   const sumLineItems = (items = []) =>
@@ -323,14 +305,16 @@ function CheckoutContent() {
     const vendorIds = getCheckoutVendorIds();
     if (vendorIds.length === 0) return;
 
+    const controller = new AbortController();
     setLogisticsLoading(true);
     const params = new URLSearchParams({ vendor_ids: vendorIds.join(',') });
     if (deliveryQuartier) params.set('quartier', deliveryQuartier);
     // The exact spot lets distance-priced agencies quote the real trip.
     if (deliverySpot.location?.lat != null) { params.set('lat', deliverySpot.location.lat); params.set('lng', deliverySpot.location.lng); }
     if (deliverySpot.zone_id) params.set('zone_id', deliverySpot.zone_id);
-    api.get(`/logistics/compatible-firms?${params.toString()}`)
+    api.get(`/logistics/compatible-firms?${params.toString()}`,{signal:controller.signal})
       .then(res => {
+        if (controller.signal.aborted) return;
         if (res.data.success) {
            const firms = res.data.data.firms || [];
            setLogisticsFirms(firms);
@@ -354,9 +338,10 @@ function CheckoutContent() {
            }
         }
       })
-      .catch(() => toast.error("Logistics node lookup failed"))
-      .finally(() => setLogisticsLoading(false));
-  }, [deliveryQuartier, order, cartItems, deliverySpot.location?.lat, deliverySpot.location?.lng]);
+      .catch(() => {if (!controller.signal.aborted) {setLogisticsFirms([]); toast.error("Could not check courier prices");}})
+      .finally(() => {if (!controller.signal.aborted) setLogisticsLoading(false);});
+    return () => controller.abort();
+  }, [deliveryQuartier, order, cartItems, deliverySpot.location?.lat, deliverySpot.location?.lng, deliverySpot.zone_id]);
 
   // Hydrate profile + saved address once per user (never overwrite a manually chosen zone)
   useEffect(() => {
@@ -397,7 +382,7 @@ function CheckoutContent() {
       }
 
       if (addrs.length) {
-        setSavedAddresses(addrs);
+
         if (def) applySpot(spotFromAddress(def));
       }
 
@@ -561,7 +546,7 @@ function CheckoutContent() {
       : 0;
     const computedDelivery = orderId && currentOrder?.shipping_fee != null
       ? Number(currentOrder.shipping_fee)
-      : placeOrderPerVendorFee * placeOrderVendorIds.length;
+      : selectedLogistics?.total_fee_estimate ?? placeOrderPerVendorFee * placeOrderVendorIds.length;
     const computedOrderTotal = computedSubtotal + computedDelivery;
 
     const isPayOnDelivery = formData.paymentMethod === 'pay_on_delivery';
@@ -864,7 +849,7 @@ function CheckoutContent() {
     } else if (orderId && order?.shipping_fee != null) {
       deliveryFee = Number(order.shipping_fee);
     } else if (!isVendorManagedDelivery && formData.logistics_company_id && deliveryQuartier) {
-      deliveryFee = feePerVendor * vendorIdsForSummary.length;
+      deliveryFee = selectedLogistics?.total_fee_estimate ?? feePerVendor * vendorIdsForSummary.length;
     }
 
     const collectionFee = isMobileMoneyPayment(formData.paymentMethod)
@@ -888,6 +873,7 @@ function CheckoutContent() {
     formData.phone,
     feeRates,
     deliveryQuartier,
+    selectedLogistics?.total_fee_estimate,
     feePerVendor,
     vendorIdsForSummary.length,
   ]);
@@ -926,7 +912,7 @@ function CheckoutContent() {
   const hasRetailItems = cartItems.some(it => !it.is_meal);
   const isPickupOrDineIn = ['pickup', 'dine_in'].includes(fulfilmentType) && !hasRetailItems;
   // Delivery orders need the exact spot once the location picker is on (not when paying an existing order).
-  const needsDeliverySpot = exactSpotOn && !isPickupOrDineIn && !orderId && !deliverySpot.location;
+  const needsDeliverySpot = !isPickupOrDineIn && !orderId && (!deliverySpot.location || !deliverySpot.zone_id);
   const isPreOrder = fulfilmentType === 'pre_order';
   const preorderDates = useMemo(() => {
     const meals = cartItems.filter(item => item.is_meal);
@@ -939,7 +925,7 @@ function CheckoutContent() {
   const effectiveEscrowEnabled = formData.escrowEnabled && !isFoodOrder;
 
   const checkoutBlocked =
-    (!isPickupOrDineIn && !deliveryQuartier) ||
+    (!isPickupOrDineIn && !orderId && (!deliveryQuartier || needsDeliverySpot || (!isVendorManagedDelivery && logisticsLoading))) ||
     (!isPickupOrDineIn && !isVendorManagedDelivery && !formData.logistics_company_id) ||
     (isPreOrder && !preorderDates.includes(preOrderDate)) ||
     vendorMinimumErrors.length > 0;
@@ -950,7 +936,7 @@ function CheckoutContent() {
         acc[vId] = { 
            id: vId, 
            name: item.vendor_name || order?.vendor_id?.store_name || order?.vendor_id?.user_id?.name || 'Merchant Enterprise',
-           fee: feePerVendor,
+           fee: selectedLogistics?.distance_quotes?.find(q=>String(q.vendor_id)===String(vId))?.fee ?? feePerVendor,
         };
      }
      return acc;
@@ -1244,43 +1230,6 @@ function CheckoutContent() {
                     <div className="glass-panel space-y-5 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)]/70 p-4 sm:p-5 md:p-6">
 
                        {/* Saved address quick-select — shown when user has addresses on file */}
-                       {savedAddresses.length > 0 && !isPickupOrDineIn && !(exactSpotOn && !orderId) && (
-                         <div className="space-y-2">
-                           <p className="text-fs-11 font-semibold text-[var(--text-secondary)] tracking-tight ml-1">Saved Addresses</p>
-                           <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x">
-                             {savedAddresses.map((addr) => {
-                               const isActive =
-                                 formData.city === addr.city &&
-                                 formData.address === addr.street;
-                               return (
-                                 <button
-                                   key={addr._id}
-                                   type="button"
-                                   onClick={() => applySavedAddress(addr)}
-                                   className={`snap-start shrink-0 flex flex-col gap-0.5 rounded-xl border px-3 py-2.5 text-left transition-all min-w-[140px] max-w-[180px] ${
-                                     isActive
-                                       ? 'border-[var(--accent)] bg-[var(--accent)]/10'
-                                       : 'border-[var(--glass-border)] bg-[var(--bg-secondary)] hover:border-[var(--accent)]/40'
-                                   }`}
-                                 >
-                                   <div className="flex items-center gap-1.5">
-                                     <MapPin className={`size-3 shrink-0 ${isActive ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`} />
-                                     <span className={`text-fs-11 font-bold truncate ${isActive ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'}`}>
-                                       {addr.label || 'Address'}
-                                     </span>
-                                     {addr.isDefault && (
-                                       <span className="ml-auto text-fs-9 font-bold text-[var(--accent)] bg-[var(--accent)]/10 rounded px-1">Default</span>
-                                     )}
-                                   </div>
-                                   <p className="text-fs-10 text-[var(--text-secondary)] truncate">{addr.city}{addr.region ? `, ${addr.region}` : ''}</p>
-                                   {addr.street && <p className="text-fs-10 text-[var(--text-secondary)] truncate opacity-70">{addr.street}</p>}
-                                 </button>
-                               );
-                             })}
-                           </div>
-                         </div>
-                       )}
-
                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
                           <div className="space-y-2 md:space-y-3">
                             <label className={LABEL}>Consignee Name</label>
@@ -1338,40 +1287,19 @@ function CheckoutContent() {
 
                           {/* Exact delivery spot: one search field, like ride-hailing apps.
                               Choosing a place also sets the quartier (pricing) below. */}
-                          {!isPickupOrDineIn && exactSpotOn && !orderId && (
+                          {!isPickupOrDineIn && !orderId && (
                             <div id="delivery-spot" className="md:col-span-2 space-y-2">
                               <AddressField label="Delivery address" value={deliverySpot} onChange={applySpot} />
                               {needsDeliverySpot && (
-                                <p className="text-fs-11 font-semibold text-amber-600">Search a nearby place or street, or drop the pin, so the rider finds you.</p>
+                                <p className="text-fs-11 font-semibold text-amber-600">Search for a street, building or nearby business.</p>
                               )}
                             </div>
                           )}
 
-                          {/* Delivery zone and street: only without the address field (place search off). */}
-                          {!isPickupOrDineIn && !(exactSpotOn && !orderId) && (
-                            <div className="md:col-span-2 space-y-3 md:space-y-4">
-                              <label className={LABEL}>Delivery Quartier (Zone)</label>
-                              <ZonePickerField
-                                value={deliveryQuartier}
-                                onChange={handleQuartierChange}
-                                zones={zones}
-                              />
-                            </div>
-                          )}
-
-                          {!isPickupOrDineIn && !(exactSpotOn && !orderId) && (
-                            <div className="md:col-span-2 space-y-2 md:space-y-3">
-                              <label className={LABEL}>Precise Landing Details (Build/Street No.)</label>
-                              <textarea
-                                placeholder="House number, color of gate, or specific landmarks..."
-                                rows={3}
-                                value={formData.address}
-                                onChange={e => setFormData(prev => ({...prev, address: e.target.value}))}
-                                className={`${FIELD} resize-none py-3`}
-                              />
-                            </div>
-                          )}
-
+                          {!isPickupOrDineIn && orderId && <div className="md:col-span-2">
+                            <p className={LABEL}>Delivery address</p>
+                            <p>{[order?.shipping_address?.place_name || order?.shipping_address?.street, order?.shipping_address?.quartier, order?.shipping_address?.city].filter(Boolean).join(', ')}</p>
+                          </div>}
                        </div>
 
                        {/* Logistics section — hidden for pickup/dine-in */}
@@ -1830,211 +1758,6 @@ function CheckoutContent() {
           </div>
         </div>
       </main>
-    </div>
-  );
-}
-
-function ZonePickerField({ value, onChange, zones }) {
-  const [displayZone, setDisplayZone] = useState('');
-  const [zoneOpen, setZoneOpen] = useState(false);
-  const [ready, setReady] = useState(false);
-  const pickerRef = useRef(null);
-  const userPickedRef = useRef(false);
-
-  useEffect(() => {
-    try {
-      const saved = normalizeZoneName(sessionStorage.getItem(CHECKOUT_QUARTIER_KEY) || '');
-      if (saved && !userPickedRef.current) {
-        setDisplayZone(saved);
-        onChange(saved);
-      } else if (value) {
-        setDisplayZone(value);
-      }
-    } catch {
-      if (value) setDisplayZone(value);
-    }
-    setReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (userPickedRef.current) return;
-    if (value) setDisplayZone(value);
-  }, [value]);
-
-  useEffect(() => {
-    if (!zoneOpen) return undefined;
-
-    const handleClickOutside = (event) => {
-      if (pickerRef.current && !pickerRef.current.contains(event.target)) {
-        setZoneOpen(false);
-      }
-    };
-    const handleEscape = (event) => {
-      if (event.key === 'Escape') setZoneOpen(false);
-    };
-
-    document.addEventListener('click', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('click', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [zoneOpen]);
-
-  const pickZone = (zoneName) => {
-    const normalized = getZoneName({ name: zoneName });
-    if (!normalized) return;
-    userPickedRef.current = true;
-    flushSync(() => {
-      setDisplayZone(normalized);
-      setZoneOpen(false);
-    });
-    try {
-      sessionStorage.setItem(CHECKOUT_QUARTIER_KEY, normalized);
-    } catch {}
-    onChange(normalized);
-  };
-
-  const label = ready ? (displayZone || 'Search and select your zone') : 'Search and select your zone';
-
-  return (
-    <div className="relative" ref={pickerRef}>
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          setZoneOpen((open) => !open);
-        }}
-        aria-expanded={zoneOpen}
-        aria-haspopup="listbox"
-        className={`flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left outline-none transition-all ${
-          zoneOpen
-            ? 'border-[var(--accent)] bg-[var(--accent)]/5'
-            : displayZone
-              ? 'border-[var(--accent)]/25 bg-[var(--accent)]/8 hover:border-[var(--accent)]/40'
-              : 'border-[var(--glass-border)] bg-[var(--bg-secondary)] hover:border-[var(--accent)]/30'
-        }`}
-      >
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${
-            displayZone ? 'bg-[var(--accent)]/15 text-[var(--accent)]' : 'bg-[var(--bg-primary)] text-[var(--accent)] opacity-40'
-          }`}>
-            {displayZone ? <CheckCircle2 className="size-5" /> : <MapPin className="size-5" />}
-          </div>
-          <p
-            key={displayZone || 'empty'}
-            suppressHydrationWarning
-            className={`min-w-0 flex-1 break-words text-sm font-bold ${
-              displayZone ? 'text-[var(--text-primary)]' : 'text-[var(--text-primary)] opacity-50'
-            }`}
-          >
-            {label}
-          </p>
-        </div>
-        <ChevronDown className={`size-5 shrink-0 text-[var(--accent)] opacity-60 transition-transform ${zoneOpen ? 'rotate-180' : ''}`} />
-      </button>
-
-      <SearchableZoneDropdown
-        open={zoneOpen}
-        selected={displayZone}
-        onSelect={pickZone}
-        onClose={() => setZoneOpen(false)}
-        zones={zones}
-      />
-    </div>
-  );
-}
-
-function SearchableZoneDropdown({ open, selected, onSelect, onClose, zones }) {
-  const [query, setQuery] = useState('');
-  const searchInputRef = useRef(null);
-
-  useEffect(() => {
-    if (!open) {
-      setQuery('');
-      return;
-    }
-    const timer = window.setTimeout(() => searchInputRef.current?.focus(), 0);
-    return () => window.clearTimeout(timer);
-  }, [open]);
-  
-  if (!open) return null;
-
-  const filtered = (zones || []).filter((z) => 
-    getZoneName(z).toLowerCase().includes(query.toLowerCase())
-  );
-
-  const handleSelect = (zone) => {
-    const zoneName = getZoneName(zone);
-    if (!zoneName) return;
-    onSelect(zoneName);
-    setQuery('');
-  };
-
-  return (
-    <div
-      role="listbox"
-      aria-label="Delivery zones"
-      onMouseDown={(e) => e.stopPropagation()}
-      onClick={(e) => e.stopPropagation()}
-      className="absolute left-0 top-full z-[110] mt-2 w-full overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] shadow-xl animate-in fade-in slide-in-from-top-2 duration-200"
-    >
-      <div className="border-b border-[var(--glass-border)] bg-[var(--bg-secondary)]/30 p-2.5">
-         {selected ? (
-           <p className="mb-2 px-1 text-fs-10 font-semibold uppercase tracking-wider text-[var(--text-secondary)] opacity-60">
-             Switch from <span className="text-[var(--accent)]">{selected}</span>
-           </p>
-         ) : null}
-         <div className="relative group">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 size-3 opacity-20 group-focus-within:text-[var(--accent)] transition-all" />
-            <input
-               ref={searchInputRef}
-               placeholder={selected ? 'Search another zone...' : 'Search Quartier...'}
-               value={query}
-               onChange={e => setQuery(e.target.value)}
-               className="w-full bg-transparent pl-10 pr-4 py-2 text-fs-14 font-normal outline-none placeholder:text-fs-13"
-            />
-         </div>
-      </div>
-      <div className="max-h-56 overflow-y-auto no-scrollbar">
-         {filtered.length === 0 ? (
-            <div className="p-8 text-center opacity-30">
-               <p className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight">No zones found</p>
-            </div>
-         ) : (
-            filtered.map((z) => {
-              const zoneName = getZoneName(z);
-              const isSelected = normalizeZoneName(selected).toLowerCase() === zoneName.toLowerCase();
-              return (
-               <button
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  key={z._id || zoneName}
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    handleSelect(z);
-                  }}
-                  className={`w-full p-4 flex items-center gap-4 transition-all text-left ${
-                    isSelected
-                      ? 'bg-[var(--accent)]/10 hover:bg-[var(--accent)]/15'
-                      : 'hover:bg-[var(--accent)]/5'
-                  }`}
-               >
-                  <MapPin className="size-4 opacity-20 text-[var(--accent)]" />
-                  <div className="min-w-0 flex-1">
-                     <p className="text-fs-11 lg:text-fs-12  font-semibold tracking-tight truncate">{zoneName}</p>
-                     {isSelected ? (
-                       <p className="mt-0.5 text-fs-10 font-medium text-[var(--accent)]">Current zone</p>
-                     ) : null}
-                  </div>
-                  {isSelected ? <CheckCircle2 className="size-4 text-[var(--accent)]" /> : null}
-               </button>
-              );
-            })
-         )}
-      </div>
     </div>
   );
 }

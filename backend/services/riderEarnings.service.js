@@ -37,7 +37,7 @@ const tally = async (riderId, agencyId, since) => {
 
 const summary = async (riderId, agencyId) => {
   const now = new Date();
-  const [agency, today, week, month, all, paid, missed, cash] = await Promise.all([
+  const [agency, today, week, month, all, paid, missed, cash, days, payouts] = await Promise.all([
     LogisticsCompany.findById(agencyId).select('rider_pay').lean(),
     tally(riderId, agencyId, startOf('day', now)),
     tally(riderId, agencyId, startOf('week', now)),
@@ -46,9 +46,19 @@ const summary = async (riderId, agencyId) => {
     RiderPayout.aggregate([{ $match: { rider_id: oid(riderId), agency_id: oid(agencyId) } }, { $group: { _id: null, total: { $sum: '$amount' }, last: { $max: '$createdAt' } } }]),
     DeliveryAssignment.countDocuments({ rider_id: riderId, agency_id: agencyId, status: 'expired', offered_at: { $gte: startOf('day', now) } }),
     riderCash.balanceFor(agencyId, riderId),
+    DeliveryAssignment.aggregate([
+      { $match: { rider_id: oid(riderId), agency_id: oid(agencyId), completed_at: { $gte: new Date(startOf('day',now).getTime()-27*86400000) } } },
+      { $group: { _id: { $dateToString: { date:'$completed_at', format:'%Y-%m-%d', timezone:'Africa/Douala' } }, earned: { $sum:'$rider_pay' } } },
+    ]),
+    RiderPayout.find({agency_id:agencyId, rider_id:riderId}).select('createdAt amount').sort({createdAt:-1}).limit(10).lean(),
   ]);
   const paidTotal = paid[0]?.total || 0;
   return {
+    payouts,
+    daily: Array.from({length:28}, (_,i) => {
+      const date = new Date(now.getTime()+TZ_OFFSET_MS-(27-i)*86400000).toISOString().slice(0,10);
+      return {date, earned:days.find(row => row._id === date)?.earned || 0};
+    }),
     pay_rule: agency?.rider_pay?.mode ? agency.rider_pay : null,
     today: { delivered: today.delivered, failed: today.failed, missed_offers: missed, earned: today.earned },
     week: { delivered: week.delivered, earned: week.earned },
@@ -89,7 +99,7 @@ const history = async (riderId, { before = null, outcome = null, from = null, to
     if (anchor) q.$or = [{ completed_at: { $lt: anchor.completed_at } }, { completed_at: anchor.completed_at, _id: { $lt: anchor._id } }];
   }
   const rows = await DeliveryAssignment.find(q)
-    .populate('shipment_id', 'tracking_code pickup_address.quartier pickup_address.city delivery_address.quartier delivery_address.city agency_package.collected_amount')
+    .populate('shipment_id', 'tracking_code quoted_road_km pickup_address.quartier pickup_address.city delivery_address.quartier delivery_address.city agency_package.collected_amount')
     .sort({ completed_at: -1, _id: -1 }).limit(Math.min(50, limit) + 1).lean();
   const has_more = rows.length > limit;
   return {
@@ -103,6 +113,7 @@ const history = async (riderId, { before = null, outcome = null, from = null, to
       to: a.shipment_id?.delivery_address?.quartier || null,
       delivery_fee: a.delivery_fee,
       earned: a.rider_pay,
+      quoted_road_km: a.shipment_id?.quoted_road_km || null,
       cash_collected: a.shipment_id?.agency_package?.collected_amount || 0,
     })),
   };

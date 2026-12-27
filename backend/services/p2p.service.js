@@ -110,14 +110,14 @@ const resolveZonePrice = (provider, hierarchyIdStrings, hierarchyNames) => {
  * Returns null when the provider does not cover the trip.
  */
 const providerBasePrice = async (provider, { pickup_zone_id, dropoff_zone_id, pickup_location, dropoff_location, dropoffHierarchy }) => {
-  if (isDistance(provider)) {
+  if (isDistance(provider,{location:dropoff_location})) {
     const q = await priceDelivery(provider, {
       pickup: { zone_id: pickup_zone_id, location: pickup_location || null },
       dropoff: { zone_id: dropoff_zone_id, location: dropoff_location || null },
     });
-    return q.error ? null : q.fee;
+    return {distance_km:q.distance_km,approx:q.approx,fee:q.error ? null : q.fee, road_km: !q.approx && q.distance_km > 0 ? q.distance_km : null};
   }
-  return resolveZonePrice(provider, dropoffHierarchy.ids, dropoffHierarchy.names);
+  return {fee:resolveZonePrice(provider, dropoffHierarchy.ids, dropoffHierarchy.names), road_km:null};
 };
 
 const getQuotes = async ({ pickup_zone_id, dropoff_zone_id, weight_tier, pickup_location, dropoff_location }) => {
@@ -161,7 +161,7 @@ const getQuotes = async ({ pickup_zone_id, dropoff_zone_id, weight_tier, pickup_
     }
 
     // Resolve dropoff price from rate card
-    const basePrice = await providerBasePrice(provider, { pickup_zone_id, dropoff_zone_id, pickup_location, dropoff_location, dropoffHierarchy });
+    const {fee:basePrice,distance_km,approx} = await providerBasePrice(provider, { pickup_zone_id, dropoff_zone_id, pickup_location, dropoff_location, dropoffHierarchy });
     if (basePrice === null) {
       console.log(`[p2p.getQuotes] ${provider.company_name}: no price for dropoff zone`);
       continue;
@@ -173,6 +173,7 @@ const getQuotes = async ({ pickup_zone_id, dropoff_zone_id, weight_tier, pickup_
 
     quotes.push({
       provider_id: provider._id.toString(),
+      distance_km, approx,
       provider_name: provider.company_name,
       provider_logo: provider.logo || null,
       provider_rating: provider.rating || 0,
@@ -230,7 +231,7 @@ const getQuoteForProvider = async ({ provider_id, pickup_zone_id, dropoff_zone_i
   }
 
   const dropoffHierarchy = await buildZoneHierarchy(dropoff_zone_id);
-  const basePrice = await providerBasePrice(provider, { pickup_zone_id, dropoff_zone_id, pickup_location, dropoff_location, dropoffHierarchy });
+  const {fee:basePrice, road_km,distance_km,approx} = await providerBasePrice(provider, { pickup_zone_id, dropoff_zone_id, pickup_location, dropoff_location, dropoffHierarchy });
   if (basePrice === null) {
     return { coverage: false, reason: 'Delivery location not covered by this provider' };
   }
@@ -241,6 +242,7 @@ const getQuoteForProvider = async ({ provider_id, pickup_zone_id, dropoff_zone_i
 
   return {
     coverage: true,
+    road_km, distance_km, approx,
     price: totalPrice,
     base_price: price,
     platform_fee: platformFee,
