@@ -203,7 +203,11 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
   };
 
   const useMyLocation = () => {
-    if (!navigator.geolocation) { setError('This device cannot share its location. Search or tap the map instead.'); return; }
+    // Do not leave a previous address payable while the device requests permission.
+    changeSearch('');
+    setFocused(false);
+    setShowMap(false);
+    if (!navigator.geolocation) { setError('Location is unavailable on this device. Search for your address.'); return; }
     const seq = ++resolveSeq.current;
     setLocating(true); setError(''); setChecking(false); setPicking(false);
     navigator.geolocation.getCurrentPosition(
@@ -215,9 +219,9 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
       (err) => {
         if (seq !== resolveSeq.current) return;
         setLocating(false);
-        setError(err.code === 1 ? 'Allow location access or choose on the map.' : 'GPS unavailable. Try again or tap the map.');
+        setError(err.code === 1 ? 'Allow location access on your phone or search for your address.' : 'Could not get your current location. Try again or search for your address.');
       },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 10000 }
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
     );
   };
 
@@ -300,6 +304,11 @@ export default function LocationPicker({ value = {}, onChange, label = 'Location
         </div>
       )}
 
+      {value.location?.source === 'gps' && accuracy > 0 && !showMap && (
+        <p role="status" className="text-fs-12 text-[var(--text-secondary)]">
+          Device location accurate to about {accuracy} m.{accuracy > 50 && ' Search for your address if this is too broad.'}
+        </p>
+      )}
       {checking && <p role="status" className="text-fs-12 text-[var(--text-secondary)]">Finding this address...</p>}
       {value.zone_id && value.location && !checking && (
         <p className="flex items-center gap-1.5 text-fs-11 text-[var(--text-secondary)]">

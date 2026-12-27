@@ -70,3 +70,23 @@ it('keeps Buy Now to one search field and offers saved addresses on focus',()=>{
   expect(screen.getByRole('textbox').value).toBe('Cafe, Akwa');
   expect(screen.queryByText('Home')).toBeNull();
 });
+
+it('uses a fresh device reading for Buy Now and clears the old address while waiting',async()=>{
+  const previous=Object.getOwnPropertyDescriptor(navigator,'geolocation');
+  const getCurrentPosition=vi.fn();
+  Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition}});
+  try {
+    get.mockResolvedValueOnce({data:{data:{street:'Station Road',zone:{zone_id:'new',name:'Akwa',city:'Douala'}}}});
+    render(<Form compact />);
+    fireEvent.click(screen.getByText('Use my current location'));
+    expect(spot().location).toBeNull();
+    const [success,,options]=getCurrentPosition.mock.calls[0];
+    expect(options).toMatchObject({enableHighAccuracy:true,maximumAge:0});
+    await act(async()=>success({coords:{latitude:4.0523,longitude:9.7245,accuracy:12}}));
+    expect(spot()).toMatchObject({zone_id:'new',place_name:'Station Road',location:{lat:4.0523,lng:9.7245,source:'gps'}});
+    expect(screen.getByText(/about 12 m/)).toBeTruthy();
+  } finally {
+    if(previous) Object.defineProperty(navigator,'geolocation',previous);
+    else delete navigator.geolocation;
+  }
+});
