@@ -158,7 +158,7 @@ export default function LogisticsDashboard() {
         {/* Quick links */}
         <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
           <Quick href="/logistics/riders" icon={Bike} label="Riders" />
-          <Quick href="/logistics/tracking" icon={MapIcon} label="Live map" />
+          <Quick href="/logistics/map" icon={MapIcon} label="Live map" />
           <Quick href="/logistics/manifests" icon={Package} label="All shipments" />
           <Quick href="/logistics/pricing" icon={Wallet} label="Prices" />
         </div>

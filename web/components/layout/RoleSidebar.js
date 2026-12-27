@@ -87,7 +87,7 @@ const LOGISTICS_NAV = [
   { icon: 'add_box',             label: 'New package',  href: '/logistics/packages' },
   { icon: 'two_wheeler',         label: 'Riders',       href: '/logistics/riders' },
   { icon: 'payments',            label: 'Prices',       href: '/logistics/pricing' },
-  { icon: 'location_on',         label: 'Live map',     href: '/logistics/tracking' },
+  { icon: 'location_on',         label: 'Live map',     href: '/logistics/map' },
   { icon: 'analytics',           label: 'Performance',  href: '/logistics/analytics' },
   { icon: 'auto_awesome',        label: 'Aura Stories', href: '/discovery?tab=status' },
   { icon: 'chat',                label: 'Messages',     href: '/logistics/messages', badge: 'messages' },
