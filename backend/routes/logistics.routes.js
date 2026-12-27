@@ -69,6 +69,7 @@ router.get('/rider-rules', restrictTo('logistics'), riderRules);
 router.patch('/rider-rules', restrictTo('logistics'), riderRules);
 router.post('/riders/:riderId/payouts', restrictTo('logistics'), riderEarnings.recordRiderPayout);
 router.get('/riders/report', restrictTo('logistics'), require('../controllers/logisticsReport.controller').riderReport);
+router.get('/live-map', restrictTo('logistics'), require('../controllers/logisticsReport.controller').agencyLiveMap);
 
 // ── Agency packages & shareable tracking links ──
 const { createPackage, createTrackingLink } = require('../controllers/agencyPackage.controller');

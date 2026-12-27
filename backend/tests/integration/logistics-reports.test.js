@@ -78,6 +78,29 @@ describe('Admin live map', () => {
   })
 })
 
+describe('Agency live map', () => {
+  it('shows only the agency\'s own online riders and deliveries under way', async () => {
+    const otherOwner = await createLogisticsUser()
+    const other = await LogisticsCompany.create({ user_id: otherOwner._id, company_name: 'Other', contact_email: faker.internet.email().toLowerCase(), contact_phone: '+237600000098', service_regions: ['Douala'], vehicle_types: ['motorcycle'] })
+    const stranger = await createUser({ name: 'Other Rider' })
+    await RiderProfile.create({ user_id: stranger._id, agency_id: other._id, status: 'active', availability: 'online', last_location: { lat: 4.06, lng: 9.71, at: new Date() } })
+    const mine = await ship({ rider_id: paul._id, status: 'out_for_delivery' })
+    await ship({ logistics_id: other._id })
+    await ship({ status: 'delivered' })
+
+    const r = await request(app).get('/api/v1/logistics/live-map').set(authHeader(signToken(owner)))
+    expect(r.status).toBe(200)
+    expect(r.body.data.riders.map((x) => x.name)).toEqual(['Paul Rider'])
+    expect(r.body.data.deliveries.map((d) => d.tracking_code)).toEqual([mine.tracking_code])
+  })
+
+  it('is only for agencies with a profile', async () => {
+    expect((await request(app).get('/api/v1/logistics/live-map').set(authHeader(signToken(paul)))).status).toBe(403)
+    const noFirm = await createLogisticsUser()
+    expect((await request(app).get('/api/v1/logistics/live-map').set(authHeader(signToken(noFirm)))).status).toBe(404)
+  })
+})
+
 describe('Admin shipment plan', () => {
   it('explains where the stops sit, the road between them, the fee basis and the rider', async () => {
     await LogisticZone.create({ name: 'Bonamoussadi', type: 'quartier', level: 3, centroid: { type: 'Point', coordinates: [9.7427, 4.0946] } })

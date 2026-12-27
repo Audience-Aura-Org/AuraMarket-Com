@@ -3,6 +3,7 @@
  *
  *   GET /logistics/riders/report?days=30   agency: rider performance + dispatch quality
  *   GET /admin/logistics/live-map          admin: online riders and deliveries under way
+ *   GET /logistics/live-map                agency: the same, for its own riders and deliveries
  *   GET /admin/logistics/shipments/:id/plan admin: how one delivery is mapped and priced
  *   GET /logistics/shipments/:id/plan       agency: the same, for its own deliveries
  */
@@ -26,12 +27,14 @@ const riderReport = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-const liveMap = async (req, res, next) => {
-  try {
+// scope: {} for the admin (everyone), { agency_id } for one agency.
+const buildLiveMap = async ({ agencyId } = {}) => {
+    const riderScope = agencyId ? { agency_id: agencyId } : {};
+    const shipmentScope = agencyId ? { logistics_id: agencyId } : {};
     const [profiles, shipments] = await Promise.all([
-      RiderProfile.find({ status: 'active', availability: { $ne: 'offline' }, 'last_location.at': { $gte: new Date(Date.now() - FRESH_MS) } })
+      RiderProfile.find({ ...riderScope, status: 'active', availability: { $ne: 'offline' }, 'last_location.at': { $gte: new Date(Date.now() - FRESH_MS) } })
         .populate('user_id', 'name').populate('agency_id', 'company_name').select('user_id agency_id availability vehicle_type last_location').lean(),
-      Shipment.find({ status: { $in: UNDER_WAY }, createdAt: { $gte: new Date(Date.now() - 3 * 864e5) } })
+      Shipment.find({ ...shipmentScope, status: { $in: UNDER_WAY }, createdAt: { $gte: new Date(Date.now() - 3 * 864e5) } })
         .populate('logistics_id', 'company_name').select('tracking_code status type logistics_id rider_id pickup_address delivery_address createdAt').sort({ createdAt: -1 }).limit(300).lean(),
     ]);
     // Exact pins where customers confirmed one, else the quartier centre (flagged approximate).
@@ -58,9 +61,7 @@ const liveMap = async (req, res, next) => {
       return { tracking_code: job.tracking_code, status: job.status, route: r && { heading_to: r.heading_to, coordinates: r.coordinates, eta_min: r.heading_to === 'pickup' ? r.pickup_eta_min : r.dropoff_eta_min, distance_km: r.distance_km } };
     }));
 
-    res.json({
-      success: true,
-      data: {
+    return {
         riders: riders.map((p, i) => ({
           rider_id: p.user_id._id, name: p.user_id.name, agency: p.agency_id?.company_name || null,
           availability: p.availability, vehicle_type: p.vehicle_type,
@@ -76,8 +77,18 @@ const liveMap = async (req, res, next) => {
           dropoff: points[i][1] && { ...points[i][1], quartier: s.delivery_address?.quartier || null },
         })),
         generated_at: new Date(),
-      },
-    });
+    };
+};
+
+const liveMap = async (req, res, next) => {
+  try { res.json({ success: true, data: await buildLiveMap() }); } catch (err) { next(err); }
+};
+
+const agencyLiveMap = async (req, res, next) => {
+  try {
+    const agency = await LogisticsCompany.findOne({ user_id: req.user._id }).select('_id').lean();
+    if (!agency) return res.status(404).json({ success: false, message: 'Set up your delivery agency first.' });
+    res.json({ success: true, data: await buildLiveMap({ agencyId: agency._id }) });
   } catch (err) { next(err); }
 };
 
@@ -148,4 +159,4 @@ const shipmentPlan = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-module.exports = { riderReport, liveMap, shipmentPlan };
+module.exports = { riderReport, liveMap, agencyLiveMap, shipmentPlan };
