@@ -88,7 +88,28 @@ const cancelStaleOrders = async (orderIds = [], reason = 'Payment expired') => {
  * Settle a confirmed deposit transaction (any gateway).
  * Handles both order-payment and direct wallet-deposit flows.
  */
-const settleDeposit = async (txn, app, gateway) => {
+/**
+ * A delivery (p2p) payment is settled exactly like its webhook would: shipment
+ * marked paid and dispatched, or sent to refund review when it was cancelled.
+ * Never a wallet credit.
+ */
+const settleDeliveryPayment = async (txn, app, gateway, raw = null) => {
+  const full = await Transaction.findById(txn._id);
+  if (!full || !['pending', 'processing'].includes(full.status)) return false;
+  const { settleGatewayTransaction } = require('../controllers/payment.controller');
+  try {
+    await settleGatewayTransaction(full, raw || { note: 'Settled by reconciliation' }, app, process.env.WEB_CLIENT_URL || '', gateway);
+  } catch (err) {
+    console.error(`[StaleCleanup] Failed to settle delivery payment ${txn._id}:`, err.message);
+    return false;
+  }
+  const after = await Transaction.findById(txn._id).select('status').lean();
+  if (after?.status === 'completed') webhookHealth.record('cronSettled', gateway);
+  return after?.status === 'completed';
+};
+
+const settleDeposit = async (txn, app, gateway, raw = null) => {
+  if (txn.metadata?.type === 'p2p') return settleDeliveryPayment(txn, app, gateway, raw);
   const session = await mongoose.startSession();
   session.startTransaction();
   try {
@@ -230,7 +251,7 @@ const runCleanup = async (app) => {
         if (!result) continue; // no gateway ID to query
 
         if (result.status === 'SUCCESSFUL') {
-          if (await settleDeposit(txn, app, gateway)) stats.settled++;
+          if (await settleDeposit(txn, app, gateway, result.raw)) stats.settled++;
 
         } else if (result.status === 'FAILED') {
           if (await failDeposit(txn, result.raw, `${gateway} deposit failed — stale cleanup.`)) stats.failed++;
@@ -393,6 +414,41 @@ const runCleanup = async (app) => {
 // Worker entry point
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Fast pass for delivery payments
+// ---------------------------------------------------------------------------
+// A customer waiting for a rider cannot wait 4 hours for the slow sweep. PawaPay
+// delivery payments still pending after DELIVERY_STALE_MS are checked every
+// DELIVERY_POLL_MS; expiry after 24 h stays with the slow sweep.
+const DELIVERY_STALE_MS = 2 * 60 * 1000;
+const DELIVERY_POLL_MS = 2 * 60 * 1000;
+
+const reconcileDeliveryPayments = async (app = null, now = new Date()) => {
+  const stats = { settled: 0, failed: 0 };
+  const due = await Transaction.find({
+    gateway: 'pawapay', type: 'payment', status: { $in: ['pending', 'processing'] }, 'metadata.type': 'p2p',
+    createdAt: { $lt: new Date(now - DELIVERY_STALE_MS), $gt: new Date(now - EXPIRE_AFTER_MS) },
+  }).sort({ createdAt: 1 }).limit(50)
+    .select('_id user_id gateway_transaction_id metadata order_ids amount createdAt reference').lean();
+  for (const txn of due) {
+    let result;
+    try {
+      result = await resolvePawapayDeposit(txn);
+    } catch (err) {
+      console.warn(`[StaleCleanup] Delivery payment ${txn._id}: status check failed (${err.message}); retrying later.`);
+      continue; // uncertain: leave pending
+    }
+    if (!result) continue;
+    if (result.status === 'SUCCESSFUL') {
+      if (await settleDeliveryPayment(txn, app, 'pawapay', result.raw)) stats.settled++;
+    } else if (result.status === 'FAILED') {
+      if (await failDeposit(txn, result.raw, 'PawaPay delivery payment failed.')) stats.failed++;
+    }
+  }
+  return stats;
+};
+
+let deliveryRunning = false;
 const startStaleTransactionCleanupWorker = (app) => {
   // Run once on startup (slightly delayed to let DB fully connect)
   setTimeout(() => runCleanup(app).catch(console.error), 2 * 60 * 1000);
@@ -400,7 +456,14 @@ const startStaleTransactionCleanupWorker = (app) => {
   // Then repeat on interval
   setInterval(() => runCleanup(app).catch(console.error), POLL_INTERVAL_MS);
 
-  console.log('[StaleCleanup] Stale transaction cleanup worker started (30 min interval).');
+  const fast = setInterval(async () => {
+    if (deliveryRunning) return;
+    deliveryRunning = true;
+    try { await reconcileDeliveryPayments(app); } catch (e) { console.error('[StaleCleanup] delivery pass:', e.message); } finally { deliveryRunning = false; }
+  }, DELIVERY_POLL_MS);
+  if (fast.unref) fast.unref();
+
+  console.log('[StaleCleanup] Stale transaction cleanup worker started (30 min interval; delivery payments every 2 min).');
 };
 
-module.exports = { startStaleTransactionCleanupWorker };
+module.exports = { startStaleTransactionCleanupWorker, reconcileDeliveryPayments, runCleanup };
