@@ -24,6 +24,9 @@ const RiderProfileSchema = new mongoose.Schema(
     accepted_at: { type: Date, default: null },
     deactivated_at: { type: Date, default: null },
     availability_changed_at: { type: Date, default: null },
+    // Last time the rider app talked to us (deliveries poll or location report),
+    // moving or not. "Reachable" for the silent-rider handover; not a position.
+    last_seen_at: { type: Date, default: null },
     // Last GPS fix, only reported while on an active delivery (phase 5).
     last_location: {
       lat: Number,

@@ -55,6 +55,8 @@ const reportLocation = async (userId, body) => {
   if (!profile) return { error: 'You are not an active rider.', status: 403 };
   const waitingForWork = use.dispatch && profile.availability === 'online';
   if (!waitingForWork && !(await liveAssignments(userId)).length) return { error: 'Location is only shared while you are online or on a delivery.', status: 409 };
+  // The phone is talking, even if this fix is throttled or dropped below: reachable.
+  await require('./stalledRiderRelease.service').touchRider(userId).catch((e) => console.error('[liveTracking] touch rider:', e.message));
 
   const last = profile.last_location?.at ? new Date(profile.last_location.at).getTime() : 0;
   if (Date.now() - last < MIN_WRITE_MS) return { ok: true, stored: false };
@@ -73,8 +75,6 @@ const reportLocation = async (userId, body) => {
   const result = await RiderProfile.updateOne({ _id:profile._id, status:'active', availability:profile.availability,
     'last_location.at': previous?.at || null }, { $set: { last_location: { ...fix, at:now, anchor } } });
   if (!result.modifiedCount) return {ok:true,stored:false};
-  // The phone is talking again: lift any "are you still there?" warning.
-  await require('./stalledRiderRelease.service').clearStallWarnings(userId).catch((e) => console.error('[liveTracking] clear stall:', e.message));
   return { ok: true, stored: true };
 };
 

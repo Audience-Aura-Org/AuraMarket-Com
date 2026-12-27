@@ -89,6 +89,8 @@ const myDeliveries = async (req, res) => {
   try {
     const profile = await RiderProfile.findOne({ user_id: req.user._id, status: 'active' }).lean();
     if (!profile) return res.status(403).json({ success: false, message: 'You are not an active rider.' });
+    // The app polls this while open: proof the rider is reachable, moving or not.
+    await require('../services/stalledRiderRelease.service').touchRider(req.user._id).catch((e) => console.error('[dispatch] touch rider:', e.message));
     const populate = (q) => q.populate({ path: 'shipment_id', populate: [{ path: 'booked_by', select: 'name phone' }, { path: 'order_id', select: 'payment_method payment_status total_amount' }] });
     const [offers, active, recent] = await Promise.all([
       populate(DeliveryAssignment.find({ rider_id: req.user._id, status: 'offered', active: true, expires_at: { $gt: new Date() } })).lean(),

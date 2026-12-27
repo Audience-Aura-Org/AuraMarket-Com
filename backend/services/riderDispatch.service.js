@@ -430,7 +430,8 @@ const unassignRider = async ({ assignment, shipment, actorId = null, note, avail
       if (!closed.modifiedCount) return;
       if (assignment.status === 'accepted') {
         const freed = await Shipment.updateOne({ _id: shipment._id, rider_id: assignment.rider_id, status: { $in: ['pending', 'assigned'] } },
-          { $set: { rider_id: null, rider_assigned_at: null }, $push: { shipment_logs: { status: shipment.status, updated_by: actorId, timestamp: new Date(), note } } }, { session });
+          // A fresh search starts around the pickup: the nearest rider, not whoever is left.
+          { $set: { rider_id: null, rider_assigned_at: null }, $unset: { 'dispatch.search_started_at': 1 }, $push: { shipment_logs: { status: shipment.status, updated_by: actorId, timestamp: new Date(), note } } }, { session });
         if (!freed.modifiedCount) throw Object.assign(new Error('picked up meanwhile'), { abortUnassign: true });
       }
       done = true;
@@ -551,4 +552,4 @@ const startRiderOfferExpiryWorker = (app) => {
   if (timer.unref) timer.unref();
 };
 
-module.exports = { pickupPoint, rankRiders, autoDispatch, unassignRider, dispatchAfterPayment, sweepUndispatched, manualOffer, accept, reject, cancel, claim, openDeliveries, DEFAULT_MAX_ACTIVE, settleAfterStatus, expireDueOffers, startRiderOfferExpiryWorker, distanceKm };
+module.exports = { pickupPoint, rankRiders, autoDispatch, unassignRider, dispatchMode, dispatchAfterPayment, sweepUndispatched, manualOffer, accept, reject, cancel, claim, openDeliveries, DEFAULT_MAX_ACTIVE, settleAfterStatus, expireDueOffers, startRiderOfferExpiryWorker, distanceKm };

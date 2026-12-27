@@ -26,33 +26,50 @@ const BEFORE_PICKUP = ['pending', 'assigned'];
 
 const notify = (app, userId, data) => userId && sendNotification(app, userId, data).catch((e) => console.error('[stallRelease] notify:', e.message));
 
-/** A fresh location report from the rider lifts every warning on their deliveries. */
+/** A sign of life from the rider lifts every warning on their deliveries. */
 const clearStallWarnings = (riderUserId) => DeliveryAssignment.updateMany(
   { rider_id: riderUserId, status: 'accepted', active: true, stall_warned_at: { $ne: null } },
   { $set: { stall_warned_at: null } }
 );
 
+/**
+ * The rider app talked to us (deliveries poll, location report): record it and
+ * lift warnings. Written at most every 30 s per rider to keep polls cheap.
+ */
+const TOUCH_EVERY_MS = 30 * 1000;
+const touchRider = async (riderUserId, now = new Date()) => {
+  const r = await RiderProfile.updateOne(
+    { user_id: riderUserId, $or: [{ last_seen_at: null }, { last_seen_at: { $lt: new Date(now.getTime() - TOUCH_EVERY_MS) } }] },
+    { $set: { last_seen_at: now } }
+  );
+  if (r.modifiedCount) await clearStallWarnings(riderUserId);
+};
+
 const pass = async (app, now) => {
+  const { autoDispatch, unassignRider, dispatchMode } = require('./riderDispatch.service');
+  // Hand-assigned deliveries (dispatch off) and shadow mode are the agency's to manage.
+  if ((await dispatchMode()) !== 'on') return { warned: 0, released: 0 };
   const silentSince = new Date(now.getTime() - STALL_MS());
-  const candidates = await DeliveryAssignment.find({ status: 'accepted', active: true, responded_at: { $lte: silentSince } }).limit(100).lean();
+  // Start from deliveries not yet picked up, so long-running ones never crowd them out.
+  const waiting = await Shipment.find({ status: { $in: BEFORE_PICKUP }, rider_id: { $ne: null }, rider_assigned_at: { $lte: silentSince } })
+    .sort({ rider_assigned_at: 1 }).limit(200).select('tracking_code status rider_id logistics_id').lean();
+  if (!waiting.length) return { warned: 0, released: 0 };
+  const candidates = await DeliveryAssignment.find({ shipment_id: { $in: waiting.map((s) => s._id) }, status: 'accepted', active: true, responded_at: { $lte: silentSince } }).lean();
   if (!candidates.length) return { warned: 0, released: 0 };
 
-  const [shipments, profiles] = await Promise.all([
-    Shipment.find({ _id: { $in: candidates.map((a) => a.shipment_id) }, status: { $in: BEFORE_PICKUP } }).select('tracking_code status rider_id logistics_id').lean(),
-    RiderProfile.find({ user_id: { $in: candidates.map((a) => a.rider_id) } }).select('user_id last_location').populate('user_id', 'name').lean(),
-  ]);
+  const shipments = waiting;
+  const profiles = await RiderProfile.find({ user_id: { $in: candidates.map((a) => a.rider_id) } }).select('user_id last_location last_seen_at').populate('user_id', 'name').lean();
   const shipmentById = new Map(shipments.map((s) => [s._id.toString(), s]));
   const profileByUser = new Map(profiles.map((p) => [String(p.user_id?._id || p.user_id), p]));
 
   let warned = 0;
   let released = 0;
-  const { autoDispatch, unassignRider } = require('./riderDispatch.service');
+  const lastHeard = (p) => Math.max(p?.last_location?.at ? new Date(p.last_location.at).getTime() : 0, p?.last_seen_at ? new Date(p.last_seen_at).getTime() : 0);
   for (const a of candidates) {
     const shipment = shipmentById.get(a.shipment_id.toString());
     if (!shipment || String(shipment.rider_id) !== String(a.rider_id)) continue;
     const profile = profileByUser.get(a.rider_id.toString());
-    const seenAt = profile?.last_location?.at ? new Date(profile.last_location.at).getTime() : 0;
-    if (seenAt > silentSince.getTime()) continue; // phone reported recently: reachable
+    if (lastHeard(profile) > silentSince.getTime()) continue; // app talked to us recently: reachable
 
     if (!a.stall_warned_at) {
       const r = await DeliveryAssignment.updateOne({ _id: a._id, active: true, stall_warned_at: null }, { $set: { stall_warned_at: now } });
@@ -86,4 +103,4 @@ const releaseStalledRiders = async (app = null, now = new Date()) => {
   return ran && result ? result : { warned: 0, released: 0 };
 };
 
-module.exports = { releaseStalledRiders, clearStallWarnings };
+module.exports = { releaseStalledRiders, clearStallWarnings, touchRider };
