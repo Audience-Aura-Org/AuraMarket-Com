@@ -90,3 +90,84 @@ describe('Widening search', () => {
     expect((await dispatch.autoDispatch(s._id)).offered).toBeTruthy()
   })
 })
+
+describe('Silent rider release', () => {
+  const { releaseStalledRiders } = require('../../services/stalledRiderRelease.service')
+  const min = (n) => new Date(Date.now() - n * 60_000)
+  const accepted = async (riderUser, { acceptedAgo = 10, seenAgo = 10, status = 'assigned' } = {}) => {
+    const s = await parcel({ status, rider_id: riderUser._id, rider_assigned_at: min(acceptedAgo) })
+    const a = await DeliveryAssignment.create({ shipment_id: s._id, agency_id: firm._id, rider_id: riderUser._id, status: 'accepted', active: true,
+      mode: 'auto', offered_at: min(acceptedAgo), responded_at: min(acceptedAgo), expires_at: min(acceptedAgo - 2) })
+    await RiderProfile.updateOne({ user_id: riderUser._id }, { $set: { availability: 'busy', 'last_location.at': min(seenAgo) } })
+    return { s, a }
+  }
+
+  it('warns first and does not release on the first pass', async () => {
+    await setMode('on'); const { s, a } = await accepted(near)
+    expect(await releaseStalledRiders()).toEqual({ warned: 1, released: 0 })
+    expect((await DeliveryAssignment.findById(a._id)).stall_warned_at).toBeInstanceOf(Date)
+    expect((await Shipment.findById(s._id)).rider_id.toString()).toBe(near._id.toString())
+  })
+
+  it('releases after the grace period and offers the next rider', async () => {
+    await setMode('on'); const { s, a } = await accepted(near)
+    await DeliveryAssignment.updateOne({ _id: a._id }, { $set: { stall_warned_at: min(4) } })
+    await Shipment.updateOne({ _id: s._id }, { $set: { 'dispatch.search_started_at': min(10) } })
+    expect((await releaseStalledRiders()).released).toBe(1)
+    const after = await DeliveryAssignment.findById(a._id)
+    expect(after).toMatchObject({ status: 'cancelled', active: false, reject_reason: 'unreachable' })
+    expect((await Shipment.findById(s._id)).rider_id).toBeNull()
+    expect((await RiderProfile.findOne({ user_id: near._id })).availability).toBe('offline')
+    const next = await DeliveryAssignment.findOne({ shipment_id: s._id, active: true })
+    expect(next.rider_id.toString()).not.toBe(near._id.toString())
+  })
+
+  it('keeps the rider when a location fix arrived after the warning', async () => {
+    await setMode('on'); const { a } = await accepted(near, { seenAgo: 1 })
+    await DeliveryAssignment.updateOne({ _id: a._id }, { $set: { stall_warned_at: min(4) } })
+    expect((await releaseStalledRiders()).released).toBe(0)
+    expect((await DeliveryAssignment.findById(a._id)).active).toBe(true)
+  })
+
+  it('never releases after pickup', async () => {
+    await setMode('on'); const { a } = await accepted(near, { status: 'picked_up' })
+    await DeliveryAssignment.updateOne({ _id: a._id }, { $set: { stall_warned_at: min(4) } })
+    expect(await releaseStalledRiders()).toEqual({ warned: 0, released: 0 })
+  })
+
+  it('leaves a just-accepted rider alone', async () => {
+    await setMode('on'); await accepted(near, { acceptedAgo: 2, seenAgo: 10 })
+    expect(await releaseStalledRiders()).toEqual({ warned: 0, released: 0 })
+  })
+
+  it('releases every delivery of a silent rider and sets them offline once', async () => {
+    await setMode('on'); const one = await accepted(near); const two = await accepted(near)
+    await DeliveryAssignment.updateMany({ _id: { $in: [one.a._id, two.a._id] } }, { $set: { stall_warned_at: min(4) } })
+    expect((await releaseStalledRiders()).released).toBe(2)
+    expect((await RiderProfile.findOne({ user_id: near._id })).availability).toBe('offline')
+  })
+
+  it('is a no-op when the agency cancelled the assignment in the meantime', async () => {
+    await setMode('on'); const { a } = await accepted(near)
+    await DeliveryAssignment.updateOne({ _id: a._id }, { $set: { stall_warned_at: min(4), active: false, status: 'cancelled' } })
+    expect((await releaseStalledRiders()).released).toBe(0)
+  })
+
+  it('does not re-offer the same shipment to the released rider', async () => {
+    await setMode('on'); const { s, a } = await accepted(near)
+    await DeliveryAssignment.updateOne({ _id: a._id }, { $set: { stall_warned_at: min(4) } })
+    await RiderProfile.updateOne({ user_id: far._id }, { $set: { status: 'inactive' } })
+    await releaseStalledRiders()
+    await RiderProfile.updateOne({ user_id: near._id }, { $set: { availability: 'online', 'last_location.at': new Date() } })
+    await dispatch.autoDispatch(s._id)
+    expect(await DeliveryAssignment.exists({ shipment_id: s._id, rider_id: near._id, active: true })).toBeNull()
+  })
+
+  it('a fresh location report clears the warning', async () => {
+    const { clearStallWarnings } = require('../../services/stalledRiderRelease.service')
+    await setMode('on'); const { a } = await accepted(near)
+    await DeliveryAssignment.updateOne({ _id: a._id }, { $set: { stall_warned_at: min(4) } })
+    await clearStallWarnings(near._id)
+    expect((await DeliveryAssignment.findById(a._id)).stall_warned_at).toBeNull()
+  })
+})

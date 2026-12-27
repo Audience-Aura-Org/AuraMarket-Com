@@ -73,6 +73,8 @@ const reportLocation = async (userId, body) => {
   const result = await RiderProfile.updateOne({ _id:profile._id, status:'active', availability:profile.availability,
     'last_location.at': previous?.at || null }, { $set: { last_location: { ...fix, at:now, anchor } } });
   if (!result.modifiedCount) return {ok:true,stored:false};
+  // The phone is talking again: lift any "are you still there?" warning.
+  await require('./stalledRiderRelease.service').clearStallWarnings(userId).catch((e) => console.error('[liveTracking] clear stall:', e.message));
   return { ok: true, stored: true };
 };
 

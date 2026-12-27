@@ -26,6 +26,9 @@ const DeliveryAssignmentSchema = new mongoose.Schema(
     expires_at: { type: Date, required: true },
     responded_at: { type: Date, default: null },
     completed_at: { type: Date, default: null },
+    // Set when the accepted rider's phone went silent before pickup and we asked
+    // them to check in; cleared by their next location report. See stalledRiderRelease.
+    stall_warned_at: { type: Date, default: null },
     reject_reason: { type: String, default: null, maxlength: 200 },
     // Why the engine chose this rider (transparent, for review).
     reason: { type: String, default: null },

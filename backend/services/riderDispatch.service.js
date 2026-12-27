@@ -96,7 +96,8 @@ const readyFilter = () => ({
 
 /** Ranked eligible riders for a shipment: [{ profile, distance_km, today, reason }]. */
 const rankRiders = async (shipment, { now = new Date(), ring = true } = {}) => {
-  const tried = await DeliveryAssignment.distinct('rider_id', { shipment_id: shipment._id, status: { $in: ['rejected', 'expired'] } });
+  const tried = await DeliveryAssignment.distinct('rider_id', { shipment_id: shipment._id,
+    $or: [{ status: { $in: ['rejected', 'expired'] } }, { reject_reason: 'unreachable' }] });
   const profiles = await RiderProfile.find({ agency_id: shipment.logistics_id, status: 'active', availability: { $in: ['online', 'busy'] }, user_id: { $nin: tried } })
     .populate('user_id', 'name is_active').lean();
   const heavy = HEAVY.includes(shipment.package_details?.weight_tier);
@@ -406,13 +407,48 @@ const cancel = async ({ shipmentId, agencyId, actorId }) => {
   const live = await DeliveryAssignment.findOne({ shipment_id: shipment._id, active: true });
   if (!live) throw err(400, 'There is no rider offer to cancel.');
   if (live.status === 'accepted' && !['pending', 'assigned'].includes(shipment.status)) throw err(400, 'The rider already has the package; finish or fail the delivery instead.');
-  await DeliveryAssignment.updateOne({ _id: live._id, active: true }, { $set: { status: 'cancelled', active: false, responded_at: new Date() } });
-  if (live.status === 'accepted') {
-    await Shipment.updateOne({ _id: shipment._id }, { $set: { rider_id: null, rider_assigned_at: null }, $push: { shipment_logs: { status: shipment.status, updated_by: actorId, timestamp: new Date(), note: 'Rider unassigned by the agency' } } });
-    const stillBusy = await DeliveryAssignment.exists({ rider_id: live.rider_id, status: 'accepted', active: true });
-    if (!stillBusy) await RiderProfile.updateOne({ user_id: live.rider_id, availability: 'busy' }, { $set: { availability: 'online', availability_changed_at: new Date() } });
-  }
+  const done = await unassignRider({ assignment: live, shipment, actorId, note: 'Rider unassigned by the agency', availability: 'online' });
+  if (!done && live.status === 'accepted') throw err(409, 'The rider picked up the package in the meantime; finish or fail the delivery instead.');
   return live;
+};
+
+/**
+ * Takes a live offer or an accepted (not yet picked-up) delivery away from its
+ * rider: closes the assignment, clears the shipment's rider and, when the rider
+ * holds nothing else, sets their availability (online after an agency cancel,
+ * offline when they stopped responding). Atomic, and a no-op (false) when the
+ * assignment was already closed or the package was picked up meanwhile.
+ */
+const unassignRider = async ({ assignment, shipment, actorId = null, note, availability = 'online', rejectReason = null }) => {
+  const session = await mongoose.startSession();
+  let done = false;
+  try {
+    await session.withTransaction(async () => {
+      done = false;
+      const closed = await DeliveryAssignment.updateOne({ _id: assignment._id, active: true },
+        { $set: { status: 'cancelled', active: false, responded_at: new Date(), ...(rejectReason ? { reject_reason: rejectReason } : {}) } }, { session });
+      if (!closed.modifiedCount) return;
+      if (assignment.status === 'accepted') {
+        const freed = await Shipment.updateOne({ _id: shipment._id, rider_id: assignment.rider_id, status: { $in: ['pending', 'assigned'] } },
+          { $set: { rider_id: null, rider_assigned_at: null }, $push: { shipment_logs: { status: shipment.status, updated_by: actorId, timestamp: new Date(), note } } }, { session });
+        if (!freed.modifiedCount) throw Object.assign(new Error('picked up meanwhile'), { abortUnassign: true });
+      }
+      done = true;
+    });
+  } catch (e) {
+    if (!e.abortUnassign) throw e;
+    done = false;
+  } finally {
+    await session.endSession();
+  }
+  if (done && assignment.status === 'accepted') {
+    const stillBusy = await DeliveryAssignment.exists({ rider_id: assignment.rider_id, status: 'accepted', active: true });
+    if (!stillBusy) {
+      await RiderProfile.updateOne({ user_id: assignment.rider_id, availability: availability === 'offline' ? { $in: ['online', 'busy'] } : 'busy' },
+        { $set: { availability, availability_changed_at: new Date() } });
+    }
+  }
+  return done;
 };
 
 /** After a delivery ends (delivered / failed / cancelled): close the assignment and free the rider. */
@@ -502,8 +538,10 @@ const expireDueOffers = async (app = null) => withLock('worker:rider-offer-expir
     }
     await autoDispatch(a.shipment_id, app).catch((e) => console.error('[riderDispatch] re-dispatch:', e.message));
   }
+  const released = await require('./stalledRiderRelease.service').releaseStalledRiders(app)
+    .then((r) => r?.released || 0).catch((e) => { console.error('[riderDispatch] stall release:', e.message); return 0; });
   const dispatched = await sweepUndispatched(app);
-  return { expired, dispatched };
+  return { expired, released, dispatched };
 });
 
 let timer = null;
@@ -513,4 +551,4 @@ const startRiderOfferExpiryWorker = (app) => {
   if (timer.unref) timer.unref();
 };
 
-module.exports = { pickupPoint, rankRiders, autoDispatch, dispatchAfterPayment, sweepUndispatched, manualOffer, accept, reject, cancel, claim, openDeliveries, DEFAULT_MAX_ACTIVE, settleAfterStatus, expireDueOffers, startRiderOfferExpiryWorker, distanceKm };
+module.exports = { pickupPoint, rankRiders, autoDispatch, unassignRider, dispatchAfterPayment, sweepUndispatched, manualOffer, accept, reject, cancel, claim, openDeliveries, DEFAULT_MAX_ACTIVE, settleAfterStatus, expireDueOffers, startRiderOfferExpiryWorker, distanceKm };
