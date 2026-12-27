@@ -50,42 +50,38 @@ const STEP_LABEL = { pending: 'Booked', assigned: 'Rider', picked_up: 'Picked up
 
 const STATUS_FLOW = ['pending', 'assigned', 'picked_up', 'in_transit', 'out_for_delivery', 'delivered'];
 
-const COLOR_STYLES = {
-  amber:   { badge: 'bg-amber-500/10 text-amber-600 border-amber-500/20', dot: 'bg-amber-500' },
-  blue:    { badge: 'bg-blue-500/10 text-blue-600 border-blue-500/20', dot: 'bg-blue-500' },
-  indigo:  { badge: 'bg-indigo-500/10 text-indigo-600 border-indigo-500/20', dot: 'bg-indigo-500' },
-  violet:  { badge: 'bg-violet-500/10 text-violet-600 border-violet-500/20', dot: 'bg-violet-500' },
-  emerald: { badge: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20', dot: 'bg-emerald-500' },
-  rose:    { badge: 'bg-rose-500/10 text-rose-600 border-rose-500/20', dot: 'bg-rose-500' },
-  gray:    { badge: 'bg-gray-500/10 text-gray-600 border-gray-500/20', dot: 'bg-gray-500' },
+const TONE_DOT = { amber: 'bg-amber-500', blue: 'bg-sky-500', green: 'bg-emerald-500', red: 'bg-rose-500', gray: 'bg-slate-400' };
+const SIZE_LABEL = { light: 'Small · under 5 kg', medium: 'Medium · 5–15 kg', heavy: 'Large · 15–30 kg', extra_heavy: 'XL · 30 kg +' };
+const FIELD_CLS = 'h-12 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 text-fs-14 outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20';
+// wa.me wants the number with its country code; local Cameroon numbers get 237.
+const waLink = (phone) => {
+  const digits = String(phone || '').replace(/\D/g, '');
+  return `https://wa.me/${digits.length === 9 ? `237${digits}` : digits}`;
 };
 
-/* ─── Progress Bar ─── */
-function ProgressBar({ status }) {
+/* ─── Progress: one dot per stage, ticked once passed ─── */
+function Stepper({ status }) {
   const idx = STATUS_FLOW.indexOf(status);
-  const isFinal = ['delivered', 'failed', 'cancelled'].includes(status);
-  const pct = status === 'delivered' ? 100 : isFinal ? 0 : Math.round((Math.max(0, idx) / (STATUS_FLOW.length - 1)) * 100);
+  const stopped = ['failed', 'cancelled'].includes(status);
   return (
-    <div className="space-y-2">
-      <div className="relative h-1.5 rounded-full bg-[var(--glass-border)]/40 overflow-hidden">
-        <div className={`absolute inset-y-0 left-0 rounded-full transition-all duration-700 ${
-          status === 'delivered' ? 'bg-emerald-500' : status === 'failed' ? 'bg-rose-500' : status === 'cancelled' ? 'bg-gray-400' : 'bg-[var(--accent)]'
-        }`} style={{ width: `${pct}%` }} />
-      </div>
-      <div className="flex justify-between">
-        {STATUS_FLOW.map((s, i) => {
-          const reached = i <= idx && !['failed', 'cancelled'].includes(status);
-          return (
-            <div key={s} className="flex flex-col items-center gap-1">
-              <div className={`size-2 rounded-full transition-all ${reached ? 'bg-[var(--accent)]' : 'bg-[var(--glass-border)]/50'}`} />
-              <span className={`text-fs-10 font-bold tracking-tight ${reached ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
-                {STEP_LABEL[s]}
+    <ol className="mt-5 grid grid-cols-6 gap-1" aria-label="Progress">
+      {STATUS_FLOW.map((s, i) => {
+        const done = !stopped && i < idx || status === 'delivered';
+        const now = !stopped && i === idx && status !== 'delivered';
+        return (
+          <li key={s} className="flex flex-col items-center gap-1.5 text-center">
+            <div className="flex w-full items-center">
+              <span className={`h-0.5 flex-1 ${i === 0 ? 'opacity-0' : done || now ? 'bg-[var(--accent)]' : 'bg-[var(--glass-border)]'}`} />
+              <span className={`grid size-6 shrink-0 place-items-center rounded-full ${done ? 'bg-[var(--accent)] text-white' : now ? 'border-2 border-[var(--accent)] bg-[var(--bg-primary)]' : 'border-2 border-[var(--glass-border)] bg-[var(--bg-primary)]'}`}>
+                {done ? <Check className="size-3.5" /> : now ? <span className="size-2 rounded-full bg-[var(--accent)]" /> : null}
               </span>
+              <span className={`h-0.5 flex-1 ${i === STATUS_FLOW.length - 1 ? 'opacity-0' : done ? 'bg-[var(--accent)]' : 'bg-[var(--glass-border)]'}`} />
             </div>
-          );
-        })}
-      </div>
-    </div>
+            <span className={`text-fs-11 leading-tight ${done || now ? 'font-semibold' : 'text-[var(--text-secondary)]'}`}>{STEP_LABEL[s]}</span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -206,339 +202,245 @@ function ShipmentDetail({ shipmentId, onBack }) {
     );
   }
 
+  const info = statusInfo(shipment.status);
   const config = STATUS_CONFIG[shipment.status] || STATUS_CONFIG.pending;
-  const colors = COLOR_STYLES[config.color] || COLOR_STYLES.blue;
   const transitions = ALLOWED_TRANSITIONS[shipment.status] || [];
-  const isTerminal = ['delivered', 'cancelled', 'failed'].includes(shipment.status);
+  const forward = transitions.filter((t) => !['failed', 'cancelled'].includes(t));
+  const sideways = transitions.filter((t) => ['failed', 'cancelled'].includes(t));
   const isP2P = shipment.type === 'p2p';
   const order = shipment.order_id;
-  const addr = (a) => [a?.street, a?.quartier, a?.city].filter(Boolean).join(', ');
+  const logs = shipment.shipment_logs || [];
+  const since = logs[logs.length - 1]?.timestamp || shipment.updatedAt;
+  const paid = shipment.payment_status === 'paid';
+  const pick = (t) => (['delivered', 'failed', 'cancelled'].includes(t) ? setPendingStatus(t) : updateStatus(t));
+  const pkg = shipment.package_details;
+  const sender = shipment.booked_by || shipment.guest_booker;
+  const people = [
+    isP2P && sender && { role: 'Sender', name: sender.name, phone: sender.phone },
+    isP2P && shipment.other_party?.name && { role: 'Recipient', name: shipment.other_party.name, phone: shipment.other_party.phone },
+    !isP2P && shipment.vendor_id && { role: 'Store', name: shipment.vendor_id.store_name, phone: shipment.vendor_id.phone, logo: shipment.vendor_id.branding?.logo },
+    !isP2P && order?.customer_id?.name && { role: 'Customer', name: order.customer_id.name, phone: order.customer_id.phone },
+  ].filter(Boolean);
+  const card = 'rounded-3xl bg-[var(--bg-primary)] p-5 shadow-sm';
+  const nextStep = transitions.length > 0 && (
+            <section className={card}>
+              <h3 className="text-fs-15 font-bold">Next step</h3>
+              {!pendingStatus ? (
+                <div className="mt-3 space-y-2">
+                  {forward.map((t, i) => {
+                    const Icon = (STATUS_CONFIG[t] || config).icon;
+                    return (
+                      <button key={t} type="button" onClick={() => pick(t)} disabled={updating}
+                        className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl text-fs-15 font-semibold transition active:scale-[0.98] disabled:opacity-50 ${i === 0 ? 'bg-[var(--accent)] text-white' : 'bg-[var(--bg-secondary)]'}`}>
+                        {updating && i === 0 ? <Loader2 className="size-4 animate-spin" /> : <Icon className="size-5" />} {ACTION_LABEL[t] || t}
+                      </button>
+                    );
+                  })}
+                  {sideways.length > 0 && (
+                    <div className="flex flex-wrap justify-center gap-x-5 gap-y-1 pt-1">
+                      {sideways.map((t) => (
+                        <button key={t} type="button" onClick={() => pick(t)} disabled={updating} className={`min-h-10 text-fs-13 font-semibold disabled:opacity-50 ${t === 'failed' ? 'text-rose-600' : 'text-[var(--text-secondary)]'}`}>
+                          {ACTION_LABEL[t] || t}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="mt-3 space-y-2.5">
+                  <p className="text-fs-14 font-semibold">{ACTION_LABEL[pendingStatus] || pendingStatus.replace(/_/g, ' ')}?</p>
+                  {pendingStatus === 'delivered' && (
+                    <input value={receiverName} onChange={(e) => setReceiverName(e.target.value)} placeholder="Who received it?" aria-label="Receiver's name" className={FIELD_CLS} />
+                  )}
+                  {pendingStatus === 'failed' && (
+                    <input value={failureReason} onChange={(e) => setFailureReason(e.target.value)} placeholder="What went wrong? *" aria-label="Reason" className={FIELD_CLS} />
+                  )}
+                  <input value={statusNote} onChange={(e) => setStatusNote(e.target.value)} aria-label="Note"
+                    placeholder={pendingStatus === 'delivered' ? 'Delivery note, e.g. left with the guard *' : 'Note (optional)'} className={FIELD_CLS} />
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => { setPendingStatus(null); setStatusNote(''); setFailureReason(''); setReceiverName(''); }}
+                      className="min-h-12 flex-1 rounded-2xl bg-[var(--bg-secondary)] text-fs-14 font-semibold">Back</button>
+                    <button type="button" onClick={() => updateStatus(pendingStatus)} disabled={updating}
+                      className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl text-fs-14 font-semibold text-white disabled:opacity-50 ${pendingStatus === 'delivered' ? 'bg-[var(--accent)]' : 'bg-rose-600'}`}>
+                      {updating ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />} Confirm
+                    </button>
+                  </div>
+                </div>
+              )}
+            </section>
+  );
 
   return (
-    <div className="space-y-3 pb-8">
-      {/* Back + Header */}
-      <div className="flex items-center gap-3 mb-2">
-        <button onClick={onBack} className="size-10 rounded-xl bg-[var(--bg-secondary)] border border-[var(--glass-border)]/50 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent)] active:scale-95 transition-all shrink-0">
-          <ArrowLeft className="size-4" />
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <button onClick={onBack} aria-label="Back" className="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--bg-primary)] shadow-sm active:scale-95">
+          <ArrowLeft className="size-5" />
         </button>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <button onClick={copyCode} className="flex items-center gap-1.5 font-mono text-fs-15 font-bold text-[var(--accent)] active:scale-95">
-              {shipment.tracking_code}
-              {copied ? <Check className="size-3 text-emerald-500" /> : <Copy className="size-3 opacity-40" />}
-            </button>
-            
-          </div>
-          <p className="text-fs-12 text-[var(--text-secondary)] mt-0.5">{isP2P ? 'Customer delivery' : shipment.type === 'agency' ? 'Agency package' : 'Marketplace order'}</p>
+        <div className="min-w-0 flex-1">
+          <button onClick={copyCode} className="flex items-center gap-2 font-mono text-fs-20 font-bold tracking-tight active:scale-95" aria-label="Copy tracking code">
+            {shipment.tracking_code}
+            {copied ? <Check className="size-4 text-emerald-500" /> : <Copy className="size-4 opacity-40" />}
+          </button>
+          <p className="text-fs-13 text-[var(--text-secondary)]">{isP2P ? 'Customer delivery' : shipment.type === 'agency' ? 'Agency package' : 'Marketplace order'} · booked {new Date(shipment.createdAt || logs[0]?.timestamp || since).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</p>
         </div>
-        <button onClick={() => { fetchShipment(); fetchMessages(); }} className="size-10 rounded-xl border border-[var(--glass-border)]/50 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent)] active:scale-95 transition-all shrink-0">
+        <button onClick={() => { fetchShipment(); fetchMessages(); }} aria-label="Refresh" className="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--bg-primary)] text-[var(--text-secondary)] shadow-sm active:scale-95">
           <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} />
         </button>
       </div>
 
-      {/* Status Card */}
-      <div className="rounded-2xl bg-[var(--bg-primary)] shadow-sm p-4">
-        <div className="flex items-center gap-3 mb-3">
-          <div className={`size-10 rounded-xl ${colors.badge} border flex items-center justify-center shrink-0`}>
-            <config.icon className="size-5" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-fs-17 font-bold text-[var(--text-primary)]">{statusInfo(shipment.status).label}</p>
-            <p className="text-fs-12 text-[var(--text-secondary)]">Since {new Date(shipment.shipment_logs?.[shipment.shipment_logs.length - 1]?.timestamp || shipment.updatedAt).toLocaleString()}</p>
-          </div>
-          <div className="text-right shrink-0">
-            <p className="text-fs-15 font-bold text-[var(--text-primary)]">{shipment.price?.toLocaleString()} XAF</p>
-            <span className={`text-fs-11 font-bold px-1.5 py-0.5 rounded-md inline-block mt-0.5 ${
-              shipment.payment_status === 'paid' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-amber-500/10 text-amber-600'
-            }`}>{shipment.payment_status === 'paid' ? 'Paid' : 'Unpaid'}</span>
-          </div>
-        </div>
-        <ProgressBar status={shipment.status} />
-      </div>
-
-      {/* Who is delivering it: offer it to a rider, see the offer or the rider on it. */}
-      <AssignRiderPanel shipment={shipment} onChanged={fetchShipment} inline />
-
-      {/* ─── STATUS UPDATE ACTIONS ─── */}
-      {transitions.length > 0 && (
-        <div className="rounded-2xl border border-[var(--accent)]/20 bg-[var(--accent)]/5 p-4 space-y-3">
-          <h4 className="text-fs-13 font-bold text-[var(--text-primary)] flex items-center gap-2">
-            <Truck className="size-4 text-[var(--accent)]" />
-            Update status
-          </h4>
-
-          {/* Quick action buttons */}
-          {!pendingStatus && (
-            <div className="flex flex-wrap gap-2">
-              {transitions.map(t => {
-                const tc = STATUS_CONFIG[t] || STATUS_CONFIG.pending;
-                const tColors = COLOR_STYLES[tc.color] || COLOR_STYLES.blue;
-                const needsConfirm = ['delivered', 'failed', 'cancelled'].includes(t);
-                return (
-                  <button
-                    key={t}
-                    onClick={() => needsConfirm ? setPendingStatus(t) : updateStatus(t)}
-                    disabled={updating}
-                    className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-fs-13 font-bold transition-all active:scale-95 disabled:opacity-40 ${tColors.badge} hover:opacity-80`}
-                  >
-                    <tc.icon className="size-4" />
-                    {ACTION_LABEL[t] || tc.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Confirmation form for delivered/failed/cancelled */}
-          {pendingStatus && (
-            <div className="space-y-2.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--glass-border)]/30 p-3.5">
-              <p className="text-fs-13 font-bold text-[var(--text-primary)]">
-                {ACTION_LABEL[pendingStatus] || pendingStatus.replace(/_/g, ' ')}?
-              </p>
-
-              {pendingStatus === 'delivered' && (
-                <input
-                  value={receiverName}
-                  onChange={e => setReceiverName(e.target.value)}
-                  placeholder="Receiver's name"
-                  className="w-full rounded-lg border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 py-2 text-fs-13 outline-none focus:border-[var(--accent)]"
-                />
-              )}
-
-              {pendingStatus === 'failed' && (
-                <input
-                  value={failureReason}
-                  onChange={e => setFailureReason(e.target.value)}
-                  placeholder="Reason for failure *"
-                  className="w-full rounded-lg border border-rose-500/30 bg-[var(--bg-secondary)] px-3 py-2 text-fs-13 outline-none focus:border-rose-500"
-                />
-              )}
-
-              <input
-                value={statusNote}
-                onChange={e => setStatusNote(e.target.value)}
-                placeholder={pendingStatus === 'delivered' ? 'Delivery note / proof *' : 'Additional note (optional)'}
-                className="w-full rounded-lg border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 py-2 text-fs-13 outline-none focus:border-[var(--accent)]"
-              />
-
-              <div className="flex gap-2">
-                <button
-                  onClick={() => { setPendingStatus(null); setStatusNote(''); setFailureReason(''); setReceiverName(''); }}
-                  className="flex-1 rounded-lg border border-[var(--glass-border)] py-2 text-fs-13 font-bold text-[var(--text-secondary)] active:scale-95"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={() => updateStatus(pendingStatus)}
-                  disabled={updating}
-                  className="flex-1 rounded-lg bg-[var(--accent)] py-2 text-fs-13 font-bold text-white active:scale-95 disabled:opacity-40 flex items-center justify-center gap-1.5"
-                >
-                  {updating ? <Loader2 className="size-3 animate-spin" /> : <CheckCircle2 className="size-3" />}
-                  Confirm
-                </button>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+        {/* Left: where it is and how it got there */}
+        <div className="space-y-4">
+          <section className={card}>
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="flex items-center gap-2 text-fs-13 font-semibold text-[var(--text-secondary)]"><span className={`size-2.5 rounded-full ${TONE_DOT[info.tone]}`} />Status</p>
+                <h2 className="mt-1 text-fs-28 font-bold leading-tight tracking-tight">{info.label}</h2>
+                <p className="mt-1 text-fs-13 text-[var(--text-secondary)]">Since {new Date(since).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="text-fs-22 font-bold tabular-nums">{shipment.price?.toLocaleString()} <span className="text-fs-13 font-semibold text-[var(--text-secondary)]">XAF</span></p>
+                <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-fs-12 font-semibold ${paid ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400' : 'bg-amber-500/12 text-amber-700 dark:text-amber-400'}`}>{paid ? 'Paid' : 'Not paid yet'}</span>
               </div>
             </div>
-          )}
-
-        </div>
-      )}
-
-      {/* Where to pick up and drop off: exact spot or quartier centre, the description
-          the customer or store wrote, directions, phone, the road route and the rider. */}
-      <ShipmentPlan shipmentId={shipment._id} url={`/logistics/shipments/${shipment._id}/plan`} title="Pickup & drop-off" />
-
-      {/* Order / Package Info */}
-      <div className="rounded-2xl bg-[var(--bg-primary)] shadow-sm p-4">
-        <div className="flex items-center gap-2 mb-2.5">
-          <Package className="size-4 text-[var(--accent)]" />
-          <h4 className="text-fs-13 font-bold text-[var(--text-primary)]">{isP2P ? 'Package' : 'Order'}</h4>
-        </div>
-        {isP2P && shipment.package_details ? (
-          <div className="flex flex-wrap gap-2">
-            <span className="text-fs-12 font-semibold bg-[var(--bg-primary)] border border-[var(--glass-border)]/30 rounded-lg px-2.5 py-1.5 capitalize">{shipment.package_details.category}</span>
-            {shipment.package_details.weight_tier && <span className="text-fs-12 font-semibold bg-[var(--bg-primary)] border border-[var(--glass-border)]/30 rounded-lg px-2.5 py-1.5">{({ light: 'Small', medium: 'Medium', heavy: 'Large', extra_heavy: 'XL' })[shipment.package_details.weight_tier] || shipment.package_details.weight_tier.replace(/_/g, ' ')}</span>}
-            {shipment.package_details.declared_value > 0 && (
-              <span className="text-fs-12 font-semibold bg-[var(--bg-primary)] border border-[var(--glass-border)]/30 rounded-lg px-2.5 py-1.5">{shipment.package_details.declared_value?.toLocaleString()} XAF</span>
+            <Stepper status={shipment.status} />
+            {shipment.failure_reason && (
+              <div className="mt-4 flex gap-2 rounded-2xl bg-rose-500/10 p-3 text-fs-13 text-rose-700 dark:text-rose-300">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0" /><span><b>What went wrong:</b> {shipment.failure_reason}</span>
+              </div>
             )}
-            {shipment.package_details.description && (
-              <p className="w-full text-fs-12 text-[var(--text-secondary)] mt-1">{shipment.package_details.description}</p>
+            {shipment.proof_of_delivery?.timestamp && (
+              <div className="mt-4 rounded-2xl bg-emerald-500/10 p-3 text-fs-13">
+                <p className="flex items-center gap-2 font-semibold text-emerald-700 dark:text-emerald-400"><CheckCircle2 className="size-4" /> Delivered {new Date(shipment.proof_of_delivery.timestamp).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</p>
+                {shipment.proof_of_delivery.receiver_name && <p className="mt-1">Received by <b>{shipment.proof_of_delivery.receiver_name}</b></p>}
+                {shipment.proof_of_delivery.note && <p className="mt-0.5 text-[var(--text-secondary)]">{shipment.proof_of_delivery.note}</p>}
+                {shipment.proof_of_delivery.image_url && <img src={shipment.proof_of_delivery.image_url} alt="Proof of delivery" className="mt-2 max-h-48 w-full rounded-xl object-cover" />}
+              </div>
             )}
-          </div>
-        ) : order ? (
-          <div className="space-y-1.5">
-            <p className="text-fs-13 text-[var(--text-secondary)]">{summarizeLineItems(order)}</p>
-            <div className="flex flex-wrap gap-3 text-fs-12">
-              {order.total_amount && <span className="font-semibold">Total: {order.total_amount?.toLocaleString()} XAF</span>}
-              {order.shipping_fee && <span className="text-[var(--text-secondary)]">Shipping: {order.shipping_fee?.toLocaleString()} XAF</span>}
-            </div>
-          </div>
-        ) : (
-          <p className="text-fs-13 text-[var(--text-secondary)]">No details available</p>
-        )}
-      </div>
+          </section>
 
-      {/* Parties (P2P) */}
-      {isP2P && (
-        <div className="grid grid-cols-2 gap-2.5">
-          <div className="rounded-xl bg-[var(--bg-primary)] shadow-sm p-3">
-            <p className="text-fs-11 font-bold text-emerald-600 mb-1.5">Sender</p>
-            {(shipment.booked_by || shipment.guest_booker) ? (
-              <>
-                <p className="text-fs-13 font-bold text-[var(--text-primary)] truncate">{(shipment.booked_by || shipment.guest_booker)?.name || '—'}</p>
-                {(shipment.booked_by || shipment.guest_booker)?.phone && (
-                  <p className="text-fs-12 text-[var(--text-secondary)] truncate mt-0.5">{(shipment.booked_by || shipment.guest_booker).phone}</p>
-                )}
-              </>
-            ) : <p className="text-fs-13 text-[var(--text-secondary)]">—</p>}
-          </div>
-          <div className="rounded-xl bg-[var(--bg-primary)] shadow-sm p-3">
-            <p className="text-fs-11 font-bold text-rose-600 mb-1.5">Recipient</p>
-            {shipment.other_party?.name ? (
-              <>
-                <p className="text-fs-13 font-bold text-[var(--text-primary)] truncate">{shipment.other_party.name}</p>
-                {shipment.other_party.phone && (
-                  <p className="text-fs-12 text-[var(--text-secondary)] truncate mt-0.5">{shipment.other_party.phone}</p>
-                )}
-              </>
-            ) : <p className="text-fs-13 text-[var(--text-secondary)]">—</p>}
-          </div>
-        </div>
-      )}
+          <div className="lg:hidden">{nextStep}</div>
 
-      {/* Vendor (marketplace) */}
-      {!isP2P && shipment.vendor_id && (
-        <div className="rounded-xl bg-[var(--bg-primary)] shadow-sm p-3 flex items-center gap-3">
-          {shipment.vendor_id.branding?.logo && (
-            <img src={shipment.vendor_id.branding.logo} className="size-9 rounded-xl object-cover" alt="" />
-          )}
-          <div className="min-w-0 flex-1">
-            <p className="text-fs-13 font-bold text-[var(--text-primary)] truncate">{shipment.vendor_id.store_name}</p>
-            {shipment.vendor_id.phone && <p className="text-fs-12 text-[var(--text-secondary)]">{shipment.vendor_id.phone}</p>}
-          </div>
-          <span className="text-fs-11 font-bold px-1.5 py-0.5 rounded-md bg-blue-500/10 text-blue-600">Vendor</span>
-        </div>
-      )}
+          {/* Map, stops and route */}
+          <ShipmentPlan shipmentId={shipment._id} url={`/logistics/shipments/${shipment._id}/plan`} title="Route" card />
 
-      {/* ─── MESSAGES ─── */}
-      <div className="rounded-2xl bg-[var(--bg-primary)] shadow-sm overflow-hidden">
-        <button
-          onClick={() => setShowMessages(!showMessages)}
-          className="w-full flex items-center justify-between p-4 active:bg-white/[0.02] transition-colors"
-        >
-          <div className="flex items-center gap-2">
-            <MessageCircle className="size-4 text-[var(--accent)]" />
-            <h4 className="text-fs-13 font-bold text-[var(--text-primary)]">Messages</h4>
-            {messages.length > 0 && (
-              <span className="size-5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] text-fs-12 font-bold flex items-center justify-center">{messages.length}</span>
-            )}
-          </div>
-          <ChevronDown className={`size-4 text-[var(--text-secondary)] transition-transform ${showMessages ? 'rotate-180' : ''}`} />
-        </button>
-        {showMessages && (
-          <div className="px-4 pb-4 border-t border-[var(--glass-border)]/20">
-            <div className="space-y-2 mb-3 max-h-72 overflow-y-auto pt-3">
-              {messages.length === 0 ? (
-                <p className="text-fs-13 text-[var(--text-secondary)] text-center py-6">No messages yet — start the conversation</p>
-              ) : messages.map((msg, i) => (
-                <div key={i} className="rounded-xl bg-[var(--bg-primary)] p-3">
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <p className="text-fs-12 font-bold text-[var(--text-primary)]">{msg.sender_name || 'Unknown'}</p>
-                    <p className="text-fs-11 text-[var(--text-secondary)] shrink-0">{new Date(msg.timestamp).toLocaleString()}</p>
-                  </div>
-                  <p className="text-fs-13 text-[var(--text-secondary)] leading-relaxed break-words">{msg.text}</p>
+          {/* What is inside */}
+          <section className={card}>
+            <h3 className="flex items-center gap-2 text-fs-15 font-bold"><Package className="size-4 text-[var(--accent)]" /> {isP2P ? 'Package' : 'Order'}</h3>
+            {pkg ? (
+              <div className="mt-3 space-y-2">
+                {pkg.description && <p className="text-fs-15">{pkg.description}</p>}
+                <div className="flex flex-wrap gap-2 text-fs-13">
+                  {pkg.category && <span className="rounded-full bg-[var(--bg-secondary)] px-3 py-1 capitalize">{pkg.category}</span>}
+                  {pkg.weight_tier && <span className="rounded-full bg-[var(--bg-secondary)] px-3 py-1">{SIZE_LABEL[pkg.weight_tier] || pkg.weight_tier.replace(/_/g, ' ')}</span>}
+                  {pkg.declared_value > 0 && <span className="rounded-full bg-[var(--bg-secondary)] px-3 py-1">Worth {pkg.declared_value.toLocaleString()} XAF</span>}
                 </div>
-              ))}
+              </div>
+            ) : order ? (
+              <div className="mt-3 space-y-1 text-fs-14">
+                <p>{summarizeLineItems(order)}</p>
+                <p className="text-fs-13 text-[var(--text-secondary)]">
+                  {order.total_amount ? `Order total ${order.total_amount.toLocaleString()} XAF` : ''}{order.shipping_fee ? ` · shipping ${order.shipping_fee.toLocaleString()} XAF` : ''}
+                </p>
+              </div>
+            ) : <p className="mt-3 text-fs-13 text-[var(--text-secondary)]">No details given.</p>}
+          </section>
+
+          {/* History */}
+          {logs.length > 0 && (
+            <section className={card}>
+              <h3 className="flex items-center gap-2 text-fs-15 font-bold"><Clock className="size-4 text-[var(--accent)]" /> History</h3>
+              <ol className="mt-4">
+                {[...logs].reverse().slice(0, showTimeline ? undefined : 4).map((log, i, arr) => (
+                  <li key={i} className="flex gap-3">
+                    <div className="flex flex-col items-center">
+                      <span className={`mt-1.5 size-2.5 shrink-0 rounded-full ${i === 0 ? TONE_DOT[statusInfo(log.status).tone] : 'bg-[var(--glass-border)]'}`} />
+                      {i < arr.length - 1 && <span className="my-1 w-px flex-1 bg-[var(--glass-border)]" />}
+                    </div>
+                    <div className="min-w-0 flex-1 pb-4">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                        <p className={`text-fs-14 ${i === 0 ? 'font-semibold' : 'text-[var(--text-secondary)]'}`}>{statusInfo(log.status).label}</p>
+                        <p className="text-fs-12 tabular-nums text-[var(--text-secondary)]">{new Date(log.timestamp).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</p>
+                      </div>
+                      {log.note && <p className="mt-0.5 text-fs-13 text-[var(--text-secondary)]">{log.note}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              {logs.length > 4 && (
+                <button type="button" onClick={() => setShowTimeline(!showTimeline)} className="text-fs-13 font-semibold text-[var(--accent)]">
+                  {showTimeline ? 'Show less' : `Show all ${logs.length} updates`}
+                </button>
+              )}
+            </section>
+          )}
+        </div>
+
+        {/* Right: what to do now, who is involved, messages */}
+        <div className="space-y-4 lg:sticky lg:top-4">
+          <div className="hidden lg:block">{nextStep}</div>
+
+          {/* Who carries it */}
+          <AssignRiderPanel shipment={shipment} onChanged={fetchShipment} inline />
+
+          {people.length > 0 && (
+            <section className={card}>
+              <h3 className="text-fs-15 font-bold">People</h3>
+              <ul className="mt-2 divide-y divide-[var(--glass-border)]">
+                {people.map((p) => (
+                  <li key={p.role} className="flex items-center gap-3 py-3">
+                    {p.logo
+                      ? <img src={p.logo} alt="" className="size-10 shrink-0 rounded-full object-cover" />
+                      : <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--bg-secondary)] text-fs-14 font-bold">{(p.name || '?').charAt(0).toUpperCase()}</span>}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-fs-12 text-[var(--text-secondary)]">{p.role}</p>
+                      <p className="truncate text-fs-14 font-semibold">{p.name || '—'}</p>
+                    </div>
+                    {p.phone && (
+                      <div className="flex shrink-0 gap-1.5">
+                        <a href={`tel:${p.phone}`} aria-label={`Call ${p.name}`} className="grid size-10 place-items-center rounded-full bg-[var(--bg-secondary)] text-[var(--accent)]"><Phone className="size-4" /></a>
+                        <a href={waLink(p.phone)} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${p.name}`} className="grid size-10 place-items-center rounded-full bg-[#25D366]/12 text-[#128C7E]"><MessageCircle className="size-4" /></a>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* Messages on this delivery */}
+          <section className={card}>
+            <h3 className="flex items-center gap-2 text-fs-15 font-bold">
+              Messages
+              {messages.length > 0 && <span className="rounded-full bg-[var(--accent)]/12 px-2 text-fs-12 text-[var(--accent)]">{messages.length}</span>}
+            </h3>
+            <div className="mt-3 max-h-72 space-y-2 overflow-y-auto">
+              {messages.length === 0
+                ? <p className="py-4 text-center text-fs-13 text-[var(--text-secondary)]">No messages yet.</p>
+                : messages.map((msg, i) => (
+                  <div key={i} className="rounded-2xl bg-[var(--bg-secondary)] px-3.5 py-2.5">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="text-fs-12 font-semibold">{msg.sender_name || 'Unknown'}</p>
+                      <p className="shrink-0 text-fs-11 text-[var(--text-secondary)]">{new Date(msg.timestamp).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</p>
+                    </div>
+                    <p className="mt-0.5 break-words text-fs-14">{msg.text}</p>
+                  </div>
+                ))}
               <div ref={messagesEndRef} />
             </div>
-            <div className="flex gap-2">
-              <input
-                value={messageInput}
-                onChange={e => setMessageInput(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), sendMessage())}
-                placeholder="Type a message..."
-                className="flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2 text-fs-13 outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 placeholder:text-[var(--text-secondary)]"
-              />
-              <button
-                onClick={sendMessage}
-                disabled={!messageInput.trim()}
-                className="size-9 shrink-0 rounded-xl bg-[var(--accent)] text-white disabled:opacity-30 flex items-center justify-center active:scale-95 transition-all"
-              >
-                <Send className="size-3.5" />
+            <div className="mt-3 flex gap-2">
+              <input value={messageInput} onChange={(e) => setMessageInput(e.target.value)} aria-label="Message"
+                onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), sendMessage())}
+                placeholder="Write a message" className={`${FIELD_CLS} flex-1`} />
+              <button onClick={sendMessage} disabled={!messageInput.trim()} aria-label="Send"
+                className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--accent)] text-white disabled:opacity-30 active:scale-95">
+                <Send className="size-4" />
               </button>
             </div>
-          </div>
-        )}
+          </section>
+        </div>
       </div>
-
-      {/* Timeline - Collapsible */}
-      {shipment.shipment_logs?.length > 0 && (
-        <div className="rounded-2xl bg-[var(--bg-primary)] shadow-sm overflow-hidden">
-          <button
-            onClick={() => setShowTimeline(!showTimeline)}
-            className="w-full flex items-center justify-between p-4 active:bg-white/[0.02] transition-colors"
-          >
-            <div className="flex items-center gap-2">
-              <Clock className="size-4 text-[var(--accent)]" />
-              <h4 className="text-fs-13 font-bold text-[var(--text-primary)]">Timeline</h4>
-              <span className="text-fs-12 text-[var(--text-secondary)]">{shipment.shipment_logs.length} events</span>
-            </div>
-            <ChevronDown className={`size-4 text-[var(--text-secondary)] transition-transform ${showTimeline ? 'rotate-180' : ''}`} />
-          </button>
-          {showTimeline && (
-            <div className="px-4 pb-4 border-t border-[var(--glass-border)]/20 pt-3">
-              {[...shipment.shipment_logs].reverse().map((log, i, arr) => {
-                const lc = STATUS_CONFIG[log.status] || STATUS_CONFIG.pending;
-                const lColors = COLOR_STYLES[lc.color] || COLOR_STYLES.blue;
-                const isFirst = i === 0;
-                return (
-                  <div key={i} className="flex items-start gap-3">
-                    <div className="flex flex-col items-center shrink-0">
-                      <div className={`size-2.5 rounded-full ${isFirst ? lColors.dot : 'bg-[var(--glass-border)]/50'}`} />
-                      {i < arr.length - 1 && <div className="w-px h-7 bg-[var(--glass-border)]/30" />}
-                    </div>
-                    <div className="flex-1 min-w-0 pb-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className={`text-fs-12 font-bold capitalize ${isFirst ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
-                          {log.status?.replace(/_/g, ' ')}
-                        </p>
-                        <p className="text-fs-11 text-[var(--text-secondary)] shrink-0">{new Date(log.timestamp).toLocaleString()}</p>
-                      </div>
-                      {log.note && <p className="text-fs-11 text-[var(--text-secondary)] mt-0.5">{log.note}</p>}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Proof of delivery */}
-      {shipment.proof_of_delivery?.timestamp && (
-        <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <CheckCircle2 className="size-4 text-emerald-500" />
-            <h4 className="text-fs-13 font-bold text-emerald-600">Proof of delivery</h4>
-          </div>
-          <div className="space-y-1 text-fs-13">
-            {shipment.proof_of_delivery.receiver_name && <p className="text-[var(--text-secondary)]">Received by: <strong className="text-[var(--text-primary)]">{shipment.proof_of_delivery.receiver_name}</strong></p>}
-            {shipment.proof_of_delivery.note && <p className="text-[var(--text-secondary)]">Note: {shipment.proof_of_delivery.note}</p>}
-            <p className="text-emerald-600 font-semibold">{new Date(shipment.proof_of_delivery.timestamp).toLocaleString()}</p>
-            {shipment.proof_of_delivery.image_url && <img src={shipment.proof_of_delivery.image_url} alt="Proof" className="mt-2 rounded-xl max-h-40 object-cover w-full" />}
-          </div>
-        </div>
-      )}
-
-      {/* Failure info */}
-      {shipment.failure_reason && (
-        <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-4">
-          <div className="flex items-center gap-2 mb-1">
-            <AlertTriangle className="size-4 text-rose-500" />
-            <h4 className="text-fs-13 font-bold text-rose-600">What went wrong</h4>
-          </div>
-          <p className="text-fs-13 text-rose-600">{shipment.failure_reason}</p>
-        </div>
-      )}
     </div>
   );
 }
@@ -557,7 +459,7 @@ function TrackingContent() {
   if (user?.role !== "logistics" || !shipmentId) return null;
   return (
     <div className="w-full min-w-0 bg-[var(--bg-secondary)] pb-[max(6rem,env(safe-area-inset-bottom,1.25rem))] text-[var(--text-primary)] lg:pb-12">
-      <div className="mx-auto w-full max-w-3xl px-4 py-4 md:px-8">
+      <div className="mx-auto w-full max-w-6xl px-4 py-4 md:px-8 md:py-6">
         <ShipmentDetail shipmentId={shipmentId} onBack={() => router.push('/logistics/dashboard')} />
       </div>
     </div>

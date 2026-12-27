@@ -50,7 +50,7 @@ const Spot = ({ s }) => s ? (
   </>
 ) : <p className="text-fs-11 text-rose-600">Not on the map: no spot and no known quartier.</p>;
 
-export default function ShipmentPlan({ shipmentId, url = null, title = "How this delivery is mapped" }) {
+export default function ShipmentPlan({ shipmentId, url = null, title = "How this delivery is mapped", card = false }) {
   const [plan, setPlan] = useState(null);
   const [error, setError] = useState("");
 
@@ -70,8 +70,8 @@ export default function ShipmentPlan({ shipmentId, url = null, title = "How this
   const r = plan.fee.rates;
 
   return (
-    <section aria-label={title} className="space-y-3 rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/40 p-3 sm:p-4">
-      <p className="text-fs-12 font-bold">{title}</p>
+    <section aria-label={title} className={card ? "space-y-3 rounded-3xl bg-[var(--bg-primary)] p-5 shadow-sm" : "space-y-3 rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/40 p-3 sm:p-4"}>
+      <p className={card ? "text-fs-15 font-bold" : "text-fs-12 font-bold"}>{title}</p>
       {job && <div className="h-56 overflow-hidden rounded-2xl border border-[var(--glass-border)] sm:h-64"><RiderMap me={null} job={job} padding={36} /></div>}
       <div className="divide-y divide-[var(--glass-border)]">
         <Row icon={CircleDot} label="Pickup"><Spot s={plan.pickup} /></Row>
