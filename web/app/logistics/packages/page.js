@@ -9,8 +9,7 @@ import Link from "next/link";
 import { Check, Copy, Loader2, MessageCircle, Package, PackagePlus, Plus } from "lucide-react";
 import { toast } from "react-hot-toast";
 import api from "@/services/api";
-import AddressField from "@/components/location/AddressField";
-import { LogisticsSubpageHeader } from "@/components/logistics/LogisticsSubpageShell";
+import AddressRow from "@/components/location/AddressRow";
 import { useFeatureFlag } from "@/lib/featureFlags";
 import AssignRiderPanel from "@/components/logistics/AssignRiderPanel";
 // Same fields and labels as the address components.
@@ -77,7 +76,7 @@ function Chips({ label, options, value, onChange }) {
   );
 }
 const CATEGORIES = [["document", "Documents"], ["clothing", "Clothing"], ["electronics", "Electronics"], ["food", "Food"], ["fragile", "Fragile"], ["household", "Household"], ["other", "Other"]];
-const WEIGHTS = [["light", "Light (under 5 kg)"], ["medium", "Medium (5–15 kg)"], ["heavy", "Heavy (15–30 kg)"], ["extra_heavy", "Extra heavy (30 kg+)"]];
+const WEIGHTS = [["light", "Small · under 5 kg"], ["medium", "Medium · 5–15 kg"], ["heavy", "Large · 15–30 kg"], ["extra_heavy", "XL · 30 kg +"]];
 const EMPTY = {
   reference: "", description: "", category: "other", weight_tier: "light", handling_instructions: "",
   sender: { name: "", phone: "" }, recipient: { name: "", phone: "" },
@@ -131,8 +130,11 @@ export default function AgencyPackagesPage() {
   };
 
   return (
-    <div className="flex w-full min-w-0 flex-col bg-[var(--bg-primary)] pb-[max(7rem,env(safe-area-inset-bottom,1.25rem))] text-[var(--text-primary)] lg:pb-16">
-      <LogisticsSubpageHeader Icon={PackagePlus} title="Add" accentTitle="package" tag="Your own deliveries" hint="Register a package you are delivering, then share its tracking link with the recipient on WhatsApp." />
+    <div className="flex w-full min-w-0 flex-col bg-[var(--bg-secondary)] pb-[max(7rem,env(safe-area-inset-bottom,1.25rem))] text-[var(--text-primary)] lg:pb-16">
+      <div className="mx-auto w-full max-w-[760px] px-3 pt-5 sm:px-5 md:px-8">
+        <h1 className="text-fs-24 font-bold tracking-tight">New package</h1>
+        <p className="mt-1 text-fs-13 text-[var(--text-secondary)]">Register a package you deliver, then send the tracking link on WhatsApp.</p>
+      </div>
 
       <div className="mx-auto w-full max-w-[760px] space-y-4 px-3 py-5 sm:px-5 md:px-8">
         {!enabled && <p className="rounded-2xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-fs-11">Package registration is not switched on for your platform yet.</p>}
@@ -160,7 +162,7 @@ export default function AgencyPackagesPage() {
               <a href={created.whatsapp_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-[#128C7E] text-fs-12 font-semibold text-white"><MessageCircle className="size-4" /> Share via WhatsApp</a>
               <button type="button" onClick={() => { setCreated(null); setForm(EMPTY); setStep(1); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-[var(--glass-border)] text-fs-12 font-semibold"><Plus className="size-4" /> Add another package</button>
             </div>
-            <Link href="/logistics/manifests" className="block text-center text-fs-11 font-semibold text-[var(--accent)]">Track it in Manifests</Link>
+            <Link href="/logistics/manifests" className="block text-center text-fs-11 font-semibold text-[var(--accent)]">See it in All shipments</Link>
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-3">
@@ -173,7 +175,7 @@ export default function AgencyPackagesPage() {
             {[["sender", "pickup", 1], ["recipient", "delivery", 2]].map(([who, where, n]) => (
               <Step key={who} n={n} step={step} title={STEP_TITLES[n - 1]} summary={summary[n]} onEdit={() => setStep(n)} onNext={() => next(n)}>
                 {/* Saved places first: one tap fills the place and the contact. */}
-                <AddressField label={where === "pickup" ? "Pickup location" : "Delivery location"} value={form[where]} onChange={(v) => setForm((f) => ({
+                <AddressRow label={where === "pickup" ? "Pick up from" : "Deliver to"} dot={where === "pickup" ? "from" : "to"} value={form[where]} onChange={(v) => setForm((f) => ({
                   ...f,
                   [where]: v,
                   [who]: v.address_id ? { name: f[who].name || v.recipient_name || "", phone: f[who].phone || v.contact_phone || "" } : f[who],
@@ -205,7 +207,7 @@ export default function AgencyPackagesPage() {
                   <input id="pkg-fee" inputMode="numeric" value={form.fee} onChange={(e) => set("fee", e.target.value.replace(/[^0-9]/g, ""))} placeholder="Auto" className={`${FIELD} pr-14 tabular-nums`} />
                   <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-fs-12 font-semibold text-[var(--text-secondary)]">XAF</span>
                 </div>
-                <p className="mt-1 text-fs-11 text-[var(--text-secondary)]">Leave empty to use your Route Pricing.</p>
+                <p className="mt-1 text-fs-11 text-[var(--text-secondary)]">Leave empty to use your prices.</p>
               </div>
               <Chips label="Who pays" options={[["sender", "Sender"], ["recipient", "Recipient"]]} value={form.payer}
                 onChange={(v) => setForm((f) => ({ ...f, payer: v, payment_arrangement: v === "recipient" ? "pay_on_delivery" : "paid_to_agency" }))} />
