@@ -13,7 +13,7 @@ import NetworkLogo from '@/components/wallet/NetworkLogo';
 import socketService from '@/services/socket';
 import { useAuthStore } from '@/hooks/useAuth';
 
-import { detectPawaPayProvider, estimateMobileMoneyFee, useMobileMoneyFeeRates } from '@/lib/mobileMoneyFees';
+import { detectPawaPayProvider, estimateDeposit, useMobileMoneyFeeRates } from '@/lib/mobileMoneyFees';
 
 /**
  * DepositModal — shared deposit flow for all wallet roles.
@@ -38,6 +38,8 @@ export default function DepositModal({ open, onClose, onSuccess, userPhone = '' 
   const [rechecking, setRechecking] = useState(false);
   const [orangeHosted, setOrangeHosted] = useState(false);
   const [checkoutUrl, setCheckoutUrl]   = useState(null);
+  // Cover the withdrawal fee now (wallet gets the full amount) or take it from the deposit.
+  const [includeWithdrawalFee, setIncludeWithdrawalFee] = useState(true);
 
   const inProgressRef  = useRef(false);
   // Holds the stop-polling function returned by pollTransactionStatus
@@ -75,15 +77,19 @@ export default function DepositModal({ open, onClose, onSuccess, userPhone = '' 
       setMessage('');
       setOrangeHosted(false);
       setCheckoutUrl(null);
+      setIncludeWithdrawalFee(true);
     }
   }, [open]);
 
   if (!open) return null;
 
-  const { netAmount, fee: collectionFee, grossAmount: approvalAmount } = estimateMobileMoneyFee(amount, detectPawaPayProvider(phone) === 'ORANGE_MONEY_CMR' && !feeRates.pawapay_orange_enabled ? 'payunit' : 'pawapay', {
-    provider: detectPawaPayProvider(phone),
-    rates: feeRates,
-  });
+  const feeGateway = detectPawaPayProvider(phone) === 'ORANGE_MONEY_CMR' && !feeRates.pawapay_orange_enabled ? 'payunit' : 'pawapay';
+  const feeOptions = { provider: detectPawaPayProvider(phone), rates: feeRates };
+  const withFee = estimateDeposit(amount, feeGateway, { ...feeOptions, includeWithdrawalFee: true });
+  const withoutFee = estimateDeposit(amount, feeGateway, { ...feeOptions, includeWithdrawalFee: false });
+  const chosen = includeWithdrawalFee ? withFee : withoutFee;
+  const fmtXaf = (n) => `${Number(n || 0).toLocaleString()} XAF`;
+
 
   // PayUnit verification returns the committed balance. Applying it directly
   // makes the persistent top nav update even if Socket.IO is delayed or absent.
@@ -150,6 +156,7 @@ export default function DepositModal({ open, onClose, onSuccess, userPhone = '' 
         currency: 'XAF',
         phone,
         country: 'CM',
+        include_withdrawal_fee: includeWithdrawalFee,
       };
 
       const res = await initiateSmartCameroonCollection(payload);
@@ -304,10 +311,37 @@ export default function DepositModal({ open, onClose, onSuccess, userPhone = '' 
                     placeholder="Enter amount"
                     className="w-full h-12 bg-[var(--bg-secondary)] border border-[var(--glass-border)] rounded-xl text-xl font-semibold text-center text-[var(--accent)] outline-none focus:border-[var(--accent)] transition-all placeholder:opacity-10 shadow-inner tabular-nums"
                   />
-                  {netAmount > 0 && (
-                    <p className="text-fs-10 font-semibold text-[var(--text-secondary)] opacity-50 text-center tabular-nums">
-                      You will be charged {approvalAmount.toLocaleString()} XAF (includes {collectionFee.toLocaleString()} XAF Mobile Money fee). {netAmount.toLocaleString()} XAF reaches your wallet and can be withdrawn without fees.
-                    </p>
+                  {chosen.requested > 0 && (
+                    <div className="space-y-2.5 pt-1">
+                      <p className="text-fs-12 font-semibold text-[var(--text-primary)]">Include the withdrawal fee now?</p>
+                      <div className="grid grid-cols-1 gap-2" role="radiogroup" aria-label="Withdrawal fee">
+                        {[
+                          { value: true, title: 'Yes, add it to what I pay', est: withFee, note: 'Your wallet gets the full amount.' },
+                          { value: false, title: 'No, take it from my deposit', est: withoutFee, note: 'You pay less now; your wallet gets a little less.' },
+                        ].map((o) => {
+                          const on = includeWithdrawalFee === o.value;
+                          return (
+                            <button key={String(o.value)} type="button" role="radio" aria-checked={on} onClick={() => setIncludeWithdrawalFee(o.value)}
+                              className={`flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors ${on ? 'border-[var(--accent)] bg-[var(--accent)]/5' : 'border-[var(--glass-border)]'}`}>
+                              <span className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border-2 ${on ? 'border-[var(--accent)]' : 'border-[var(--glass-border)]'}`}>{on && <span className="size-2 rounded-full bg-[var(--accent)]" />}</span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-fs-12 font-semibold">{o.title}</span>
+                                <span className="block text-fs-11 text-[var(--text-secondary)]">{o.note}</span>
+                                <span className="mt-1 block text-fs-11 tabular-nums">You pay <b>{fmtXaf(o.est.pay)}</b> · Wallet gets <b>{fmtXaf(o.est.wallet)}</b></span>
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <dl className="space-y-1 rounded-xl bg-[var(--bg-secondary)] p-3 text-fs-11 tabular-nums">
+                        <div className="flex justify-between"><dt className="text-[var(--text-secondary)]">Amount</dt><dd>{fmtXaf(chosen.requested)}</dd></div>
+                        <div className="flex justify-between"><dt className="text-[var(--text-secondary)]">Deposit fee (Mobile Money)</dt><dd>+ {fmtXaf(chosen.depositFee)}</dd></div>
+                        <div className="flex justify-between"><dt className="text-[var(--text-secondary)]">Withdrawal fee</dt><dd>{includeWithdrawalFee ? '+ ' : '− '}{fmtXaf(chosen.withdrawalFee)} {includeWithdrawalFee ? '(paid now)' : '(from deposit)'}</dd></div>
+                        <div className="flex justify-between border-t border-[var(--glass-border)] pt-1.5 font-semibold"><dt>You pay</dt><dd>{fmtXaf(chosen.pay)}</dd></div>
+                        <div className="flex justify-between font-semibold text-[var(--accent)]"><dt>Your wallet gets</dt><dd>{fmtXaf(chosen.wallet)}</dd></div>
+                      </dl>
+                      <p className="text-center text-fs-10 text-[var(--text-secondary)]">Withdrawing this money later is free either way.</p>
+                    </div>
                   )}
                 </div>
 

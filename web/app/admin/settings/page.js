@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/hooks/useAuth';
 import api from '@/services/api';
 import { toast } from 'react-hot-toast';
+import FinanceSettings from '@/components/admin/FinanceSettings';
 
 const Field = ({ label, hint, children }) => (
   <div>
@@ -158,6 +159,9 @@ export default function AdminSettingsPage() {
           Save
         </button>
       </div>
+
+      {/* ── Finance: who may withdraw platform money (saves on its own) ── */}
+      <FinanceSettings />
 
       {/* ── Feature rollout ── */}
       <section className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-5 space-y-3">

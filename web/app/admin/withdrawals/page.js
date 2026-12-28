@@ -478,6 +478,13 @@ export default function AdminWithdrawalsPage() {
                     <span className="text-[var(--text-secondary)]">Country</span>
                     <span>{(selected.recipient_details || {}).country || '—'}</span>
                   </div>
+                  {((selected.recipient_details || {}).new_recipient || ((selected.recipient_details || {}).phone_number && !(selected.recipient_details || {}).number_confirmed)) && (
+                    <p role="note" className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-fs-11 font-medium text-amber-700 dark:text-amber-400">
+                      {(selected.recipient_details || {}).new_recipient ? 'New number: this account was never paid to it before. ' : ''}
+                      {!(selected.recipient_details || {}).number_confirmed ? 'The number was not typed twice (older app). ' : ''}
+                      Check it with the user before approving: Mobile Money cannot be reversed.
+                    </p>
+                  )}
                   <div className="flex items-center justify-between gap-2 text-fs-12">
                     <span className="text-[var(--text-secondary)]">Endpoint</span>
                     <div className="flex items-center gap-1">

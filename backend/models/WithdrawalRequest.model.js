@@ -25,6 +25,11 @@ const recipientDetailsSchema = new mongoose.Schema({
   first_name: { type: String, required: true },
   last_name:  { type: String, required: true },
   country:    { type: String, required: true }, // ISO 2-letter e.g. UG, KE, CM
+  // Wrong-number guard rails (utils/payoutNumber): typed twice and matched, and
+  // whether this account was ever paid to this number before. A new or
+  // unconfirmed number is never paid out automatically.
+  number_confirmed: { type: Boolean, default: false },
+  new_recipient:    { type: Boolean, default: false },
 }, { _id: false });
 
 const WithdrawalRequestSchema = new mongoose.Schema(

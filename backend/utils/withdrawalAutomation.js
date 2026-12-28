@@ -16,6 +16,8 @@ const isAutoEligible = (request, policy) => Boolean(
   request.status === 'pending' && request.balance_deducted &&
   request.withdrawal_method === 'momo' && String(request.currency).toUpperCase() === 'XAF' &&
   String(request.recipient_details?.country || '').toUpperCase() === 'CM' &&
-  supportedPawaPayoutPhone(request.recipient_details?.phone_number)
+  supportedPawaPayoutPhone(request.recipient_details?.phone_number) &&
+  // Wrong-number guard rails: only confirmed numbers this account was paid to before.
+  request.recipient_details?.number_confirmed === true && request.recipient_details?.new_recipient !== true
 );
 module.exports = { supportedMtnPhone, supportedPawaPayoutPhone, isAutoEligible };

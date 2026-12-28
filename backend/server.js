@@ -79,6 +79,8 @@ const { startDisputeWindowWorker } = require('./services/disputeWindowEnforcemen
 startDisputeWindowWorker(app);
 const { startCancelRateMonitor } = require('./services/cancelRateMonitor.service');
 startCancelRateMonitor(app);
+// Daily check: money at the providers vs what Auradime owes (alerts finance approvers).
+require('./services/financeCheck.service').startFinanceCheck(app);
 const { startOrphanDetector } = require('./services/orphanDetector.service');
 startOrphanDetector(app);
 const { startIntercityDispatchTimeoutWorker } = require('./services/intercityDispatchTimeout.service');

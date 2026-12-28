@@ -65,7 +65,8 @@ const sweepGuestRefunds = async (app = null) => {
             amount,
             currency: 'XAF',
             withdrawal_method: 'momo',
-            recipient_details: { phone_number: phone, first_name: 'Guest', last_name: 'Buyer', country: 'CM' },
+            // The number that paid: known and confirmed, so refunds stay automatic.
+            recipient_details: { phone_number: phone, first_name: 'Guest', last_name: 'Buyer', country: 'CM', number_confirmed: true, new_recipient: false },
             note: 'Automatic refund to the Mobile Money number used for an Instant Buy Now order.',
             platformSettings,
           }, session);

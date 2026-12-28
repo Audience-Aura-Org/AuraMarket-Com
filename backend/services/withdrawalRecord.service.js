@@ -34,11 +34,14 @@ const createWithdrawalRecord = async ({ userId, role, amount, currency, withdraw
       first_name,
       last_name,
       country,
+      number_confirmed: recipient_details.number_confirmed === true,
+      new_recipient: recipient_details.new_recipient === true,
     },
     note: note || null,
     status: 'pending',
     balance_deducted: true,
-    auto_approval_epoch: platformSettings.withdrawal_automation?.enabled && currency === 'XAF' && country === 'CM' && require('../utils/withdrawalAutomation').supportedPawaPayoutPhone(recipient_details.phone_number) ? platformSettings.withdrawal_automation.epoch : null,
+    // Never automatic for a new or unconfirmed number (guard rails, utils/payoutNumber).
+    auto_approval_epoch: platformSettings.withdrawal_automation?.enabled && currency === 'XAF' && country === 'CM' && recipient_details.number_confirmed === true && recipient_details.new_recipient !== true && require('../utils/withdrawalAutomation').supportedPawaPayoutPhone(recipient_details.phone_number) ? platformSettings.withdrawal_automation.epoch : null,
   }], { session, ordered: true });
 
   await Transaction.create([{

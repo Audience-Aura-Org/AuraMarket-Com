@@ -134,6 +134,23 @@ const createDeposit = async ({ depositId, amount, currency, correspondent, phone
 };
 
 /**
+ * Merchant wallet balances for a country (for the daily finance check).
+ * Tries the v2 endpoint, then v1. Returns [{ currency, balance, ... }].
+ */
+const getWalletBalances = async (country = 'CMR') => {
+  const attempts = [`${getBaseUrl()}/v2/wallet-balances?country=${country}`, `${getBaseUrl()}/v1/wallet-balances/${country}`];
+  let lastError;
+  for (const url of attempts) {
+    try {
+      const { data } = await axios.get(url, { headers: getHeaders(), timeout: 15000 });
+      const list = data?.balances || data?.data?.balances || data?.data || data;
+      if (Array.isArray(list)) return list;
+    } catch (err) { lastError = err; }
+  }
+  throw lastError || new Error('PawaPay wallet balances unavailable');
+};
+
+/**
  * Fetch the latest status of a deposit by its depositId.
  */
 const getDepositStatus = async (depositId) => {
@@ -499,6 +516,7 @@ const pawapayGateway = {
   formatAmount,
   createDeposit,
   getDepositStatus,
+  getWalletBalances,
   createCheckout,
   getCheckoutStatus,
   createPayout,
@@ -552,7 +570,7 @@ const pawapayGateway = {
       gateway_transaction_id: depositId, status: 'pending', gateway: 'pawapay', order_ids: orderIds,
       description: orderIds.length ? 'Checkout payment via PawaPay' : 'Wallet deposit via PawaPay',
       metadata: { ...fields.paymentContext, depositId, correspondent, phone: normalizePhone(phone), checkout_key: fields.checkoutKey || null,
-        ...(fee ? { net_amount: fee.netAmount, collection_fee: fee.collectionFee, gross_amount: fee.grossAmount } : {}),
+        ...(fee ? { net_amount: fee.netAmount, collection_fee: fee.collectionFee, gross_amount: fee.grossAmount, ...(fee.includeWithdrawalFee === undefined ? {} : { requested_amount: fee.requestedAmount, deposit_fee: fee.depositFee, withdrawal_fee: fee.withdrawalFee, include_withdrawal_fee: fee.includeWithdrawalFee }) } : {}),
         ...(process.env.PAWAPAY_SANDBOX_MODE === 'true' ? { is_sandbox: true } : {}) },
     });
     if (process.env.PAWAPAY_SANDBOX_MODE === 'true') {

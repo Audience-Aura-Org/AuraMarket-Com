@@ -13,6 +13,8 @@ import { toast } from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/hooks/useAuth';
 import api from '@/services/api';
+import Link from 'next/link';
+import { WITHDRAW_APPROVER_ONLY_TEXT, useFinanceSettings } from '@/lib/financeMode';
 import FinanceEntry, { FinanceTable } from '@/components/admin/FinanceEntry';
 import Pagination from '@/components/common/Pagination';
 import {
@@ -52,6 +54,7 @@ export default function AdminTreasuryPage() {
   const { user, loading: authLoading } = useAuthStore();
 
   const [view, setView] = useState('history');
+  const finance = useFinanceSettings();
   const [mounted, setMounted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -73,6 +76,7 @@ export default function AdminTreasuryPage() {
   const [form, setForm] = useState({
     gateway: 'eversend',
     phone: '',
+    confirmPhone: '',
     firstName: '',
     lastName: '',
     country: 'CM',
@@ -127,6 +131,11 @@ export default function AdminTreasuryPage() {
   }, [mounted, user, fetchHistory, fetchBalances]);
 
   const handleSubmit = async () => {
+    const digits = (v) => String(v || '').replace(/\D/g, '').replace(/^237/, '');
+    if (form.phone && digits(form.phone) !== digits(form.confirmPhone)) {
+      toast.error('Type the same phone number twice to confirm it.');
+      return;
+    }
     if (!form.phone || !form.firstName || !form.lastName || !form.amount) {
       return toast.error('Please fill in all required fields.');
     }
@@ -143,7 +152,7 @@ export default function AdminTreasuryPage() {
       const res = await api.post('/admin/treasury/payout', { ...form, amount: Number(form.amount) });
       if (res.data?.success) {
         toast.success(res.data.message || 'Payout initiated');
-        setForm(f => ({ ...f, phone: '', firstName: '', lastName: '', amount: '', note: '' }));
+        setForm(f => ({ ...f, phone: '', confirmPhone: '', firstName: '', lastName: '', amount: '', note: '' }));
         fetchHistory();
         fetchBalances();
         setView('history');
@@ -202,11 +211,18 @@ export default function AdminTreasuryPage() {
           ))}
         </div>
 
-        <AdminContentTabs value={view} onChange={setView} items={[{ id: 'history', label: 'Payout history', icon: Wallet }, { id: 'payout', label: 'New payout', icon: Send }]} />
+        {!finance.loading && !finance.canWithdraw && (
+          <p role="note" className="rounded-2xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-fs-12 font-medium text-amber-700 dark:text-amber-400">
+            {WITHDRAW_APPROVER_ONLY_TEXT}{' '}
+            {finance.approvers.length > 0 && <>Approvers: {finance.approvers.map((a) => a.name || a.email).join(', ')}. </>}
+            <Link href="/admin/settings#finance" className="font-semibold underline">Finance settings</Link>
+          </p>
+        )}
+        {finance.canWithdraw && <AdminContentTabs value={view} onChange={setView} items={[{ id: 'history', label: 'Payout history', icon: Wallet }, { id: 'payout', label: 'New payout', icon: Send }]} />}
         <div className="space-y-5">
 
           {/* ── Left: Payout Form (sticky on desktop) ── */}
-          <section hidden={view !== 'payout'} className={`${financeStyles.panel} mx-auto max-w-3xl`}>
+          <section hidden={!finance.canWithdraw || view !== 'payout'} className={`${financeStyles.panel} mx-auto max-w-3xl`}>
             <div className={financeStyles.panelHeader}>
               <p className="text-fs-12 font-semibold flex items-center gap-2">
                 <Send className="size-4 text-amber-600" /> New Payout
@@ -238,6 +254,9 @@ export default function AdminTreasuryPage() {
               <div className="grid grid-cols-2 gap-2">
                 <FieldInput label="Phone *">
                   <input type="tel" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} placeholder="6XXXXXXXX" className={inputClass} />
+                </FieldInput>
+                <FieldInput label="Phone again *">
+                  <input type="tel" autoComplete="off" value={form.confirmPhone} onChange={e => setForm(f => ({ ...f, confirmPhone: e.target.value }))} onPaste={e => e.preventDefault()} placeholder="Same number" className={inputClass} />
                 </FieldInput>
                 <FieldInput label={`Amount (${form.currency}) *`}>
                   <input type="number" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} placeholder="5000" min="1" className={inputClass} />

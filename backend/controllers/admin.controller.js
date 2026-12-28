@@ -445,7 +445,7 @@ const updateSettings = async (req, res, next) => {
     }
     if (escrow_fee_type !== undefined) settings.escrow_fee_type = normalizeFeeType(escrow_fee_type);
     if (escrow_fee_value !== undefined) settings.escrow_fee_value = toNonNegativeNumber(escrow_fee_value);
-    if (withdrawal_fee !== undefined) settings.withdrawal_fee = withdrawal_fee;
+    // withdrawal_fee is not used: withdrawal costs are collected at deposit (utils/mobileMoneyFees).
     if (min_withdrawal_amount !== undefined) settings.min_withdrawal_amount = min_withdrawal_amount;
 
     // Withdrawal maintenance mode
@@ -2292,6 +2292,15 @@ const adminDirectPayout = async (req, res, next) => {
     }
     if (!firstName || !lastName) {
       return res.status(400).json({ success: false, message: 'Recipient first and last name are required.' });
+    }
+    // Wrong-number guard rails: a real number, typed twice the same (required here).
+    const { checkPayoutNumber } = require('../utils/payoutNumber');
+    if (!req.body.confirmPhone) {
+      return res.status(400).json({ success: false, code: 'PAYOUT_NUMBER_UNCONFIRMED', message: 'Type the recipient number a second time to confirm it.' });
+    }
+    const numberCheck = checkPayoutNumber({ phone, confirmPhone: req.body.confirmPhone, country });
+    if (!numberCheck.ok) {
+      return res.status(400).json({ success: false, code: 'PAYOUT_NUMBER_INVALID', message: numberCheck.message });
     }
 
     const amt = Math.round(Number(amount));

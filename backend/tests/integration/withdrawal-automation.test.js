@@ -17,7 +17,7 @@ beforeEach(async()=>{
 afterEach(()=>vi.restoreAllMocks())
 const toggle=enabled=>request(app).patch('/api/v1/withdrawals/admin/automation').set(asUser(admin)).send({enabled})
 const seed=async(policy,overrides={})=>{
- const wr=await Withdrawal.create({requested_by:user._id,role:'user',amount:1000,currency:'XAF',withdrawal_method:'momo',recipient_details:{phone_number:'+237670000001',first_name:'Buyer',last_name:'One',country:'CM'},status:'pending',balance_deducted:true,auto_approval_epoch:policy?.epoch || null,createdAt:new Date(Date.now()+100),...overrides})
+ const wr=await Withdrawal.create({requested_by:user._id,role:'user',amount:1000,currency:'XAF',withdrawal_method:'momo',recipient_details:{phone_number:'+237670000001',first_name:'Buyer',last_name:'One',country:'CM',number_confirmed:true},status:'pending',balance_deducted:true,auto_approval_epoch:policy?.epoch || null,createdAt:new Date(Date.now()+100),...overrides})
  await Transaction.create({user_id:user._id,type:'withdrawal',amount:1000,currency:'XAF',status:'pending',gateway:'manual',reference:'WD-'+wr._id,description:'Reserved withdrawal',metadata:{withdrawal_request_id:wr._id}})
  return wr
 }
@@ -70,8 +70,16 @@ it('restores a definitively rejected payout exactly once',async()=>{
 })
 it('stamps only newly submitted requests with the active epoch',async()=>{
  const policy=(await toggle(true)).body.data
- const result=await request(app).post('/api/v1/withdrawals').set(asUser(user)).send({amount:1000,currency:'XAF',withdrawal_method:'momo',recipient_details:{phone_number:'+237670000001',first_name:'Buyer',last_name:'One',country:'CM'}})
+ await User.updateOne({_id:user._id},{$set:{phone:'+237670000001'}}) // their own number
+ const result=await request(app).post('/api/v1/withdrawals').set(asUser(user)).send({amount:1000,currency:'XAF',withdrawal_method:'momo',recipient_details:{phone_number:'+237670000001',confirm_phone_number:'+237670000001',first_name:'Buyer',last_name:'One',country:'CM'}})
  expect(result.status).toBe(201);expect(result.body.data.withdrawal.auto_approval_epoch).toBe(policy.epoch)
+})
+it('never pays automatically to a new number, or one that was not confirmed',async()=>{
+ const policy=(await toggle(true)).body.data
+ const result=await request(app).post('/api/v1/withdrawals').set(asUser(user)).send({amount:1000,currency:'XAF',withdrawal_method:'momo',recipient_details:{phone_number:'+237670000009',confirm_phone_number:'+237670000009',first_name:'Buyer',last_name:'One',country:'CM'}})
+ expect(result.status).toBe(201);expect(result.body.data.withdrawal.auto_approval_epoch).toBeNull()
+ const unconfirmed=await seed(policy,{recipient_details:{phone_number:'+237670000001',first_name:'Buyer',last_name:'One',country:'CM'}})
+ expect(isAutoEligible(unconfirmed,policy)).toBe(false)
 })
 it('recovers a durable queued request and restores a payout confirmed not found after a crash',async()=>{
  const policy=(await toggle(true)).body.data,wr=await seed(policy)

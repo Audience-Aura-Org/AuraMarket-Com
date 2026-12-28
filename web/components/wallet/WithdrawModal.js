@@ -23,6 +23,17 @@ import { useAuthStore } from '@/hooks/useAuth';
 
 const fmt = (n) => Number(n || 0).toLocaleString('fr-CM');
 
+// Wrong-number guard rails (mirror backend utils/payoutNumber).
+const localCm = (v) => String(v || '').replace(/\D/g, '').replace(/^00237|^237/, '').replace(/^0+/, '');
+const validCm = (v) => /^6\d{8}$/.test(localCm(v));
+const networkName = (v) => {
+  const n = localCm(v);
+  if (!/^6\d{8}$/.test(n)) return '';
+  const p3 = Number(n.slice(0, 3));
+  return (p3 >= 655 && p3 <= 659) || ['69', '62'].includes(n.slice(0, 2)) ? 'Orange Money' : 'MTN Mobile Money';
+};
+const spaced = (v) => { const n = localCm(v); return n.length === 9 ? `${n[0]} ${n.slice(1, 3)} ${n.slice(3, 5)} ${n.slice(5, 7)} ${n.slice(7)}` : String(v || ''); };
+
 const METHODS = [
   { id: 'momo',     label: 'Mobile Money',   sub: 'MTN or Orange Money: approve the prompt on your phone',  icon: Phone,  color: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20' },
 ];
@@ -35,6 +46,8 @@ const COUNTRIES = [
 
 export default function WithdrawModal({ balance, onClose, onSuccess }) {
   const setWalletBalance = useAuthStore((state) => state.setWalletBalance);
+  const accountPhone = useAuthStore((state) => state.user?.phone);
+  const [confirmPhone, setConfirmPhone] = useState('');
   const [step, setStep]     = useState(1); // 1=amount, 2=method, 3=details, 4=review
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState(null);
@@ -109,6 +122,7 @@ export default function WithdrawModal({ balance, onClose, onSuccess }) {
           last_name:  form.lastName,
           country:    form.country,
           phone_number:   method.id === 'momo'     ? form.phoneNumber  || null : null,
+          confirm_phone_number: method.id === 'momo' ? confirmPhone || null : null,
           eversend_tag:   method.id === 'eversend' ? form.eversendTag  || null : null,
           beneficiary_id: null,
         },
@@ -276,6 +290,19 @@ export default function WithdrawModal({ balance, onClose, onSuccess }) {
               </select>
             </div>
             {method.id === 'momo'     && field('phoneNumber',  'MOBILE WALLET NUMBER', '+237...', 'tel')}
+            {method.id === 'momo' && (
+              <div className="space-y-1.5 font-poppins font-normal">
+                <label htmlFor="wd-confirm" className="text-fs-10 lg:text-fs-12 font-semibold tracking-widest text-[var(--text-secondary)] opacity-50">TYPE THE NUMBER AGAIN</label>
+                <input id="wd-confirm" type="tel" inputMode="tel" autoComplete="off" placeholder="Same number, to be sure" value={confirmPhone}
+                  onChange={(e) => setConfirmPhone(e.target.value)} onPaste={(e) => e.preventDefault()} className={FIELD} />
+                {confirmPhone && localCm(confirmPhone) !== localCm(form.phoneNumber) && <p className="text-fs-11 font-semibold text-red-500">The two numbers do not match.</p>}
+              </div>
+            )}
+            {method.id === 'momo' && validCm(form.phoneNumber) && accountPhone && localCm(accountPhone) !== localCm(form.phoneNumber) && (
+              <p className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-fs-11 font-medium text-amber-700 dark:text-amber-400">
+                This is not your account's phone number. If it is a new number, an admin checks it before the money is sent.
+              </p>
+            )}
 
             {field('note', 'NOTE (OPTIONAL)', 'Reason for withdrawal...')}
             <button onClick={() => {
@@ -284,6 +311,8 @@ export default function WithdrawModal({ balance, onClose, onSuccess }) {
                 (method.id === 'momo'     && !form.phoneNumber) ||
                 (method.id === 'eversend' && !form.eversendTag);
               if (missing) { setError('Please fill all required fields.'); return; }
+              if (method.id === 'momo' && form.country === 'CM' && !validCm(form.phoneNumber)) { setError('This is not a valid MTN or Orange Money number in Cameroon.'); return; }
+              if (method.id === 'momo' && localCm(confirmPhone) !== localCm(form.phoneNumber)) { setError('Type the same number twice to confirm it.'); return; }
               setError(''); setStep(4);
             }}
               className="w-full h-13 bg-[var(--accent)] text-white rounded-2xl font-semibold text-sm flex items-center justify-center gap-2 transition-all py-3">
@@ -303,7 +332,7 @@ export default function WithdrawModal({ balance, onClose, onSuccess }) {
                 ['Method',     method.label],
                 ['Recipient',  `${form.firstName} ${form.lastName}`],
                 ['Country',    COUNTRIES.find(c => c.code === form.country)?.label || form.country],
-                ['Destination', form.phoneNumber || form.eversendTag || '—'],
+                ['Destination', method.id === 'momo' ? `${spaced(form.phoneNumber)}${networkName(form.phoneNumber) ? ` · ${networkName(form.phoneNumber)}` : ''}` : (form.eversendTag || '—')],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between text-xs">
                   <span className="text-[var(--text-secondary)] opacity-50 font-semibold">{k}</span>
@@ -311,8 +340,15 @@ export default function WithdrawModal({ balance, onClose, onSuccess }) {
                 </div>
               ))}
             </div>
+            {method.id === 'momo' && (
+              <div className="rounded-2xl border-2 border-[var(--text-primary)]/15 p-4 text-center">
+                <p className="text-fs-11 font-semibold text-[var(--text-secondary)]">Money goes to</p>
+                <p className="mt-1 text-2xl font-bold tracking-wide tabular-nums">{spaced(form.phoneNumber)}</p>
+                <p className="text-fs-12 font-medium text-[var(--text-secondary)]">{networkName(form.phoneNumber)} · {form.firstName} {form.lastName}</p>
+              </div>
+            )}
             <div className="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/20 text-xs text-amber-600 font-semibold leading-relaxed">
-              This request requires admin approval before funds are sent. Admin will process the payout through the appropriate gateway.
+              Check the number: money sent to a wrong number cannot be recovered. A new number is checked by an admin before the money is sent.
             </div>
             {error && <p className="text-xs text-red-500 font-semibold flex items-center gap-2"><AlertCircle className="size-3.5" />{paymentMessage(error)}</p>}
             <button onClick={submit} disabled={loading}

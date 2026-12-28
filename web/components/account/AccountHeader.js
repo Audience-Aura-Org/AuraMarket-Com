@@ -81,6 +81,9 @@ export default function AccountHeader({
               <h1 className="text-fs-18 sm:text-xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
                 {headingName}
               </h1>
+              {user?.username && (
+                <p className="mt-0.5 text-fs-13 font-medium text-[var(--text-secondary)]">@{user.username}</p>
+              )}
 
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-2.5">
                 {/* Followers — vendors only; regular users cannot be followed */}

@@ -109,30 +109,8 @@ const sendOtp = async (req, res, next) => {
   }
 };
 
-const RESERVED_USERNAMES = new Set([
-  'admin', 'support', 'aura', 'auradime', 'auradime_support', 'help', 'system',
-  'moderator', 'mod', 'staff', 'root', 'superadmin', 'delivery', 'logistics',
-  'vendor', 'customer', 'api', 'www', 'mail', 'info', 'contact', 'null', 'undefined',
-]);
-
-const generateUsername = async (name) => {
-  const base = (name || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 15);
-  const safeName = base.length >= 3 ? base : base.padEnd(3, '0');
-  let candidate = safeName;
-  let suffix = 0;
-  const MAX_ATTEMPTS = 50;
-
-  while (suffix < MAX_ATTEMPTS) {
-    if (!RESERVED_USERNAMES.has(candidate) && !(await User.exists({ username: candidate }))) {
-      return candidate;
-    }
-    suffix++;
-    candidate = `${safeName.slice(0, 17)}${suffix}`;
-  }
-  // Fallback: use random suffix
-  const rand = Math.floor(Math.random() * 9999);
-  return `${safeName.slice(0, 15)}${rand}`;
-};
+const { generateUsername: makeUsername } = require('../utils/username');
+const generateUsername = (name) => makeUsername(name, (candidate) => User.exists({ username: candidate }).then(Boolean));
 
 const createUserFromSignup = async ({ email, name, role, phone, referral_code }) => {
   const allowedRoles = ['customer', 'vendor', 'logistics'];
@@ -176,7 +154,7 @@ const createUserFromSignup = async ({ email, name, role, phone, referral_code })
 
   // Auto-generate username from name
   try {
-    user.username = await generateUsername(user.name);
+    if (!user.username) user.username = await generateUsername(user.name);
   } catch (_usernameErr) {
     // Non-critical — user can function without a username
     console.warn('[auth] username generation failed for', user._id, _usernameErr.message);
@@ -434,7 +412,7 @@ const register = async (req, res, next) => {
     // 5. Generate and save referral code + username for new user
     user.referral_code = user.generateReferralCode();
     try {
-      user.username = await generateUsername(user.name);
+      if (!user.username) user.username = await generateUsername(user.name);
     } catch (_e) {
       console.warn('[auth] username generation failed for', user._id, _e.message);
     }

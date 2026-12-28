@@ -214,6 +214,17 @@ const submitWithdrawalAttempt = async (req, res, _next, isLastAttempt) => {
       session.endSession();
       return res.status(400).json({ success: false, message: 'Phone number is required for Mobile Money withdrawal.' });
     }
+    // Wrong-number guard rails: a real number, typed twice the same.
+    let payoutCheck = null;
+    if (withdrawal_method === 'momo') {
+      const { checkPayoutNumber } = require('../utils/payoutNumber');
+      payoutCheck = checkPayoutNumber({ phone: recipient_details.phone_number, confirmPhone: recipient_details.confirm_phone_number, country });
+      if (!payoutCheck.ok) {
+        await session.abortTransaction();
+        session.endSession();
+        return res.status(400).json({ success: false, code: 'PAYOUT_NUMBER_INVALID', message: payoutCheck.message });
+      }
+    }
     const user = await User.findById(userId).session(session);
     if (!user.is_active) {
       await session.abortTransaction();
@@ -296,8 +307,15 @@ const submitWithdrawalAttempt = async (req, res, _next, isLastAttempt) => {
     const role = ['vendor', 'logistics'].includes(userRole) ? userRole : 'user';
 
     // ── Debit + request + pending ledger entry (atomic, shared with the guest refund sweep)
+    // A number this account was never paid to (and not its own phone) is checked by an admin first.
+    let guardedRecipient = recipient_details;
+    if (payoutCheck) {
+      const { isKnownPayoutNumber } = require('../utils/payoutNumber');
+      const known = await isKnownPayoutNumber({ userId, userPhone: user.phone, number: payoutCheck.number, session });
+      guardedRecipient = { ...recipient_details, number_confirmed: payoutCheck.confirmed, new_recipient: !known };
+    }
     const { withdrawalRequest, debitResult } = await createWithdrawalRecord({
-      userId, role, amount, currency, withdrawal_method, recipient_details, note, platformSettings,
+      userId, role, amount, currency, withdrawal_method, recipient_details: guardedRecipient, note, platformSettings,
     }, session);
 
     await session.commitTransaction();

@@ -15,6 +15,7 @@
  */
 
 const express = require('express');
+const { requireFinanceApprover, getFinanceSettings, updateFinanceApprovers, getFinanceCheck, runFinanceCheckNow } = require('../controllers/finance.controller');
 const router = express.Router();
 const upload = require('../utils/storage');
 
@@ -262,7 +263,8 @@ operational.post('/transactions/sync-gateways', syncGatewayTransactions);
 operational.post('/transactions/:transactionId/fulfill', fulfillOrderFromTransaction);
 
 // Treasury: Direct Payouts
-operational.post('/treasury/payout', adminDirectPayout);
+// Withdrawing platform money to Mobile Money: finance approvers only (Settings → Finance).
+operational.post('/treasury/payout', requireFinanceApprover, adminDirectPayout);
 operational.post('/treasury/recheck', recheckTreasuryPayouts);
 operational.get('/treasury/history', getAdminDirectPayoutHistory);
 operational.get('/treasury/gateway-balances', getGatewayBalances);
@@ -270,6 +272,12 @@ operational.get('/treasury/gateway-balances', getGatewayBalances);
 // Vendor Balance Management
 operational.get('/vendor-balance/search', searchVendorsForBalance);
 operational.post('/vendor-balance/adjust', adminAdjustVendorBalance);
+
+// Finance settings: who may withdraw platform money.
+operational.get('/finance/settings', getFinanceSettings);
+operational.put('/finance/approvers', updateFinanceApprovers);
+operational.get('/finance/check', getFinanceCheck);
+operational.post('/finance/check', runFinanceCheckNow);
 operational.get('/vendor-balance/history', getAdminBalanceAdjustmentHistory);
 operational.get('/vendor-balance/transactions/:userId', getVendorTransactionHistory);
 

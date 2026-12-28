@@ -39,6 +39,7 @@ const PlatformSettingsSchema = new mongoose.Schema(
     app_latest_version: { type: String, default: null, match: /^\d+\.\d+(\.\d+)?$/ },
     app_min_version: { type: String, default: null, match: /^\d+\.\d+(\.\d+)?$/ },
     // Not charged anywhere: withdrawals are covered by the mobile money payout reserve.
+    // Not used: withdrawal costs are collected at deposit (utils/mobileMoneyFees). Kept for old documents.
     withdrawal_fee: {
       type: Number,
       default: 500,
@@ -53,6 +54,9 @@ const PlatformSettingsSchema = new mongoose.Schema(
       type: Number,
       default: 0
     },
+    // Finance settings: only these accounts can withdraw platform money to Mobile Money.
+    // Set in Admin → Settings → Finance (controllers/finance.controller.js).
+    finance_approvers: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     subscription_required_roles: {
       customer: { type: Boolean, default: false },
       vendor: { type: Boolean, default: true },

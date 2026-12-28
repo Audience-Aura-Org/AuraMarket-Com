@@ -14,7 +14,16 @@ const { PAYUNIT_WEBHOOK_SECRET } = require('../config/env');
 // -- New unified services -----------------------------------------------------
 const { settleOrders } = require('../services/payment/settle.service');
 const { getAvailableGateways } = require('../services/payment/gateway.registry');
-const { applyMobileMoneyCollectionFee, getPublicFeeRates } = require('../utils/mobileMoneyFees');
+const { applyMobileMoneyCollectionFee, depositFeeBreakdown, getPublicFeeRates } = require('../utils/mobileMoneyFees');
+
+// Order payments always carry the full fee; wallet deposits follow the payer's
+// choice about the withdrawal fee (see depositFeeBreakdown).
+const feesFor = (req, checkoutAmount, netAmount, gateway, currency, options = {}) => (checkoutAmount != null
+  ? applyMobileMoneyCollectionFee(netAmount, gateway, currency, options)
+  : depositFeeBreakdown(netAmount, gateway, currency, { ...options, includeWithdrawalFee: req.body?.include_withdrawal_fee !== false }));
+const depositFeeMeta = (b) => (b.includeWithdrawalFee === undefined ? {} : {
+  requested_amount: b.requestedAmount, deposit_fee: b.depositFee, withdrawal_fee: b.withdrawalFee, include_withdrawal_fee: b.includeWithdrawalFee,
+});
 const { activateSubscription } = require('../services/subscription.service');
 const { creditBalance, generateRef: genWalletRef } = require('../services/wallet.service');
 const pawapay = require('../services/payment/gateways/pawapay.gateway');
@@ -441,7 +450,7 @@ const payunitInitialize = async (req, res) => {
     const resolvedProvider = phone ? payunit.detectCmProvider(phone) : (provider || 'CM_MTNMOMO');
     const checkoutAmount = await getAuthoritativeCheckoutAmount(req.user._id, order_ids, currency);
     const netAmount = checkoutAmount ?? Number(amount || 0);
-    const feeBreakdown = applyMobileMoneyCollectionFee(netAmount, 'payunit', currency);
+    const feeBreakdown = feesFor(req, checkoutAmount, netAmount, 'payunit', currency);
 
     if (!feeBreakdown.netAmount || feeBreakdown.netAmount <= 0) {
       return res.status(400).json({ success: false, message: 'Invalid amount.' });
@@ -529,6 +538,7 @@ const payunitInitialize = async (req, res) => {
       metadata: {
         checkout_key: buildCheckoutKey(order_ids),
         net_amount: feeBreakdown.netAmount,
+        ...depositFeeMeta(feeBreakdown),
         collection_fee: feeBreakdown.collectionFee,
         gross_amount: feeBreakdown.grossAmount,
         provider: resolvedProvider,
@@ -873,7 +883,7 @@ const eversendInitialize = async (req, res) => {
     phone = sanitizePhone(phone, country);
     const checkoutAmount = await getAuthoritativeCheckoutAmount(req.user._id, order_ids, currency);
     const netAmount = checkoutAmount ?? Number(amount || 0);
-    const feeBreakdown = applyMobileMoneyCollectionFee(netAmount, 'eversend', currency || 'XAF');
+    const feeBreakdown = feesFor(req, checkoutAmount, netAmount, 'eversend', currency || 'XAF');
     amount = feeBreakdown.grossAmount;
 
     if (!feeBreakdown.netAmount || feeBreakdown.netAmount <= 0) return res.status(400).json({ success: false, message: 'Invalid amount.' });
@@ -910,6 +920,7 @@ const eversendInitialize = async (req, res) => {
         metadata: {
           is_sandbox: true,
           net_amount: feeBreakdown.netAmount,
+          ...depositFeeMeta(feeBreakdown),
           collection_fee: feeBreakdown.collectionFee,
           gross_amount: feeBreakdown.grossAmount,
         }
@@ -944,6 +955,7 @@ const eversendInitialize = async (req, res) => {
         : `Wallet deposit via Eversend (${currency})`,
       metadata: {
         net_amount: feeBreakdown.netAmount,
+        ...depositFeeMeta(feeBreakdown),
         collection_fee: feeBreakdown.collectionFee,
         gross_amount: feeBreakdown.grossAmount,
         phone, checkout_key: buildCheckoutKey(order_ids),
@@ -1438,7 +1450,7 @@ const pawapayInitialize = async (req, res) => {
 
     const checkoutAmount = await getAuthoritativeCheckoutAmount(req.user._id, order_ids, currency);
     const netAmount = checkoutAmount ?? Number(amount || 0);
-    const feeBreakdown = applyMobileMoneyCollectionFee(netAmount, 'pawapay', currency, { provider: correspondent });
+    const feeBreakdown = feesFor(req, checkoutAmount, netAmount, 'pawapay', currency, { provider: correspondent });
 
     if (!feeBreakdown.netAmount || feeBreakdown.netAmount <= 0) {
       return res.status(400).json({ success: false, message: 'Invalid amount.' });
@@ -1836,7 +1848,7 @@ const pawapayCheckoutInitialize = async (req, res) => {
 
     const checkoutAmount = await getAuthoritativeCheckoutAmount(req.user._id, order_ids, currency);
     const netAmount = checkoutAmount ?? Number(amount || 0);
-    const feeBreakdown = applyMobileMoneyCollectionFee(netAmount, 'pawapay', currency);
+    const feeBreakdown = feesFor(req, checkoutAmount, netAmount, 'pawapay', currency);
 
     if (!feeBreakdown.netAmount || feeBreakdown.netAmount <= 0) {
       return res.status(400).json({ success: false, message: 'Invalid amount.' });
@@ -1866,6 +1878,7 @@ const pawapayCheckoutInitialize = async (req, res) => {
           checkoutId,
           checkout_flow: true,
           net_amount: feeBreakdown.netAmount,
+          ...depositFeeMeta(feeBreakdown),
           collection_fee: feeBreakdown.collectionFee,
           gross_amount: feeBreakdown.grossAmount,
         },
@@ -1903,6 +1916,7 @@ const pawapayCheckoutInitialize = async (req, res) => {
         checkoutId,
         checkout_flow: true,
         net_amount: feeBreakdown.netAmount,
+        ...depositFeeMeta(feeBreakdown),
         collection_fee: feeBreakdown.collectionFee,
         gross_amount: feeBreakdown.grossAmount,
       },

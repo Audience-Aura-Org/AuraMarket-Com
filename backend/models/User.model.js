@@ -267,6 +267,22 @@ UserSchema.pre('save', async function () {
 });
 
 // ─────────────────────────────────────────────
+// Pre-save Hook: every real (non-guest) account has a username.
+// Covers every way an account is created or a guest becomes a real account,
+// so no sign-up path can forget it. Existing accounts: migrations/17.
+// ─────────────────────────────────────────────
+UserSchema.pre('save', async function () {
+  if (this.username || this.is_guest) return;
+  const { generateUsername } = require('../utils/username');
+  const Model = this.constructor;
+  this.username = await generateUsername(
+    this.name,
+    (candidate) => Model.exists({ username: candidate, _id: { $ne: this._id } }).then(Boolean),
+    String(this.email || '').split('@')[0],
+  );
+});
+
+// ─────────────────────────────────────────────
 // Instance Method: Compare entered password with hashed
 // ─────────────────────────────────────────────
 UserSchema.methods.comparePassword = async function (enteredPassword) {

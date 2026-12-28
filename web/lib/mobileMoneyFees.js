@@ -3,7 +3,7 @@
  * utils/mobileMoneyFees.js). The backend is authoritative: the amount the
  * customer is charged comes from the initialize response (gross_amount).
  *
- *   gross = ceil((net * (1 + payout) + fixed) / (1 - collection))
+ *   gross = ceil((net * (1 + payout + safety) + fixed + payout_fixed) / (1 - collection))
  */
 import { useEffect, useState } from 'react';
 import api from '@/services/api';
@@ -17,6 +17,8 @@ export const DEFAULT_FEE_RATES = {
   },
   payout: 0.013,
   fixed: 0,
+  safety: 0.002,
+  payout_fixed: 0,
 };
 
 export const isMobileMoneyGateway = (gateway) => ['pawapay', 'payunit', 'eversend'].includes(gateway);
@@ -41,8 +43,28 @@ export const estimateMobileMoneyFee = (amount, gateway, { provider = null, payou
   const configured = rates.collection?.[gateway];
   const collection = configured && typeof configured === 'object' ? (configured[provider] ?? configured.default) : configured;
   const payout = payoutReserve ? Number(rates.payout) || 0 : 0;
-  const grossAmount = Math.ceil(Number((((netAmount * (1 + payout)) + (Number(rates.fixed) || 0)) / (1 - (Number(collection) || 0))).toFixed(4)));
+  const payoutFixed = payoutReserve ? Number(rates.payout_fixed) || 0 : 0;
+  const safety = Number(rates.safety ?? DEFAULT_FEE_RATES.safety) || 0;
+  const grossAmount = Math.ceil(Number((((netAmount * (1 + payout + safety)) + (Number(rates.fixed) || 0) + payoutFixed) / (1 - (Number(collection) || 0))).toFixed(4)));
   return { netAmount, fee: grossAmount - netAmount, grossAmount };
+};
+
+/**
+ * Wallet deposit estimate (mirrors backend depositFeeBreakdown).
+ *   includeWithdrawalFee true:  pay amount + deposit fee + withdrawal fee, wallet gets amount
+ *   includeWithdrawalFee false: pay amount + deposit fee, wallet gets amount − withdrawal fee
+ * Withdrawing the wallet later is free either way.
+ * @returns {{ requested, pay, wallet, depositFee, withdrawalFee }}
+ */
+export const estimateDeposit = (amount, gateway, { provider = null, rates = DEFAULT_FEE_RATES, includeWithdrawalFee = true } = {}) => {
+  const requested = Math.max(0, Math.round(Number(amount) || 0));
+  const withdrawalFee = isMobileMoneyGateway(gateway) ? Math.ceil(requested * (Number(rates.payout) || 0)) + (Number(rates.payout_fixed) || 0) : 0;
+  if (includeWithdrawalFee) {
+    const full = estimateMobileMoneyFee(requested, gateway, { provider, rates });
+    return { requested, pay: full.grossAmount, wallet: requested, depositFee: full.fee - withdrawalFee, withdrawalFee };
+  }
+  const depositOnly = estimateMobileMoneyFee(requested, gateway, { provider, rates, payoutReserve: false });
+  return { requested, pay: depositOnly.grossAmount, wallet: Math.max(0, requested - withdrawalFee), depositFee: depositOnly.fee, withdrawalFee };
 };
 
 /** Live rates from GET /payments/fees, falling back to the published defaults. */
