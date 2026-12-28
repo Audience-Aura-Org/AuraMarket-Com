@@ -46,9 +46,13 @@ it('persists the provider reference before calling PawaPay and prevents concurre
  expect((await Withdrawal.findById(wr._id)).status).toBe('approved');expect((await User.findById(user._id)).wallet_balance).toBe(5000)
 })
 it.each(['+237655000001','+237659000001','+237690000001','+237620000001','+237600000001','+234670000001'])('keeps Orange, unknown and foreign number %s manual',async phone=>{
+ // Orange is paid automatically only once PAWAPAY_ORANGE_ENABLED is on; a local .env must not decide this test.
+ const orange=process.env.PAWAPAY_ORANGE_ENABLED;process.env.PAWAPAY_ORANGE_ENABLED='false'
+ try{
  const policy=(await toggle(true)).body.data,wr=await seed(policy,{recipient_details:{phone_number:phone,first_name:'Buyer',last_name:'One',country:'CM'}})
  expect(isAutoEligible(wr,policy)).toBe(false)
  await expect(service.approvePawaWithdrawal({id:wr._id,actorId:admin._id,app})).rejects.toMatchObject({statusCode:400});expect(provider).not.toHaveBeenCalled()
+ }finally{if(orange===undefined)delete process.env.PAWAPAY_ORANGE_ENABLED;else process.env.PAWAPAY_ORANGE_ENABLED=orange}
 })
 it('recognizes the MTN prefix boundary without treating Orange 655-659 as MTN',()=>{
  expect(supportedMtnPhone('+237654000001')).toBe(true);expect(supportedMtnPhone('+237680000001')).toBe(true)

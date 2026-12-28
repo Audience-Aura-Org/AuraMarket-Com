@@ -36,7 +36,8 @@ const body = (extra = {}) => ({
   description: 'Two boxes of shoes', category: 'clothing', reference: 'INV-2041',
   sender: { name: 'Mama Ngozi', phone: '677123456' }, recipient: { name: 'Jean Mbarga', phone: '699 98 76 54' },
   pickup: { zone_id: akwa._id, street: 'Rue 1.234', location: { lat: 4.0483, lng: 9.6966, source: 'pin' } },
-  delivery: { zone_id: bonamoussadi._id, landmark: 'Blue gate after the pharmacy', location: { lat: 4.0946, lng: 9.7427, source: 'search' } },
+  // No pin: priced from the agency's district list. A pinned drop-off is priced by distance (see below).
+  delivery: { zone_id: bonamoussadi._id, landmark: 'Blue gate after the pharmacy' },
   ...extra,
 })
 const create = (who, extra) => request(app).post('/api/v1/logistics/packages').set(authHeader(signToken(who))).send(body(extra))
@@ -53,6 +54,13 @@ describe('POST /logistics/packages', () => {
     expect(tracking_link).toMatch(/\/delivery\/track\?t=[A-Za-z0-9_-]{32}$/)
     expect(whatsapp_url).toMatch(/^https:\/\/wa\.me\/237699987654\?text=/)
     expect(whatsapp_text).toContain(tracking_link)
+  })
+
+  it('prices a pinned drop-off by road distance instead of the district list', async () => {
+    const res = await create(owner, { delivery: { zone_id: bonamoussadi._id, landmark: 'Blue gate', location: { lat: 4.0946, lng: 9.7427, source: 'search' } } })
+    expect(res.status).toBe(201)
+    expect(res.body.data.shipment.agency_package.fee_source).toBe('distance')
+    expect(res.body.data.shipment.price).toBeGreaterThan(0)
   })
 
   it('records an agency’s own fee as manual and refuses a destination with no price and no fee', async () => {

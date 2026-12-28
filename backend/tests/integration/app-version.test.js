@@ -50,7 +50,10 @@ describe('Admin overrides', () => {
   const { createAdmin } = require('../factories')
   const fees = require('../../utils/mobileMoneyFees')
   const runtime = require('../../utils/runtimeSettings')
-  afterEach(() => runtime.apply({}))
+  // The env default must not leak in from a local .env: start from no fixed fee.
+  let envFixed
+  beforeEach(() => { envFixed = process.env.MOMO_FEE_FIXED_XAF; delete process.env.MOMO_FEE_FIXED_XAF })
+  afterEach(() => { runtime.apply({}); if (envFixed === undefined) delete process.env.MOMO_FEE_FIXED_XAF; else process.env.MOMO_FEE_FIXED_XAF = envFixed })
 
   it('sets the fixed mobile money fee and app versions from admin settings, and clears back to env', async () => {
     const admin = await createAdmin()

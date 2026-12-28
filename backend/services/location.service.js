@@ -100,11 +100,14 @@ const search = async (rawQuery, { limit = 10, session, bias } = {}) => {
   // skipping names we already have.
   const resultKey = r => [r.name,r.address || r.city,r.quartier,r.point?.lat,r.point?.lng].join('|').toLowerCase();
   const known = new Set(own.map(resultKey));
+  // A map place with exactly the name of one of our quartiers or curated places is
+  // the same spot without its pricing zone: show ours only.
+  const ownNames = new Set(own.map((r) => String(r.name || '').trim().toLowerCase()));
   const [google, osm] = await Promise.all([googlePlaces.suggest(q, { session, bias }), geocode(q)]);
   const extra = [];
   for (const r of [...google, ...osm]) {
     const k = r.name && resultKey(r);
-    if (!k || known.has(k)) continue;
+    if (!k || known.has(k) || ownNames.has(r.name.trim().toLowerCase())) continue;
     known.add(k);
     extra.push(r);
   }
