@@ -6,7 +6,7 @@
  */
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Copy, Loader2, MessageCircle, Package, PackagePlus, Plus } from "lucide-react";
+import { Check, Copy, MessageCircle, PackagePlus, Plus } from "lucide-react";
 import { toast } from "react-hot-toast";
 import api from "@/services/api";
 import AddressRow from "@/components/location/AddressRow";
@@ -14,17 +14,7 @@ import { useFeatureFlag } from "@/lib/featureFlags";
 import AssignRiderPanel from "@/components/logistics/AssignRiderPanel";
 // Same fields and labels as the address components.
 import { FIELD, LABEL } from "@/lib/formStyles";
-
-const CARD = "space-y-3.5 rounded-3xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-4 sm:p-5";
-
-function StepTitle({ n, id, children }) {
-  return (
-    <h2 id={id} className="flex items-center gap-2.5 text-fs-14 font-semibold">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-fs-12 font-bold text-white" aria-hidden="true">{n}</span>
-      {children}
-    </h2>
-  );
-}
+import { Notice, PrimaryButton, QuietButton } from "@/components/plain";
 
 const STEP_TITLES = ["Sender & pickup", "Recipient & delivery", "Package", "Payment"];
 
@@ -35,28 +25,28 @@ const STEP_TITLES = ["Sender & pickup", "Recipient & delivery", "Package", "Paym
 function Step({ n, step, title, summary, onEdit, onNext, last = false, children }) {
   const open = step === n;
   const done = step > n;
+  const row = "flex min-h-14 w-full items-center gap-3 border-t border-[var(--glass-border)] py-3 text-left";
   if (!open) {
     return (
       <button type="button" onClick={done ? onEdit : undefined} disabled={!done} aria-label={done ? `Edit ${title}` : title}
-        className={`flex w-full items-center gap-3 rounded-3xl border p-3.5 text-left ${done ? "border-[var(--glass-border)] bg-[var(--bg-primary)]" : "border-dashed border-[var(--glass-border)] opacity-60"}`}>
-        <span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-fs-12 font-bold ${done ? "bg-emerald-600 text-white" : "bg-[var(--bg-secondary)] text-[var(--text-secondary)]"}`} aria-hidden="true">{done ? <Check className="size-4" /> : n}</span>
+        className={`${row} ${done ? "" : "opacity-50"}`}>
+        <span className="w-5 shrink-0 text-center text-fs-13 text-[var(--text-secondary)] tabular-nums" aria-hidden="true">{done ? <Check className="mx-auto size-4 text-emerald-600" /> : n}</span>
         <span className="min-w-0 flex-1">
-          <span className="block text-fs-13 font-semibold">{title}</span>
-          {done && summary && <span className="block truncate text-fs-11 text-[var(--text-secondary)]">{summary}</span>}
+          <span className="block text-fs-14 font-medium">{title}</span>
+          {done && summary && <span className="block truncate text-fs-12 text-[var(--text-secondary)]">{summary}</span>}
         </span>
-        {done && <span className="shrink-0 text-fs-12 font-semibold text-[var(--accent)]">Edit</span>}
+        {done && <span className="shrink-0 text-fs-13 font-medium underline underline-offset-4">Edit</span>}
       </button>
     );
   }
   return (
-    <section aria-labelledby={`step-${n}`} className={CARD}>
-      <StepTitle n={n} id={`step-${n}`}>{title}</StepTitle>
+    <section aria-labelledby={`step-${n}`} className="space-y-3.5 border-t border-[var(--glass-border)] pb-2 pt-4">
+      <h2 id={`step-${n}`} className="flex items-baseline gap-3 text-fs-16 font-semibold">
+        <span className="w-5 shrink-0 text-center text-fs-13 font-normal text-[var(--text-secondary)] tabular-nums" aria-hidden="true">{n}</span>
+        {title}
+      </h2>
       {children}
-      {!last && (
-        <button type="button" onClick={onNext} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] text-fs-14 font-semibold text-white">
-          Continue
-        </button>
-      )}
+      {!last && <PrimaryButton onClick={onNext}>Continue</PrimaryButton>}
     </section>
   );
 }
@@ -69,7 +59,7 @@ function Chips({ label, options, value, onChange }) {
       <div className="flex flex-wrap gap-1.5">
         {options.map(([v, l]) => (
           <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)}
-            className={`min-h-10 rounded-xl border px-3 text-fs-12 font-semibold transition-colors ${value === v ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]" : "border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[var(--text-primary)]"}`}>{l}</button>
+            className={`min-h-10 rounded-full px-4 text-fs-13 font-medium transition-colors ${value === v ? "bg-[var(--text-primary)] text-[var(--bg-primary)]" : "bg-[var(--bg-secondary)] text-[var(--text-primary)]"}`}>{l}</button>
         ))}
       </div>
     </div>
@@ -130,46 +120,46 @@ export default function AgencyPackagesPage() {
   };
 
   return (
-    <div className="flex w-full min-w-0 flex-col bg-[var(--bg-secondary)] pb-[max(7rem,env(safe-area-inset-bottom,1.25rem))] text-[var(--text-primary)] lg:pb-16">
-      <div className="mx-auto w-full max-w-[760px] px-3 pt-5 sm:px-5 md:px-8">
-        <h1 className="text-fs-24 font-bold tracking-tight">New package</h1>
+    <div className="flex w-full min-w-0 flex-col bg-[var(--bg-primary)] pb-[max(7rem,env(safe-area-inset-bottom,1.25rem))] text-[var(--text-primary)] lg:pb-16">
+      <div className="mx-auto w-full max-w-[640px] px-4 pt-5 md:pt-8">
+        <h1 className="text-fs-20 font-semibold tracking-tight">New package</h1>
         <p className="mt-1 text-fs-13 text-[var(--text-secondary)]">Register a package you deliver, then send the tracking link on WhatsApp.</p>
       </div>
 
-      <div className="mx-auto w-full max-w-[760px] space-y-4 px-3 py-5 sm:px-5 md:px-8">
-        {!enabled && <p className="rounded-2xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-fs-11">Package registration is not switched on for your platform yet.</p>}
+      <div className="mx-auto w-full max-w-[640px] space-y-4 px-4 py-5">
+        {!enabled && <Notice>Package registration is not switched on for your platform yet.</Notice>}
 
         {created ? (
-          <div className={CARD}>
+          <div className="space-y-5">
             <div className="flex items-center gap-3">
-              <span className="flex size-11 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600"><Check className="size-5" /></span>
+              <Check className="size-6 shrink-0 text-emerald-600" />
               <div className="min-w-0">
-                <p className="text-fs-13 font-semibold">Package registered</p>
-                <p className="text-fs-11 text-[var(--text-secondary)] tabular-nums">{created.shipment.tracking_code}{created.shipment.agency_package?.reference ? ` · ${created.shipment.agency_package.reference}` : ""} · {Number(created.shipment.price).toLocaleString()} XAF</p>
+                <p className="text-fs-16 font-semibold">Package registered</p>
+                <p className="text-fs-12 text-[var(--text-secondary)] tabular-nums">{created.shipment.tracking_code}{created.shipment.agency_package?.reference ? ` · ${created.shipment.agency_package.reference}` : ""} · {Number(created.shipment.price).toLocaleString()} XAF</p>
               </div>
             </div>
-            <div>
+            <div className="border-t border-[var(--glass-border)] pt-4">
               <p className={LABEL}>Tracking link</p>
               <div className="flex gap-2">
                 <input readOnly value={created.tracking_link} aria-label="Tracking link" className={`${FIELD} text-fs-12`} onFocus={(e) => e.target.select()} />
-                <button type="button" onClick={() => copy(created.tracking_link)} aria-label="Copy link" className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--glass-border)] hover:text-[var(--accent)]"><Copy className="size-4" /></button>
+                <button type="button" onClick={() => copy(created.tracking_link)} aria-label="Copy link" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--bg-secondary)]"><Copy className="size-4" /></button>
               </div>
-              <p className="mt-1.5 text-fs-10 text-[var(--text-secondary)]">Anyone with this link sees the delivery’s progress. It stops working 3 days after delivery.</p>
+              <p className="mt-1.5 text-fs-11 text-[var(--text-secondary)]">Anyone with this link sees the delivery’s progress. It stops working 3 days after delivery.</p>
             </div>
             {/* Hand it to a rider right away (automatic dispatch may already have offered it). */}
-            <AssignRiderPanel shipment={created.shipment} inline />
-            <div className="grid gap-2 sm:grid-cols-2">
-              <a href={created.whatsapp_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-[#128C7E] text-fs-12 font-semibold text-white"><MessageCircle className="size-4" /> Share via WhatsApp</a>
-              <button type="button" onClick={() => { setCreated(null); setForm(EMPTY); setStep(1); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-[var(--glass-border)] text-fs-12 font-semibold"><Plus className="size-4" /> Add another package</button>
+            <div className="border-t border-[var(--glass-border)] pt-4"><AssignRiderPanel shipment={created.shipment} inline /></div>
+            <div className="space-y-2 border-t border-[var(--glass-border)] pt-4">
+              <a href={created.whatsapp_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#128C7E] text-fs-14 font-semibold text-white"><MessageCircle className="size-4" /> Share via WhatsApp</a>
+              <QuietButton className="w-full" onClick={() => { setCreated(null); setForm(EMPTY); setStep(1); }}><Plus className="size-4" /> Add another package</QuietButton>
             </div>
-            <Link href="/logistics/manifests" className="block text-center text-fs-11 font-semibold text-[var(--accent)]">See it in All shipments</Link>
+            <Link href="/logistics/manifests" className="block min-h-11 text-center text-fs-13 font-medium underline underline-offset-4">See it in All shipments</Link>
           </div>
         ) : (
-          <form onSubmit={submit} className="space-y-3">
+          <form onSubmit={submit} className="space-y-0">
             {/* Progress: short and clear, one step at a time. */}
-            <div className="space-y-1.5" aria-live="polite">
-              <div className="flex items-center justify-between text-fs-12"><span className="font-semibold">Step {step} of 4</span><span className="text-[var(--text-secondary)]">{STEP_TITLES[step - 1]}</span></div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-secondary)]"><div className="h-full rounded-full bg-[var(--accent)] transition-all" style={{ width: `${(step / 4) * 100}%` }} /></div>
+            <div className="space-y-1.5 pb-4" aria-live="polite">
+              <div className="flex items-center justify-between text-fs-12"><span className="font-medium">Step {step} of 4</span><span className="text-[var(--text-secondary)]">{STEP_TITLES[step - 1]}</span></div>
+              <div className="h-1 overflow-hidden rounded-full bg-[var(--bg-secondary)]"><div className="h-full rounded-full bg-[var(--text-primary)] transition-all" style={{ width: `${(step / 4) * 100}%` }} /></div>
             </div>
 
             {[["sender", "pickup", 1], ["recipient", "delivery", 2]].map(([who, where, n]) => (
@@ -191,8 +181,8 @@ export default function AgencyPackagesPage() {
               <div><label className={LABEL} htmlFor="pkg-desc">What is it?</label><input id="pkg-desc" value={form.description} onChange={(e) => set("description", e.target.value)} placeholder="e.g. Shoes" className={FIELD} /></div>
               <Chips label="Category" options={CATEGORIES} value={form.category} onChange={(v) => set("category", v)} />
               <Chips label="Size" options={WEIGHTS} value={form.weight_tier} onChange={(v) => set("weight_tier", v)} />
-              <details className="group rounded-2xl border border-[var(--glass-border)] px-3.5 py-2.5" open={Boolean(form.reference || form.handling_instructions)}>
-                <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between text-fs-12 font-semibold text-[var(--text-secondary)]">More details (optional) <span className="text-fs-16 transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
+              <details className="group" open={Boolean(form.reference || form.handling_instructions)}>
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-fs-13 font-medium text-[var(--text-secondary)]">More details (optional) <span className="text-fs-16 transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
                 <div className="mt-2 grid gap-3 sm:grid-cols-2">
                   <div><label className={LABEL} htmlFor="pkg-ref">Your reference</label><input id="pkg-ref" value={form.reference} onChange={(e) => set("reference", e.target.value)} placeholder="INV-2041" className={FIELD} /></div>
                   <div><label className={LABEL} htmlFor="pkg-handling">Handling</label><input id="pkg-handling" value={form.handling_instructions} onChange={(e) => set("handling_instructions", e.target.value)} placeholder="Fragile" className={FIELD} /></div>
@@ -213,9 +203,9 @@ export default function AgencyPackagesPage() {
                 onChange={(v) => setForm((f) => ({ ...f, payer: v, payment_arrangement: v === "recipient" ? "pay_on_delivery" : "paid_to_agency" }))} />
               <Chips label="How" options={[["paid_to_agency", "Already paid to us"], ["pay_on_delivery", "Pay the rider on delivery"], ["agency_account", "On account (invoice later)"]]}
                 value={form.payment_arrangement} onChange={(v) => set("payment_arrangement", v)} />
-              <button type="submit" disabled={saving || !enabled} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] text-fs-14 font-semibold text-white disabled:opacity-50">
-                {saving ? <Loader2 className="size-4 animate-spin" /> : <PackagePlus className="size-4" />} Register package
-              </button>
+              <PrimaryButton type="submit" disabled={saving || !enabled} loading={saving}>
+                {!saving && <PackagePlus className="size-4" />} Register package
+              </PrimaryButton>
             </Step>
           </form>
         )}
