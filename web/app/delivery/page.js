@@ -19,6 +19,7 @@ import { spotFromSaved, loadSavedAddresses } from '@/components/location/Address
 import { swapStops, sortQuotes } from '@/lib/deliveryTrip';
 import { FIELD, HINT } from '@/lib/formStyles';
 import NetworkLogo from '@/components/wallet/NetworkLogo';
+import { Notice, PrimaryButton, QuietButton } from '@/components/plain';
 import { detectPawaPayProvider, estimateMobileMoneyFee, useMobileMoneyFeeRates } from '@/lib/mobileMoneyFees';
 import {
   ArrowUpDown, ChevronDown, Clock, Loader2, CheckCircle2, Package, Pencil, X, AlertCircle, Truck, Search,
@@ -53,7 +54,9 @@ const spotOf = (form, prefix) => ({
 const located = (form, prefix) => Boolean(form[prefix + '_location'] && form[prefix + '_zone_id']);
 
 /** One-tap choice chip. */
-const chip = (on) => `inline-flex min-h-11 shrink-0 flex-col items-center justify-center rounded-2xl border px-3 py-1.5 text-fs-13 font-semibold transition-colors ${on ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]' : 'border-[var(--glass-border)] bg-[var(--bg-primary)] text-[var(--text-primary)]'}`;
+const chip = (on) => `inline-flex min-h-11 shrink-0 flex-col items-center justify-center rounded-full px-4 py-1.5 text-fs-13 font-medium transition-colors ${on ? 'bg-[var(--text-primary)] text-[var(--bg-primary)]' : 'bg-[var(--bg-secondary)] text-[var(--text-primary)]'}`;
+const LABEL_TEXT = 'text-fs-12 font-medium text-[var(--text-secondary)]';
+const DIVIDER = 'border-t border-[var(--glass-border)] pt-5';
 
 export default function DeliveryPage() {
   const router = useRouter();
@@ -361,48 +364,47 @@ export default function DeliveryPage() {
   const onSheetChange = (v) => { if (typeof sheet === 'number') patchStop(sheet, v); else setStop(sheet, v); };
 
   const errorNote = error ? (
-    <div role="alert" className="flex items-start gap-3 rounded-2xl border border-rose-500/25 bg-rose-500/5 p-3.5">
-      <AlertCircle className="mt-0.5 size-4 shrink-0 text-rose-500" />
-      <p className="flex-1 text-fs-13 text-rose-600">{paymentMessage(error)}</p>
-      <button type="button" onClick={() => setError('')} aria-label="Dismiss" className="shrink-0 rounded-lg p-1 text-rose-400 hover:bg-rose-500/10"><X className="size-4" /></button>
-    </div>
+    <Notice tone="error" className="flex items-start gap-3">
+      <p className="flex-1">{paymentMessage(error)}</p>
+      <button type="button" onClick={() => setError('')} aria-label="Dismiss" className="-m-1 shrink-0 rounded-full p-1 opacity-70 hover:opacity-100"><X className="size-4" /></button>
+    </Notice>
   ) : null;
 
   const tripRow = (prefix, i) => {
     const text = placeText(form, prefix);
     return (
       <button type="button" key={prefix} onClick={() => setSheet(prefix)}
-        className="relative flex min-h-[60px] w-full items-center gap-3 rounded-2xl px-2 text-left hover:bg-[var(--bg-secondary)]">
-        <span className={'relative z-[1] size-3 shrink-0 rounded-full ' + (i ? 'border-[3px] border-slate-900 bg-white dark:border-white dark:bg-black' : 'bg-[var(--accent)] ring-4 ring-[var(--accent)]/20')} />
+        className="relative flex min-h-[60px] w-full items-center gap-3 rounded-xl px-2 pr-14 text-left hover:bg-[var(--bg-secondary)]">
+        <span className={'relative z-[1] size-3 shrink-0 rounded-full ' + (i ? 'border-[3px] border-[var(--text-primary)] bg-[var(--bg-primary)]' : 'bg-[var(--text-primary)]')} />
         <span className="min-w-0 flex-1">
           <span className="block text-fs-11 text-[var(--text-secondary)]">{i ? 'To' : 'From'}{prefix === mine ? ' · you' : ''}</span>
-          <span className={'block truncate text-fs-15 font-semibold ' + (text ? '' : 'text-[var(--text-secondary)]')}>{text || (i ? 'Where to?' : 'Pickup address')}</span>
+          <span className={'block truncate text-fs-15 font-medium ' + (text ? '' : 'text-[var(--text-secondary)]')}>{text || (i ? 'Where to?' : 'Pickup address')}</span>
         </span>
       </button>
     );
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] lg:grid lg:grid-cols-[minmax(0,1fr)_460px] lg:bg-[var(--bg-secondary)]">
+    <div className="min-h-screen bg-[var(--bg-primary)] lg:grid lg:grid-cols-[minmax(0,1fr)_460px]">
       {/* Map: top of the screen on phones, the left side on desktop. */}
       {step === 1 && (
         <div className="relative h-[32dvh] min-h-[200px] lg:sticky lg:top-[53px] lg:h-[calc(100dvh/0.7-53px)]">
           <TripMap full via={via} key={routeKey} pickup={a} dropoff={b} route={route} />
           {route && (
-            <p className="pointer-events-none absolute bottom-8 left-3 rounded-full bg-[var(--bg-primary)] px-3 py-1.5 text-fs-12 font-semibold shadow-md lg:bottom-4">
+            <p className="pointer-events-none absolute bottom-8 left-3 rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-1.5 text-fs-12 font-medium lg:bottom-4">
               {(route.distance_m / 1000).toFixed(1)} km · {Math.max(1, Math.round(route.duration_s / 60))} min
             </p>
           )}
         </div>
       )}
 
-      <div className={'relative z-[2] mx-auto w-full max-w-[640px] rounded-t-3xl bg-[var(--bg-primary)] px-4 pb-40 pt-4 lg:max-w-none lg:rounded-none lg:pb-10 ' + (step === 1 ? '-mt-5 lg:mt-0' : '')}>
-        <header className="mb-3 flex items-center gap-2">
+      <div className={'relative z-[2] mx-auto w-full max-w-[640px] rounded-t-3xl bg-[var(--bg-primary)] px-4 pb-40 pt-4 lg:max-w-none lg:rounded-none lg:border-l lg:border-[var(--glass-border)] lg:pb-10 ' + (step === 1 ? '-mt-5 lg:mt-0' : '')}>
+        <header className="mb-4 flex items-center gap-2">
           <div role="radiogroup" aria-label="What do you want to do?" className="flex rounded-full bg-[var(--bg-secondary)] p-1">
             {[['send', 'Send'], ['request_pickup', 'Receive']].map(([value, label]) => (
               <button key={value} type="button" role="radio" aria-checked={direction === value} disabled={step !== 1}
                 onClick={() => { if (direction !== value) reverseTrip(); }}
-                className={`min-h-9 rounded-full px-4 text-fs-13 font-semibold transition-colors ${direction === value ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-secondary)]'}`}>{label}</button>
+                className={`min-h-9 rounded-full px-4 text-fs-13 font-medium transition-colors ${direction === value ? 'bg-[var(--text-primary)] text-[var(--bg-primary)]' : 'text-[var(--text-secondary)]'}`}>{label}</button>
             ))}
           </div>
           <span className="flex-1" />
@@ -413,27 +415,27 @@ export default function DeliveryPage() {
         {step === 1 && (
           <div className="space-y-5">
             {/* From / To */}
-            <section aria-label="Your trip" className="relative rounded-3xl border border-[var(--glass-border)] p-1.5">
+            <section aria-label="Your trip" className="relative">
               <span className="absolute left-[22px] top-[38px] h-[calc(100%-76px)] border-l-2 border-dotted border-[var(--text-secondary)]/40" aria-hidden="true" />
               {tripRow('pickup', 0)}
               {form.extra_stops.map((s, i) => (
-                <button key={s.key} type="button" onClick={() => setSheet(i)} className="flex min-h-11 w-full items-center gap-3 rounded-2xl px-2 text-left hover:bg-[var(--bg-secondary)]">
+                <button key={s.key} type="button" onClick={() => setSheet(i)} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-left hover:bg-[var(--bg-secondary)]">
                   <span className="relative z-[1] grid size-3 shrink-0 place-items-center rounded-full bg-amber-500" />
                   <span className="truncate text-fs-13">{s.place_name || s.quartier || `Stop ${i + 1}: choose address`}</span>
                 </button>
               ))}
               {tripRow('dropoff', 1)}
               <button type="button" aria-label="Swap pickup and delivery" onClick={reverseTrip}
-                className="absolute right-3 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] text-[var(--text-primary)]">
+                className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-[var(--bg-secondary)] text-[var(--text-primary)]">
                 <ArrowUpDown className="size-[18px]" />
               </button>
             </section>
 
             {/* The other person, then me (prefilled). */}
-            <section aria-label="Contacts" className="space-y-2">
+            <section aria-label="Contacts" className={`space-y-2 ${DIVIDER}`}>
               <div className="flex items-center justify-between">
-                <p className="text-fs-13 font-semibold">{other === 'dropoff' ? 'Recipient' : 'Sender'}</p>
-                {user && !lookupResult && <button type="button" onClick={() => setFindOpen((v) => !v)} className="text-fs-12 font-semibold text-[var(--accent)]">Find on Auradime</button>}
+                <p className={LABEL_TEXT}>{other === 'dropoff' ? 'Recipient' : 'Sender'}</p>
+                {user && !lookupResult && <button type="button" onClick={() => setFindOpen((v) => !v)} className="text-fs-12 font-medium text-[var(--text-primary)] underline underline-offset-4">Find on Auradime</button>}
                 {lookupResult && <button type="button" onClick={clearLookup} className="inline-flex items-center gap-1 text-fs-12 font-semibold text-[var(--text-secondary)]"><UserRound className="size-3.5" /> {lookupResult.name?.split(' ')[0]} · unlink</button>}
               </div>
               {findOpen && !lookupResult && (
@@ -441,14 +443,14 @@ export default function DeliveryPage() {
                   <div className="flex gap-2">
                     <input value={lookupQuery} onChange={(e) => setLookupQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleLookup()} autoFocus
                       className={`${FIELD} min-w-0 bg-[var(--bg-primary)]`} placeholder="Username, phone or email" aria-label="Find someone on Auradime" />
-                    <button type="button" onClick={handleLookup} disabled={lookupLoading || lookupQuery.length < 3} className="min-h-11 shrink-0 rounded-2xl bg-[var(--accent)] px-4 text-fs-13 font-semibold text-white disabled:opacity-50">
+                    <button type="button" onClick={handleLookup} disabled={lookupLoading || lookupQuery.length < 3} className="min-h-11 shrink-0 rounded-full bg-[var(--text-primary)] px-4 text-fs-13 font-semibold text-[var(--bg-primary)] disabled:opacity-40">
                       {lookupLoading ? <Loader2 className="size-4 animate-spin" /> : 'Find'}
                     </button>
                   </div>
                   {lookupMsg && <p className="text-fs-12 text-rose-500">{lookupMsg}</p>}
                   {lookupResults.map((u) => (
                     <button key={u._id} type="button" onClick={() => selectLookupUser(u)} className="flex w-full items-center gap-3 rounded-xl bg-[var(--bg-primary)] p-2.5 text-left">
-                      <span className="grid size-9 place-items-center rounded-full bg-[var(--accent)]/10 text-fs-13 font-bold text-[var(--accent)]">{u.name?.[0]}</span>
+                      <span className="grid size-9 place-items-center rounded-full bg-[var(--bg-secondary)] text-fs-13 font-semibold">{u.name?.[0]}</span>
                       <span className="min-w-0"><span className="block truncate text-fs-13 font-semibold">{u.name}</span>
                         <span className="block truncate text-fs-11 text-[var(--text-secondary)]">{[u.username && `@${u.username}`, u.address?.quartier].filter(Boolean).join(' · ')}</span></span>
                     </button>
@@ -463,7 +465,7 @@ export default function DeliveryPage() {
                 <div className="grid grid-cols-[1fr_1fr_auto] gap-2">
                   <input value={form[`${mine}_name`]} onChange={(e) => setForm((p) => ({ ...p, [`${mine}_name`]: e.target.value }))} className={FIELD} placeholder="Your name" aria-label="Your name" />
                   <input type="tel" inputMode="tel" value={form[`${mine}_phone`]} onChange={(e) => setForm((p) => ({ ...p, [`${mine}_phone`]: e.target.value }))} className={`${FIELD} tabular-nums`} placeholder="Your phone" aria-label="Your phone" />
-                  <button type="button" onClick={() => setEditingMe(false)} aria-label="Done" className="grid size-11 place-items-center rounded-2xl bg-[var(--bg-secondary)]"><CheckCircle2 className="size-5 text-[var(--accent)]" /></button>
+                  <button type="button" onClick={() => setEditingMe(false)} aria-label="Done" className="grid size-11 place-items-center rounded-full bg-[var(--bg-secondary)]"><CheckCircle2 className="size-5" /></button>
                 </div>
               ) : (
                 <button type="button" onClick={() => setEditingMe(true)} className="flex w-full items-center gap-2 text-left text-fs-12 text-[var(--text-secondary)]">
@@ -474,8 +476,8 @@ export default function DeliveryPage() {
             </section>
 
             {/* Package size and timing */}
-            <section aria-label="Package" className="space-y-2">
-              <p className="text-fs-13 font-semibold">Package size</p>
+            <section aria-label="Package" className={`space-y-2 ${DIVIDER}`}>
+              <p className={LABEL_TEXT}>Package size</p>
               <div role="radiogroup" aria-label="Package size" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
                 {SIZES.map((s) => (
                   <button key={s.value} type="button" role="radio" aria-checked={form.weight_tier === s.value} onClick={() => setForm((p) => ({ ...p, weight_tier: s.value }))} className={chip(form.weight_tier === s.value) + ' min-w-[84px] flex-1'}>
@@ -501,35 +503,35 @@ export default function DeliveryPage() {
             </section>
 
             {/* Rare options */}
-            <details className="group rounded-2xl border border-[var(--glass-border)]" open={form.extra_stops.length > 0}>
-              <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-fs-13 font-semibold">
-                More options{moreCount ? <span className="rounded-full bg-[var(--accent)]/10 px-2 text-fs-11 text-[var(--accent)]">{moreCount}</span> : null}
+            <details className="group border-t border-[var(--glass-border)]" open={form.extra_stops.length > 0}>
+              <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 pt-1 text-fs-13 font-medium">
+                More options{moreCount ? <span className="rounded-full bg-[var(--bg-secondary)] px-2 text-fs-11 text-[var(--text-secondary)]">{moreCount}</span> : null}
                 <ChevronDown className="ml-auto size-4 transition-transform group-open:rotate-180" />
               </summary>
-              <div className="space-y-4 px-4 pb-4">
+              <div className="space-y-4 pb-2">
                 <div className="space-y-2">
-                  <p className="text-fs-12 font-semibold">Extra drop-offs <span className="font-normal text-[var(--text-secondary)]">· before the final address, each leg priced</span></p>
+                  <p className="text-fs-12 font-medium">Extra drop-offs <span className="font-normal text-[var(--text-secondary)]">· before the final address, each leg priced</span></p>
                   {form.extra_stops.map((s, i) => (
-                    <div key={s.key} className="space-y-2 rounded-2xl bg-[var(--bg-secondary)] p-2.5">
+                    <div key={s.key} className="space-y-2 border-l-2 border-[var(--glass-border)] pl-3">
                       <div className="flex items-center gap-2">
                         <button type="button" onClick={() => setSheet(i)} className="min-w-0 flex-1 truncate text-left text-fs-13 font-semibold">{s.place_name || s.quartier || `Stop ${i + 1}: choose address`}</button>
                         <button type="button" aria-label={`Remove stop ${i + 1}`} onClick={() => setForm((p) => ({ ...p, extra_stops: p.extra_stops.filter((_, j) => j !== i) }))} className="grid size-9 place-items-center rounded-full text-rose-500"><Trash2 className="size-4" /></button>
                       </div>
                       <div className="grid grid-cols-2 gap-2">
-                        <input className={`${FIELD} bg-[var(--bg-primary)]`} aria-label={`Stop ${i + 1} name`} placeholder="Name" value={s.contact || ''} onChange={(e) => patchStop(i, { contact: e.target.value })} />
-                        <input className={`${FIELD} bg-[var(--bg-primary)] tabular-nums`} type="tel" aria-label={`Stop ${i + 1} phone`} placeholder="Phone" value={s.phone || ''} onChange={(e) => patchStop(i, { phone: e.target.value })} />
+                        <input className={FIELD} aria-label={`Stop ${i + 1} name`} placeholder="Name" value={s.contact || ''} onChange={(e) => patchStop(i, { contact: e.target.value })} />
+                        <input className={`${FIELD} tabular-nums`} type="tel" aria-label={`Stop ${i + 1} phone`} placeholder="Phone" value={s.phone || ''} onChange={(e) => patchStop(i, { phone: e.target.value })} />
                       </div>
                     </div>
                   ))}
                   {form.extra_stops.length < 2 && (
-                    <button type="button" className="inline-flex items-center gap-1.5 text-fs-12 font-semibold text-[var(--accent)]"
+                    <button type="button" className="inline-flex min-h-11 items-center gap-1.5 text-fs-13 font-medium"
                       onClick={() => { const key = Date.now(); setForm((p) => ({ ...p, extra_stops: [...p.extra_stops, { key }] })); setSheet(form.extra_stops.length); }}>
                       <Plus className="size-4" /> Add a drop-off
                     </button>
                   )}
                 </div>
                 <div className="space-y-2">
-                  <p className="text-fs-12 font-semibold">Vehicle</p>
+                  <p className="text-fs-12 font-medium">Vehicle</p>
                   <div role="radiogroup" aria-label="Preferred vehicle" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
                     {VEHICLES.map((v) => (
                       <button key={v.value} type="button" role="radio" aria-checked={form.preferred_vehicle === v.value} onClick={() => setForm((p) => ({ ...p, preferred_vehicle: v.value }))} className={chip(form.preferred_vehicle === v.value) + ' flex-row gap-1.5'}>
@@ -540,11 +542,11 @@ export default function DeliveryPage() {
                   <p className={HINT}>The courier may send another vehicle depending on availability.</p>
                 </div>
                 <div>
-                  <label htmlFor="pkg-desc" className="mb-1.5 block text-fs-12 font-semibold">Note for the rider</label>
+                  <label htmlFor="pkg-desc" className="mb-1.5 block text-fs-12 font-medium">Note for the rider</label>
                   <input id="pkg-desc" value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} className={FIELD} placeholder="What is it? e.g. Shoes, fragile" />
                 </div>
                 <label className="flex items-start gap-3 text-fs-13">
-                  <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]" checked={form.require_pickup_pin} onChange={(e) => setForm((p) => ({ ...p, require_pickup_pin: e.target.checked }))} />
+                  <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-[var(--text-primary)]" checked={form.require_pickup_pin} onChange={(e) => setForm((p) => ({ ...p, require_pickup_pin: e.target.checked }))} />
                   <span>Pickup PIN <span className="block text-fs-12 text-[var(--text-secondary)]">The rider must enter a code from the person handing over the parcel. You find it on the tracking page.</span></span>
                 </label>
               </div>
@@ -552,40 +554,41 @@ export default function DeliveryPage() {
 
             {/* Couriers */}
             {tripReady && (
-              <section aria-labelledby="courier-title" className="space-y-2">
+              <section aria-labelledby="courier-title" className={`space-y-1 ${DIVIDER}`}>
                 <div className="flex items-center justify-between">
-                  <p id="courier-title" className="text-fs-13 font-semibold">Courier</p>
+                  <p id="courier-title" className={LABEL_TEXT}>Courier</p>
                   {quotes.length > 1 && (
                     <div className="flex gap-1 rounded-full bg-[var(--bg-secondary)] p-0.5">
                       {[['price', 'Cheapest'], ['fast', 'Fastest']].map(([id, label]) => (
                         <button type="button" key={id} aria-pressed={sortMode === id} onClick={() => setSortMode(id)}
-                          className="rounded-full px-3 py-1 text-fs-11 font-semibold text-[var(--text-secondary)] aria-pressed:bg-[var(--bg-primary)] aria-pressed:text-[var(--text-primary)] aria-pressed:shadow-sm">{label}</button>
+                          className="min-h-8 rounded-full px-3 text-fs-12 font-medium text-[var(--text-secondary)] aria-pressed:bg-[var(--text-primary)] aria-pressed:text-[var(--bg-primary)]">{label}</button>
                       ))}
                     </div>
                   )}
                 </div>
-                {quoting && [0, 1].map((n) => <div key={n} className="h-[68px] animate-pulse rounded-2xl bg-[var(--bg-secondary)]" />)}
+                {quoting && [0, 1].map((n) => <div key={n} className="my-2 h-14 animate-pulse rounded-xl bg-[var(--bg-secondary)]" />)}
                 {!quoting && quoteError && (
-                  <div className="flex items-center gap-3 rounded-2xl bg-[var(--bg-secondary)] p-3.5 text-fs-13">
+                  <Notice className="flex items-center gap-3">
                     <span className="flex-1">{quoteError}</span>
-                    <button type="button" onClick={fetchQuotes} className="font-semibold text-[var(--accent)]">Retry</button>
-                  </div>
+                    <button type="button" onClick={fetchQuotes} className="font-medium text-[var(--text-primary)] underline underline-offset-4">Retry</button>
+                  </Notice>
                 )}
                 {!quoting && (
-                  <div role="radiogroup" aria-labelledby="courier-title" className="space-y-2">
+                  <div role="radiogroup" aria-labelledby="courier-title" className="divide-y divide-[var(--glass-border)]">
                     {sortQuotes(quotes, sortMode).map((q) => {
                       const on = selectedQuote?.provider_id === q.provider_id;
                       const minutes = Number(q.estimated_delivery_minutes);
                       const sub = [Number.isFinite(minutes) && minutes >= 1 && minutes <= 600 && `~${minutes} min`, q.provider_rating > 0 && `★ ${q.provider_rating.toFixed(1)}`].filter(Boolean).join(' · ');
                       return (
                         <button key={q.provider_id} type="button" role="radio" aria-checked={on} onClick={() => setSelectedQuote(q)}
-                          className={`flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left transition-colors ${on ? 'border-[var(--accent)] bg-[var(--accent)]/5' : 'border-transparent bg-[var(--bg-secondary)]'}`}>
-                          {q.provider_logo ? <img src={q.provider_logo} className="size-11 rounded-xl object-cover" alt="" /> : <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--bg-primary)] text-[var(--accent)]"><Truck className="size-5" /></span>}
+                          className="flex min-h-14 w-full items-center gap-3 py-3 text-left">
+                          <span aria-hidden="true" className={`grid size-5 shrink-0 place-items-center rounded-full border-2 ${on ? 'border-[var(--text-primary)]' : 'border-[var(--glass-border)]'}`}>{on && <span className="size-2.5 rounded-full bg-[var(--text-primary)]" />}</span>
+                          {q.provider_logo ? <img src={q.provider_logo} className="size-10 rounded-full object-cover" alt="" /> : <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--bg-secondary)] text-[var(--text-secondary)]"><Truck className="size-5" /></span>}
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-fs-14 font-semibold">{q.provider_name}</span>
+                            <span className="block truncate text-fs-14 font-medium">{q.provider_name}</span>
                             <span className="block truncate text-fs-12 text-[var(--text-secondary)]">{sub || 'Delivery partner'}</span>
                           </span>
-                          <span className="shrink-0 text-fs-15 font-bold tabular-nums">{q.price?.toLocaleString()} <span className="text-fs-11 font-semibold text-[var(--text-secondary)]">XAF</span></span>
+                          <span className="shrink-0 text-fs-15 font-semibold tabular-nums">{q.price?.toLocaleString()} <span className="text-fs-11 font-medium text-[var(--text-secondary)]">XAF</span></span>
                         </button>
                       );
                     })}
@@ -596,8 +599,8 @@ export default function DeliveryPage() {
 
             {/* Pay */}
             {selectedQuote && (
-              <section aria-label="Payment" className="space-y-2">
-                <label htmlFor="momo-phone" className="text-fs-13 font-semibold">Pay with Mobile Money</label>
+              <section aria-label="Payment" className={`space-y-2 ${DIVIDER}`}>
+                <label htmlFor="momo-phone" className={LABEL_TEXT}>Pay with Mobile Money</label>
                 <div className="relative">
                   <input id="momo-phone" type="tel" inputMode="tel" value={form.momo_phone} onChange={(e) => setForm((prev) => ({ ...prev, momo_phone: e.target.value }))} placeholder="6XX XXX XXX" className={`${FIELD} pr-14 tabular-nums`} />
                   <NetworkLogo phone={form.momo_phone} />
@@ -612,14 +615,12 @@ export default function DeliveryPage() {
             {/* Book bar: always reachable, above the bottom navigation on phones. */}
             <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+76px)] z-10 -mx-4 border-t border-[var(--glass-border)] bg-[var(--bg-primary)] px-4 pb-3 pt-3 lg:bottom-0">
               <p className="mb-2 text-center text-fs-11 text-[var(--text-secondary)]">Booking confirms no weapons, drugs or dangerous goods inside.</p>
-              <button type="button" onClick={handleBook} disabled={loading}
-                className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-5 text-fs-15 font-semibold text-white disabled:opacity-50">
-                {loading && <Loader2 className="size-4 animate-spin" />}
+              <PrimaryButton onClick={handleBook} disabled={loading} loading={loading}>
                 {!located(form, 'dropoff') ? 'Choose where to deliver'
                   : !selectedQuote ? (quoting ? 'Finding couriers…' : 'Book delivery')
                   : !user ? 'Sign in to book'
                   : <>Book · <span className="tabular-nums">{estimate.grossAmount.toLocaleString()} XAF</span></>}
-              </button>
+              </PrimaryButton>
             </div>
           </div>
         )}
@@ -629,37 +630,35 @@ export default function DeliveryPage() {
           <div className="space-y-4 pt-2">
             {pendingPayment && !pendingPayment.timedOut && (
               <section className="space-y-2 py-6 text-center">
-                <span className="mx-auto grid size-16 place-items-center rounded-full bg-amber-500/15 text-amber-600"><Loader2 className="size-8 animate-spin" /></span>
-                <h2 className="text-fs-18 font-bold">Approve on your phone</h2>
+                <Loader2 className="mx-auto size-8 animate-spin text-[var(--text-secondary)]" />
+                <h2 className="text-fs-20 font-semibold">Approve on your phone</h2>
                 <p className="text-fs-13 text-[var(--text-secondary)]">A Mobile Money prompt was sent. Enter your PIN to pay.</p>
-                <p className="text-fs-24 font-bold tabular-nums">{(pendingPayment.gross_amount || success.price)?.toLocaleString()} XAF</p>
+                <p className="pt-2 text-fs-24 font-semibold tabular-nums">{(pendingPayment.gross_amount || success.price)?.toLocaleString()} XAF</p>
               </section>
             )}
             {pendingPayment?.timedOut && (
               <section className="space-y-2 py-6 text-center">
-                <span className="mx-auto grid size-16 place-items-center rounded-full bg-rose-500/15 text-rose-600"><AlertCircle className="size-8" /></span>
-                <h2 className="text-fs-18 font-bold">{pendingPayment.cancelled ? 'Delivery cancelled' : 'Payment not confirmed yet'}</h2>
+                <AlertCircle className="mx-auto size-8 text-rose-500" />
+                <h2 className="text-fs-20 font-semibold">{pendingPayment.cancelled ? 'Delivery cancelled' : 'Payment not confirmed yet'}</h2>
                 <p className="text-fs-13 text-[var(--text-secondary)]">{pendingPayment.cancelled ? 'Payment arrived after cancellation. Your refund is being reviewed.' : 'It may still go through. Check before booking again.'}</p>
-                <button type="button" onClick={() => { setPendingPayment({ ...pendingPayment, timedOut: false }); startPaymentPolling(pendingPayment.gateway, pendingPayment.reference, success.tracking_code); }}
-                  className="mt-2 min-h-11 rounded-2xl border border-[var(--glass-border)] px-5 text-fs-13 font-semibold">Check again</button>
+                <QuietButton className="mt-2" onClick={() => { setPendingPayment({ ...pendingPayment, timedOut: false }); startPaymentPolling(pendingPayment.gateway, pendingPayment.reference, success.tracking_code); }}>Check again</QuietButton>
               </section>
             )}
             {!pendingPayment && (
               <section className="space-y-2 py-6 text-center">
-                <span className="mx-auto grid size-16 place-items-center rounded-full bg-emerald-600 text-white"><CheckCircle2 className="size-8" /></span>
-                <h2 className="text-fs-18 font-bold">Booked · finding your rider</h2>
+                <CheckCircle2 className="mx-auto size-9 text-emerald-600" />
+                <h2 className="text-fs-20 font-semibold">Booked · finding your rider</h2>
                 <p className="text-fs-13 text-[var(--text-secondary)]">{(success.gross_amount || success.price)?.toLocaleString()} XAF paid</p>
               </section>
             )}
-            <div className="rounded-2xl bg-[var(--bg-secondary)] p-4 text-center">
-              <p className="text-fs-11 text-[var(--text-secondary)]">Tracking code</p>
-              <p className="font-mono text-fs-18 font-bold tracking-wider">{success.tracking_code}</p>
+            <div className="border-y border-[var(--glass-border)] py-4 text-center">
+              <p className="text-fs-12 text-[var(--text-secondary)]">Tracking code</p>
+              <p className="font-mono text-fs-18 font-semibold tracking-wider">{success.tracking_code}</p>
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => router.push(`/delivery/track?code=${success.tracking_code}`)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] text-fs-14 font-semibold text-white"><Package className="size-4" /> Track</button>
-              <button type="button" disabled={Boolean(pendingPayment && !pendingPayment.cancelled)}
-                onClick={() => { attempt.current = null; setStep(1); setSuccess(null); setPendingPayment(null); if (paymentPollRef.current) clearInterval(paymentPollRef.current); paymentPollRef.current = null; }}
-                className="min-h-12 rounded-2xl border border-[var(--glass-border)] text-fs-14 font-semibold disabled:opacity-50">Book another</button>
+            <div className="space-y-2">
+              <PrimaryButton onClick={() => router.push(`/delivery/track?code=${success.tracking_code}`)}><Package className="size-4" /> Track</PrimaryButton>
+              <QuietButton className="w-full" disabled={Boolean(pendingPayment && !pendingPayment.cancelled)}
+                onClick={() => { attempt.current = null; setStep(1); setSuccess(null); setPendingPayment(null); if (paymentPollRef.current) clearInterval(paymentPollRef.current); paymentPollRef.current = null; }}>Book another</QuietButton>
             </div>
             <WhatsAppSupport inline />
           </div>
