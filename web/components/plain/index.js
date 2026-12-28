@@ -12,7 +12,7 @@ const cx = (...parts) => parts.filter(Boolean).join(" ");
 
 const INVERTED = "bg-[var(--text-primary)] text-[var(--bg-primary)]";
 const PRIMARY = `inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 text-fs-14 font-semibold ${INVERTED} transition active:scale-[0.99] disabled:opacity-40`;
-const QUIET = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--bg-secondary)] px-4 text-fs-13 font-medium text-[var(--text-primary)] transition active:scale-95 disabled:opacity-40";
+const QUIET = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 text-fs-13 font-medium text-[var(--text-primary)] transition active:scale-95 disabled:opacity-40";
 
 export const DOT_TONE = { amber: "bg-amber-500", blue: "bg-sky-500", green: "bg-emerald-500", red: "bg-rose-500", gray: "bg-slate-400" };
 
@@ -101,7 +101,7 @@ export function Chip({ selected, children, role, onClick, className, ...rest }) 
   const state = role === "radio" ? { "aria-checked": !!selected } : role === "tab" ? { "aria-selected": !!selected } : { "aria-pressed": !!selected };
   return (
     <button type="button" role={role} onClick={onClick} {...state} {...rest}
-      className={cx("inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-fs-13 font-medium transition disabled:opacity-40", selected ? INVERTED : "bg-[var(--bg-secondary)] text-[var(--text-secondary)]", className)}>
+      className={cx("inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-fs-13 font-medium transition disabled:opacity-40", selected ? `border border-transparent ${INVERTED}` : "border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]", className)}>
       {children}
     </button>
   );
@@ -114,7 +114,7 @@ export function StatusDot({ tone = "gray", className }) {
 export function Notice({ tone = "info", children, className }) {
   return (
     <div role={tone === "error" ? "alert" : undefined}
-      className={cx("rounded-2xl px-4 py-3 text-fs-13", tone === "error" ? "bg-rose-500/10 text-rose-700 dark:text-rose-300" : "bg-[var(--bg-secondary)] text-[var(--text-secondary)]", className)}>
+      className={cx("rounded-2xl px-4 py-3 text-fs-13", tone === "error" ? "bg-rose-500/10 text-rose-600" : "border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]", className)}>
       {children}
     </div>
   );

@@ -57,3 +57,15 @@ it('no part uses banned decoration', () => {
   );
   expect(container.innerHTML).not.toMatch(/shadow-|gradient|backdrop-blur|uppercase/);
 });
+
+it('grey surfaces keep a hairline edge so they show in dark mode, where both backgrounds match', () => {
+  render(<><QuietButton>Older</QuietButton><Chip selected={false} onClick={() => {}}>Small</Chip><Notice>Info</Notice></>);
+  expect(screen.getByRole('button', { name: 'Older' }).className).toContain('border-[var(--glass-border)]');
+  expect(screen.getByRole('button', { name: 'Small' }).className).toContain('border-[var(--glass-border)]');
+  expect(screen.getByText('Info').className).toContain('border-[var(--glass-border)]');
+});
+
+it('no part uses dark: colours, which follow the phone instead of the app theme', () => {
+  const { container } = render(<><Notice tone="error">Failed</Notice><Notice>Info</Notice><PrimaryButton>Go</PrimaryButton></>);
+  expect(container.innerHTML).not.toContain('dark:');
+});

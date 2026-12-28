@@ -426,7 +426,7 @@ export default function DeliveryPage() {
               ))}
               {tripRow('dropoff', 1)}
               <button type="button" aria-label="Swap pickup and delivery" onClick={reverseTrip}
-                className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-[var(--bg-secondary)] text-[var(--text-primary)]">
+                className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] text-[var(--text-primary)]">
                 <ArrowUpDown className="size-[18px]" />
               </button>
             </section>

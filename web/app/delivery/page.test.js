@@ -26,5 +26,5 @@ it('renders the trip, package and book button in the plain style', async () => {
   expect(screen.getByRole('radio', { name: /Small/ }).getAttribute('aria-checked')).toBe('true');
   // With no courier yet the main button is still there and says what is missing.
   expect(screen.getByRole('button', { name: /Choose where to deliver|Book/ })).toBeTruthy();
-  expect(container.innerHTML).not.toMatch(/shadow-|gradient|backdrop-blur|uppercase/);
+  expect(container.innerHTML).not.toMatch(/shadow-|gradient|backdrop-blur|uppercase|dark:/);
 });

@@ -16,10 +16,10 @@ const PAGE_SIZE = 12;
 const DASHBOARD_POLL_MS = 90_000;
 
 const TONE_TEXT = {
-  amber: "text-amber-700 dark:text-amber-400",
-  blue: "text-sky-700 dark:text-sky-400",
-  green: "text-emerald-700 dark:text-emerald-400",
-  red: "text-rose-700 dark:text-rose-400",
+  amber: "text-amber-600",
+  blue: "text-sky-600",
+  green: "text-emerald-600",
+  red: "text-rose-600",
   gray: "text-[var(--text-secondary)]",
 };
 
@@ -174,9 +174,9 @@ export default function LogisticsDashboard() {
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">Search by tracking code</span>
               <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[var(--text-secondary)]" />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tracking code" className="h-11 w-full rounded-full bg-[var(--bg-secondary)] pl-10 pr-3 text-fs-14 outline-none focus:ring-2 focus:ring-[var(--text-primary)]/15" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tracking code" className="h-11 w-full rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] pl-10 pr-3 text-fs-14 outline-none focus:ring-2 focus:ring-[var(--text-primary)]/15" />
             </label>
-            <select value={shipmentType} onChange={(e) => setShipmentType(e.target.value)} aria-label="Type" className="h-11 rounded-full bg-[var(--bg-secondary)] px-3 text-fs-13 font-medium outline-none">
+            <select value={shipmentType} onChange={(e) => setShipmentType(e.target.value)} aria-label="Type" className="h-11 rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-3 text-fs-13 font-medium outline-none">
               <option value="all">All types</option>
               <option value="marketplace">Orders</option>
               <option value="p2p">Deliveries</option>
@@ -209,7 +209,7 @@ export default function LogisticsDashboard() {
                     title={r.to} sub={`From ${r.from} · ${r.what}`} value={r.fee == null ? "—" : money(r.fee)} chevron>
                     <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-fs-12">
                       <span className={`font-medium ${TONE_TEXT[st.tone]}`}>{st.label}</span>
-                      {r.needsRider && <span className="font-medium text-amber-700 dark:text-amber-400">Needs a rider</span>}
+                      {r.needsRider && <span className="font-medium text-amber-600">Needs a rider</span>}
                       {!r.paid && r.fee != null && <span className="text-[var(--text-secondary)]">Not paid yet</span>}
                       <span className="text-[var(--text-secondary)]">{r.kind} · <span className="font-mono">{r.code}</span>{r.when ? ` · ${shortDate(r.when)}` : ""}</span>
                     </span>
@@ -239,7 +239,7 @@ export default function LogisticsDashboard() {
 function Stat({ label, value, tone, onClick, active }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={active}
-      className={`min-h-11 rounded-2xl px-3 py-3 text-left transition active:scale-[0.98] ${active ? "bg-[var(--bg-secondary)]" : "hover:bg-[var(--bg-secondary)]/60"}`}>
+      className={`min-h-11 rounded-2xl px-3 py-3 text-left transition active:scale-[0.98] ${active ? "bg-[var(--bg-secondary)] ring-1 ring-[var(--text-primary)]/40" : "hover:bg-[var(--bg-secondary)]/60"}`}>
       <p className="text-fs-24 font-semibold tabular-nums">{value}</p>
       <p className="mt-0.5 flex items-center gap-1.5 text-fs-12 text-[var(--text-secondary)]"><StatusDot tone={tone} className="size-2" />{label}</p>
     </button>

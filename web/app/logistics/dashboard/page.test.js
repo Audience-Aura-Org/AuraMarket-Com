@@ -37,5 +37,12 @@ it('tapping a number filters the list', async () => {
 it('no banned decoration', async () => {
   const { container } = render(<LogisticsDashboard />);
   await screen.findByText('Nothing here right now');
-  expect(container.innerHTML).not.toMatch(/shadow-|gradient|backdrop-blur|uppercase/);
+  expect(container.innerHTML).not.toMatch(/shadow-|gradient|backdrop-blur|uppercase|dark:/);
+});
+
+it('the selected number has a visible edge, not only a background that vanishes in dark mode', async () => {
+  render(<LogisticsDashboard />);
+  await screen.findByText('Nothing here right now');
+  fireEvent.click(screen.getByRole('button', { name: /Delivered/ }));
+  expect(screen.getByRole('button', { name: /Delivered/ }).className).toMatch(/ring-|border-\[var\(--text-primary\)\]/);
 });

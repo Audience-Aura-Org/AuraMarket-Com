@@ -16,7 +16,7 @@ it('shows step 1 open and later steps as rows', () => {
   expect(screen.getByRole('region', { name: /Sender & pickup/ })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Recipient & delivery' }).disabled).toBe(true);
   expect(screen.getByRole('button', { name: 'Continue' })).toBeTruthy();
-  expect(container.innerHTML).not.toMatch(/shadow-|gradient|backdrop-blur|uppercase/);
+  expect(container.innerHTML).not.toMatch(/shadow-|gradient|backdrop-blur|uppercase|dark:/);
   // Steps are plain sections now, not filled brand-colour circles and cards.
   expect(container.innerHTML).not.toContain('rounded-3xl border');
 });

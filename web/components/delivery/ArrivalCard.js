@@ -63,7 +63,7 @@ export default function ArrivalCard({ arrival }) {
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 text-fs-13 text-[var(--text-secondary)]">
             {waiting ? 'Expected delivery' : 'Arriving'}
-            <span className={`inline-flex items-center gap-1 text-fs-12 font-medium ${live ? 'text-emerald-700 dark:text-emerald-400' : ''}`}>
+            <span className={`inline-flex items-center gap-1 text-fs-12 font-medium ${live ? 'text-emerald-600' : ''}`}>
               {live && <span className="relative flex size-1.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" /><span className="relative inline-flex size-1.5 rounded-full bg-emerald-600" /></span>}
               {basis.label}
             </span>
@@ -81,7 +81,7 @@ export default function ArrivalCard({ arrival }) {
       </div>
       <p className="mt-2 text-fs-12 leading-snug text-[var(--text-secondary)]">
         {arrival.late
-          ? <><b className="font-semibold text-amber-700 dark:text-amber-400">Running late.</b> {arrival.promised_at ? `It was expected by ${time(arrival.promised_at)}. ` : ''}{basis.text}.</>
+          ? <><b className="font-semibold text-amber-600">Running late.</b> {arrival.promised_at ? `It was expected by ${time(arrival.promised_at)}. ` : ''}{basis.text}.</>
           : <>{basis.text}.</>}
       </p>
     </section>

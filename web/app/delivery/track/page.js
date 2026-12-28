@@ -264,7 +264,7 @@ function TrackContent() {
                 autoComplete="off"
                 spellCheck={false}
                 inputMode="text"
-                className="min-h-11 w-full rounded-full bg-[var(--bg-secondary)] py-2.5 pl-10 pr-4 font-mono text-fs-16 font-semibold outline-none placeholder:font-sans placeholder:text-fs-13 placeholder:font-normal placeholder:text-[var(--text-secondary)] focus:ring-2 focus:ring-[var(--text-primary)]/15 md:text-sm"
+                className="min-h-11 w-full rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] py-2.5 pl-10 pr-4 font-mono text-fs-16 font-semibold outline-none placeholder:font-sans placeholder:text-fs-13 placeholder:font-normal placeholder:text-[var(--text-secondary)] focus:ring-2 focus:ring-[var(--text-primary)]/15 md:text-sm"
                 placeholder="Tracking code, e.g. AURA-K7Q2M9XP"
               />
             </div>
@@ -295,7 +295,7 @@ function TrackContent() {
                 <div className="flex flex-wrap gap-2">
                   {recent.map((c) => (
                     <button key={c} type="button" onClick={() => { setCode(c); fetchShipment(c); }}
-                      className="min-h-11 rounded-full bg-[var(--bg-secondary)] px-4 font-mono text-fs-12 font-semibold">{c}</button>
+                      className="min-h-11 rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 font-mono text-fs-12 font-semibold">{c}</button>
                   ))}
                   <button type="button" aria-label="Clear this list" onClick={() => { try { localStorage.removeItem(RECENT_KEY); } catch { /* ignore */ } setRecent([]); }}
                     className="grid size-11 place-items-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]"><X className="size-4" /></button>
@@ -372,7 +372,7 @@ function TrackContent() {
               <PlainList>
                 <PlainRow title="Price" value={`${(shipment.price ?? 0).toLocaleString()} XAF`} />
                 <PlainRow title="Carrier" value={shipment.logistics_id?.company_name || '—'} />
-                <PlainRow title="Payment" value={<span className={shipment.payment_status === 'paid' ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}>{shipment.payment_status === 'paid' ? 'Paid' : 'Not paid yet'}</span>} />
+                <PlainRow title="Payment" value={<span className={shipment.payment_status === 'paid' ? 'text-emerald-600' : 'text-amber-600'}>{shipment.payment_status === 'paid' ? 'Paid' : 'Not paid yet'}</span>} />
               </PlainList>
             </PlainSection>
 
@@ -450,7 +450,7 @@ function TrackContent() {
                 </div>
                 <form onSubmit={e => { e.preventDefault(); sendMsg(); }} className="mt-2 flex items-center gap-2">
                   <input value={msgInput} onChange={e => setMsgInput(e.target.value)} placeholder="Type a message…" aria-label="Message"
-                    className="min-h-11 flex-1 rounded-full bg-[var(--bg-secondary)] px-4 text-fs-14 outline-none placeholder:text-[var(--text-secondary)] focus:ring-2 focus:ring-[var(--text-primary)]/15" />
+                    className="min-h-11 flex-1 rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] px-4 text-fs-14 outline-none placeholder:text-[var(--text-secondary)] focus:ring-2 focus:ring-[var(--text-primary)]/15" />
                   <button type="submit" disabled={!msgInput.trim() || sendingMsg} aria-label="Send message"
                     className="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)] transition active:scale-95 disabled:opacity-30">
                     {sendingMsg ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
@@ -469,8 +469,10 @@ function TrackContent() {
                   <PlainList>
                     {[...shipment.shipment_logs].reverse().map((log, i) => (
                       <PlainRow key={i} leading={<StatusDot tone={i === 0 ? (STATUS_META[log.status] || STATUS_META.pending).tone : 'gray'} />}
-                        title={<span className="capitalize">{log.status?.replace(/_/g, ' ')}</span>} sub={log.note || undefined}
-                        value={<span className="text-fs-12 font-normal text-[var(--text-secondary)]">{new Date(log.timestamp).toLocaleString()}</span>} />
+                        title={<span className="capitalize">{log.status?.replace(/_/g, ' ')}</span>}
+                        sub={new Date(log.timestamp).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}>
+                        {log.note && <span className="mt-0.5 whitespace-normal break-words text-fs-13 text-[var(--text-secondary)]">{log.note}</span>}
+                      </PlainRow>
                     ))}
                   </PlainList>
                 )}
@@ -482,7 +484,7 @@ function TrackContent() {
                 <div className="space-y-1.5 text-fs-13">
                   {shipment.proof_of_delivery.receiver_name && <p className="text-[var(--text-secondary)]">Received by <strong className="font-semibold text-[var(--text-primary)]">{shipment.proof_of_delivery.receiver_name}</strong></p>}
                   {shipment.proof_of_delivery.note && <p className="text-[var(--text-secondary)]">Note: <span className="text-[var(--text-primary)]">{shipment.proof_of_delivery.note}</span></p>}
-                  <p className="flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400"><Shield className="size-4" />{new Date(shipment.proof_of_delivery.timestamp).toLocaleString()}</p>
+                  <p className="flex items-center gap-1.5 font-medium text-emerald-600"><Shield className="size-4" />{new Date(shipment.proof_of_delivery.timestamp).toLocaleString()}</p>
                   {shipment.proof_of_delivery.image_url && <img src={shipment.proof_of_delivery.image_url} alt="Proof" className="mt-2 max-h-40 w-full rounded-xl object-cover" />}
                 </div>
               </PlainSection>
