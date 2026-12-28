@@ -10,7 +10,7 @@ vi.mock('@/services/api', () => ({
     get: (url) => {
       if (url === '/logistics/shipments/firm') return Promise.resolve({ data: { success: true, data: { shipments: [] }, total: 0, pages: 1, meta: { counts: { pending: 2, active: 1, delivered: 5 } } } });
       if (url === '/wallet') return Promise.reject(new Error('down'));
-      return Promise.resolve({ data: { success: true, data: { subscribed: true } } });
+      return Promise.resolve({ data: { success: true, data: { subscribed: m.subscribed ?? true } } });
     },
   },
 }));
@@ -45,4 +45,12 @@ it('the selected number has a visible edge, not only a background that vanishes 
   await screen.findByText('Nothing here right now');
   fireEvent.click(screen.getByRole('button', { name: /Delivered/ }));
   expect(screen.getByRole('button', { name: /Delivered/ }).className).toMatch(/ring-|border-\[var\(--text-primary\)\]/);
+});
+
+it('"Get a plan" is a quiet button, so New package stays the one strong button', async () => {
+  m.subscribed = false;
+  render(<LogisticsDashboard />);
+  const plan = await screen.findByRole('button', { name: 'Get a plan' });
+  expect(plan.className).not.toContain('bg-[var(--text-primary)]');
+  m.subscribed = true;
 });

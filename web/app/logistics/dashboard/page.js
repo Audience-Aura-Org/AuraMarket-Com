@@ -135,7 +135,7 @@ export default function LogisticsDashboard() {
               <p className="text-fs-12">Plans start at 500 XAF.</p>
             </div>
           </div>
-          <button type="button" onClick={() => router.push("/subscribe?role=logistics")} className="h-11 rounded-full bg-[var(--text-primary)] px-5 text-fs-13 font-semibold text-[var(--bg-primary)]">Get a plan</button>
+          <button type="button" onClick={() => router.push("/subscribe?role=logistics")} className="h-11 rounded-full border border-[var(--glass-border)] bg-[var(--bg-primary)] px-5 text-fs-13 font-semibold text-[var(--text-primary)]">Get a plan</button>
         </Notice>
       )}
 
@@ -241,7 +241,7 @@ function Stat({ label, value, tone, onClick, active }) {
     <button type="button" onClick={onClick} aria-pressed={active}
       className={`min-h-11 rounded-2xl px-3 py-3 text-left transition active:scale-[0.98] ${active ? "bg-[var(--bg-secondary)] ring-1 ring-[var(--text-primary)]/40" : "hover:bg-[var(--bg-secondary)]/60"}`}>
       <p className="text-fs-24 font-semibold tabular-nums">{value}</p>
-      <p className="mt-0.5 flex items-center gap-1.5 text-fs-12 text-[var(--text-secondary)]"><StatusDot tone={tone} className="size-2" />{label}</p>
+      <p className="mt-0.5 flex items-center gap-1.5 text-fs-12 text-[var(--text-secondary)]"><StatusDot tone={tone} />{label}</p>
     </button>
   );
 }

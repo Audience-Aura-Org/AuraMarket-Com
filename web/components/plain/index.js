@@ -72,7 +72,7 @@ export function PlainRow({ href, onClick, leading, title, sub, value, chevron = 
       {chevron && <ChevronRight className="size-4 shrink-0 text-[var(--text-secondary)] opacity-60" aria-hidden="true" />}
     </>
   );
-  const row = cx("flex min-h-11 w-full items-center gap-3 py-3 text-left", (href || onClick) && "transition hover:bg-[var(--bg-secondary)]/60 active:bg-[var(--bg-secondary)] -mx-2 px-2 rounded-xl w-[calc(100%+1rem)]", className);
+  const row = cx("flex min-h-11 items-center gap-3 py-3 text-left", (href || onClick) ? "-mx-2 w-[calc(100%+1rem)] rounded-xl px-2 transition hover:bg-[var(--bg-secondary)]/60 active:bg-[var(--bg-secondary)]" : "w-full", className);
   return (
     <li>
       {href ? <Link href={href} className={row} {...rest}>{body}</Link>

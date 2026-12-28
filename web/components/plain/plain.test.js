@@ -69,3 +69,11 @@ it('no part uses dark: colours, which follow the phone instead of the app theme'
   const { container } = render(<><Notice tone="error">Failed</Notice><Notice>Info</Notice><PrimaryButton>Go</PrimaryButton></>);
   expect(container.innerHTML).not.toContain('dark:');
 });
+
+it('linked rows use one width rule, not two that fight', () => {
+  render(<PlainList><PlainRow href="/w" title="Wallet" /><PlainRow title="Plain" /></PlainList>);
+  const link = screen.getByRole('link', { name: /Wallet/ }).className.split(' ');
+  expect(link).toContain('w-[calc(100%+1rem)]');
+  expect(link).not.toContain('w-full');
+  expect(screen.getByText('Plain').closest('div.flex').className.split(' ')).toContain('w-full');
+});

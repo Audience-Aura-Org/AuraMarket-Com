@@ -9,7 +9,7 @@ vi.mock('@/services/api', () => ({
   default: {
     get: (url) => (url === '/p2p/track/AURA-TEST1'
       ? Promise.resolve({ data: { success: true, data: { shipment: {
-        tracking_code: 'AURA-TEST1', status: 'in_transit', price: 1500, payment_status: 'pending', redacted: true,
+        tracking_code: 'AURA-TEST1', status: 'in_transit', price: 1500, extra_stops: [{ _id: 's1' }], other_party: { name: 'Bo', email: 'averyveryveryverylongaddressthatneverbreaks@example-domain-name.cm' }, payment_status: 'pending', redacted: true,
         createdAt: new Date().toISOString(), shipment_logs: [{ status: 'in_transit', timestamp: new Date().toISOString(), note: 'Recipient not reachable, will retry tomorrow at nine in the morning' }],
         arrival: { basis: 'route', status: 'in_transit', at: new Date(Date.now() + 600000).toISOString(), minutes: 10, late: false, updated_at: new Date().toISOString() },
       } } } })
@@ -48,4 +48,13 @@ it('history notes wrap in full instead of being cut off', async () => {
   fireEvent.click(await screen.findByRole('button', { name: /History/ }));
   const note = screen.getByText(/Recipient not reachable, will retry tomorrow at nine in the morning/);
   expect(note.className).not.toContain('truncate');
+});
+
+it('a stop with no name never reads "undefined", and long emails can wrap', async () => {
+  m.params = 'code=AURA-TEST1';
+  const { container } = render(<TrackDeliveryPage />);
+  await screen.findByRole('button', { name: 'Copy tracking code' });
+  expect(container.textContent).not.toContain('undefined');
+  expect(screen.getByText('Stop 1')).toBeTruthy();
+  expect(screen.getByText(/averyvery/).className).toContain('break-all');
 });

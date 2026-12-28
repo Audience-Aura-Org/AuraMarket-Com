@@ -64,7 +64,7 @@ export default function LiveRiderCard({ token, code, destination, onArrival }) {
   // Arrival at the drop-off is on the page's arrival card; here only the way to the pickup.
   const eta = route?.heading_to === 'pickup' ? route.pickup_eta_min : null;
   return (
-    <div className="space-y-3">
+    <div className="mt-4 space-y-3 border-t border-[var(--glass-border)] pt-4">
       {/* Who is coming, like ride-hailing apps: name, vehicle, plate, call. */}
       {who && (
         <div className="flex items-center gap-3">
@@ -81,9 +81,9 @@ export default function LiveRiderCard({ token, code, destination, onArrival }) {
 
       {eta != null && (
         <div className="flex items-baseline justify-between gap-2 border-t border-[var(--glass-border)] pt-3">
-          <p className="text-fs-13 text-[var(--text-primary)]">{route.heading_to === 'pickup' ? 'Going to pick up your package' : 'On the way to you'}</p>
+          <p className="text-fs-13 text-[var(--text-primary)]">Going to pick up your package</p>
           <p className="shrink-0 text-fs-12 tabular-nums text-[var(--text-secondary)]">
-            <span className="text-fs-17 font-semibold text-[var(--text-primary)]">{eta}</span> min{route.heading_to === 'dropoff' ? ` · ${route.distance_km} km` : ''}
+            <span className="text-fs-17 font-semibold text-[var(--text-primary)]">{eta}</span> min
           </p>
         </div>
       )}

@@ -239,7 +239,7 @@ function TrackContent() {
   const noteBlock = shipment?.delivery_description || null;
 
   const contact = (person) => person?.phone && (shipment.redacted
-    ? <span className="tabular-nums">{person.phone}</span>
+    ? <span className="inline-flex items-center gap-1.5 tabular-nums"><Phone className="size-3.5" />{person.phone}</span>
     : <a href={`tel:${person.phone}`} className="inline-flex min-h-11 items-center gap-1.5 font-medium text-[var(--text-primary)] underline underline-offset-4"><Phone className="size-3.5" />{person.phone}</a>);
 
   return (
@@ -320,7 +320,7 @@ function TrackContent() {
             <ArrivalCard arrival={newerArrival(shipment.arrival, liveArrival?.code === shipment.tracking_code ? liveArrival.value : null)} />
 
             {/* Where it is now */}
-            <PlainSection className="mt-5 border-t pt-5 first:mt-0 first:border-t-0 first:pt-0">
+            <PlainSection>
               <div className="flex items-start gap-3">
                 <StatusDot tone={m.tone} className={`mt-2 ${waiting && !scheduled ? 'motion-safe:animate-pulse' : ''}`} />
                 <div className="min-w-0 flex-1">
@@ -355,17 +355,15 @@ function TrackContent() {
               <PlainSection label="Stops" labelId="track-stops">
                 <PlainList>
                   {shipment.extra_stops.map((s, i) => (
-                    <PlainRow key={s._id || i} leading={<StatusDot tone={s.completed_at ? 'green' : 'gray'} />} title={`Stop ${i + 1} · ${s.place_name || s.quartier}`} value={s.completed_at ? 'Delivered' : 'Pending'} />
+                    <PlainRow key={s._id || i} leading={<StatusDot tone={s.completed_at ? 'green' : 'gray'} />} title={[`Stop ${i + 1}`, s.place_name || s.quartier].filter(Boolean).join(' · ')} value={s.completed_at ? 'Delivered' : 'Pending'} />
                   ))}
                 </PlainList>
               </PlainSection>
             )}
 
             {liveTracking && !isTerminal && (tokenParam || !shipment.redacted) && (
-              <PlainSection>
-                <LiveRiderCard token={tokenParam || null} code={shipment.tracking_code} destination={shipment.delivery_address?.location}
-                  onArrival={(value) => setLiveArrival({ code: shipment.tracking_code, value })} />
-              </PlainSection>
+              <LiveRiderCard token={tokenParam || null} code={shipment.tracking_code} destination={shipment.delivery_address?.location}
+                onArrival={(value) => setLiveArrival({ code: shipment.tracking_code, value })} />
             )}
 
             <PlainSection label="Details" labelId="track-details">
@@ -402,10 +400,10 @@ function TrackContent() {
             <PlainSection label="People" labelId="track-people">
               <PlainList>
                 <PlainRow leading={<Send className="size-4 text-[var(--text-secondary)]" />} title={senderObj?.name || '—'} sub="Sender">
-                  {(senderObj?.phone || senderObj?.email) && <span className="text-fs-12 text-[var(--text-secondary)]">{contact(senderObj)}{senderObj?.email && <span className="block">{senderObj.email}</span>}</span>}
+                  {(senderObj?.phone || senderObj?.email) && <span className="text-fs-12 text-[var(--text-secondary)]">{contact(senderObj)}{senderObj?.email && <span className="block break-all">{senderObj.email}</span>}</span>}
                 </PlainRow>
                 <PlainRow leading={<ArrowDownToLine className="size-4 text-[var(--text-secondary)]" />} title={recipientObj?.name || '—'} sub="Recipient">
-                  {(recipientObj?.phone || recipientObj?.email) && <span className="text-fs-12 text-[var(--text-secondary)]">{contact(recipientObj)}{recipientObj?.email && <span className="block">{recipientObj.email}</span>}</span>}
+                  {(recipientObj?.phone || recipientObj?.email) && <span className="text-fs-12 text-[var(--text-secondary)]">{contact(recipientObj)}{recipientObj?.email && <span className="block break-all">{recipientObj.email}</span>}</span>}
                 </PlainRow>
               </PlainList>
             </PlainSection>

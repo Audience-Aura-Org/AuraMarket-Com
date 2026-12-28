@@ -416,10 +416,10 @@ export default function DeliveryPage() {
           <div className="space-y-5">
             {/* From / To */}
             <section aria-label="Your trip" className="relative">
-              <span className="absolute left-[22px] top-[38px] h-[calc(100%-76px)] border-l-2 border-dotted border-[var(--text-secondary)]/40" aria-hidden="true" />
+              <span className="absolute left-[13px] top-[36px] h-[calc(100%-72px)] border-l-2 border-dotted border-[var(--text-secondary)]/40" aria-hidden="true" />
               {tripRow('pickup', 0)}
               {form.extra_stops.map((s, i) => (
-                <button key={s.key} type="button" onClick={() => setSheet(i)} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-left hover:bg-[var(--bg-secondary)]">
+                <button key={s.key} type="button" onClick={() => setSheet(i)} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 pr-14 text-left hover:bg-[var(--bg-secondary)]">
                   <span className="relative z-[1] grid size-3 shrink-0 place-items-center rounded-full bg-amber-500" />
                   <span className="truncate text-fs-13">{s.place_name || s.quartier || `Stop ${i + 1}: choose address`}</span>
                 </button>
