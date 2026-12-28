@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuthStore } from '@/hooks/useAuth';
+import { useManagerMode } from '@/hooks/useManagerMode';
 import { isEarnedOrder, earnedRevenue } from '@/lib/revenue';
 import Link from 'next/link';
 import api from '@/services/api';
@@ -89,6 +90,8 @@ export default function VendorDashboard() {
   const router = useRouter();
   const { t } = useLanguage();
   const { user, updateUser, hasHydrated } = useAuthStore();
+  const actAsId = useManagerMode((s) => s.actAsId);
+  const StoreInfo = actAsId ? 'div' : Link;
   const [orderFilter, setOrderFilter] = useState('all');
   const [orders, setOrders] = useState([]);
   const loadingRef = useRef(false);
@@ -291,7 +294,9 @@ export default function VendorDashboard() {
                 >
                    <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} />
                 </button>
-                <Link href="/profile?tab=store" className="hidden md:flex items-center gap-3 pl-3 border-l border-[var(--glass-border)]/30">
+                {/* The profile page is outside the manager workspace: opening it there would
+                    end "working as" and show the manager's own profile, so it is plain text then. */}
+                <StoreInfo {...(actAsId ? {} : { href: '/profile?tab=store' })} className="hidden md:flex items-center gap-3 pl-3 border-l border-[var(--glass-border)]/30">
                    <div className="text-right">
                      <p className="text-xs lg:text-sm font-bold text-[var(--text-primary)] tracking-tight font-[Poppins]">{user?.name || 'Vendor'}</p>
                      <p className="text-fs-10 lg:text-xs font-semibold text-[var(--accent)]/60 tracking-tight font-[Poppins]">Store Info</p>
@@ -307,7 +312,7 @@ export default function VendorDashboard() {
                        )}
                      </div>
                    </div>
-                </Link>
+                </StoreInfo>
               </div>
             </div>
           </div>

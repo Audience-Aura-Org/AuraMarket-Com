@@ -136,7 +136,7 @@ function CheckoutContent() {
   const [deliveryFee, setDeliveryFee] = useState(0);
   const [zones, setZones] = useState([]);
   const [deliveryQuartier, setDeliveryQuartier] = useState('');
-  // Exact delivery spot (place search / map pin), in LocationPicker's shape. Required
+  // Exact delivery spot (place search / map pin), in the spot shape (components/location/placeSearch.js). Required
   // for delivery orders while the location picker is on; saved back to the chosen
   // saved address (which may predate exact spots) once the order is placed.
 

@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
-import LocationPicker from '@/components/location/LocationPicker';
+import AddressRow from '@/components/location/AddressRow';
 import BrandLogo from '@/components/common/BrandLogo';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
@@ -695,8 +695,9 @@ export default function OnboardingFlow() {
                 </div>
               )}
 
-              <section className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] p-4">
-                <LocationPicker label={isVendor ? 'Pickup address' : 'Delivery address'}
+              <section>
+                <AddressRow label={isVendor ? 'Pickup address' : 'Delivery address'} showSaved={false}
+                  placeholder={isVendor ? 'Where riders collect your orders' : 'Where we deliver to you'}
                   value={{...location,landmark:location.landmark ?? location.address_description}}
                   onChange={v=>setLocation({...v,zone:v.district || '',address_description:v.landmark || v.place_name || v.quartier || ''})} />
               </section>

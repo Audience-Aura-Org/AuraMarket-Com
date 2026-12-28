@@ -1,11 +1,12 @@
 'use client';
 /**
  * One address field for the whole app: the account's saved addresses as one-tap
- * choices, then a single place search (with map pin) and an optional description.
+ * choices, then a row that opens the map screen (AddressSheet: search, centre pin,
+ * entrance directions).
  * Addresses used at checkout, for packages and P2P are saved automatically on the
  * server (up to 5); they can be changed or removed in Profile → Addresses.
  *
- * value / onChange: LocationPicker's shape plus `address_id` (the saved address
+ * value / onChange: the spot shape (placeSearch.js) plus `address_id` (the saved address
  * chosen, cleared as soon as the spot is changed by hand).
  */
 import { useEffect, useState } from 'react';
@@ -13,7 +14,7 @@ import Link from 'next/link';
 import { Check, MapPin } from 'lucide-react';
 import api from '@/services/api';
 import { useAuthStore } from '@/hooks/useAuth';
-import LocationPicker from './LocationPicker';
+import AddressRow from './AddressRow';
 import { LABEL } from '@/lib/formStyles';
 
 let cache = null;
@@ -87,17 +88,13 @@ export default function AddressField({ label = 'Address', value = {}, onChange, 
           </div>
         </div>
       )}
-      <LocationPicker
-        compact={compact}
-        onSearchStart={onSearchStart}
-        savedPlaces={compact && showSaved ? usable.map(a=>({...spotFromSaved(a),label:a.label})) : []}
-        label={!compact && showSaved && usable.length ? 'Or search a place' : label}
+      <AddressRow
+        label={label}
+        placeholder={!compact && showSaved && usable.length ? 'Or search another place' : 'Search a place or street'}
+        showSaved={showSaved}
+        onOpen={onSearchStart}
         value={value}
-        onChange={(v) => {
-          // Editing the description keeps the saved address; moving the spot makes it a new one.
-          const moved = v.location?.lat !== value.location?.lat || v.location?.lng !== value.location?.lng || v.zone_id !== value.zone_id;
-          onChange(moved && !v.address_id ? { ...v, address_id: '' } : v);
-        }}
+        onChange={onChange}
       />
     </div>
   );

@@ -16,9 +16,9 @@ const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 150)
 beforeEach(() => m.zones.mockReset());
 afterEach(cleanup);
 
-it('uses a single address search without loading a city list for customers', async () => {
+it('uses the one address screen without loading a city list for customers', async () => {
   render(<OnboardingFlow />);
-  await screen.findByRole('textbox',{name:/Delivery address: search/i});
+  await screen.findByRole('button',{name:/Delivery address: Where we deliver to you/i});
   await settle();
   expect(m.zones).not.toHaveBeenCalled();
 });

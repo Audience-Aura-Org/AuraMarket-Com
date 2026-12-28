@@ -1,7 +1,7 @@
 'use client';
 /**
- * Profile → Addresses: up to 5 saved addresses. Each is one place search (with map
- * pin) plus an optional description; they can be renamed, moved, set as default or
+ * Profile → Addresses: up to 5 saved addresses. Each is set on the map screen
+ * (search, centre pin, entrance directions); they can be renamed, moved, set as default or
  * removed at any time. Addresses used at checkout, for packages and P2P are saved
  * here automatically; at the limit the least recently used one makes room.
  */
@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { Check, Loader2, MapPin, Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import api from '@/services/api';
-import LocationPicker from '@/components/location/LocationPicker';
+import AddressRow from '@/components/location/AddressRow';
 import { loadSavedAddresses, savedLine, spotFromSaved } from '@/components/location/AddressField';
 
 const MAX = 5;
@@ -39,7 +39,7 @@ function Editor({ initial, onCancel, onSave, saving }) {
             className="rounded-full bg-[var(--bg-secondary)] px-4 py-2 text-fs-12 font-semibold aria-pressed:bg-[var(--accent)] aria-pressed:text-white">{name}</button>
         ))}
       </div>
-      <LocationPicker label="Place" value={d} onChange={(v) => setD({ ...d, ...v })} />
+      <AddressRow label="Place" showSaved={false} value={d} onChange={(v) => setD({ ...d, ...v, address_id: d.address_id })} />
       <div className="grid gap-2 sm:grid-cols-2">
         <input value={d.recipient_name || ''} onChange={(e) => setD({ ...d, recipient_name: e.target.value.slice(0, 80) })} placeholder="Who receives here (optional)" aria-label="Recipient name" className={FIELD} />
         <input value={d.contact_phone || ''} inputMode="tel" onChange={(e) => setD({ ...d, contact_phone: e.target.value.slice(0, 20) })} placeholder="Phone at this address (optional)" aria-label="Phone at this address" className={FIELD} />

@@ -30,7 +30,7 @@ import AccountHeader from './AccountHeader';
 import AccountSidebar from './AccountSidebar';
 import MyManagersTab from './MyManagersTab';
 import { useLanguage } from '@/context/LanguageContext';
-import LocationPicker from '@/components/location/LocationPicker';
+import AddressRow from '@/components/location/AddressRow';
 import SavedAddressesTab from './SavedAddressesTab';
 import { setFontSize, getFontSize, resetFontSettings, FONT_SIZES } from '@/utils/fontSettings';
 
@@ -149,6 +149,7 @@ export default function AccountPageClient() {
 
   const [loading, setLoading] = useState(false);
   const [saveStatus, setSaveStatus] = useState('');
+  const [pickupStatus, setPickupStatus] = useState(null); // { ok, text } after saving the pickup spot
   const [profileBranding, setProfileBranding] = useState({ logo: '', banner: '' });
   const [brandingStatus, setBrandingStatus] = useState('');
   const [brandingUploading, setBrandingUploading] = useState(null);
@@ -536,6 +537,35 @@ export default function AccountPageClient() {
     setDeleteLoading(false);
   };
 
+  // The pickup spot is saved as soon as it is confirmed on the map screen.
+  const savePickupSpot = async (v) => {
+    const next = {
+      ...storeData.pickup_address,
+      location: v.location || undefined,
+      place_name: v.place_name || undefined,
+      address_description: v.landmark ?? storeData.pickup_address.address_description,
+      district: v.district || storeData.pickup_address.district,
+      zone_id: v.zone_id || storeData.pickup_address.zone_id,
+      quartier: v.quartier || storeData.pickup_address.quartier,
+      city: v.city || storeData.pickup_address.city,
+    };
+    const before = storeData.pickup_address;
+    setStoreData((sd) => ({ ...sd, pickup_address: next }));
+    setPickupStatus({ ok: true, text: 'Saving pickup location…' });
+    try {
+      await api.patch('/vendors/profile', { pickup_address: normalizePickupAddress(next) });
+      // Restaurants: keep the city zone on the restaurant profile in step (as the store save does).
+      if (storeData.vendor_type === 'restaurant' && next.city) {
+        const cityZone = zones.find(z => (z.type === 'city' || z.type === 'region') && z.name === next.city);
+        if (cityZone?._id) api.patch('/restaurant/profile', { city_zone_id: cityZone._id }).catch(() => {});
+      }
+      setPickupStatus({ ok: true, text: 'Pickup location saved.' });
+    } catch (err) {
+      setStoreData((sd) => ({ ...sd, pickup_address: before }));
+      setPickupStatus({ ok: false, text: err.response?.data?.message || 'Could not save the pickup location. Try again.' });
+    }
+  };
+
   const handleUpdateStore = async () => {
     setLoading(true);
     try {
@@ -900,8 +930,9 @@ export default function AccountPageClient() {
                             </div>
 
                             {/* One place search; the description is optional. */}
-                            <LocationPicker
+                            <AddressRow
                               label={user?.role === 'logistics' ? 'Base location' : 'Home location'}
+                              showSaved={user?.role !== 'logistics'}
                               value={{
                                 location: userData.onboarding_location.location || null,
                                 place_name: userData.onboarding_location.place_name || '',
@@ -1082,10 +1113,14 @@ export default function AccountPageClient() {
                           </h4>
                         </div>
 
-                        {/* One place search (with map pin) and an optional description. The spot
-                            gives riders, routes and distance prices; its quartier gives district prices. */}
+                        {/* The map screen (search, centre pin, entrance directions). The spot gives
+                            riders, routes and distance prices; its quartier gives district prices.
+                            It is saved as soon as it is confirmed. */}
                         <div id="pickup-spot">
-                          <LocationPicker
+                          <AddressRow
+                            showSaved={false}
+                            confirmLabel="Save pickup location"
+                            placeholder="Where riders collect your orders"
                             label={storeData.vendor_type === 'restaurant' ? 'Exact restaurant location' : 'Exact pickup location'}
                             value={{
                               location: storeData.pickup_address.location || null,
@@ -1095,22 +1130,12 @@ export default function AccountPageClient() {
                               quartier: storeData.pickup_address.quartier || '',
                               city: storeData.pickup_address.city || '',
                             }}
-                            onChange={(v) => setStoreData((sd) => ({
-                              ...sd,
-                              pickup_address: {
-                                ...sd.pickup_address,
-                                location: v.location || undefined,
-                                place_name: v.place_name || undefined,
-                                address_description: v.landmark ?? sd.pickup_address.address_description,
-                                district: v.district || sd.pickup_address.district,
-                                zone_id: v.zone_id || sd.pickup_address.zone_id,
-                                quartier: v.quartier || sd.pickup_address.quartier,
-                                city: v.city || sd.pickup_address.city,
-                              },
-                            }))}
+                            onChange={savePickupSpot}
                           />
-                          {!storeData.pickup_address.location && (
-                            <p className="mt-1.5 text-fs-11 font-semibold text-amber-600">Search your store's place or street so riders find you, then save.</p>
+                          {pickupStatus ? (
+                            <p role="status" className={`mt-1.5 text-fs-11 font-semibold ${pickupStatus.ok ? 'text-emerald-600' : 'text-rose-600'}`}>{pickupStatus.text}</p>
+                          ) : !storeData.pickup_address.location && (
+                            <p className="mt-1.5 text-fs-11 font-semibold text-amber-600">Set your store's exact spot so riders come straight to you.</p>
                           )}
                         </div>
 
