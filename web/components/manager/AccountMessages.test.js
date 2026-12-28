@@ -72,4 +72,14 @@ describe('managed account messages',()=>{
   callback({accountId:'managed-owner',senderId:'buyer'});
   await waitFor(()=>expect(mocks.get.mock.calls.length).toBeGreaterThan(before));
  });
+ it('answers a message with a quote, like the account\'s own chat',async()=>{
+  render(<AccountMessages/>);fireEvent.click(await screen.findByRole('button',{name:/Buyer.*Hello/}));
+  await screen.findByText('Hello from buyer');
+  fireEvent.click(screen.getByRole('button',{name:'Reply'}));
+  expect(screen.getByText('Replying to')).toBeTruthy();
+  const draft=screen.getByRole('textbox',{name:'Message as managed account'});
+  fireEvent.change(draft,{target:{value:'Yes, still available'}});fireEvent.keyDown(draft,{key:'Enter'});
+  await waitFor(()=>expect(mocks.post).toHaveBeenCalledWith('/chat',expect.objectContaining({text:'Yes, still available',reply_to:'message'}),expect.any(Object)));
+  await waitFor(()=>expect(screen.queryByRole('button',{name:'Cancel reply'})).toBeNull());
+ });
 });

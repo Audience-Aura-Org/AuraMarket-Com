@@ -559,17 +559,19 @@ const trackP2PShipment = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Shipment not found' });
     }
     res.set('Cache-Control','private, no-store');
-    const booker = req.user && String(req.user._id) === String(shipment.booked_by?._id);
-    if (!booker || shipment.status !== 'assigned' || shipment.payment_status !== 'paid') delete shipment.pickup_pin;
-    if (!booker) delete shipment.extra_stops;
-    shipment.has_rider = Boolean(shipment.rider_id);
-    delete shipment.rider_id;
-    // Compute ETA on-the-fly for existing shipments that lack it
+    // The booking-time promise, for existing shipments that lack it
     if (!shipment.estimated_delivery && shipment.logistics_id?.avg_delivery_minutes && shipment.createdAt) {
       shipment.estimated_delivery = new Date(
         new Date(shipment.scheduled_pickup || shipment.createdAt).getTime() + shipment.logistics_id.avg_delivery_minutes * 60_000
       );
     }
+    // Up-to-date arrival (live GPS route, road time, or the promise): see services/arrival.service.js.
+    shipment.arrival = await require('../services/arrival.service').arrivalForShipment(shipment);
+    const booker = req.user && String(req.user._id) === String(shipment.booked_by?._id);
+    if (!booker || shipment.status !== 'assigned' || shipment.payment_status !== 'paid') delete shipment.pickup_pin;
+    if (!booker) delete shipment.extra_stops;
+    shipment.has_rider = Boolean(shipment.rider_id);
+    delete shipment.rider_id;
 
     // A tracking code alone only reveals progress; personal details need a party account.
     const visible = isShipmentParty(req.user, shipment) ? shipment : redactShipmentForPublic(shipment);

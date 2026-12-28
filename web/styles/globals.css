@@ -864,8 +864,8 @@ html.native-app .web-only {
   display: none !important;
 }
 
-/* Conversation surface, shared by the chat page and floating panel. */
-#chat-root.market-thread {
+/* Conversation surface: chat page, floating panel and the manager inbox (AccountMessages). */
+#chat-root.market-thread, .managed-thread.market-thread {
   --wa-wall: #0b0b0c;
   --wa-in: #252626;
   --wa-out: var(--accent);
@@ -887,7 +887,7 @@ html.native-app .web-only {
   padding-top: 64px;
   scroll-padding-top: 64px;
 }
-.thread-header [aria-label="Back to chats"],
+.thread-header [aria-label="Back to chats"], .thread-header [aria-label="Back to conversations"],
 .thread-contact, .thread-tools {
   background: #242425db;
   border: 1px solid #ffffff24;

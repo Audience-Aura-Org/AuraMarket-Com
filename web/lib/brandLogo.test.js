@@ -6,7 +6,11 @@ describe('seasonal logo', () => {
     expect(isChristmasSeason(new Date(2026, 11, 1))).toBe(true);
     expect(isChristmasSeason(new Date(2026, 11, 25))).toBe(true);
     expect(isChristmasSeason(new Date(2027, 0, 6))).toBe(true);
-    expect(seasonalLogo(new Date(2026, 11, 24))).toBe(CHRISTMAS_LOGO);
+    expect(seasonalLogo(new Date(2026, 11, 24), true)).toBe(CHRISTMAS_LOGO);
+  });
+
+  it('is switched off: the normal logo even at Christmas', () => {
+    expect(seasonalLogo(new Date(2026, 11, 24))).toBe(DEFAULT_LOGO);
   });
 
   it('shows the normal logo the rest of the year', () => {

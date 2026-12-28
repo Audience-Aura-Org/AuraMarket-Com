@@ -1,66 +1,31 @@
+/* Frame of the managed inbox. The chat list and conversation themselves use the
+   same classes as the account's own messaging (globals.css: .market-thread,
+   .thread-header, .chat-bg-pattern, .thread-bubble, .thread-composer). */
 .page { padding: 24px; max-width: 1440px; margin: auto; min-width: 0; font-family: 'Poppins', sans-serif; }
-.header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
+.header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
 .header h1 { display: flex; gap: 10px; align-items: center; font-size: calc(13px * var(--fs-k)); font-weight: 650; }
 .header p { margin-top: 6px; font-size: calc(9.5px * var(--fs-k)); color: var(--text-secondary); }
-.page button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--glass-border); border-radius: 12px; font-size: calc(9.5px * var(--fs-k)); }
-.page button:disabled { opacity: .5; }
+.refresh { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--glass-border); border-radius: 12px; font-size: calc(9.5px * var(--fs-k)); }
 .page :is(button,input,textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; }
-.tabs button { flex-shrink: 0; }
-.tabs button[aria-pressed=true] { background: var(--accent); color: white; border-color: var(--accent); }
-.layout { display: grid; grid-template-columns: 300px minmax(0,1fr); min-height: 540px; border: 1px solid var(--glass-border); border-radius: 24px; background: var(--bg-primary); overflow: hidden; }
-.list { border-right: 1px solid var(--glass-border); min-width: 0; max-height: 75vh; overflow-y: auto; }
-.search { margin: 16px; padding: 10px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--glass-border); border-radius: 12px; }
-.search input { min-width: 0; width: 100%; font-size: calc(9.5px * var(--fs-k)); background: transparent; }
-.list .thread { width: 100%; border: 0; border-bottom: 1px solid var(--glass-border); border-radius: 0; justify-content: space-between; padding: 16px; text-align: left; }
-.thread span { min-width: 0; }
-.thread strong, .thread small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.thread small { margin-top: 6px; color: var(--text-secondary); font-size: calc(9px * var(--fs-k)); }
-.thread[aria-pressed=true] { background: color-mix(in srgb,var(--accent) 7%,transparent); }
-.thread b { padding: 4px 8px; background: var(--accent); color: white; border-radius: 20px; font-size: calc(8.5px * var(--fs-k)); }
-.conversation { display: flex; flex-direction: column; min-width: 0; }
-.conversationHeader { display: flex; align-items: center; gap: 12px; padding: 16px; border-bottom: 1px solid var(--glass-border); }
-.conversationHeader h2 { font-size: calc(10.5px * var(--fs-k)); font-weight: 600; overflow-wrap: anywhere; }
-.conversationHeader .back { display: none; }
-/* Chat: the account's own messages on the right in green, the other side on the left. */
-.messages { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1; padding: 20px; min-height: 320px; max-height: 60vh; overflow-y: auto; background: var(--bg-secondary); }
-.messages > button { align-self: center; min-height: 34px; padding: 6px 14px; border-radius: 999px; background: var(--bg-primary); }
-.bubble { max-width: min(75%, 520px); padding: 8px 12px 6px; background: var(--bg-primary); border-radius: 18px 18px 18px 6px; overflow-wrap: anywhere; box-shadow: 0 1px 1px rgba(0,0,0,.06); }
-.bubble[data-own=true] { align-self: flex-end; background: var(--accent); color: #fff; border-radius: 18px 18px 6px 18px; }
-.bubble strong { display: block; font-size: calc(9px * var(--fs-k)); font-weight: 600; color: var(--accent); }
-.bubble p { white-space: pre-wrap; font-size: calc(11px * var(--fs-k)); line-height: 1.45; margin: 0; }
-.bubble time { display: block; margin-top: 2px; text-align: right; font-size: calc(8px * var(--fs-k)); color: var(--text-secondary); }
-.bubble[data-own=true] time { color: rgba(255,255,255,.75); }
-.bubble[data-own=true] .quote { background: rgba(255,255,255,.15); border-left-color: #fff; }
-.bubble[data-own=true] .quote b, .bubble[data-own=true] .context b { color: #fff; }
-.bubble[data-own=true] .quote small, .bubble[data-own=true] .context small { color: rgba(255,255,255,.8); }
-.form { padding: 10px 12px; display: flex; align-items: flex-end; gap: 8px; border-top: 1px solid var(--glass-border); background: var(--bg-primary); }
-.form textarea { width: 100%; min-width: 0; resize: none; height: 44px; min-height: 44px; max-height: 140px; border: 1px solid var(--glass-border); border-radius: 22px; padding: 11px 16px; background: var(--bg-secondary); font-size: calc(11px * var(--fs-k)); line-height: 1.4; overflow-y: auto; }
-.form textarea:focus { border-color: var(--accent); outline: none; }
-.page .send { flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 999px; background: var(--accent); color: #fff; }
-.hint { padding: 0 16px 10px; font-size: calc(8.5px * var(--fs-k)); color: var(--text-secondary); background: var(--bg-primary); }
-.empty { padding: 32px 20px; font-size: calc(9.5px * var(--fs-k)); line-height: 1.8; color: var(--text-secondary); }
-.error { margin: 12px 16px; padding: 12px; border-radius: 12px; background: #ef44440a; color: #dc2626; font-size: calc(9.5px * var(--fs-k)); }
-@media(max-width: 767px) {
- .page { padding: 18px 12px 96px; }
- .header { align-items: flex-start; }
- .header h1 { font-size: calc(13px * var(--fs-k)); }
- .header h1 svg { width: 20px; flex-shrink: 0; }
- .layout { display: block; min-height: 400px; border-radius: 18px; }
- .list { border: 0; max-height: none; }
- .list[data-hidden=true], .conversation[data-open=false] { display: none; }
- .conversationHeader .back { display: inline-flex; }
- .search input { font-size: calc(11px * var(--fs-k)); }
- .messages { padding: 16px; max-height: 50dvh; }
-}
 
-/* Product, status reply and quote inside a bubble: same accent highlight as the main messaging */
-.context { display: flex; align-items: center; gap: 10px; margin: 6px 0; padding: 8px 10px; border-radius: 12px; border: 1px solid color-mix(in srgb,var(--accent) 25%,transparent); background: color-mix(in srgb,var(--accent) 10%,transparent); }
-.context img, .contextIcon { width: 40px; height: 40px; flex: none; border-radius: 8px; object-fit: cover; }
-.contextIcon { display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb,var(--accent) 15%,transparent); }
-.context span, .quote { display: flex; min-width: 0; flex-direction: column; }
-.context b, .quote b { font-size: calc(9px * var(--fs-k)); font-weight: 600; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.context small, .quote small { font-size: calc(9px * var(--fs-k)); color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.quote { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--accent); border-radius: 8px; background: rgba(0,0,0,.05); }
-.photo { display: block; margin: 6px 0; overflow: hidden; border-radius: 10px; }
-.photo img { display: block; max-height: 240px; width: 100%; object-fit: cover; }
+/* List and conversation side by side, as tall as the screen allows. */
+.layout { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); height: clamp(520px, calc(100dvh - 190px), 900px); border: 1px solid var(--glass-border); border-radius: 24px; background: var(--bg-primary); overflow: hidden; }
+.list { border-right: 1px solid var(--glass-border); min-width: 0; overflow-y: auto; background: var(--bg-primary); }
+.conversation { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background-color: var(--wa-wall); color: var(--wa-text); }
+.back { display: none; }
+.hint { padding: 0 16px 8px; font-size: calc(8.5px * var(--fs-k)); color: var(--text-secondary); }
+.empty { padding: 32px 20px; font-size: calc(9.5px * var(--fs-k)); line-height: 1.8; color: var(--text-secondary); }
+.error { margin: 0 0 12px; padding: 12px; border-radius: 12px; background: #ef44440a; color: #dc2626; font-size: calc(9.5px * var(--fs-k)); }
+.threadError { margin: 0; padding: 8px 16px; background: #7f1d1d; color: #fecaca; font-size: calc(9.5px * var(--fs-k)); }
+
+@media (max-width: 767px) {
+  .page { padding: 18px 12px 96px; }
+  .header { align-items: flex-start; }
+  .header h1 svg { width: 20px; flex-shrink: 0; }
+  /* One pane at a time on phones, like the app's own chat. */
+  .layout { display: block; height: auto; border-radius: 18px; }
+  .list { border: 0; }
+  .list[data-hidden=true], .conversation[data-open=false] { display: none; }
+  .conversation { height: calc(100dvh - 170px); min-height: 460px; }
+  .back { display: flex; }
+}

@@ -162,6 +162,8 @@ const trackByLink = async (req, res, next) => {
     if (!shipment) return fail(res, 404, 'This tracking link is not valid.');
     if (links.isExpired(shipment)) return fail(res, 410, 'This delivery is finished and its tracking link has expired.');
 
+    // Up-to-date arrival (live GPS route, road time, or the estimate): see services/arrival.service.js.
+    shipment.arrival = await require('../services/arrival.service').arrivalForShipment(shipment);
     const visible = isShipmentParty(req.user, shipment) ? shipment : redactShipmentForPublic(shipment);
     if (visible.logistics_id) {
       // Recipients holding the link may call the agency, not see its owner account.

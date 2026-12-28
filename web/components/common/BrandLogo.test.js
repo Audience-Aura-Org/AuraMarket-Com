@@ -5,12 +5,12 @@ import BrandLogo from './BrandLogo';
 describe('BrandLogo', () => {
   afterEach(() => vi.useRealTimers());
 
-  it('shows the snow-globe logo at Christmas', () => {
+  it('shows the normal logo at Christmas (the seasonal logo is switched off)', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 11, 20));
     render(<BrandLogo className="h-6" />);
     const img = screen.getByAltText('Auradime');
-    expect(img.getAttribute('src')).toBe('/icon-christmas.png');
+    expect(img.getAttribute('src')).toBe('/icon-512.png');
     expect(img.className).toBe('h-6');
   });
 

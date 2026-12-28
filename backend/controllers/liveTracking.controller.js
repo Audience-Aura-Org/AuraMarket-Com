@@ -11,7 +11,10 @@ const live = require('../services/liveTracking.service');
 const { isShipmentParty } = require('../utils/trackingPrivacy');
 
 const fail = (res, status, message) => res.status(status).json({ success: false, message });
-const SHIPMENT_FIELDS = '_id status booked_by other_party logistics_id pickup_address delivery_address extra_stops';
+const SHIPMENT_FIELDS = '_id status booked_by other_party logistics_id pickup_address delivery_address extra_stops estimated_delivery scheduled_pickup shipment_logs proof_of_delivery';
+const { arrivalForShipment } = require('../services/arrival.service');
+// The rider's position plus the up-to-date arrival time, refreshed together.
+const liveWithArrival = async (shipment) => ({ ...(await live.liveForShipment(shipment)), arrival: await arrivalForShipment(shipment) });
 
 const reportMyLocation = async (req, res, next) => {
   try {
@@ -27,7 +30,7 @@ const liveByCode = async (req, res, next) => {
       .select(SHIPMENT_FIELDS).populate('logistics_id', 'user_id').lean();
     // Same answer for "missing" and "not yours", so codes cannot be probed.
     if (!shipment || !isShipmentParty(req.user, shipment)) return fail(res, 404, 'Shipment not found');
-    res.json({ success: true, data: await live.liveForShipment(shipment) });
+    res.json({ success: true, data: await liveWithArrival(shipment) });
   } catch (err) { next(err); }
 };
 
@@ -35,9 +38,9 @@ const liveByLink = async (req, res, next) => {
   try {
     const token = String(req.params.token || '');
     if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return fail(res, 404, 'This tracking link is not valid.');
-    const shipment = await Shipment.findOne({ tracking_token_hash: links.hashToken(token) }).select(`${SHIPMENT_FIELDS} shipment_logs updatedAt`).lean();
+    const shipment = await Shipment.findOne({ tracking_token_hash: links.hashToken(token) }).select(`${SHIPMENT_FIELDS} updatedAt`).lean();
     if (!shipment || links.isExpired(shipment)) return fail(res, 404, 'This tracking link is not valid.');
-    res.json({ success: true, data: await live.liveForShipment(shipment) });
+    res.json({ success: true, data: await liveWithArrival(shipment) });
   } catch (err) { next(err); }
 };
 
