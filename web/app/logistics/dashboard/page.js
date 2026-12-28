@@ -112,7 +112,7 @@ export default function LogisticsDashboard() {
   const rows = shipments.map(shipmentRow);
 
   return (
-    <PlainPage wide>
+    <PlainPage wide className="flex-1 -mb-24 lg:-mb-8">
       <PlainHeader
         title="Deliveries"
         subtitle={`${greeting()}${user.name ? `, ${user.name.split(" ")[0]}` : ""}`}

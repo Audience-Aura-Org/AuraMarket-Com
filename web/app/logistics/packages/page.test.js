@@ -20,3 +20,10 @@ it('shows step 1 open and later steps as rows', () => {
   // Steps are plain sections now, not filled brand-colour circles and cards.
   expect(container.innerHTML).not.toContain('rounded-3xl border');
 });
+
+it('the white page fills the frame down to the bottom navigation, with no grey band', () => {
+  const { container } = render(<AgencyPackagesPage />);
+  const cls = container.firstChild.className.split(' ');
+  expect(cls).toContain('flex-1');
+  expect(cls).toContain('-mb-24');
+});

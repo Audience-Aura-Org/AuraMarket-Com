@@ -120,7 +120,7 @@ export default function AgencyPackagesPage() {
   };
 
   return (
-    <div className="flex w-full min-w-0 flex-col bg-[var(--bg-primary)] pb-[max(7rem,env(safe-area-inset-bottom,1.25rem))] text-[var(--text-primary)] lg:pb-16">
+    <div className="-mb-24 flex w-full min-w-0 flex-1 flex-col bg-[var(--bg-primary)] pb-[max(7rem,env(safe-area-inset-bottom,1.25rem))] lg:-mb-8 text-[var(--text-primary)] lg:pb-16">
       <div className="mx-auto w-full max-w-[640px] px-4 pt-5 md:pt-8">
         <h1 className="text-fs-20 font-semibold tracking-tight">New package</h1>
         <p className="mt-1 text-fs-13 text-[var(--text-secondary)]">Register a package you deliver, then send the tracking link on WhatsApp.</p>

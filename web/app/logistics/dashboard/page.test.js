@@ -54,3 +54,11 @@ it('"Get a plan" is a quiet button, so New package stays the one strong button',
   expect(plan.className).not.toContain('bg-[var(--text-primary)]');
   m.subscribed = true;
 });
+
+it('the white page fills the frame down to the bottom navigation, with no grey band', async () => {
+  const { container } = render(<LogisticsDashboard />);
+  await screen.findByText('Nothing here right now');
+  const cls = container.firstChild.className.split(' ');
+  expect(cls).toContain('flex-1');
+  expect(cls).toContain('-mb-24');
+});
