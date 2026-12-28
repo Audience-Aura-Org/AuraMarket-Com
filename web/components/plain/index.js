@@ -2,7 +2,7 @@
 
 /**
  * Plain building blocks for the delivery screens: one centred column, thin lines,
- * grey labels, one strong button. No cards, shadows or gradients. Theme variables only,
+ * grey labels, one strong button. No cards, drop shadows or colour fades. Theme variables only,
  * so dark mode follows the app.
  */
 import Link from "next/link";
