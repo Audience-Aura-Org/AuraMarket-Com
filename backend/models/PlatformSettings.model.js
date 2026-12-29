@@ -138,6 +138,9 @@ const PlatformSettingsSchema = new mongoose.Schema(
     p2p_commission_percent: { type: Number, default: 0, min: 0, max: 100 },
     p2p_cancellation_fee: { type: Number, default: 500 },       // XAF, charged after rider dispatch
     p2p_kyc_threshold: { type: Number, default: 50000 },        // Declared value above this requires KYC
+    // Cash on delivery for P2P bookings: on/off, and the most a booking may cost (0 = no limit).
+    p2p_cod_enabled: { type: Boolean, default: true },
+    p2p_cod_max_amount: { type: Number, default: 0, min: 0 },
     p2p_weight_multipliers: {
       light:       { type: Number, default: 1 },
       medium:      { type: Number, default: 1.3 },

@@ -31,7 +31,7 @@ export default function BookedStatus({ booking, payment, onCheckAgain, onRetry, 
         </Head>
         <div className="space-y-2">
           <PrimaryButton onClick={onRetry} loading={busy} disabled={busy}>Try again</PrimaryButton>
-          <QuietButton className="w-full" onClick={onPayCash} disabled={busy}>Pay cash on delivery instead</QuietButton>
+          {onPayCash && <QuietButton className="w-full" onClick={onPayCash} disabled={busy}>Pay cash on delivery instead</QuietButton>}
           <QuietButton className="w-full" onClick={onEdit} disabled={busy}>Change details</QuietButton>
         </div>
       </div>

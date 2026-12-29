@@ -428,6 +428,8 @@ const updateSettings = async (req, res, next) => {
       p2p_cancellation_fee,
       p2p_kyc_threshold,
       p2p_weight_multipliers,
+      p2p_cod_enabled,
+      p2p_cod_max_amount,
     } = req.body;
     const settings = await PlatformSettings.getSettings();
 
@@ -469,6 +471,8 @@ const updateSettings = async (req, res, next) => {
     if (p2p_commission_percent !== undefined) settings.p2p_commission_percent = Number(p2p_commission_percent);
     if (p2p_cancellation_fee !== undefined) settings.p2p_cancellation_fee = Number(p2p_cancellation_fee);
     if (p2p_kyc_threshold !== undefined) settings.p2p_kyc_threshold = Number(p2p_kyc_threshold);
+    if (p2p_cod_enabled !== undefined) settings.p2p_cod_enabled = !!p2p_cod_enabled;
+    if (p2p_cod_max_amount !== undefined) settings.p2p_cod_max_amount = toNonNegativeNumber(p2p_cod_max_amount);
     if (p2p_weight_multipliers !== undefined) {
       settings.p2p_weight_multipliers = {
         light: Number(p2p_weight_multipliers.light) || 1,

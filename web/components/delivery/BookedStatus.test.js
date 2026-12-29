@@ -35,3 +35,8 @@ it('confirms a paid booking', () => {
   render(<BookedStatus booking={{ ...booking, gross_amount: 1549 }} payment={{ state: 'paid' }} onTrack={() => {}} onAnother={() => {}} />);
   expect(screen.getByText('1,549 XAF paid')).toBeTruthy();
 });
+
+it('leaves out the cash option when cash on delivery is not allowed', () => {
+  render(<BookedStatus booking={booking} payment={{ state: 'failed', reason: 'Declined.' }} onRetry={() => {}} onEdit={() => {}} />);
+  expect(screen.queryByRole('button', { name: 'Pay cash on delivery instead' })).toBeNull();
+});

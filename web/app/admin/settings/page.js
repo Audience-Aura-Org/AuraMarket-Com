@@ -388,6 +388,21 @@ export default function AdminSettingsPage() {
           <NumInput min={0} {...field('p2p_kyc_threshold')} />
         </Field>
 
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Cash on delivery" hint="Let customers pay the rider in cash at drop-off.">
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input type="checkbox" checked={s?.p2p_cod_enabled !== false}
+                onChange={e => setS(prev => ({ ...prev, p2p_cod_enabled: e.target.checked }))} className="accent-[var(--accent)] size-4" />
+              <span className={`text-fs-12 font-semibold ${s?.p2p_cod_enabled !== false ? 'text-emerald-500' : 'text-[var(--text-secondary)]'}`}>
+                {s?.p2p_cod_enabled !== false ? 'Offered' : 'Off'}
+              </span>
+            </label>
+          </Field>
+          <Field label="Cash on delivery limit (XAF)" hint="Most a cash booking may cost. 0 = no limit.">
+            <NumInput min={0} {...field('p2p_cod_max_amount')} />
+          </Field>
+        </div>
+
         <Field label="Weight Multipliers" hint="Price multipliers applied based on package weight tier.">
           <div className="grid grid-cols-2 gap-3">
             <div>

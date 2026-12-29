@@ -75,7 +75,8 @@ export default function DeliveryPage() {
   const [selectedQuote, setSelectedQuote] = useState(null);
   const [zones, setZones] = useState([]);
   const [success, setSuccess] = useState(null);
-  const [pendingPayment, setPendingPayment] = useState(null); // { gateway, reference }
+  const [pendingPayment, setPendingPayment] = useState(null);
+  const [codOffer, setCodOffer] = useState({ enabled: true, max_amount: 0 }); // from the quote: admin switch + limit
   const [sheet, setSheet] = useState(null); // 'pickup' | 'dropoff' | stop index
   const [editingMe, setEditingMe] = useState(false);
   const [route, setRoute] = useState(null);
@@ -232,6 +233,7 @@ export default function DeliveryPage() {
       if (res.data?.success && res.data.data.coverage && res.data.data.quotes?.length) {
         const ordered = sortQuotes(res.data.data.quotes, sortMode);
         setQuotes(ordered);
+        setCodOffer(res.data.data.cash_on_delivery || { enabled: true, max_amount: 0 });
         setSelectedQuote((current) => ordered.find((q) => q.provider_id === current?.provider_id) || ordered[0]);
       } else { setQuotes([]); setSelectedQuote(null); setQuoteError(res.data?.data?.reason || 'No courier covers this trip yet.'); }
     } catch (err) {
@@ -372,6 +374,10 @@ export default function DeliveryPage() {
     : pendingPayment?.timedOut ? { state: 'timeout' }
     : pendingPayment ? { state: 'waiting', amount: pendingPayment.gross_amount }
     : success?.payment_method === 'cash_on_delivery' ? { state: 'cash' } : { state: 'paid' };
+
+  // Cash on delivery only where the admin allows it, and up to its limit.
+  const cashAllowed = codOffer.enabled && (!codOffer.max_amount || (selectedQuote?.price || 0) <= codOffer.max_amount);
+  useEffect(() => { if (!cashAllowed && form.pay_with === 'cash') setForm((prev) => ({ ...prev, pay_with: 'momo' })); }, [cashAllowed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Payment estimate ─────────────────────────────────────────────────────
   const rates = useMobileMoneyFeeRates();
@@ -626,7 +632,7 @@ export default function DeliveryPage() {
               <section aria-label="Payment" className={`space-y-2 ${DIVIDER}`}>
                 <p className={LABEL_TEXT}>Payment</p>
                 <div role="radiogroup" aria-label="How do you want to pay?" className="divide-y divide-[var(--glass-border)]">
-                  {[['momo', 'Mobile Money', 'Pay now. The courier is confirmed once you approve.'], ['cash', 'Cash on delivery', 'Pay the rider in cash at drop-off.']].map(([value, label, hint]) => (
+                  {[['momo', 'Mobile Money', 'Pay now. The courier is confirmed once you approve.'], ...(cashAllowed ? [['cash', 'Cash on delivery', 'Pay the rider in cash at drop-off.']] : [])].map(([value, label, hint]) => (
                     <button key={value} type="button" role="radio" aria-checked={form.pay_with === value} onClick={() => setForm((prev) => ({ ...prev, pay_with: value }))}
                       className="flex min-h-14 w-full items-center gap-3 py-2 text-left">
                       <span className={'grid size-5 shrink-0 place-items-center rounded-full border-2 ' + (form.pay_with === value ? 'border-[var(--text-primary)]' : 'border-[var(--glass-border)]')}>
@@ -673,7 +679,7 @@ export default function DeliveryPage() {
           <div className="space-y-4">
             <BookedStatus booking={success} payment={bookedPayment} busy={loading}
               onCheckAgain={() => { setPendingPayment({ ...pendingPayment, timedOut: false }); startPaymentPolling(pendingPayment.gateway, pendingPayment.reference, success.tracking_code); }}
-              onRetry={() => retryBooking('momo')} onPayCash={() => retryBooking('cash')} onEdit={() => retryBooking(null)}
+              onRetry={() => retryBooking('momo')} onPayCash={cashAllowed ? () => retryBooking('cash') : undefined} onEdit={() => retryBooking(null)}
               onTrack={() => router.push(`/delivery/track?code=${success.tracking_code}`)} onAnother={bookAnother} />
             <WhatsAppSupport inline />
           </div>

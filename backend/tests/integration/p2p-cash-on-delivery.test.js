@@ -89,7 +89,78 @@ describe('P2P cash on delivery', () => {
     expect(await Transaction.countDocuments({ type: 'payout' })).toBe(0)
   })
 
+  it('is refused while an admin has switched cash on delivery off', async () => {
+    await PlatformSettings.updateOne({}, { $set: { p2p_cod_enabled: false } })
+    const res = await book()
+    expect(res.status).toBe(400)
+    expect(res.body.message).toMatch(/Cash on delivery is not available/)
+    expect(await Shipment.countDocuments()).toBe(0)
+  })
+
+  it('is refused above the admin’s maximum amount, and allowed at or below it', async () => {
+    await PlatformSettings.updateOne({}, { $set: { p2p_cod_max_amount: 1000 } })
+    const res = await book()
+    expect(res.status).toBe(400)
+    expect(res.body.message).toMatch(/up to 1,000 XAF/)
+    await PlatformSettings.updateOne({}, { $set: { p2p_cod_max_amount: 5000 } })
+    expect((await book()).status).toBe(201)
+  })
+
+  it('tells the booking screen whether cash on delivery is offered', async () => {
+    await PlatformSettings.updateOne({}, { $set: { p2p_cod_max_amount: 5000 } })
+    const res = await request(app).post('/api/v1/p2p/quote').send({ pickup_zone_id: akwa._id, dropoff_zone_id: bonamoussadi._id,
+      pickup_location: { ...AKWA, source: 'search' }, dropoff_location: { ...BONAMOUSSADI, source: 'search' } })
+    expect(res.body.data.cash_on_delivery).toEqual({ enabled: true, max_amount: 5000 })
+  })
+
+  it('lets an admin change both settings', async () => {
+    const { createAdmin } = require('../factories')
+    const admin = await createAdmin()
+    const res = await request(app).patch('/api/v1/admin/settings').set(authHeader(signToken(admin))).send({ p2p_cod_enabled: false, p2p_cod_max_amount: 3000 })
+    expect(res.status).toBe(200)
+    const saved = await PlatformSettings.findOne().lean()
+    expect(saved).toMatchObject({ p2p_cod_enabled: false, p2p_cod_max_amount: 3000 })
+  })
+
   it('still refuses wallet and plain cash', async () => {
     for (const payment_method of ['wallet', 'cash']) expect((await book({ payment_method })).status).toBe(400)
   })
+})
+
+describe('Delivery confirmed with the recipient’s code', () => {
+  const crypto = require('crypto')
+  const withCode = (id) => Shipment.updateOne({ _id: id }, { $set: { status: 'out_for_delivery',
+    pod_otp_hash: crypto.createHmac('sha256', process.env.JWT_SECRET).update('123456').digest('hex'), pod_otp_expires: new Date(Date.now() + 600000), pod_otp_attempts: 0 } })
+  const confirm = (id) => request(app).post(`/api/v1/p2p/${id}/pod-otp/verify`).set(authHeader(signToken(owner))).send({ otp: '123456' })
+
+  it('records the cash and the fee owed for a cash booking, with no wallet payout', async () => {
+    const { shipment } = (await book()).body.data
+    await withCode(shipment._id)
+    expect((await confirm(shipment._id)).status).toBe(200)
+    const saved = await Shipment.findById(shipment._id).lean()
+    expect(saved).toMatchObject({ status: 'delivered', payment_status: 'paid' })
+    expect(await Transaction.countDocuments({ type: 'payout' })).toBe(0)
+    expect(await AgencySettlement.findOne({ shipment_id: saved._id, kind: 'collection' }).lean()).toMatchObject({ amount_due: saved.platform_fee })
+  })
+
+  it('pays the agency its share (price minus the platform fee) for a paid booking, once', async () => {
+    const { shipment } = (await book()).body.data
+    await Shipment.updateOne({ _id: shipment._id }, { $set: { payment_status: 'paid', payment_method: 'mobile_money' }, $unset: { cash_on_delivery: 1 } })
+    await withCode(shipment._id)
+    expect((await confirm(shipment._id)).status).toBe(200)
+    const saved = await Shipment.findById(shipment._id).lean()
+    const payouts = await Transaction.find({ type: 'payout' }).lean()
+    expect(payouts).toHaveLength(1)
+    expect(payouts[0].amount).toBe(saved.base_price)
+  })
+})
+
+it('lets only the delivery’s agency (or its rider) send or check the delivery code', async () => {
+  const { shipment } = (await book()).body.data
+  await Shipment.updateOne({ _id: shipment._id }, { $set: { status: 'out_for_delivery' } })
+  const stranger = await createUser()
+  const as = (u) => authHeader(signToken(u))
+  expect((await request(app).post(`/api/v1/p2p/${shipment._id}/pod-otp/send`).set(as(stranger))).status).toBe(403)
+  expect((await request(app).post(`/api/v1/p2p/${shipment._id}/pod-otp/verify`).set(as(stranger)).send({ otp: '123456' })).status).toBe(403)
+  expect((await request(app).post(`/api/v1/p2p/${shipment._id}/pod-otp/send`).set(as(owner))).status).not.toBe(403)
 })

@@ -191,7 +191,8 @@ const getP2PQuote = async (req, res) => {
       dropoff_location: confirmedPoint(dropoff_location),
     }, stops);
 
-    return res.json({ success: true, data: result });
+    const settings = await PlatformSettings.getSettings();
+    return res.json({ success: true, data: { ...result, cash_on_delivery: codOffer(settings) } });
   } catch (err) {
     console.error('[p2p] getP2PQuote error:', err.message);
     return res.status(500).json({ success: false, message: 'Failed to get quote' });
@@ -199,6 +200,9 @@ const getP2PQuote = async (req, res) => {
 };
 
 // ── CREATE P2P SHIPMENT ────────────────────────────────────────────────
+
+// What the booking screen may offer: cash on delivery on/off and its ceiling (0 = none).
+const codOffer = (settings) => ({ enabled: settings.p2p_cod_enabled !== false, max_amount: Number(settings.p2p_cod_max_amount) || 0 });
 
 const createP2PShipment = async (req, res) => {
   if (!req.user) return res.status(401).json({ success: false, message: 'Sign in to book a delivery.' });
@@ -298,6 +302,17 @@ const createP2PShipment = async (req, res) => {
       return res.status(400).json({ success: false, message: quote.reason || 'No coverage for this route' });
     }
 
+    if (cashOnDelivery) {
+      const cod = codOffer(settings);
+      if (!cod.enabled) {
+        await session.abortTransaction();
+        return res.status(400).json({ success: false, message: 'Cash on delivery is not available right now. Pay with Mobile Money.' });
+      }
+      if (cod.max_amount > 0 && quote.price > cod.max_amount) {
+        await session.abortTransaction();
+        return res.status(400).json({ success: false, message: `Cash on delivery is for deliveries up to ${cod.max_amount.toLocaleString('en-US')} XAF. Pay with Mobile Money.` });
+      }
+    }
     if (req.body.quoted_price != null && req.body.quoted_price !== quote.price) {
       await session.abortTransaction();
       return res.status(409).json({success:false,message:'The delivery price changed. Refresh the courier quotes before paying.'});
@@ -691,6 +706,15 @@ const cancelP2PShipment = async (req, res) => {
 
 // ── POD OTP — SEND ─────────────────────────────────────────────────────
 
+// Only the delivery's agency, the rider carrying it, or an admin handle the delivery code.
+const handlesDelivery = async (user, shipment) => {
+  if (!user || !shipment) return false;
+  if (user.role === 'admin') return true;
+  if (shipment.rider_id && String(shipment.rider_id) === String(user._id)) return true;
+  const firm = await require('../models/LogisticsCompany.model').findOne({ user_id: user._id }).select('_id').lean();
+  return Boolean(firm && String(firm._id) === String(shipment.logistics_id));
+};
+
 const sendPodOtp = async (req, res) => {
   try {
     const shipment = await Shipment.findOne({
@@ -701,6 +725,9 @@ const sendPodOtp = async (req, res) => {
 
     if (!shipment) {
       return res.status(404).json({ success: false, message: 'Shipment not found or not out for delivery' });
+    }
+    if (!(await handlesDelivery(req.user, shipment))) {
+      return res.status(403).json({ success: false, message: 'Only the delivery’s agency or rider can do this.' });
     }
 
     // Generate 6-digit OTP
@@ -761,6 +788,10 @@ const verifyPodOtp = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Shipment not found or not out for delivery' });
     }
 
+    if (!(await handlesDelivery(req.user, shipment))) {
+      await session.abortTransaction();
+      return res.status(403).json({ success: false, message: 'Only the delivery’s agency or rider can do this.' });
+    }
     if (nextStop(shipment)) {
       await session.abortTransaction();
       return res.status(409).json({success:false,message:'Finish the intermediate deliveries first.'});
@@ -823,30 +854,12 @@ const verifyPodOtp = async (req, res) => {
       note: `Delivery confirmed via OTP${podData.image_url ? ' with photo' : ''}`,
     });
 
-    // Credit logistics firm
-    const LogisticsCompany = require('../models/LogisticsCompany.model');
-    const firm = await LogisticsCompany.findById(shipment.logistics_id).select('user_id').lean();
-    if (firm) {
-      const settings = await PlatformSettings.getSettings(session);
-      const platformFee = Math.round(shipment.price * (settings.p2p_commission_percent || 0) / 100);
-      const firmPayout = shipment.price - platformFee;
-
-      if (firmPayout > 0) {
-        await creditBalance(firm.user_id, firmPayout, session);
-        await Transaction.create([{
-          user_id: firm.user_id,
-          type: 'payout',
-          amount: firmPayout,
-          reference: genRef('P2P-PAYOUT'),
-          status: 'completed',
-          description: `P2P delivery payout — ${shipment.tracking_code}`,
-          gateway: 'wallet',
-          metadata: { tracking_code: shipment.tracking_code },
-        }], { session });
-      }
-    }
-
+    // Same money rules as any other delivery confirmation (cash recorded, or the agency's share paid).
+    const settlement = require('../services/p2pDeliverySettlement');
+    settlement.recordCashAtDropoff(shipment, { actorId: req.user?._id || null });
     await shipment.save({ session });
+    const firm = await require('../models/LogisticsCompany.model').findById(shipment.logistics_id).select('user_id').session(session).lean();
+    await settlement.settleP2PDelivery(shipment, { firmUserId: firm?.user_id, actorId: req.user?._id || null, session });
     await session.commitTransaction();
 
     // Non-blocking notifications
