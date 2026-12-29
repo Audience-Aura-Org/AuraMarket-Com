@@ -430,6 +430,7 @@ const updateSettings = async (req, res, next) => {
       p2p_weight_multipliers,
       p2p_cod_enabled,
       p2p_cod_max_amount,
+      p2p_cod_max_open,
     } = req.body;
     const settings = await PlatformSettings.getSettings();
 
@@ -473,6 +474,7 @@ const updateSettings = async (req, res, next) => {
     if (p2p_kyc_threshold !== undefined) settings.p2p_kyc_threshold = Number(p2p_kyc_threshold);
     if (p2p_cod_enabled !== undefined) settings.p2p_cod_enabled = !!p2p_cod_enabled;
     if (p2p_cod_max_amount !== undefined) settings.p2p_cod_max_amount = toNonNegativeNumber(p2p_cod_max_amount);
+    if (p2p_cod_max_open !== undefined) settings.p2p_cod_max_open = toNonNegativeNumber(p2p_cod_max_open);
     if (p2p_weight_multipliers !== undefined) {
       settings.p2p_weight_multipliers = {
         light: Number(p2p_weight_multipliers.light) || 1,

@@ -141,6 +141,7 @@ const PlatformSettingsSchema = new mongoose.Schema(
     // Cash on delivery for P2P bookings: on/off, and the most a booking may cost (0 = no limit).
     p2p_cod_enabled: { type: Boolean, default: true },
     p2p_cod_max_amount: { type: Number, default: 0, min: 0 },
+    p2p_cod_max_open: { type: Number, default: 2, min: 0 },      // open cash bookings per account (0 = no limit)
     p2p_weight_multipliers: {
       light:       { type: Number, default: 1 },
       medium:      { type: Number, default: 1.3 },

@@ -204,6 +204,8 @@ const ShipmentSchema = new mongoose.Schema(
       collected_amount: { type: Number, default: undefined },
       collected_by: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: undefined },
       collected_at: { type: Date, default: undefined },
+      shortfall: { type: Number, default: undefined },
+      note: { type: String, default: undefined },
     },
     // Rider currently carrying the delivery (set when a rider accepts an offer).
     rider_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },

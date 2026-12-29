@@ -98,6 +98,7 @@ const { startIntercityArrivalLapseWorker } = require('./services/intercityArriva
 startIntercityArrivalLapseWorker(app);
 const { startStaleTransactionCleanupWorker } = require('./services/staleTransactionCleanup.service');
 startStaleTransactionCleanupWorker(app);
+require('./services/unpaidBookingExpiry.service').startUnpaidBookingExpiryWorker();
 const { startGuestMaintenanceWorker } = require('./services/guestMaintenance.service');
 startGuestMaintenanceWorker(app); // Instant Buy Now: guest refunds to MoMo, idle guest cleanup
 

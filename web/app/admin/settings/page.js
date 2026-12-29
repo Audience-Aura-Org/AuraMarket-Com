@@ -403,6 +403,10 @@ export default function AdminSettingsPage() {
           </Field>
         </div>
 
+        <Field label="Open cash bookings per account" hint="Customers with this many undelivered cash bookings must pay with Mobile Money. 0 = no limit.">
+          <NumInput min={0} {...field('p2p_cod_max_open')} />
+        </Field>
+
         <Field label="Weight Multipliers" hint="Price multipliers applied based on package weight tier.">
           <div className="grid grid-cols-2 gap-3">
             <div>

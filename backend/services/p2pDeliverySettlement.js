@@ -12,11 +12,16 @@ const AgencySettlement = require('../models/AgencySettlement.model');
 const { creditBalance } = require('./wallet.service');
 
 /** Marks the cash collected on a cash-on-delivery shipment (mutates; caller saves). */
-function recordCashAtDropoff(shipment, { actorId, cashCollected } = {}) {
+function recordCashAtDropoff(shipment, { actorId, cashCollected, cashNote } = {}) {
   if (shipment.type !== 'p2p' || !(shipment.cash_on_delivery?.amount > 0) || shipment.cash_on_delivery.collected_at) return;
   const due = Number(shipment.cash_on_delivery.amount) || 0;
   const collected = cashCollected === undefined ? due : Math.round(Number(cashCollected));
   if (!Number.isFinite(collected) || collected < 0) throw new Error('Enter the cash collected, in whole XAF.');
+  // Less than due: the agency still answers for it, and must say why (recorded for review).
+  const note = typeof cashNote === 'string' ? cashNote.trim().slice(0, 200) : '';
+  if (collected < due && !note) throw new Error('Less cash than due: give a reason for the shortfall.');
+  shipment.cash_on_delivery.shortfall = Math.max(0, due - collected);
+  shipment.cash_on_delivery.note = note || undefined;
   shipment.cash_on_delivery.collected_amount = collected;
   shipment.cash_on_delivery.collected_by = actorId || null;
   shipment.cash_on_delivery.collected_at = new Date();
@@ -37,7 +42,7 @@ async function settleP2PDelivery(shipment, { firmUserId, actorId = null, session
         amount_collected: shipment.cash_on_delivery.collected_amount || 0,
         amount_due: shipment.platform_fee || 0,
         reference: `AURA-COLL-${crypto.randomBytes(6).toString('hex').toUpperCase()}`,
-        note: `Cash on delivery for ${shipment.tracking_code}`,
+        note: `Cash on delivery for ${shipment.tracking_code}${shipment.cash_on_delivery.shortfall > 0 ? ` · Short by ${shipment.cash_on_delivery.shortfall} XAF: ${shipment.cash_on_delivery.note || ''}` : ''}`,
         recorded_by: actorId,
       } },
       { upsert: true, session }

@@ -96,6 +96,8 @@ const UserSchema = new mongoose.Schema(
     },
 
     // ── Wallet ───────────────────────────────────
+    // Cancellation fees owed from cash-on-delivery bookings cancelled after a rider set off.
+    delivery_debt: { type: Number, default: 0, min: 0 },
     wallet_balance: {
       type: Number,
       default: 0,

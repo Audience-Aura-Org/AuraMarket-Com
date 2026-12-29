@@ -78,7 +78,7 @@ describe('P2P cash on delivery', () => {
   it('records the cash at drop-off and what the agency owes the platform, without a wallet payout', async () => {
     const { shipment } = (await book()).body.data
     const res = await request(app).patch(`/api/v1/logistics/shipments/${shipment._id}/status`).set(authHeader(signToken(owner)))
-      .send({ status: 'delivered', note: 'Handed to Jean' })
+      .send({ status: 'delivered', note: 'Handed to Jean', proof_image: 'https://cdn.example/door.jpg' })
     expect(res.status).toBe(200)
     const saved = await Shipment.findById(shipment._id).lean()
     expect(saved.payment_status).toBe('paid')

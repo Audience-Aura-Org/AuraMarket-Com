@@ -566,6 +566,11 @@ const modifyShipmentStatus = async (req, res, next) => {
     // Validation for Delivered status
     if (status === 'delivered') {
       if (!proof_image && !note) throw new Error('Proof of delivery (image or note) is required.');
+      // P2P money is held by the platform: a note alone is not proof (the recipient's code
+      // goes through /p2p/:id/pod-otp/verify instead).
+      if (shipment.type === 'p2p' && req.user.role !== 'admin' && !proof_image) {
+        throw new Error('Add a photo at the door, or confirm with the recipient’s code.');
+      }
       shipment.proof_of_delivery = {
         image_url:     proof_image,
         note:          note,
@@ -583,7 +588,7 @@ const modifyShipmentStatus = async (req, res, next) => {
         if (collected >= due) shipment.payment_status = 'paid';
       }
       // P2P cash on delivery: the rider took the price in cash.
-      require('../services/p2pDeliverySettlement').recordCashAtDropoff(shipment, { actorId: req.user._id, cashCollected: req.body.cash_collected });
+      require('../services/p2pDeliverySettlement').recordCashAtDropoff(shipment, { actorId: req.user._id, cashCollected: req.body.cash_collected, cashNote: req.body.cash_note });
     }
 
     // Validation for Failed status

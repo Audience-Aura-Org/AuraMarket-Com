@@ -204,6 +204,39 @@ const getP2PQuote = async (req, res) => {
 // What the booking screen may offer: cash on delivery on/off and its ceiling (0 = none).
 const codOffer = (settings) => ({ enabled: settings.p2p_cod_enabled !== false, max_amount: Number(settings.p2p_cod_max_amount) || 0 });
 
+/**
+ * Why this account may not book cash on delivery right now (null = it may):
+ * a debt from a late cash cancellation (cleared from the wallet when it can be),
+ * too many open cash bookings, or cash deliveries refused at the door.
+ */
+const COD_REFUSALS_ALLOWED = 2;
+const COD_REFUSAL_WINDOW_DAYS = 90;
+const codBlockReason = async (user, settings) => {
+  const User = require('../models/User.model');
+  const fresh = await User.findById(user._id).select('delivery_debt wallet_balance').lean();
+  const debt = Number(fresh?.delivery_debt) || 0;
+  if (debt > 0) {
+    const { debitBalance } = require('../services/wallet.service');
+    const paid = (fresh.wallet_balance || 0) >= debt && await debitBalance(user._id, debt);
+    if (paid) {
+      await User.updateOne({ _id: user._id }, { $inc: { delivery_debt: -debt } });
+      await Transaction.create({ user_id: user._id, type: 'payment', amount: debt, reference: genRef('P2P-DEBT'), status: 'completed',
+        description: 'Cancellation fee from an earlier cash delivery', gateway: 'wallet', metadata: { kind: 'cancellation_fee_debt' } });
+    } else {
+      return `You owe ${debt.toLocaleString('en-US')} XAF from a cancelled cash delivery. Top up your wallet to clear it, or pay this delivery with Mobile Money.`;
+    }
+  }
+  const maxOpen = Number(settings.p2p_cod_max_open ?? 2);
+  if (maxOpen > 0) {
+    const open = await Shipment.countDocuments({ booked_by: user._id, type: 'p2p', payment_method: 'cash_on_delivery', status: { $in: ['assigned', 'picked_up', 'in_transit', 'out_for_delivery'] } });
+    if (open >= maxOpen) return `You already have ${maxOpen} open cash deliveries. Pay this one with Mobile Money, or wait until one is delivered.`;
+  }
+  const refused = await Shipment.countDocuments({ booked_by: user._id, type: 'p2p', payment_method: 'cash_on_delivery', status: 'failed',
+    updatedAt: { $gte: new Date(Date.now() - COD_REFUSAL_WINDOW_DAYS * 864e5) } });
+  if (refused >= COD_REFUSALS_ALLOWED) return 'Cash on delivery is off for your account after cash deliveries were refused. Pay with Mobile Money.';
+  return null;
+};
+
 const createP2PShipment = async (req, res) => {
   if (!req.user) return res.status(401).json({ success: false, message: 'Sign in to book a delivery.' });
   // Cash on delivery: the rider collects the price at drop-off, so no Mobile Money request.
@@ -311,6 +344,11 @@ const createP2PShipment = async (req, res) => {
       if (cod.max_amount > 0 && quote.price > cod.max_amount) {
         await session.abortTransaction();
         return res.status(400).json({ success: false, message: `Cash on delivery is for deliveries up to ${cod.max_amount.toLocaleString('en-US')} XAF. Pay with Mobile Money.` });
+      }
+      const blocked = await codBlockReason(req.user, settings);
+      if (blocked) {
+        await session.abortTransaction();
+        return res.status(400).json({ success: false, message: blocked });
       }
     }
     if (req.body.quoted_price != null && req.body.quoted_price !== quote.price) {
@@ -656,13 +694,23 @@ const cancelP2PShipment = async (req, res) => {
       return res.status(400).json({ success: false, message: `Cannot cancel a ${shipment.status} shipment` });
     }
 
+    // Once the rider has the package it is on its way: the customer cannot cancel it
+    // (as in other delivery apps); support or an admin can.
+    if (['picked_up', 'in_transit', 'out_for_delivery'].includes(shipment.status) && req.user?.role !== 'admin') {
+      await session.abortTransaction();
+      return res.status(409).json({ success: false, message: 'The rider already has the package. Contact support to stop this delivery.' });
+    }
+
     const settings = await PlatformSettings.getSettings(session);
 
-    // Free cancellation before dispatch, fee after
+    // Free while no rider is on the way; the fee once one is.
     let cancellationFee = 0;
-    if (['assigned', 'picked_up', 'in_transit', 'out_for_delivery'].includes(shipment.status)) {
+    if (shipment.rider_id || ['picked_up', 'in_transit', 'out_for_delivery'].includes(shipment.status)) {
       cancellationFee = settings.p2p_cancellation_fee || 0;
     }
+    // Cash bookings have no payment to keep the fee from: charged after the cancellation
+    // is saved (wallet, else owed), so it never conflicts with other writes to the account.
+    const chargeCashFee = cancellationFee > 0 && shipment.payment_method === 'cash_on_delivery' && shipment.booked_by;
 
     const refundAmount = shipment.payment_status === 'paid' && shipment.paid_by
       ? Math.max(0, shipment.price - cancellationFee) : 0;
@@ -693,6 +741,19 @@ const cancelP2PShipment = async (req, res) => {
 
     await shipment.save({ session });
     await session.commitTransaction();
+
+    if (chargeCashFee) {
+      try {
+        const { debitBalance } = require('../services/wallet.service');
+        if (await debitBalance(shipment.booked_by, cancellationFee)) {
+          await Transaction.create({ user_id: shipment.booked_by, type: 'payment', amount: cancellationFee, reference: genRef('P2P-CANCEL'), status: 'completed',
+            description: `Cancellation fee — ${shipment.tracking_code}`, gateway: 'wallet',
+            metadata: { kind: 'cancellation_fee', tracking_code: shipment.tracking_code, shipment_id: shipment._id } });
+        } else {
+          await require('../models/User.model').updateOne({ _id: shipment.booked_by }, { $inc: { delivery_debt: cancellationFee } });
+        }
+      } catch (e) { console.error('[p2p] cancellation fee for', shipment.tracking_code, e.message); }
+    }
 
     return res.json({
       success: true,
@@ -734,6 +795,8 @@ const payExistingP2PShipment = async (req, res) => {
       if (cod.max_amount > 0 && shipment.price > cod.max_amount) {
         return res.status(400).json({ success: false, message: `Cash on delivery is for deliveries up to ${cod.max_amount.toLocaleString('en-US')} XAF. Pay with Mobile Money.` });
       }
+      const blocked = await codBlockReason(req.user, settings);
+      if (blocked) return res.status(400).json({ success: false, message: blocked });
       const switched = await Shipment.findOneAndUpdate(
         { _id: shipment._id, status: 'pending', payment_status: { $in: ['pending', 'unpaid'] } },
         { $set: { status: 'assigned', payment_status: 'unpaid', payment_method: 'cash_on_delivery', 'cash_on_delivery.amount': shipment.price },

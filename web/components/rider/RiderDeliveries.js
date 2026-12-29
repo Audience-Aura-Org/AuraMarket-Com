@@ -10,6 +10,7 @@ import { Banknote, Check, CircleAlert, Loader2, LocateFixed, Map as MapIcon, Map
 import { openLocationSettings } from "./useShareLocation";
 import { useRiderJobs } from "./RiderJobsContext";
 import { directionsUrl } from "@/lib/riderPrefs";
+import RiderDropoffForm from "./RiderDropoffForm";
 
 const NEXT_STEP = {
   assigned: { status: "picked_up", label: "I picked it up" },
@@ -95,9 +96,7 @@ export default function RiderDeliveries({ showRecent = true }) {
               <div className="space-y-2 rounded-2xl bg-[var(--bg-secondary)] p-3">
                 {finishing.mode === "delivered" ? (
                   <>
-                    <input value={form.note} onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))} placeholder="Who received it? e.g. Handed to Jean" aria-label="Delivery note" className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-fs-13 outline-none" />
-                    {s.cash_to_collect > 0 && <input inputMode="numeric" value={form.cash} onChange={(e) => setForm((f) => ({ ...f, cash: e.target.value.replace(/\D/g, "") }))} placeholder={`Cash collected (XAF), due ${Number(s.cash_to_collect).toLocaleString()}`} aria-label="Cash collected" className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 text-fs-13 tabular-nums outline-none" />}
-                    <button type="button" disabled={!!busy || !form.note.trim() || (s.cash_to_collect > 0 && form.cash === "")} onClick={() => step(s, { status: "delivered", note: form.note.trim(), receiver_name: form.note.trim(), ...(s.cash_to_collect > 0 ? { cash_collected: Number(form.cash) } : {}) }, "Delivered. Well done!")} className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl bg-emerald-600 text-fs-12 font-semibold text-white disabled:opacity-50">{busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} Confirm delivery</button>
+                    <RiderDropoffForm shipment={s} busy={!!busy} onConfirm={(body) => step(s, body, "Delivered. Well done!")} />
                   </>
                 ) : (
                   <>
