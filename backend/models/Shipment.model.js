@@ -197,6 +197,14 @@ const ShipmentSchema = new mongoose.Schema(
       default: 'unpaid',
     },
     payment_reference: String,
+    // P2P bookings: Mobile Money up front, or cash handed to the rider at drop-off.
+    payment_method: { type: String, enum: ['mobile_money', 'cash_on_delivery'], default: undefined },
+    cash_on_delivery: {
+      amount: { type: Number, default: undefined },
+      collected_amount: { type: Number, default: undefined },
+      collected_by: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: undefined },
+      collected_at: { type: Date, default: undefined },
+    },
     // Rider currently carrying the delivery (set when a rider accepts an offer).
     rider_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     rider_assigned_at: { type: Date, default: null },

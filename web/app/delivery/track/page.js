@@ -317,7 +317,7 @@ function TrackContent() {
         {shipment && m && (
           <div>
             {/* Arrival time first: up to date from the server, live once a rider is on the way */}
-            <ArrivalCard arrival={newerArrival(shipment.arrival, liveArrival?.code === shipment.tracking_code ? liveArrival.value : null)} />
+            <ArrivalCard awaitingPayment={shipment.status === 'pending' && shipment.payment_status === 'pending'} arrival={newerArrival(shipment.arrival, liveArrival?.code === shipment.tracking_code ? liveArrival.value : null)} />
 
             {/* Where it is now */}
             <PlainSection>
@@ -370,7 +370,7 @@ function TrackContent() {
               <PlainList>
                 <PlainRow title="Price" value={`${(shipment.price ?? 0).toLocaleString()} XAF`} />
                 <PlainRow title="Carrier" value={shipment.logistics_id?.company_name || '—'} />
-                <PlainRow title="Payment" value={<span className={shipment.payment_status === 'paid' ? 'text-emerald-600' : 'text-amber-600'}>{shipment.payment_status === 'paid' ? 'Paid' : 'Not paid yet'}</span>} />
+                <PlainRow title="Payment" value={<span className={shipment.payment_status === 'paid' ? 'text-emerald-600' : 'text-amber-600'}>{shipment.payment_status === 'paid' ? 'Paid' : shipment.payment_method === 'cash_on_delivery' ? `Cash at drop-off` : 'Not paid yet'}</span>} />
               </PlainList>
             </PlainSection>
 

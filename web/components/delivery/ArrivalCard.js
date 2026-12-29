@@ -9,7 +9,7 @@
  * arrival: { at, minutes, basis, late, heading_to, status, promised_at, updated_at }
  */
 import { useEffect, useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Clock } from 'lucide-react';
 
 const time = (d) => new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 const day = (d) => {
@@ -31,12 +31,24 @@ const BASIS = {
   estimate: { label: 'Estimate', text: 'The agency’s usual delivery time. It updates once a rider is on the way' },
 };
 
-export default function ArrivalCard({ arrival }) {
+export default function ArrivalCard({ arrival, awaitingPayment = false }) {
   const [, tick] = useState(0);
   useEffect(() => {
     const clock = setInterval(() => tick((n) => n + 1), 15000);
     return () => clearInterval(clock);
   }, []);
+  // An unpaid Mobile Money booking has no courier yet: no arrival time to promise.
+  if (awaitingPayment) {
+    return (
+      <section aria-label="Arrival time" className="flex items-start gap-3">
+        <Clock className="mt-0.5 size-5 shrink-0 text-amber-600" />
+        <div>
+          <p className="text-fs-17 font-semibold text-[var(--text-primary)]">Waiting for payment</p>
+          <p className="text-fs-12 text-[var(--text-secondary)]">The courier gets the delivery, and you get an arrival time once the payment is confirmed.</p>
+        </div>
+      </section>
+    );
+  }
   if (!arrival || arrival.basis === 'closed' || arrival.basis === 'unknown' || !arrival.at) return null;
 
   if (arrival.basis === 'delivered') {
@@ -53,6 +65,8 @@ export default function ArrivalCard({ arrival }) {
 
   const left = Math.round((new Date(arrival.at).getTime() - Date.now()) / 60000);
   const soon = left <= 1;
+  // Over a day away the date says it better than a count of hours.
+  const far = left > 24 * 60;
   const { value, unit } = span(Math.max(1, left));
   const basis = BASIS[arrival.basis] || BASIS.route;
   const live = arrival.basis === 'live';
@@ -72,7 +86,7 @@ export default function ArrivalCard({ arrival }) {
             {soon ? 'Any minute now' : `${day(arrival.at) === 'today' ? 'Around' : `${day(arrival.at)[0].toUpperCase()}${day(arrival.at).slice(1)}, around`} ${time(arrival.at)}`}
           </p>
         </div>
-        {!soon && (
+        {!soon && !far && (
           <p className="shrink-0 text-right tabular-nums">
             <span className={`text-4xl font-semibold tracking-tight ${arrival.late ? 'text-amber-600' : 'text-[var(--text-primary)]'}`}>{value}</span>
             <span className="ml-1 text-fs-13 text-[var(--text-secondary)]">{unit}</span>

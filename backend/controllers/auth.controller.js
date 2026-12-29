@@ -110,7 +110,7 @@ const sendOtp = async (req, res, next) => {
 };
 
 const { generateUsername: makeUsername } = require('../utils/username');
-const generateUsername = (name) => makeUsername(name, (candidate) => User.exists({ username: candidate }).then(Boolean));
+const generateUsername = (name, email) => makeUsername(name, (candidate) => User.exists({ username: candidate }).then(Boolean), String(email || '').split('@')[0]);
 
 const createUserFromSignup = async ({ email, name, role, phone, referral_code }) => {
   const allowedRoles = ['customer', 'vendor', 'logistics'];
@@ -154,7 +154,7 @@ const createUserFromSignup = async ({ email, name, role, phone, referral_code })
 
   // Auto-generate username from name
   try {
-    if (!user.username) user.username = await generateUsername(user.name);
+    if (!user.username) user.username = await generateUsername(user.name, user.email);
   } catch (_usernameErr) {
     // Non-critical — user can function without a username
     console.warn('[auth] username generation failed for', user._id, _usernameErr.message);
@@ -412,7 +412,7 @@ const register = async (req, res, next) => {
     // 5. Generate and save referral code + username for new user
     user.referral_code = user.generateReferralCode();
     try {
-      if (!user.username) user.username = await generateUsername(user.name);
+      if (!user.username) user.username = await generateUsername(user.name, user.email);
     } catch (_e) {
       console.warn('[auth] username generation failed for', user._id, _e.message);
     }
@@ -552,6 +552,14 @@ const getMe = async (req, res, next) => {
     // req.user is set by the protect middleware
     let user = await User.findById(req.user._id);
     if (user) user = await ensureSupportAdmin(user);
+    // Still on the placeholder "user…": show (and keep) the real username from now on.
+    if (user) {
+      const username = await require('../utils/username').realUsernameFor(user, User).catch(() => null);
+      if (username) {
+        const r = await User.updateOne({ _id: user._id, username: user.username, username_changed_at: null }, { $set: { username } }).catch(() => null);
+        if (r?.modifiedCount) user.username = username;
+      }
+    }
     const userObj = user ? (typeof user.toObject === 'function' ? user.toObject() : user) : null;
     if (userObj && req.actingAs && String(req.actor?._id) === String(userObj._id) && userObj.role === 'manager') {
       // Keep the workspace's original role in the response without changing
@@ -585,6 +593,14 @@ const updateProfile = async (req, res, next) => {
         updates[field] = req.body[field];
       }
     });
+
+    // An account still on the placeholder username ("user", "user1"…) gets a real one
+    // from its name, unless the person chose that username themselves.
+    if (typeof updates.name === 'string' && updates.name.trim()) {
+      const current = await User.findById(req.user._id).select('name username username_changed_at email is_guest').lean();
+      const username = await require('../utils/username').realUsernameFor(current, User, updates.name);
+      if (username) updates.username = username;
+    }
 
     const user = await User.findByIdAndUpdate(req.user._id, updates, {
       returnDocument: 'after',           // return updated document

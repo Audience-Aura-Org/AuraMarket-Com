@@ -33,4 +33,19 @@ const generateUsername = async (name, isTaken, fallback) => {
   return `${base.slice(0, 15)}${Math.floor(1000 + Math.random() * 8999)}`;
 };
 
-module.exports = { RESERVED_USERNAMES, baseFromName, generateUsername };
+/** "user", "user1"…: what an account got when it was created before a name was entered. */
+const isPlaceholderUsername = (u) => /^user\d*$/.test(String(u || ''));
+
+/**
+ * The real username for an account still on a placeholder, from its name (else email),
+ * or null when it should keep what it has (chosen by the person, or nothing better).
+ */
+const realUsernameFor = async (user, User, name = user?.name) => {
+  if (!user || user.is_guest || user.username_changed_at || (user.username && !isPlaceholderUsername(user.username))) return null;
+  const next = await generateUsername(name,
+    (c) => isPlaceholderUsername(c) ? Promise.resolve(true) : User.exists({ username: c, _id: { $ne: user._id } }).then(Boolean),
+    String(user.email || '').split('@')[0]);
+  return isPlaceholderUsername(next) ? null : next;
+};
+
+module.exports = { RESERVED_USERNAMES, baseFromName, generateUsername, isPlaceholderUsername, realUsernameFor };

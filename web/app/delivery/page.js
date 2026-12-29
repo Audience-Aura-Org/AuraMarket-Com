@@ -20,9 +20,11 @@ import { swapStops, sortQuotes } from '@/lib/deliveryTrip';
 import { FIELD, HINT } from '@/lib/formStyles';
 import NetworkLogo from '@/components/wallet/NetworkLogo';
 import { Notice, PrimaryButton, QuietButton } from '@/components/plain';
+import BookedStatus from '@/components/delivery/BookedStatus';
+import { readPaymentCheck } from '@/lib/deliveryPayment';
 import { detectPawaPayProvider, estimateMobileMoneyFee, useMobileMoneyFeeRates } from '@/lib/mobileMoneyFees';
 import {
-  ArrowUpDown, ChevronDown, Clock, Loader2, CheckCircle2, Package, Pencil, X, AlertCircle, Truck, Search,
+  ArrowUpDown, ChevronDown, Clock, Loader2, CheckCircle2, Pencil, X, Truck, Search,
   History, Plus, Trash2, UserRound, Bike, Car,
 } from 'lucide-react';
 
@@ -86,7 +88,7 @@ export default function DeliveryPage() {
     dropoff_name: '', dropoff_phone: '', dropoff_email: '',
     dropoff_street: '', dropoff_city: '', dropoff_district: '', dropoff_quartier: '', dropoff_zone_id: '',
     extra_stops: [], require_pickup_pin: false, category: 'other', preferred_vehicle: '', weight_tier: 'light', declared_value: '',
-    description: '', scheduled: false, scheduled_date: '', other_user_id: null, momo_phone: '',
+    description: '', scheduled: false, scheduled_date: '', other_user_id: null, momo_phone: '', pay_with: 'momo',
   });
 
   // Find the other person on Auradime (fills their name, phone and address).
@@ -260,10 +262,11 @@ export default function DeliveryPage() {
       }
       try {
         checking = true;
-        const res = await api.get(`/payments/${gateway}/verify/${reference}`, { skipClientCache: true });
+        // A declined payment answers with HTTP 400: read it as an answer, not a network error.
+        const check = readPaymentCheck(await api.get(`/payments/${gateway}/verify/${reference}`, { skipClientCache: true })
+          .then((res) => ({ res }), (err) => ({ err })));
         if (paymentPollRef.current !== timer) return;
-        const status = res.data?.status || res.data?.data?.status;
-        if (status === 'SUCCESSFUL') {
+        if (check.status === 'paid') {
           const tracking = await api.get('/p2p/track/' + encodeURIComponent(code), { skipClientCache: true });
           if (paymentPollRef.current !== timer) return;
           const shipment = tracking.data?.data?.shipment;
@@ -276,12 +279,10 @@ export default function DeliveryPage() {
           clearInterval(paymentPollRef.current); paymentPollRef.current = null;
           setPendingPayment(null);
           setSuccess((prev) => (prev ? { ...prev, payment_status: 'paid' } : prev));
-        } else if (status === 'FAILED') {
+        } else if (check.status === 'failed') {
           attempt.current = null;
           clearInterval(paymentPollRef.current); paymentPollRef.current = null;
-          setPendingPayment(null);
-          setError(res.data?.reason || 'Payment was declined. Please try again.');
-          setStep(1);
+          setPendingPayment((prev) => (prev ? { ...prev, failed: true, reason: check.reason } : prev));
         }
       } catch { /* keep polling on network errors */ } finally { checking = false; }
     }, 5000);
@@ -291,7 +292,8 @@ export default function DeliveryPage() {
 
   // ── Book ─────────────────────────────────────────────────────────────────
   const attempt = useRef(null);
-  const handleBook = async () => {
+  const handleBook = async ({ payWith = form.pay_with } = {}) => {
+    const cash = payWith === 'cash';
     setError('');
     if (!located(form, 'pickup')) { setSheet('pickup'); return; }
     if (!located(form, 'dropoff')) { setSheet('dropoff'); return; }
@@ -307,7 +309,7 @@ export default function DeliveryPage() {
     if (form.scheduled && (!form.scheduled_date || new Date(form.scheduled_date) <= new Date())) { setError('Choose a future pickup time.'); return; }
     if (!selectedQuote) { setError(quoteError || 'Wait for the prices, then choose a courier.'); return; }
     if (!user) { router.push('/login?redirect=/delivery'); return; }
-    if (!CM_PHONE.test(cleanPhone(form.momo_phone))) { setError('Enter a valid Cameroon Mobile Money number.'); return; }
+    if (!cash && !CM_PHONE.test(cleanPhone(form.momo_phone))) { setError('Enter a valid Cameroon Mobile Money number.'); return; }
 
     setLoading(true);
     try {
@@ -327,8 +329,8 @@ export default function DeliveryPage() {
         },
         other_party: { user_id: form.other_user_id, name: form[`${other}_name`], phone: form[`${other}_phone`], email: form[`${other}_email`] },
         scheduled_pickup: form.scheduled ? new Date(form.scheduled_date).toISOString() : null,
-        payment_method: (await resolveConfiguredCameroonMobileMoneyGateway(form.momo_phone)).gateway,
-        momo_phone: form.momo_phone || undefined,
+        payment_method: cash ? 'cash_on_delivery' : (await resolveConfiguredCameroonMobileMoneyGateway(form.momo_phone)).gateway,
+        momo_phone: cash ? undefined : form.momo_phone || undefined,
       };
       const fingerprint = JSON.stringify([user?._id, payload]);
       if (attempt.current?.fingerprint !== fingerprint) {
@@ -338,7 +340,12 @@ export default function DeliveryPage() {
       const res = await api.post('/p2p/book', { ...payload, booking_key: attempt.current.key });
       if (res.data?.success) {
         const { shipment: shipmentData, payment, payment_error } = res.data.data;
-        if (payment?.reference) {
+        if (shipmentData?.payment_method === 'cash_on_delivery') {
+          setSuccess(shipmentData);
+          setPendingPayment(null);
+          setStep(5);
+          window.scrollTo({ top: 0 });
+        } else if (payment?.reference) {
           setSuccess({ ...shipmentData, gross_amount: payment.gross_amount });
           setPendingPayment(payment);
           setStep(5);
@@ -350,6 +357,21 @@ export default function DeliveryPage() {
     } catch (err) { setError(err.response?.data?.message || 'Failed to book delivery'); }
     setLoading(false);
   };
+
+  // After a declined payment: drop the unpaid booking, then book again (same details).
+  const retryBooking = async (payWith) => {
+    if (success?._id) await api.post(`/p2p/${success._id}/cancel`, { reason: 'Payment declined' }).catch(() => {});
+    attempt.current = null;
+    setPendingPayment(null); setSuccess(null); setStep(1);
+    if (payWith) setForm((prev) => ({ ...prev, pay_with: payWith }));
+    if (payWith !== null) await handleBook(payWith ? { payWith } : undefined);
+  };
+  const bookAnother = () => { attempt.current = null; setStep(1); setSuccess(null); setPendingPayment(null); if (paymentPollRef.current) clearInterval(paymentPollRef.current); paymentPollRef.current = null; };
+  const bookedPayment = pendingPayment?.failed ? { state: 'failed', reason: pendingPayment.reason }
+    : pendingPayment?.cancelled ? { state: 'cancelled' }
+    : pendingPayment?.timedOut ? { state: 'timeout' }
+    : pendingPayment ? { state: 'waiting', amount: pendingPayment.gross_amount }
+    : success?.payment_method === 'cash_on_delivery' ? { state: 'cash' } : { state: 'paid' };
 
   // ── Payment estimate ─────────────────────────────────────────────────────
   const rates = useMobileMoneyFeeRates();
@@ -385,7 +407,7 @@ export default function DeliveryPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] lg:grid lg:grid-cols-[minmax(0,1fr)_460px]">
+    <div className={'-mb-[calc(68px+env(safe-area-inset-bottom,0px))] flex-1 bg-[var(--bg-primary)] sm:-mb-24 ' + (step === 1 ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_460px]' : '')}>
       {/* Map: top of the screen on phones, the left side on desktop. */}
       {step === 1 && (
         <div className="relative h-[32dvh] min-h-[200px] lg:sticky lg:top-[53px] lg:h-[calc(100dvh/0.7-53px)]">
@@ -398,7 +420,9 @@ export default function DeliveryPage() {
         </div>
       )}
 
-      <div className={'relative z-[2] mx-auto w-full max-w-[640px] rounded-t-3xl bg-[var(--bg-primary)] px-4 pb-40 pt-4 lg:max-w-none lg:rounded-none lg:border-l lg:border-[var(--glass-border)] lg:pb-10 ' + (step === 1 ? '-mt-5 lg:mt-0' : '')}>
+      <div className={'relative z-[2] mx-auto w-full max-w-[640px] rounded-t-3xl bg-[var(--bg-primary)] px-4 pt-4 ' + (step === 1
+        ? '-mt-5 pb-40 lg:mt-0 lg:max-w-none lg:rounded-none lg:border-l lg:border-[var(--glass-border)] lg:pb-10'
+        : 'pb-32 lg:max-w-[480px] lg:pt-12')}>
         <header className="mb-4 flex items-center gap-2">
           <div role="radiogroup" aria-label="What do you want to do?" className="flex rounded-full bg-[var(--bg-secondary)] p-1">
             {[['send', 'Send'], ['request_pickup', 'Receive']].map(([value, label]) => (
@@ -600,12 +624,31 @@ export default function DeliveryPage() {
             {/* Pay */}
             {selectedQuote && (
               <section aria-label="Payment" className={`space-y-2 ${DIVIDER}`}>
-                <label htmlFor="momo-phone" className={LABEL_TEXT}>Pay with Mobile Money</label>
-                <div className="relative">
-                  <input id="momo-phone" type="tel" inputMode="tel" value={form.momo_phone} onChange={(e) => setForm((prev) => ({ ...prev, momo_phone: e.target.value }))} placeholder="6XX XXX XXX" className={`${FIELD} pr-14 tabular-nums`} />
-                  <NetworkLogo phone={form.momo_phone} />
+                <p className={LABEL_TEXT}>Payment</p>
+                <div role="radiogroup" aria-label="How do you want to pay?" className="divide-y divide-[var(--glass-border)]">
+                  {[['momo', 'Mobile Money', 'Pay now. The courier is confirmed once you approve.'], ['cash', 'Cash on delivery', 'Pay the rider in cash at drop-off.']].map(([value, label, hint]) => (
+                    <button key={value} type="button" role="radio" aria-checked={form.pay_with === value} onClick={() => setForm((prev) => ({ ...prev, pay_with: value }))}
+                      className="flex min-h-14 w-full items-center gap-3 py-2 text-left">
+                      <span className={'grid size-5 shrink-0 place-items-center rounded-full border-2 ' + (form.pay_with === value ? 'border-[var(--text-primary)]' : 'border-[var(--glass-border)]')}>
+                        {form.pay_with === value && <span className="size-2.5 rounded-full bg-[var(--text-primary)]" />}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-fs-14 font-medium">{label}</span>
+                        <span className="block text-fs-12 text-[var(--text-secondary)]">{hint}</span>
+                      </span>
+                    </button>
+                  ))}
                 </div>
-                <p className={HINT}>MTN MoMo or Orange Money. Approve the prompt on your phone. Includes {estimate.fee.toLocaleString()} XAF Mobile Money fee.</p>
+                {form.pay_with === 'momo' && (
+                  <>
+                    <label htmlFor="momo-phone" className="sr-only">Mobile Money number</label>
+                    <div className="relative">
+                      <input id="momo-phone" type="tel" inputMode="tel" value={form.momo_phone} onChange={(e) => setForm((prev) => ({ ...prev, momo_phone: e.target.value }))} placeholder="6XX XXX XXX" className={`${FIELD} pr-14 tabular-nums`} />
+                      <NetworkLogo phone={form.momo_phone} />
+                    </div>
+                    <p className={HINT}>MTN MoMo or Orange Money. Approve the prompt on your phone. Includes {estimate.fee.toLocaleString()} XAF Mobile Money fee.</p>
+                  </>
+                )}
               </section>
             )}
 
@@ -615,51 +658,23 @@ export default function DeliveryPage() {
             {/* Book bar: always reachable, above the bottom navigation on phones. */}
             <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+76px)] z-10 -mx-4 border-t border-[var(--glass-border)] bg-[var(--bg-primary)] px-4 pb-3 pt-3 lg:bottom-0">
               <p className="mb-2 text-center text-fs-11 text-[var(--text-secondary)]">Booking confirms no weapons, drugs or dangerous goods inside.</p>
-              <PrimaryButton onClick={handleBook} disabled={loading} loading={loading}>
+              <PrimaryButton onClick={() => handleBook()} disabled={loading} loading={loading}>
                 {!located(form, 'dropoff') ? 'Choose where to deliver'
                   : !selectedQuote ? (quoting ? 'Finding couriers…' : 'Book delivery')
                   : !user ? 'Sign in to book'
-                  : <>Book · <span className="tabular-nums">{estimate.grossAmount.toLocaleString()} XAF</span></>}
+                  : <>Book · <span className="tabular-nums">{(form.pay_with === 'cash' ? selectedQuote.price : estimate.grossAmount).toLocaleString()} XAF</span></>}
               </PrimaryButton>
             </div>
           </div>
         )}
 
-        {/* Booked, or waiting for Mobile Money approval */}
+        {/* Booked: waiting for Mobile Money, declined, paid, or cash on delivery */}
         {step === 5 && success && (
-          <div className="space-y-4 pt-2">
-            {pendingPayment && !pendingPayment.timedOut && (
-              <section className="space-y-2 py-6 text-center">
-                <Loader2 className="mx-auto size-8 animate-spin text-[var(--text-secondary)]" />
-                <h2 className="text-fs-20 font-semibold">Approve on your phone</h2>
-                <p className="text-fs-13 text-[var(--text-secondary)]">A Mobile Money prompt was sent. Enter your PIN to pay.</p>
-                <p className="pt-2 text-fs-24 font-semibold tabular-nums">{(pendingPayment.gross_amount || success.price)?.toLocaleString()} XAF</p>
-              </section>
-            )}
-            {pendingPayment?.timedOut && (
-              <section className="space-y-2 py-6 text-center">
-                <AlertCircle className="mx-auto size-8 text-rose-500" />
-                <h2 className="text-fs-20 font-semibold">{pendingPayment.cancelled ? 'Delivery cancelled' : 'Payment not confirmed yet'}</h2>
-                <p className="text-fs-13 text-[var(--text-secondary)]">{pendingPayment.cancelled ? 'Payment arrived after cancellation. Your refund is being reviewed.' : 'It may still go through. Check before booking again.'}</p>
-                <QuietButton className="mt-2" onClick={() => { setPendingPayment({ ...pendingPayment, timedOut: false }); startPaymentPolling(pendingPayment.gateway, pendingPayment.reference, success.tracking_code); }}>Check again</QuietButton>
-              </section>
-            )}
-            {!pendingPayment && (
-              <section className="space-y-2 py-6 text-center">
-                <CheckCircle2 className="mx-auto size-9 text-emerald-600" />
-                <h2 className="text-fs-20 font-semibold">Booked · finding your rider</h2>
-                <p className="text-fs-13 text-[var(--text-secondary)]">{(success.gross_amount || success.price)?.toLocaleString()} XAF paid</p>
-              </section>
-            )}
-            <div className="border-y border-[var(--glass-border)] py-4 text-center">
-              <p className="text-fs-12 text-[var(--text-secondary)]">Tracking code</p>
-              <p className="font-mono text-fs-18 font-semibold tracking-wider">{success.tracking_code}</p>
-            </div>
-            <div className="space-y-2">
-              <PrimaryButton onClick={() => router.push(`/delivery/track?code=${success.tracking_code}`)}><Package className="size-4" /> Track</PrimaryButton>
-              <QuietButton className="w-full" disabled={Boolean(pendingPayment && !pendingPayment.cancelled)}
-                onClick={() => { attempt.current = null; setStep(1); setSuccess(null); setPendingPayment(null); if (paymentPollRef.current) clearInterval(paymentPollRef.current); paymentPollRef.current = null; }}>Book another</QuietButton>
-            </div>
+          <div className="space-y-4">
+            <BookedStatus booking={success} payment={bookedPayment} busy={loading}
+              onCheckAgain={() => { setPendingPayment({ ...pendingPayment, timedOut: false }); startPaymentPolling(pendingPayment.gateway, pendingPayment.reference, success.tracking_code); }}
+              onRetry={() => retryBooking('momo')} onPayCash={() => retryBooking('cash')} onEdit={() => retryBooking(null)}
+              onTrack={() => router.push(`/delivery/track?code=${success.tracking_code}`)} onAnother={bookAnother} />
             <WhatsAppSupport inline />
           </div>
         )}

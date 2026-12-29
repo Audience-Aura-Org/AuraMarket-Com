@@ -32,3 +32,16 @@ it('shows when it was delivered, and nothing for cancelled deliveries', () => {
   rerender(<ArrivalCard arrival={{ basis: 'closed', status: 'cancelled', at: null }} />);
   expect(container.textContent).toBe('');
 });
+
+it('shows a date, not hundreds of hours, for a wait longer than a day', () => {
+  render(<ArrivalCard arrival={{ basis: 'estimate', status: 'assigned', at: inMinutes(457 * 60 + 21), minutes: 27441, late: false, updated_at: now() }} />);
+  expect(screen.queryByText(/457h/)).toBeNull();
+  expect(screen.getByText(/around/)).toBeTruthy();
+});
+
+it('says it is waiting for payment instead of guessing an arrival', () => {
+  render(<ArrivalCard awaitingPayment arrival={{ basis: 'estimate', status: 'pending', at: inMinutes(90), minutes: 90, late: false, updated_at: now() }} />);
+  expect(screen.getByText('Waiting for payment')).toBeTruthy();
+  expect(screen.getByText(/arrival time once the payment is confirmed/)).toBeTruthy();
+  expect(screen.queryByText('1h 30')).toBeNull();
+});

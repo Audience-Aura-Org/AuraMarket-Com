@@ -27,4 +27,7 @@ it('renders the trip, package and book button in the plain style', async () => {
   // With no courier yet the main button is still there and says what is missing.
   expect(screen.getByRole('button', { name: /Choose where to deliver|Book/ })).toBeTruthy();
   expect(container.innerHTML).not.toMatch(/shadow-|gradient|backdrop-blur|uppercase|dark:/);
+  // Fills the page down to the bottom navigation (no grey band under zoom).
+  expect(container.firstChild.className).toMatch(/flex-1/);
+  expect(container.firstChild.className).not.toMatch(/min-h-screen/);
 });

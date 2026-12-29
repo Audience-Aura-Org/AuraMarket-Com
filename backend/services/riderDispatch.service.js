@@ -85,12 +85,14 @@ const pickupPoint = async (address) => {
 };
 
 const dispatchMode = async () => readFlags(await PlatformSettings.getSettings()).auto_rider_dispatch;
+// P2P: paid by Mobile Money, or booked as cash on delivery (the rider collects at drop-off).
 const readyForRider = (shipment) => shipment.type !== 'p2p' ||
-  (shipment.payment_status === 'paid' && (!shipment.scheduled_pickup || new Date(shipment.scheduled_pickup) <= new Date()));
+  ((shipment.payment_status === 'paid' || shipment.cash_on_delivery?.amount > 0) && (!shipment.scheduled_pickup || new Date(shipment.scheduled_pickup) <= new Date()));
 const readyFilter = () => ({
   $or: [
     { type: { $ne: 'p2p' } },
     { type: 'p2p', payment_status: 'paid', $or: [{ scheduled_pickup: null }, { scheduled_pickup: { $lte: new Date() } }] },
+    { type: 'p2p', 'cash_on_delivery.amount': { $gt: 0 }, $or: [{ scheduled_pickup: null }, { scheduled_pickup: { $lte: new Date() } }] },
   ],
 });
 
@@ -301,11 +303,16 @@ const openFilter = (agencyId) => ({
  * the rider's own open offers are listed separately (myDeliveries.offers).
  * Contact details stay hidden until the rider takes the delivery.
  */
+/** Cash the rider takes at drop-off: agency pay-on-delivery, P2P cash on delivery, or a COD order. */
+const cashToCollect = (s) => s.agency_package?.payment_arrangement === 'pay_on_delivery' ? s.agency_package.amount_due_on_delivery
+  : s.cash_on_delivery?.amount > 0 && s.payment_status !== 'paid' ? s.cash_on_delivery.amount
+  : s.order_id?.payment_method === 'pay_on_delivery' && s.order_id?.payment_status !== 'paid' ? s.order_id.total_amount : 0;
+
 const openDeliveries = async (rider) => {
   const profile = await RiderProfile.findOne({ user_id: rider._id, status: 'active' }).lean();
   if (!profile) throw err(403, 'You are not an active rider.');
   const shipments = await Shipment.find(openFilter(profile.agency_id))
-    .select('tracking_code status type price pickup_address delivery_address package_details agency_package order_id createdAt')
+    .select('tracking_code status type price pickup_address delivery_address package_details agency_package cash_on_delivery payment_status order_id createdAt')
     .populate('order_id', 'payment_method payment_status total_amount').sort({ createdAt: 1 }).limit(40).lean();
   const live = await DeliveryAssignment.find({ shipment_id: { $in: shipments.map((s) => s._id) }, active: true }).select('shipment_id rider_id status').lean();
   // Open jobs expose only shared quartier centres for the demand layer.
@@ -326,8 +333,7 @@ const openDeliveries = async (rider) => {
       pickup: { quartier: s.pickup_address?.quartier || null, place_name: s.pickup_address?.place_name || s.pickup_address?.street || null, description: s.pickup_address?.description || s.pickup_address?.landmark || null, city: s.pickup_address?.city || null },
       delivery: { quartier: s.delivery_address?.quartier || null, place_name: s.delivery_address?.place_name || null, description: s.delivery_address?.description || s.delivery_address?.landmark || null, city: s.delivery_address?.city || null },
       package: { category: s.package_details?.category, weight_tier: s.package_details?.weight_tier, description: s.package_details?.description },
-      cash_to_collect: s.agency_package?.payment_arrangement === 'pay_on_delivery' ? s.agency_package.amount_due_on_delivery
-        : s.order_id?.payment_method === 'pay_on_delivery' && s.order_id?.payment_status !== 'paid' ? s.order_id.total_amount : 0,
+      cash_to_collect: cashToCollect(s),
       distance_km: pickup ? Math.round(distanceKm(pickup, profile.last_location) * 10) / 10 : null,
       offered_to_other: Boolean(a),
       too_heavy: SMALL_VEHICLES.includes(profile.vehicle_type) && HEAVY.includes(s.package_details?.weight_tier),
@@ -552,4 +558,4 @@ const startRiderOfferExpiryWorker = (app) => {
   if (timer.unref) timer.unref();
 };
 
-module.exports = { pickupPoint, rankRiders, autoDispatch, unassignRider, dispatchMode, dispatchAfterPayment, sweepUndispatched, manualOffer, accept, reject, cancel, claim, openDeliveries, DEFAULT_MAX_ACTIVE, settleAfterStatus, expireDueOffers, startRiderOfferExpiryWorker, distanceKm };
+module.exports = { cashToCollect, pickupPoint, rankRiders, autoDispatch, unassignRider, dispatchMode, dispatchAfterPayment, sweepUndispatched, manualOffer, accept, reject, cancel, claim, openDeliveries, DEFAULT_MAX_ACTIVE, settleAfterStatus, expireDueOffers, startRiderOfferExpiryWorker, distanceKm };

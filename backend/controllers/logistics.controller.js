@@ -6,6 +6,10 @@
 
 const LogisticsCompany  = require('../models/LogisticsCompany.model');
 const Shipment          = require('../models/Shipment.model');
+// A P2P booking still waiting for Mobile Money is not the agency's job yet: it stays out of
+// its lists and cannot be confirmed by hand. Cash-on-delivery bookings start as assigned.
+const awaitingPayment = (s) => s?.type === 'p2p' && s?.status === 'pending';
+const NOT_AWAITING_PAYMENT = { $nor: [{ type: 'p2p', status: 'pending' }] };
 const Order             = require('../models/Order.model');
 const Vendor            = require('../models/Vendor.model');
 const Escrow            = require('../models/Escrow.model');
@@ -248,7 +252,7 @@ const getFirmShipments = async (req, res, next) => {
       console.log(`📡 Auto-provisioned missing profile for user ${req.user._id} during fetch.`);
     }
 
-    const query = { logistics_id: firm._id };
+    const query = { logistics_id: firm._id, ...NOT_AWAITING_PAYMENT };
 
     // Filter by shipment type (marketplace or p2p)
     if (req.query.type && ['p2p', 'marketplace'].includes(req.query.type)) {
@@ -322,7 +326,7 @@ const getFirmShipments = async (req, res, next) => {
         .limit(lim);
     }
 
-    const baseScope = { logistics_id: firm._id };
+    const baseScope = { logistics_id: firm._id, ...NOT_AWAITING_PAYMENT };
     const [countPending, countActive, countDelivered] = await Promise.all([
       Shipment.countDocuments({ ...baseScope, status: 'pending' }),
       Shipment.countDocuments({
@@ -370,7 +374,7 @@ const getFirmAnalytics = async (req, res, next) => {
 
     const since = new Date(Date.now() - 30 * 864e5);
     const [agg] = await Shipment.aggregate([
-      { $match: { logistics_id: firm._id } },
+      { $match: { logistics_id: firm._id, ...NOT_AWAITING_PAYMENT } },
       {
         $facet: {
           byStatus: [{ $group: { _id: '$status', n: { $sum: 1 } } }],
@@ -457,6 +461,7 @@ const getFirmShipmentById = async (req, res, next) => {
       if (!firm || shipment.logistics_id?.toString() !== firm._id.toString()) {
         return res.status(403).json({ success: false, message: 'Access denied.' });
       }
+      if (awaitingPayment(shipment)) return res.status(404).json({ success: false, message: 'Shipment not found.' });
     }
 
     res.status(200).json({ success: true, data: { shipment } });
@@ -506,6 +511,11 @@ const modifyShipmentStatus = async (req, res, next) => {
     const isAssignedRider = req.riderContext === true && shipment.rider_id?.toString() === req.user._id.toString();
     if (req.user.role !== 'admin' && firm?.user_id.toString() !== req.user._id.toString() && !isAssignedRider) {
       throw new Error('Access denied.');
+    }
+    if (awaitingPayment(shipment) && req.user.role !== 'admin') {
+      await session.abortTransaction();
+      await session.endSession();
+      return res.status(409).json({ success: false, message: 'Waiting for payment. You can confirm this delivery once the customer has paid.' });
     }
 
     if (shipment.status === 'assigned' && shipment.require_pickup_pin &&
@@ -572,6 +582,16 @@ const modifyShipmentStatus = async (req, res, next) => {
         shipment.agency_package.collected_at = new Date();
         if (collected >= due) shipment.payment_status = 'paid';
       }
+      // P2P cash on delivery: same, for the price the customer booked at.
+      if (shipment.type === 'p2p' && shipment.cash_on_delivery?.amount > 0 && shipment.cash_on_delivery.collected_at == null) {
+        const due = Number(shipment.cash_on_delivery.amount) || 0;
+        const collected = req.body.cash_collected === undefined ? due : Math.round(Number(req.body.cash_collected));
+        if (!Number.isFinite(collected) || collected < 0) throw new Error('Enter the cash collected, in whole XAF.');
+        shipment.cash_on_delivery.collected_amount = collected;
+        shipment.cash_on_delivery.collected_by = req.user._id;
+        shipment.cash_on_delivery.collected_at = new Date();
+        if (collected >= due) shipment.payment_status = 'paid';
+      }
     }
 
     // Validation for Failed status
@@ -595,7 +615,24 @@ const modifyShipmentStatus = async (req, res, next) => {
 
       // ── Credit logistics firm when P2P shipment is delivered ──
       // Only P2P money passes through the platform; agency packages are paid to the agency directly.
-      if (status === 'delivered' && shipment.type === 'p2p' && shipment.payment_status === 'paid') {
+      // The agency holds the cash of a cash-on-delivery booking: it owes the platform its fee
+      // instead of receiving a wallet payout.
+      if (status === 'delivered' && shipment.type === 'p2p' && shipment.cash_on_delivery?.collected_at) {
+        await AgencySettlement.updateOne(
+          { shipment_id: shipment._id, kind: 'collection' },
+          { $setOnInsert: {
+            agency_id: shipment.logistics_id,
+            rider_id: shipment.rider_id || null,
+            amount_collected: shipment.cash_on_delivery.collected_amount || 0,
+            amount_due: shipment.platform_fee || 0,
+            reference: `AURA-COLL-${require('crypto').randomBytes(6).toString('hex').toUpperCase()}`,
+            note: `Cash on delivery for ${shipment.tracking_code}`,
+            recorded_by: req.user?._id || null,
+          } },
+          { upsert: true, session }
+        );
+      }
+      if (status === 'delivered' && shipment.type === 'p2p' && shipment.payment_status === 'paid' && !shipment.cash_on_delivery?.amount) {
         // Determine logistics payout: base_price (excl. platform fee).
         // For older shipments without base_price stored, subtract platform_fee from total.
         const payoutAmount = shipment.base_price

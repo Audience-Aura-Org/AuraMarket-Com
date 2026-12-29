@@ -181,7 +181,7 @@ const getQuotes = async ({ pickup_zone_id, dropoff_zone_id, weight_tier, pickup_
       base_price: price,
       platform_fee: platformFee,
       price: totalPrice,
-      estimated_delivery_minutes: provider.avg_delivery_minutes || null,
+      estimated_delivery_minutes: usualMinutes(provider),
     });
   }
 
@@ -199,6 +199,9 @@ const getQuotes = async ({ pickup_zone_id, dropoff_zone_id, weight_tier, pickup_
  * Get a quote for a specific provider (used during booking validation).
  * @returns {{ coverage, price, base_price, platform_fee, provider_name, estimated_delivery_minutes }}
  */
+// The agency's usual delivery time, unless it is implausible (over three days).
+const usualMinutes = (provider) => (provider.avg_delivery_minutes > 0 && provider.avg_delivery_minutes <= 3 * 24 * 60 ? provider.avg_delivery_minutes : null);
+
 const getQuoteForProvider = async ({ provider_id, pickup_zone_id, dropoff_zone_id, weight_tier, pickup_location, dropoff_location }) => {
   const settings = await PlatformSettings.getSettings();
   if (!settings.p2p_enabled) {
@@ -247,7 +250,7 @@ const getQuoteForProvider = async ({ provider_id, pickup_zone_id, dropoff_zone_i
     base_price: price,
     platform_fee: platformFee,
     provider_name: provider.company_name,
-    estimated_delivery_minutes: provider.avg_delivery_minutes || null,
+    estimated_delivery_minutes: usualMinutes(provider),
   };
 };
 

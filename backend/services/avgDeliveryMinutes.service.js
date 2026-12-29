@@ -21,6 +21,8 @@ const LogisticsCompany = require('../models/LogisticsCompany.model');
 
 const WINDOW_DAYS = 90;
 const MIN_SAMPLES = 3; // don't compute average from fewer than 3 deliveries
+// A delivery that "took" longer than this was left open or touched later: not a real trip time.
+const MAX_SAMPLE_MS = 3 * 24 * 3600 * 1000;
 
 async function runAvgDeliveryMinutesUpdate() {
   if (mongoose.connection.readyState !== 1) return;
@@ -45,7 +47,7 @@ async function runAvgDeliveryMinutesUpdate() {
           elapsed_ms: { $subtract: ['$delivered_at', '$picked_up_at'] },
         },
       },
-      { $match: { elapsed_ms: { $gt: 0 } } },
+      { $match: { elapsed_ms: { $gt: 0, $lte: MAX_SAMPLE_MS } } },
       {
         $group: {
           _id:    '$logistics_company_id',
@@ -75,7 +77,7 @@ async function runAvgDeliveryMinutesUpdate() {
           elapsed_ms:   { $subtract: ['$updatedAt', '$createdAt'] },
         },
       },
-      { $match: { elapsed_ms: { $gt: 0 } } },
+      { $match: { elapsed_ms: { $gt: 0, $lte: MAX_SAMPLE_MS } } },
       {
         $group: {
           _id:    '$logistics_id',

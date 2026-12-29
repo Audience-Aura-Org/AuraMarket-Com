@@ -81,8 +81,7 @@ const shipmentCard = (s) => s && ({
   // The rider gets the confirmed destination only (never a live customer position).
   delivery: { ...s.delivery_address, contact: s.other_party?.name || null, phone: s.delivery_address?.phone || s.other_party?.phone || null },
   instructions: s.delivery_description || null,
-  cash_to_collect: s.agency_package?.payment_arrangement === 'pay_on_delivery' ? s.agency_package.amount_due_on_delivery
-    : s.order_id?.payment_method === 'pay_on_delivery' && s.order_id?.payment_status !== 'paid' ? s.order_id.total_amount : 0,
+  cash_to_collect: dispatch.cashToCollect(s),
 });
 
 const myDeliveries = async (req, res) => {

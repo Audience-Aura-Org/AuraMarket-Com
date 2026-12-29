@@ -150,7 +150,7 @@ const getLogisticsMessages = async (req, res) => {
     }
 
     // Find all shipments for this logistics company that have messages
-    const shipments = await Shipment.find({ logistics_id: firm._id })
+    const shipments = await Shipment.find({ logistics_id: firm._id, $nor: [{ type: 'p2p', status: 'pending' }] })
       .select('_id tracking_code status type pickup_address delivery_address booked_by guest_booker other_party createdAt')
       .sort({ createdAt: -1 })
       .lean();
@@ -200,7 +200,7 @@ const getMyShipmentThreads = async (req, res) => {
     if (user.role === 'logistics') {
       const firm = await LogisticsCompany.findOne({ user_id: user._id }).select('_id').lean();
       if (!firm) return res.json({ success: true, data: { threads: [] } });
-      shipments = await Shipment.find({ type: 'p2p', logistics_id: firm._id })
+      shipments = await Shipment.find({ type: 'p2p', logistics_id: firm._id, status: { $ne: 'pending' } })
         .select('_id tracking_code status type pickup_address delivery_address booked_by guest_booker other_party price createdAt updatedAt')
         .sort({ updatedAt: -1 })
         .limit(50)

@@ -201,9 +201,11 @@ const getP2PQuote = async (req, res) => {
 // ── CREATE P2P SHIPMENT ────────────────────────────────────────────────
 
 const createP2PShipment = async (req, res) => {
-  if (!req.user) return res.status(401).json({ success: false, message: 'Sign in to pay with Mobile Money.' });
-  if (!['pawapay', 'payunit', 'eversend'].includes(req.body?.payment_method)) {
-    return res.status(400).json({ success: false, message: 'Delivery bookings require Mobile Money.' });
+  if (!req.user) return res.status(401).json({ success: false, message: 'Sign in to book a delivery.' });
+  // Cash on delivery: the rider collects the price at drop-off, so no Mobile Money request.
+  const cashOnDelivery = req.body?.payment_method === 'cash_on_delivery';
+  if (!cashOnDelivery && !['pawapay', 'payunit', 'eversend'].includes(req.body?.payment_method)) {
+    return res.status(400).json({ success: false, message: 'Pay with Mobile Money or cash on delivery.' });
   }
   const stops = normalizeStops(req.body.extra_stops,true);
   if (!stops) return res.status(400).json({success:false,message:'Confirm an address, name and phone for each extra stop.'});
@@ -212,7 +214,7 @@ const createP2PShipment = async (req, res) => {
     return res.status(400).json({ success:false, message:'Invalid booking identifier.' });
   }
   const momoPhone = String(req.body.momo_phone || req.user.phone || '').replace(/[()\s-]/g, '');
-  if (!/^(?:(?:\+|00)?237)?6\d{8}$/.test(momoPhone)) {
+  if (!cashOnDelivery && !/^(?:(?:\+|00)?237)?6\d{8}$/.test(momoPhone)) {
     return res.status(400).json({ success: false, message: 'Enter a valid Cameroon Mobile Money number.' });
   }
   if (req.body.scheduled_pickup && !(Date.parse(req.body.scheduled_pickup) > Date.now())) {
@@ -321,10 +323,13 @@ const createP2PShipment = async (req, res) => {
       direction,
       logistics_id: provider._id,
       tracking_code: trackingCode,
-      status: 'pending',
-      payment_status: 'pending',
+      // Mobile Money bookings reach the agency once paid; cash bookings are confirmed now.
+      status: cashOnDelivery ? 'assigned' : 'pending',
+      payment_status: cashOnDelivery ? 'unpaid' : 'pending',
+      payment_method: cashOnDelivery ? 'cash_on_delivery' : 'mobile_money',
+      cash_on_delivery: cashOnDelivery ? { amount: quote.price } : undefined,
       booked_by: req.user._id,
-      paid_by: req.user._id,
+      paid_by: cashOnDelivery ? undefined : req.user._id,
       price: quote.price,
       base_price: quote.base_price || quote.price,
       platform_fee: quote.platform_fee || 0,
@@ -362,9 +367,9 @@ const createP2PShipment = async (req, res) => {
         ? new Date((scheduled_pickup ? Date.parse(scheduled_pickup) : Date.now()) + quote.estimated_delivery_minutes * 60_000)
         : null,
       shipment_logs: [{
-        status: 'pending',
+        status: cashOnDelivery ? 'assigned' : 'pending',
         updated_by: req.user._id,
-        note: 'Waiting for Mobile Money confirmation',
+        note: cashOnDelivery ? 'Booked with cash on delivery' : 'Waiting for Mobile Money confirmation',
       }],
     };
 
@@ -386,6 +391,19 @@ const createP2PShipment = async (req, res) => {
 
     const [shipment] = await Shipment.create([shipmentData], { session });
     await session.commitTransaction();
+
+    if (cashOnDelivery) {
+      rememberLater(req.user._id, pickup_address, dropoff_address);
+      require('../services/riderDispatch.service').dispatchAfterPayment({ _id: shipment._id }, { app: req.app });
+      return res.status(201).json({
+        success: true,
+        message: 'Delivery booked — pay the rider in cash at drop-off',
+        data: { shipment: {
+          _id: shipment._id, tracking_code: shipment.tracking_code, status: shipment.status, price: shipment.price,
+          payment_status: shipment.payment_status, payment_method: shipment.payment_method, direction: shipment.direction,
+        } },
+      });
+    }
 
     console.log(`✅ [P2P] Shipment ${trackingCode} created successfully with status=${shipment.status}, logistics_id=${shipment.logistics_id}`);
 
@@ -550,7 +568,7 @@ const trackP2PShipment = async (req, res) => {
       tracking_code: trackingCode.toUpperCase(),
       type: 'p2p',
     })
-      .select('tracking_code status direction price payment_status pickup_address delivery_address package_details shipment_logs proof_of_delivery estimated_delivery createdAt booked_by guest_booker other_party logistics_id scheduled_pickup rider_id extra_stops +pickup_pin')
+      .select('tracking_code status direction price payment_status payment_method pickup_address delivery_address package_details shipment_logs proof_of_delivery estimated_delivery createdAt booked_by guest_booker other_party logistics_id scheduled_pickup rider_id extra_stops +pickup_pin')
       .populate('booked_by', 'name email phone')
       .populate('logistics_id', 'company_name avg_delivery_minutes user_id')
       .lean();
@@ -568,7 +586,7 @@ const trackP2PShipment = async (req, res) => {
     // Up-to-date arrival (live GPS route, road time, or the promise): see services/arrival.service.js.
     shipment.arrival = await require('../services/arrival.service').arrivalForShipment(shipment);
     const booker = req.user && String(req.user._id) === String(shipment.booked_by?._id);
-    if (!booker || shipment.status !== 'assigned' || shipment.payment_status !== 'paid') delete shipment.pickup_pin;
+    if (!booker || shipment.status !== 'assigned' || (shipment.payment_status !== 'paid' && shipment.payment_method !== 'cash_on_delivery')) delete shipment.pickup_pin;
     if (!booker) delete shipment.extra_stops;
     shipment.has_rider = Boolean(shipment.rider_id);
     delete shipment.rider_id;
