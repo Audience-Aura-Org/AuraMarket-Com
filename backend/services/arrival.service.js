@@ -140,4 +140,38 @@ async function arrivalForShipment(shipment, { now = Date.now() } = {}) {
   }
 }
 
-module.exports = { arrivalForShipment, estimateArrival, CITY_KMH };
+const ACCEPT_MIN = 3;          // a nearby online rider seeing and accepting the offer
+const ROAD_FACTOR = 1.3;       // straight line → streets, for the rider's way to the pickup
+const RIDER_FRESH_MS = 10 * 60 * 1000;
+
+/**
+ * Minutes from booking to drop-off, for the quote and the booking-time promise:
+ * the agency's nearest online rider to the pickup (from their live position), or a
+ * standard allowance when none is known, plus the road time of the trip itself.
+ * Returns null without both trip points (caller falls back to the agency's average).
+ *   { minutes, basis: 'rider' | 'distance' }
+ */
+async function bookingMinutes({ agencyId, pickup_location, dropoff_location, road_km = null }) {
+  const valid = (p) => p && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng));
+  if (!valid(pickup_location) || !valid(dropoff_location)) return null;
+  let km = road_km;
+  if (!(km > 0)) {
+    try { km = (await require('./routing.service').roadDistanceKm(pickup_location, dropoff_location)).km; } catch { km = null; }
+  }
+  if (!(km > 0)) return null;
+  const ride = Math.round((km / CITY_KMH) * 60) + HANDLING_MIN;
+
+  const { distanceKm } = require('./riderDispatch.service');
+  const riders = agencyId ? await RiderProfile.find({ agency_id: agencyId, status: 'active', availability: 'online',
+    'last_location.at': { $gte: new Date(Date.now() - RIDER_FRESH_MS) } }).select('last_location').limit(200).lean() : [];
+  const nearest = riders.reduce((best, r) => {
+    const d = distanceKm(pickup_location, r.last_location);
+    return Number.isFinite(d) && (best == null || d < best) ? d : best;
+  }, null);
+  if (nearest != null) {
+    return { minutes: ACCEPT_MIN + Math.round(((nearest * ROAD_FACTOR) / CITY_KMH) * 60) + ride, basis: 'rider' };
+  }
+  return { minutes: DISPATCH_MIN + TO_PICKUP_MIN + ride, basis: 'distance' };
+}
+
+module.exports = { arrivalForShipment, estimateArrival, bookingMinutes, CITY_KMH };

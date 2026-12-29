@@ -161,7 +161,7 @@ const getQuotes = async ({ pickup_zone_id, dropoff_zone_id, weight_tier, pickup_
     }
 
     // Resolve dropoff price from rate card
-    const {fee:basePrice,distance_km,approx} = await providerBasePrice(provider, { pickup_zone_id, dropoff_zone_id, pickup_location, dropoff_location, dropoffHierarchy });
+    const {fee:basePrice,distance_km,approx,road_km} = await providerBasePrice(provider, { pickup_zone_id, dropoff_zone_id, pickup_location, dropoff_location, dropoffHierarchy });
     if (basePrice === null) {
       console.log(`[p2p.getQuotes] ${provider.company_name}: no price for dropoff zone`);
       continue;
@@ -181,7 +181,7 @@ const getQuotes = async ({ pickup_zone_id, dropoff_zone_id, weight_tier, pickup_
       base_price: price,
       platform_fee: platformFee,
       price: totalPrice,
-      estimated_delivery_minutes: usualMinutes(provider),
+      ...(await tripEta(provider, { pickup_location, dropoff_location, road_km })),
     });
   }
 
@@ -201,6 +201,15 @@ const getQuotes = async ({ pickup_zone_id, dropoff_zone_id, weight_tier, pickup_
  */
 // The agency's usual delivery time, unless it is implausible (over three days).
 const usualMinutes = (provider) => (provider.avg_delivery_minutes > 0 && provider.avg_delivery_minutes <= 3 * 24 * 60 ? provider.avg_delivery_minutes : null);
+
+// Delivery time for a quote: from the trip (road distance + nearest rider's position),
+// else the agency's usual time. eta_basis: rider | distance | usual | null.
+const tripEta = async (provider, trip) => {
+  const eta = await require('./arrival.service').bookingMinutes({ agencyId: provider._id, ...trip }).catch(() => null);
+  if (eta) return { estimated_delivery_minutes: eta.minutes, eta_basis: eta.basis };
+  const usual = usualMinutes(provider);
+  return { estimated_delivery_minutes: usual, eta_basis: usual ? 'usual' : null };
+};
 
 const getQuoteForProvider = async ({ provider_id, pickup_zone_id, dropoff_zone_id, weight_tier, pickup_location, dropoff_location }) => {
   const settings = await PlatformSettings.getSettings();
@@ -250,7 +259,7 @@ const getQuoteForProvider = async ({ provider_id, pickup_zone_id, dropoff_zone_i
     base_price: price,
     platform_fee: platformFee,
     provider_name: provider.company_name,
-    estimated_delivery_minutes: usualMinutes(provider),
+    ...(await tripEta(provider, { pickup_location, dropoff_location, road_km })),
   };
 };
 

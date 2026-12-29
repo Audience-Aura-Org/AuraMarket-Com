@@ -21,3 +21,15 @@ describe('delivery trip', () => {
     expect(sortQuotes(quotes, 'price')[0]).toBe(quotes[0]);
   });
 });
+
+describe('etaLabel', () => {
+  it('reads minutes, hours, and says when a rider is nearby', async () => {
+    const { etaLabel } = await import('./deliveryTrip');
+    expect(etaLabel({ estimated_delivery_minutes: 42, eta_basis: 'distance' })).toBe('~42 min');
+    expect(etaLabel({ estimated_delivery_minutes: 85, eta_basis: 'distance' })).toBe('~1h 25 min');
+    expect(etaLabel({ estimated_delivery_minutes: 120 })).toBe('~2h');
+    expect(etaLabel({ estimated_delivery_minutes: 18, eta_basis: 'rider' })).toBe('~18 min · rider nearby');
+    expect(etaLabel({ estimated_delivery_minutes: null })).toBe('');
+    expect(etaLabel({ estimated_delivery_minutes: 5000 })).toBe('');
+  });
+});

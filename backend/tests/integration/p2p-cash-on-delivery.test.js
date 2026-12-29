@@ -164,3 +164,62 @@ it('lets only the delivery’s agency (or its rider) send or check the delivery 
   expect((await request(app).post(`/api/v1/p2p/${shipment._id}/pod-otp/verify`).set(as(stranger)).send({ otp: '123456' })).status).toBe(403)
   expect((await request(app).post(`/api/v1/p2p/${shipment._id}/pod-otp/send`).set(as(owner))).status).not.toBe(403)
 })
+
+describe('Paying for a booking that already exists', () => {
+  const pawapay = require('../../services/payment/gateways/pawapay.gateway')
+  const unpaid = async () => {
+    const { shipment } = (await book()).body.data
+    await Shipment.updateOne({ _id: shipment._id }, { $set: { status: 'pending', payment_status: 'pending', payment_method: 'mobile_money' }, $unset: { cash_on_delivery: 1 } })
+    return shipment
+  }
+  const pay = (id, body, who = customer) => request(app).post(`/api/v1/p2p/${id}/pay`).set(authHeader(signToken(who))).send(body)
+
+  it('sends a new Mobile Money prompt for the same booking', async () => {
+    const s = await unpaid()
+    const spy = vi.spyOn(pawapay, 'initialize').mockResolvedValue({ reference: 'REF-NEW-1' })
+    const res = await pay(s._id, { payment_method: 'pawapay', momo_phone: '677123456' })
+    expect(res.status).toBe(200)
+    expect(res.body.data.payment).toMatchObject({ gateway: 'pawapay', reference: 'REF-NEW-1' })
+    expect(spy).toHaveBeenCalled()
+    expect((await Shipment.findById(s._id).lean()).payment_reference).toBe('REF-NEW-1')
+    spy.mockRestore()
+  })
+
+  it('switches an unpaid booking to cash on delivery, confirming it to the agency', async () => {
+    const s = await unpaid()
+    const res = await pay(s._id, { payment_method: 'cash_on_delivery' })
+    expect(res.status).toBe(200)
+    const saved = await Shipment.findById(s._id).lean()
+    expect(saved).toMatchObject({ status: 'assigned', payment_status: 'unpaid', payment_method: 'cash_on_delivery' })
+    expect(saved.cash_on_delivery.amount).toBe(saved.price)
+  })
+
+  it('is for the person who booked, and only while it is unpaid', async () => {
+    const s = await unpaid()
+    expect((await pay(s._id, { payment_method: 'cash_on_delivery' }, await createUser())).status).toBe(403)
+    await Shipment.updateOne({ _id: s._id }, { $set: { status: 'assigned', payment_status: 'paid' } })
+    expect((await pay(s._id, { payment_method: 'cash_on_delivery' })).status).toBe(409)
+  })
+
+  it('tells only the booker, on the tracking page, that it can be paid and how', async () => {
+    const s = await unpaid()
+    const track = (who) => request(app).get(`/api/v1/p2p/track/${s.tracking_code}`).set(authHeader(signToken(who)))
+    const mine = (await track(customer)).body.data.shipment
+    expect(mine.can_pay).toBe(true)
+    expect(mine.cash_on_delivery_offer).toEqual({ enabled: true, max_amount: 0 })
+    expect((await track(await createUser())).body.data.shipment.can_pay).toBeFalsy()
+  })
+
+  it('does not switch to cash while an admin has it off', async () => {
+    const s = await unpaid()
+    await PlatformSettings.updateOne({}, { $set: { p2p_cod_enabled: false } })
+    expect((await pay(s._id, { payment_method: 'cash_on_delivery' })).status).toBe(400)
+  })
+})
+
+it('marks an unpaid booking as waiting for payment on the tracking page', async () => {
+  const { shipment } = (await book()).body.data
+  await Shipment.updateOne({ _id: shipment._id }, { $set: { status: 'pending', payment_status: 'pending' } })
+  const res = await request(app).get(`/api/v1/p2p/track/${shipment.tracking_code}`)
+  expect(res.body.data.shipment.awaiting_payment).toBe(true)
+})

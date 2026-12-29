@@ -6,6 +6,7 @@ import api from '@/services/api';
 import { useFeatureFlag } from '@/lib/featureFlags';
 import LiveRiderCard from '@/components/delivery/LiveRiderCard';
 import ArrivalCard from '@/components/delivery/ArrivalCard';
+import PayNow from '@/components/delivery/PayNow';
 import { Notice, PlainList, PlainRow, PlainSection, PrimaryButton, QuietButton, StatusDot } from '@/components/plain';
 import {
   Package, Clock, CheckCircle2, XCircle, Truck, AlertTriangle,
@@ -211,8 +212,9 @@ function TrackContent() {
   }, [activeId, activeCode, tokenParam, fetchShipment, fetchByToken, fetchMsgs]);
 
   const waiting = shipment?.status === 'assigned' && shipment.has_rider === false;
+  const awaitingPayment = Boolean(shipment?.awaiting_payment);
   const scheduled = waiting && new Date(shipment.scheduled_pickup).getTime() > Date.now();
-  const m = waiting ? {
+  const m = awaitingPayment ? { ...STATUS_META.pending, label: 'Not paid yet', sub: 'Not sent to the courier yet' } : waiting ? {
     ...STATUS_META.assigned,
     label: scheduled ? 'Pickup scheduled' : 'Waiting for a rider',
     sub: scheduled ? new Date(shipment.scheduled_pickup).toLocaleString() : 'Your courier is arranging pickup',
@@ -317,7 +319,9 @@ function TrackContent() {
         {shipment && m && (
           <div>
             {/* Arrival time first: up to date from the server, live once a rider is on the way */}
-            <ArrivalCard awaitingPayment={shipment.status === 'pending' && shipment.payment_status === 'pending'} arrival={newerArrival(shipment.arrival, liveArrival?.code === shipment.tracking_code ? liveArrival.value : null)} />
+            <ArrivalCard awaitingPayment={awaitingPayment} arrival={newerArrival(shipment.arrival, liveArrival?.code === shipment.tracking_code ? liveArrival.value : null)} />
+            {/* The booker can still pay: a new Mobile Money prompt, or cash on delivery */}
+            {shipment.can_pay && <PayNow shipment={shipment} onPaid={() => fetchShipment(shipment.tracking_code, true)} />}
 
             {/* Where it is now */}
             <PlainSection>

@@ -16,7 +16,7 @@ import { paymentMessage } from '@/lib/paymentLabels';
 import WhatsAppSupport from '@/components/logistics/WhatsAppSupport';
 import AddressSheet from '@/components/location/AddressSheet';
 import { spotFromSaved, loadSavedAddresses } from '@/components/location/AddressField';
-import { swapStops, sortQuotes } from '@/lib/deliveryTrip';
+import { swapStops, sortQuotes, etaLabel } from '@/lib/deliveryTrip';
 import { FIELD, HINT } from '@/lib/formStyles';
 import NetworkLogo from '@/components/wallet/NetworkLogo';
 import { Notice, PrimaryButton, QuietButton } from '@/components/plain';
@@ -607,8 +607,7 @@ export default function DeliveryPage() {
                   <div role="radiogroup" aria-labelledby="courier-title" className="divide-y divide-[var(--glass-border)]">
                     {sortQuotes(quotes, sortMode).map((q) => {
                       const on = selectedQuote?.provider_id === q.provider_id;
-                      const minutes = Number(q.estimated_delivery_minutes);
-                      const sub = [Number.isFinite(minutes) && minutes >= 1 && minutes <= 600 && `~${minutes} min`, q.provider_rating > 0 && `★ ${q.provider_rating.toFixed(1)}`].filter(Boolean).join(' · ');
+                      const sub = [etaLabel(q), q.provider_rating > 0 && `★ ${q.provider_rating.toFixed(1)}`].filter(Boolean).join(' · ');
                       return (
                         <button key={q.provider_id} type="button" role="radio" aria-checked={on} onClick={() => setSelectedQuote(q)}
                           className="flex min-h-14 w-full items-center gap-3 py-3 text-left">

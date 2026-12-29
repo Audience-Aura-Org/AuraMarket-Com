@@ -18,6 +18,7 @@ const {
   sendPodOtp,
   verifyPodOtp,
   lookupUser,
+  payExistingP2PShipment,
 } = require('../controllers/p2p.controller');
 
 // ── Public / Guest-friendly ────────────────────────────────────────────
@@ -30,6 +31,7 @@ router.get('/guest/:sessionId', getGuestDeliveries);
 // ── Authenticated ──────────────────────────────────────────────────────
 router.get('/my-deliveries', protect, getMyDeliveries);
 router.post('/:id/cancel', protectOptional, cancelP2PShipment);
+router.post('/:id/pay', strictLimiter, protect, payExistingP2PShipment);
 
 // ── User lookup (for other-party search) ───────────────────────────────
 router.get('/lookup', strictLimiter, protect, lookupUser);

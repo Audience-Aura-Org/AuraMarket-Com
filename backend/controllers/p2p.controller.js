@@ -583,7 +583,7 @@ const trackP2PShipment = async (req, res) => {
       tracking_code: trackingCode.toUpperCase(),
       type: 'p2p',
     })
-      .select('tracking_code status direction price payment_status payment_method pickup_address delivery_address package_details shipment_logs proof_of_delivery estimated_delivery createdAt booked_by guest_booker other_party logistics_id scheduled_pickup rider_id extra_stops +pickup_pin')
+      .select('tracking_code type status direction price payment_status payment_method pickup_address delivery_address package_details shipment_logs proof_of_delivery estimated_delivery createdAt booked_by guest_booker other_party logistics_id scheduled_pickup rider_id extra_stops +pickup_pin')
       .populate('booked_by', 'name email phone')
       .populate('logistics_id', 'company_name avg_delivery_minutes user_id')
       .lean();
@@ -609,6 +609,13 @@ const trackP2PShipment = async (req, res) => {
     // A tracking code alone only reveals progress; personal details need a party account.
     const visible = isShipmentParty(req.user, shipment) ? shipment : redactShipmentForPublic(shipment);
     if (visible.logistics_id) delete visible.logistics_id.user_id;
+    // Not paid yet, so not with the courier: the page says so instead of promising a time.
+    visible.awaiting_payment = shipment.type === 'p2p' && shipment.status === 'pending';
+    // The booker can still pay an unpaid booking from here (new prompt, or cash on delivery).
+    if (booker && shipment.status === 'pending' && ['pending', 'unpaid'].includes(shipment.payment_status)) {
+      visible.can_pay = true;
+      visible.cash_on_delivery_offer = codOffer(await PlatformSettings.getSettings());
+    }
 
     return res.json({ success: true, data: { shipment: visible } });
   } catch (err) {
@@ -705,6 +712,64 @@ const cancelP2PShipment = async (req, res) => {
 };
 
 // ── POD OTP — SEND ─────────────────────────────────────────────────────
+
+// ── PAY FOR AN EXISTING, UNPAID BOOKING ─────────────────────────────────
+// The first Mobile Money prompt failed or was ignored: send a new prompt for the same
+// booking, or switch it to cash on delivery. A late payment for an older prompt is
+// caught at settlement (refund review), so it can never be taken twice unnoticed.
+const payExistingP2PShipment = async (req, res) => {
+  try {
+    const shipment = await Shipment.findOne({ _id: req.params.id, type: 'p2p' });
+    if (!shipment) return res.status(404).json({ success: false, message: 'Delivery not found.' });
+    if (String(shipment.booked_by) !== String(req.user._id)) return res.status(403).json({ success: false, message: 'Only the person who booked can pay for this delivery.' });
+    if (shipment.status !== 'pending' || !['pending', 'unpaid'].includes(shipment.payment_status)) {
+      return res.status(409).json({ success: false, message: 'This delivery is not waiting for payment.' });
+    }
+    const settings = await PlatformSettings.getSettings();
+    if (!settings.p2p_enabled) return res.status(400).json({ success: false, message: 'P2P delivery is not currently available' });
+
+    if (req.body?.payment_method === 'cash_on_delivery') {
+      const cod = codOffer(settings);
+      if (!cod.enabled) return res.status(400).json({ success: false, message: 'Cash on delivery is not available right now. Pay with Mobile Money.' });
+      if (cod.max_amount > 0 && shipment.price > cod.max_amount) {
+        return res.status(400).json({ success: false, message: `Cash on delivery is for deliveries up to ${cod.max_amount.toLocaleString('en-US')} XAF. Pay with Mobile Money.` });
+      }
+      const switched = await Shipment.findOneAndUpdate(
+        { _id: shipment._id, status: 'pending', payment_status: { $in: ['pending', 'unpaid'] } },
+        { $set: { status: 'assigned', payment_status: 'unpaid', payment_method: 'cash_on_delivery', 'cash_on_delivery.amount': shipment.price },
+          $unset: { paid_by: 1 },
+          $push: { shipment_logs: { status: 'assigned', updated_by: req.user._id, timestamp: new Date(), note: 'Switched to cash on delivery' } } },
+        { returnDocument: 'after' }
+      );
+      if (!switched) return res.status(409).json({ success: false, message: 'This delivery is not waiting for payment.' });
+      require('../services/riderDispatch.service').dispatchAfterPayment({ _id: shipment._id }, { app: req.app });
+      return res.json({ success: true, message: 'Switched to cash on delivery — pay the rider at drop-off', data: { shipment: {
+        _id: switched._id, tracking_code: switched.tracking_code, status: switched.status, price: switched.price,
+        payment_status: switched.payment_status, payment_method: switched.payment_method } } });
+    }
+
+    if (!['pawapay', 'payunit', 'eversend'].includes(req.body?.payment_method)) {
+      return res.status(400).json({ success: false, message: 'Pay with Mobile Money or cash on delivery.' });
+    }
+    const momoPhone = String(req.body.momo_phone || req.user.phone || '').replace(/[()\s-]/g, '');
+    if (!/^(?:(?:\+|00)?237)?6\d{8}$/.test(momoPhone)) return res.status(400).json({ success: false, message: 'Enter a valid Cameroon Mobile Money number.' });
+
+    const gatewayPayment = { gateway: req.body.payment_method, phone: momoPhone.replace(/^00237/, '+237'), amount: shipment.price, platformFee: shipment.platform_fee || 0 };
+    const payment = await withMobileMoneyFallback(gatewayPayment.gateway, gatewayPayment.amount, (gateway) => initiateP2PGatewayPayment({
+      ...gatewayPayment, gateway, user: req.user, shipment, trackingCode: shipment.tracking_code, req,
+    }), {
+      onFallback: (gateway, err) => Transaction.updateMany(
+        { 'metadata.shipment_id': shipment._id, gateway, status: 'pending' },
+        { $set: { status: 'failed', 'metadata.failure_reason': `Not started (${String(err.message).slice(0, 120)}); tried the next Mobile Money route` } },
+      ).catch(() => {}),
+    });
+    await Shipment.updateOne({ _id: shipment._id }, { $set: { payment_reference: payment.reference, payment_status: 'pending', payment_method: 'mobile_money', paid_by: req.user._id } });
+    return res.json({ success: true, message: 'Approve the payment on your phone', data: { payment, shipment: { _id: shipment._id, tracking_code: shipment.tracking_code, price: shipment.price } } });
+  } catch (err) {
+    console.error('[p2p] payExistingP2PShipment error:', err.message);
+    return res.status(502).json({ success: false, message: err.message || 'Could not start the payment. Try again.' });
+  }
+};
 
 // Only the delivery's agency, the rider carrying it, or an admin handle the delivery code.
 const handlesDelivery = async (user, shipment) => {
@@ -982,6 +1047,7 @@ const lookupUser = async (req, res) => {
 };
 
 module.exports = {
+  payExistingP2PShipment,
   initiateP2PGatewayPayment,
   getP2PQuote,
   createP2PShipment,
