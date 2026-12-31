@@ -11,7 +11,8 @@ import {
   Smartphone, Download, Monitor, Apple, Type, Check, AtSign, Copy
 } from 'lucide-react';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { accountHref } from './accountHref';
 import Link from 'next/link';
 import { useAuthStore } from '@/hooks/useAuth';
 import { useTheme } from '@/context/ThemeContext';
@@ -62,6 +63,7 @@ const normalizeKycPayload = (kyc = {}) => ({
 export default function AccountPageClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const pathname = usePathname();
   const { user, deleteAccount, updateUser } = useAuthStore();
   const { theme, toggleTheme } = useTheme();
   const { language, languages, setLanguage, t } = useLanguage();
@@ -127,17 +129,17 @@ export default function AccountPageClient() {
   const handleTabChange = (tab) => {
     setActiveTab(tab);
     setViewingOrderId(null);
-    router.push(`/profile?tab=${tab}`, { scroll: false });
+    router.push(accountHref(pathname, { tab }), { scroll: false });
   };
 
   const handleViewOrder = (id) => {
     setViewingOrderId(id);
-    router.push(`/profile?tab=orders&orderId=${id}`, { scroll: false });
+    router.push(accountHref(pathname, { tab: "orders", orderId: id }), { scroll: false });
   };
 
   const handleBackToLedger = () => {
     setViewingOrderId(null);
-    router.push(`/profile?tab=orders`, { scroll: false });
+    router.push(accountHref(pathname, { tab: "orders" }), { scroll: false });
   };
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -955,7 +957,7 @@ export default function AccountPageClient() {
                                 },
                               }))}
                             />
-                            <p className="text-fs-11 text-[var(--text-secondary)]">Delivery addresses you use are kept under <a href="/profile?tab=addresses" className="font-semibold text-[var(--accent)]">Addresses</a> (up to 5).</p>
+                            <p className="text-fs-11 text-[var(--text-secondary)]">Delivery addresses you use are kept under <button type="button" onClick={() => handleTabChange("addresses")} className="font-semibold text-[var(--accent)]">Addresses</button> (up to 5).</p>
                           </div>
                         )}
 

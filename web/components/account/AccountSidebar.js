@@ -4,7 +4,8 @@ import { Moon, Sun } from 'lucide-react';
 import { useAuthStore } from '@/hooks/useAuth';
 import { useTheme } from '@/context/ThemeContext';
 import { TABS } from './constants';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { accountHref } from './accountHref';
 import { useLanguage } from '@/context/LanguageContext';
 
 export default function AccountSidebar({ activeTab, onTabChange }) {
@@ -12,6 +13,7 @@ export default function AccountSidebar({ activeTab, onTabChange }) {
   const { theme, toggleTheme } = useTheme();
   const { t } = useLanguage();
   const router = useRouter();
+  const pathname = usePathname();
 
   const filteredTabs = TABS.filter((t) => t.roles.includes(user?.role || 'customer'));
   const groupedTabs = [
@@ -26,7 +28,7 @@ export default function AccountSidebar({ activeTab, onTabChange }) {
     if (onTabChange) {
       onTabChange(tabId);
     } else {
-      router.push(`/profile?tab=${tabId}`);
+      router.push(accountHref(pathname, { tab: tabId }));
     }
   };
 
