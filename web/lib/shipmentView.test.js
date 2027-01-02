@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { statusInfo, shipmentRow, DASHBOARD_TABS } from './shipmentView';
+import { statusInfo, shipmentRow, shipmentGroup, shipmentSentence, DASHBOARD_TABS } from './shipmentView';
 
 describe('statusInfo', () => {
   it('gives plain words and a tone for every status', () => {
@@ -59,4 +59,29 @@ describe('DASHBOARD_TABS', () => {
   it('maps each tab to a status the API understands', () => {
     expect(DASHBOARD_TABS.map((t) => t.status)).toEqual(['open', 'pending', 'active', 'delivered', 'failed', 'all']);
   });
+});
+
+describe('shipmentGroup and shipmentSentence', () => {
+  const base = { _id: 's1', tracking_code: 'AUR-1', pickup_address: { quartier: 'Etoug-Ebe', city: 'Yaoundé' }, delivery_address: { quartier: 'Simbock', city: 'Yaoundé' } };
+  it('puts each shipment in the group that says what to do', () => {
+    expect(shipmentGroup({ ...base, status: 'pending' })).toBe('needs_rider');
+    expect(shipmentGroup({ ...base, status: 'pending', rider_id: { name: 'Paul' } })).toBe('on_road');
+    expect(shipmentGroup({ ...base, status: 'out_for_delivery' })).toBe('on_road');
+    expect(shipmentGroup({ ...base, status: 'delivered' })).toBe('delivered');
+    expect(shipmentGroup({ ...base, status: 'failed' })).toBe('failed');
+    expect(shipmentGroup({ ...base, status: 'cancelled' })).toBe('other');
+  });
+  it('says in one line what is happening, with the rider by first name', () => {
+    expect(shipmentSentence({ ...base, status: 'pending', rider_id: { name: 'Paul Essomba' } })).toBe('Offered to Paul · from Etoug-Ebe, Yaoundé');
+    expect(shipmentSentence({ ...base, status: 'assigned', rider_id: { name: 'Paul Essomba' } })).toBe('Paul is going to pick up · from Etoug-Ebe, Yaoundé');
+    expect(shipmentSentence({ ...base, status: 'out_for_delivery', rider_id: { name: 'Grace N' }, price: 1200, payment_status: 'pending' })).toBe('Grace is delivering · not paid yet');
+    expect(shipmentSentence({ ...base, status: 'delivered', proof_of_delivery: { receiver_name: 'Jean' } })).toBe('Received by Jean');
+    expect(shipmentSentence({ ...base, status: 'failed', failure_reason: 'customer_unreachable' })).toBe('Failed · customer unreachable');
+  });
+});
+
+it('names the store for a marketplace order, and never shows an empty "from"', () => {
+  const order = { _id: 's9', status: 'assigned', rider_id: { name: 'Paul' }, order_id: { products: [] }, vendor_id: { store_name: 'Mama Shop' }, delivery_address: { quartier: 'Bastos' } };
+  expect(shipmentSentence(order)).toBe('Paul is going to pick up · from Mama Shop');
+  expect(shipmentSentence({ _id: 's8', status: 'pending' })).toBe('No rider yet');
 });

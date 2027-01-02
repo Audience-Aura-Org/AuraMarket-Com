@@ -312,6 +312,7 @@ const getFirmShipments = async (req, res, next) => {
         const unordered = await Shipment.find({ _id: { $in: ids } })
           .populate(populateOrder)
           .populate('vendor_id', 'store_name phone branding.logo user_id')
+          .populate('rider_id', 'name phone')
           .populate('order_id.products.product_id', 'name images');
         const map = new Map(unordered.map((s) => [s._id.toString(), s]));
         shipments = ids.map((id) => map.get(id.toString())).filter(Boolean);
@@ -320,6 +321,7 @@ const getFirmShipments = async (req, res, next) => {
       shipments = await Shipment.find(query)
         .populate(populateOrder)
         .populate('vendor_id', 'store_name phone branding.logo')
+        .populate('rider_id', 'name phone')
         .populate('order_id.products.product_id', 'name images')
         .sort('-createdAt')
         .skip(skip)
@@ -327,13 +329,14 @@ const getFirmShipments = async (req, res, next) => {
     }
 
     const baseScope = { logistics_id: firm._id, ...NOT_AWAITING_PAYMENT };
-    const [countPending, countActive, countDelivered] = await Promise.all([
+    const [countPending, countActive, countDelivered, countFailed] = await Promise.all([
       Shipment.countDocuments({ ...baseScope, status: 'pending' }),
       Shipment.countDocuments({
         ...baseScope,
         status: { $in: ['assigned', 'picked_up', 'in_transit', 'out_for_delivery'] },
       }),
       Shipment.countDocuments({ ...baseScope, status: 'delivered' }),
+      Shipment.countDocuments({ ...baseScope, status: 'failed' }),
     ]);
 
     res.status(200).json({
@@ -348,6 +351,7 @@ const getFirmShipments = async (req, res, next) => {
           pending: countPending,
           active: countActive,
           delivered: countDelivered,
+          failed: countFailed,
         },
         sortBy: sortBy === 'order_placed' ? 'order_placed' : 'assignment',
       },

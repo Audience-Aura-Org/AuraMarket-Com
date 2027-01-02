@@ -56,3 +56,32 @@ export const DASHBOARD_TABS = [
   { key: 'failed', label: 'Problems', status: 'failed' },
   { key: 'all', label: 'All', status: 'all' },
 ];
+
+const firstName = (rider) => (rider && typeof rider === 'object' && rider.name ? rider.name.trim().split(/\s+/)[0] : null);
+const ON_ROAD = new Set(['assigned', 'picked_up', 'in_transit', 'out_for_delivery']);
+
+/** Which "what to do" group a shipment belongs to on the agency's shipments page. */
+export function shipmentGroup(s) {
+  if (s.status === 'pending') return s.rider_id ? 'on_road' : 'needs_rider';
+  if (ON_ROAD.has(s.status)) return 'on_road';
+  if (s.status === 'delivered' || s.status === 'failed') return s.status;
+  return 'other';
+}
+
+/** One plain line saying what is happening with a shipment right now. */
+export function shipmentSentence(s) {
+  const rider = firstName(s.rider_id);
+  const origin = shipmentRow(s).from;
+  const from = origin && origin !== '—' ? ` · from ${origin}` : '';
+  const unpaid = typeof s.price === 'number' && s.payment_status !== 'paid' ? ' · not paid yet' : '';
+  switch (s.status) {
+    case 'pending': return `${rider ? `Offered to ${rider}` : 'No rider yet'}${from}`;
+    case 'assigned': return `${rider || 'The rider'} is going to pick up${from}${unpaid}`;
+    case 'picked_up':
+    case 'in_transit': return `${rider || 'The rider'} has it · on the road${unpaid}`;
+    case 'out_for_delivery': return `${rider || 'The rider'} is delivering${unpaid}`;
+    case 'delivered': return s.proof_of_delivery?.receiver_name ? `Received by ${s.proof_of_delivery.receiver_name}` : 'Delivered';
+    case 'failed': return s.failure_reason ? `Failed · ${String(s.failure_reason).replace(/_/g, ' ')}` : 'Failed';
+    default: return statusInfo(s.status).label;
+  }
+}

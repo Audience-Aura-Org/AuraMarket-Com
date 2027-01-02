@@ -198,6 +198,22 @@ describe('GET /logistics/shipments/firm', () => {
     expect(res.body.data.shipments.length).toBeGreaterThanOrEqual(1)
   })
 
+  it('names the rider on each shipment and counts failed deliveries', async () => {
+    const rider = await createUser({ name: 'Paul Essomba' })
+    await makeShipment((await makeOrder())._id, { rider_id: rider._id })
+    await makeShipment((await makeOrder())._id, { status: 'failed' })
+
+    for (const sortBy of ['assignment', 'order_placed']) {
+      const res = await request(app)
+        .get('/api/v1/logistics/shipments/firm').query({ sortBy })
+        .set(authHeader(signToken(logisticsUser)))
+      expect(res.status).toBe(200)
+      expect(res.body.meta.counts.failed).toBe(1)
+      const withRider = res.body.data.shipments.find((s) => s.rider_id)
+      expect(withRider.rider_id).toMatchObject({ name: 'Paul Essomba' })
+    }
+  })
+
   it('blocks a customer with 403', async () => {
     const res = await request(app)
       .get('/api/v1/logistics/shipments/firm')
