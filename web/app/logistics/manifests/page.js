@@ -2,67 +2,52 @@
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Agency: every shipment, filtered by status and searchable by tracking code.
+ * Same plain list as the Deliveries dashboard; tapping a row opens the shipment
+ * here (?shipmentId=…), so it also works inside a manager's workspace.
+ */
 import { useEffect, useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
-import {
-  Loader2,
-  Cuboid,
-  Search,
-  RefreshCw,
-  Package,
-  ChevronRight,
-  ChevronLeft,
-  ArrowRight,
-  LayoutDashboard,
-  LineChart,
-  Activity,
-  MapPin,
-} from "lucide-react";
+import { ArrowUpDown, ChevronLeft, ChevronRight, Loader2, Package, RefreshCw, Search } from "lucide-react";
 import api from "@/services/api";
 import { useAuthStore } from "@/hooks/useAuth";
-import { useWalletBalance } from "@/hooks/useWalletBalance";
-import StatCard from "@/components/layout/StatCard";
 import ShipmentStatusModal from "@/components/logistics/ShipmentStatusModal";
 import ShareTrackingLink from "@/components/logistics/ShareTrackingLink";
 import AssignRiderPanel from "@/components/logistics/AssignRiderPanel";
 import ShipmentPlan from "@/components/admin/ShipmentPlan";
-import { summarizeLineItems, destinationLine } from "@/lib/logistics";
-import {
-  LogisticsSubpageHeader,
-  LogisticsShortcutsRow,
-} from "@/components/logistics/LogisticsSubpageShell";
+import { statusInfo, shipmentRow } from "@/lib/shipmentView";
+import { Chip, PlainHeader, PlainList, PlainPage, PlainRow, QuietButton, StatusDot } from "@/components/plain";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 12;
 
-const isRecord = (value) => value && typeof value === "object";
+const STATUS_TABS = [
+  { value: "all", label: "All" },
+  { value: "pending", label: "To pick up" },
+  { value: "active", label: "On the road" },
+  { value: "delivered", label: "Delivered" },
+  { value: "failed", label: "Failed" },
+  { value: "cancelled", label: "Handled by vendor" },
+];
 
-const displayName = (value, fields = ["name"], fallback = "—") => {
-  if (!isRecord(value)) return fallback;
-  for (const field of fields) {
-    const candidate = value[field];
-    if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
-  }
-  return fallback;
+const TONE_TEXT = {
+  amber: "text-amber-600",
+  blue: "text-sky-600",
+  green: "text-emerald-600",
+  red: "text-rose-600",
+  gray: "text-[var(--text-secondary)]",
 };
 
-const STATUS_BADGE = {
-  pending:          "bg-amber-500/10 text-amber-600",
-  assigned:         "bg-purple-500/10 text-purple-600",
-  picked_up:        "bg-blue-500/10 text-blue-600",
-  in_transit:       "bg-indigo-500/10 text-indigo-500",
-  out_for_delivery: "bg-cyan-500/10 text-cyan-600",
-  delivered:        "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  failed:           "bg-rose-500/10 text-rose-600",
-  cancelled:        "bg-rose-500/10 text-rose-600",
+const money = (n) => `${Number(n || 0).toLocaleString()} XAF`;
+const shortDate = (d) => {
+  const date = new Date(d);
+  return date.toDateString() === new Date().toDateString()
+    ? date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
+    : date.toLocaleDateString(undefined, { day: "numeric", month: "short" });
 };
-
 
 export default function LogisticsManifestsPage() {
-  const router = useRouter();
   const user = useAuthStore((s) => s.user);
-
-  const { displayedBalance: balance } = useWalletBalance();
 
   const [loading, setLoading]               = useState(true);
   const [updating, setUpdating]             = useState(false);
@@ -165,9 +150,12 @@ export default function LogisticsManifestsPage() {
     if (user?.role === "logistics") fetchManifests();
   }, [user, fetchManifests]);
 
-  const handleSearchKey = (e) => {
-    if (e.key === "Enter") { setSearch(searchInput.trim()); setCurrentPage(1); }
-  };
+  // Search as the partner types, without a request per keystroke.
+  useEffect(() => {
+    const t = setTimeout(() => setSearch(searchInput.trim()), 350);
+    return () => clearTimeout(t);
+  }, [searchInput]);
+  useEffect(() => { setCurrentPage(1); }, [search]);
 
   const openShipmentDetail = (shipment) => {
     setViewingShipmentId(shipment._id);
@@ -194,338 +182,133 @@ export default function LogisticsManifestsPage() {
 
   if (user?.role !== "logistics") return null;
 
-  return (
-    <div className="flex w-full min-w-0 flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] pb-[max(5.5rem,env(safe-area-inset-bottom,1.25rem))] lg:pb-10">
 
-      {/* ── Header ── */}
-      <LogisticsSubpageHeader
-        Icon={Cuboid}
-        title="Manifests"
-        accentTitle="Ledger"
-        tag="Live Ledger"
-        hint={`${total} total tickets`}
+  const rows = shipments.map((s) => ({ ...shipmentRow(s), raw: s }));
+  const chipCount = { pending: counts.pending, active: counts.active, delivered: counts.delivered };
+
+  // ── Detail view (kept in the page so it also works inside a manager's workspace) ──
+  if (viewingShipmentId) {
+    return (
+      <PlainPage wide className="pb-[max(5.5rem,env(safe-area-inset-bottom,1.25rem))] lg:pb-10">
+        <div className="flex items-center gap-1 pt-3">
+          <button type="button" onClick={handleBack} className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-fs-14 font-medium text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]">
+            <ChevronLeft className="size-5" /> All shipments
+          </button>
+        </div>
+        {detailLoading && !selectedShipment ? (
+          <div className="flex min-h-[200px] items-center justify-center gap-2 py-12 text-fs-13 text-[var(--text-secondary)]">
+            <Loader2 className="size-5 animate-spin" /> Loading shipment…
+          </div>
+        ) : selectedShipment ? (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <ShareTrackingLink shipment={selectedShipment} />
+            <ShipmentStatusModal
+              embedded open
+              shipment={selectedShipment}
+              riderPanel={<div className="space-y-3">
+                <AssignRiderPanel shipment={selectedShipment} inline />
+                {/* Exact spots, descriptions, directions and the route. */}
+                <ShipmentPlan shipmentId={selectedShipment._id} url={`/logistics/shipments/${selectedShipment._id}/plan`} title="Pickup & drop-off" />
+              </div>}
+              updateData={updateData}
+              setUpdateData={setUpdateData}
+              updating={updating}
+              onBack={handleBack}
+              onClose={handleBack}
+              onSubmit={handleStatusUpdate}
+            />
+          </div>
+        ) : null}
+      </PlainPage>
+    );
+  }
+
+  return (
+    <PlainPage wide className="pb-[max(5.5rem,env(safe-area-inset-bottom,1.25rem))] lg:pb-10">
+      <PlainHeader
+        title="All shipments"
+        subtitle={`${total} in total`}
         actions={
-          <>
-            <div className="relative w-full sm:w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[var(--text-secondary)] opacity-40" />
-              <input
-                type="text"
-                placeholder="Find tracking code…"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                onKeyDown={handleSearchKey}
-                className="h-9 w-full rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-primary)] pl-9 pr-3 text-fs-11 font-semibold placeholder:text-fs-11 placeholder:font-normal placeholder:opacity-50 outline-none focus:border-[var(--accent)]/50 focus:ring-1 focus:ring-[var(--accent)]/20 transition-all"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={() => fetchManifests()}
-              className="flex size-11 min-h-[2.75rem] min-w-[2.75rem] touch-manipulation items-center justify-center rounded-xl border border-[var(--glass-border)] text-[var(--text-secondary)] transition-all hover:bg-white/5 active:scale-95"
-              aria-label="Refresh"
-            >
-              <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
-            </button>
-          </>
+          <button type="button" onClick={() => fetchManifests()} aria-label="Refresh" className="grid size-11 place-items-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] active:scale-95">
+            <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
+          </button>
         }
       />
 
-      {/* ── Detail view ── */}
-      {viewingShipmentId ? (
-        <div className="flex h-full min-h-0 w-full flex-1 flex-col px-3 py-5 sm:px-5 sm:py-6 md:px-8 md:py-8">
-          {detailLoading && !selectedShipment ? (
-            <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 py-12">
-              <Loader2 className="size-8 animate-spin text-[var(--accent)] opacity-60" />
-              <p className="text-fs-11 font-medium text-[var(--text-secondary)]">Loading shipment…</p>
-            </div>
-          ) : selectedShipment ? (
-            <div className="flex h-full min-h-0 flex-1 flex-col animate-in fade-in slide-in-from-bottom-3 duration-500">
-              <ShareTrackingLink shipment={selectedShipment} />
-              <ShipmentStatusModal
-                embedded open
-                shipment={selectedShipment}
-                riderPanel={<div className="space-y-3">
-                  <AssignRiderPanel shipment={selectedShipment} inline />
-                  {/* Exact spots, descriptions, directions and the route. */}
-                  {selectedShipment?._id && <ShipmentPlan shipmentId={selectedShipment._id} url={`/logistics/shipments/${selectedShipment._id}/plan`} title="Pickup & drop-off" />}
-                </div>}
-                updateData={updateData}
-                setUpdateData={setUpdateData}
-                updating={updating}
-                onBack={handleBack}
-                onClose={handleBack}
-                onSubmit={handleStatusUpdate}
-              />
-            </div>
-          ) : null}
+      <div className="space-y-3">
+        <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]" role="tablist" aria-label="Status">
+          {STATUS_TABS.map((t) => (
+            <Chip key={t.value} role="tab" selected={statusFilter === t.value} onClick={() => { setStatusFilter(t.value); setCurrentPage(1); }}>
+              {t.label}
+              {chipCount[t.value] > 0 && <span className="tabular-nums opacity-70">{chipCount[t.value]}</span>}
+            </Chip>
+          ))}
+        </div>
+        <div className="flex items-center gap-2">
+          <label className="relative min-w-0 flex-1">
+            <span className="sr-only">Search by tracking code</span>
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[var(--text-secondary)]" />
+            <input value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder="Tracking code"
+              className="h-11 w-full rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] pl-10 pr-3 text-fs-14 outline-none focus:ring-2 focus:ring-[var(--text-primary)]/15" />
+          </label>
+          <label className="relative shrink-0">
+            <span className="sr-only">Sort</span>
+            <ArrowUpDown className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[var(--text-secondary)]" />
+            <select value={sortBy} onChange={(e) => { setSortBy(e.target.value); setCurrentPage(1); }}
+              className="h-11 appearance-none rounded-full border border-[var(--glass-border)] bg-[var(--bg-secondary)] pl-8 pr-3 text-fs-13 font-medium text-[var(--text-primary)] outline-none">
+              <option value="order_placed">Newest order</option>
+              <option value="assignment">Newest assigned</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      {loading && rows.length === 0 ? (
+        <ul aria-label="Loading shipments" className="mt-2 divide-y divide-[var(--glass-border)]">
+          {[0, 1, 2, 3].map((i) => (
+            <li key={i} className="flex items-center gap-3 py-4">
+              <div className="size-2.5 rounded-full bg-[var(--bg-secondary)]" />
+              <div className="flex-1 space-y-2"><div className="h-3.5 w-1/2 rounded bg-[var(--bg-secondary)]" /><div className="h-3 w-3/4 rounded bg-[var(--bg-secondary)]" /></div>
+            </li>
+          ))}
+        </ul>
+      ) : rows.length === 0 ? (
+        <div className="px-6 py-14 text-center">
+          <Package className="mx-auto mb-3 size-8 text-[var(--text-secondary)] opacity-40" />
+          <p className="text-fs-14 font-medium">{search ? "No shipment with that code" : "No shipments here"}</p>
+          <p className="mt-1 text-fs-12 text-[var(--text-secondary)]">Try another status above.</p>
         </div>
       ) : (
-        <div className="mx-auto w-full min-w-0 max-w-[1600px] space-y-6 px-4 py-5 sm:space-y-8 md:px-8 md:py-8">
-
-          {/* ── KPI cards — same StatCard grid as dashboard ── */}
-          {(() => {
-            const totalShipments = counts.active + counts.pending + counts.delivered || 1;
-            const activePct  = Math.round((counts.active    / totalShipments) * 100);
-            const pendingPct = Math.round((counts.pending   / totalShipments) * 100);
-            const delivPct   = Math.round((counts.delivered / totalShipments) * 100);
-            return (
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-                <StatCard label="Wallet" value={`${balance.toLocaleString()} XAF`} sub="Available balance" icon="account_balance_wallet" color="purple" href="/logistics/wallet" footer="Tap to manage funds" />
-                <StatCard label="In transit" value={String(counts.active)} sub="Pickup → delivery" icon="local_shipping" color="indigo" progress={activePct} footer={`${activePct}% of workload`} />
-                <StatCard label="Awaiting pickup" value={String(counts.pending)} sub="Open assignments" icon="schedule" color="amber" progress={pendingPct} footer={`${pendingPct}% of workload`} />
-                <StatCard label="Delivered" value={String(counts.delivered)} sub="Closed successfully" icon="verified" color="emerald" progress={delivPct} footer={`${delivPct}% success rate`} />
-              </div>
-            );
-          })()}
-
-          {/* ── Quick nav ── */}
-          <LogisticsShortcutsRow
-            links={[
-              { label: "Dashboard", sub: "Ops overview",   icon: LayoutDashboard, href: "/logistics/dashboard" },
-              { label: "Pricing",   sub: "Zones & rates",  icon: LineChart,        href: "/logistics/pricing"   },
-              { label: "Analytics", sub: "Performance",    icon: Activity,         href: "/logistics/analytics" },
-            ]}
-          />
-
-          {/* ── Shipment ledger ── */}
-          <section className="rounded-[2rem] border border-[var(--glass-border)] bg-[var(--bg-primary)]/70 shadow-sm md:backdrop-blur-xl p-3 sm:p-4 md:p-8">
-            <div className="mb-6 flex flex-col gap-4 md:mb-8 md:flex-row md:items-end md:justify-between">
-              <div className="flex items-center gap-2 md:gap-3">
-                <Cuboid className="size-5 shrink-0 text-[var(--accent)]" strokeWidth={1.4} />
-                <div>
-                  <h2 className="text-sm font-bold tracking-tight md:text-base">Active Assignments</h2>
-                  <p className="mt-0.5 text-fs-10 font-medium text-[var(--text-secondary)] opacity-70 md:text-fs-11">
-                    {sortBy === "order_placed" ? "Sorted by customer order date (newest first)." : "Sorted by assignment time (newest first)."}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
-                <select
-                  value={sortBy}
-                  onChange={(e) => { setSortBy(e.target.value); setCurrentPage(1); }}
-                  className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-fs-10 font-semibold text-[var(--text-primary)] outline-none transition focus:ring-2 focus:ring-[var(--accent)]/40 sm:w-auto sm:min-h-10"
-                >
-                  <option value="order_placed">📅 Recent orders</option>
-                  <option value="assignment">🚚 Recent assignments</option>
-                </select>
-                <select
-                  value={statusFilter}
-                  onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
-                  className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-primary)] px-3 py-2.5 text-fs-10 font-semibold text-[var(--text-primary)] outline-none transition focus:ring-2 focus:ring-[var(--accent)]/40 sm:w-auto sm:min-h-10"
-                >
-                  <option value="all">📦 All statuses</option>
-                  <option value="pending">⏳ Pending</option>
-                  <option value="active">🔄 In transit (active)</option>
-                  <option value="assigned">✓ Assigned</option>
-                  <option value="picked_up">📤 Picked up</option>
-                  <option value="in_transit">🚗 In transit</option>
-                  <option value="out_for_delivery">🏃 Out for delivery</option>
-                  <option value="delivered">✅ Delivered</option>
-                  <option value="failed">❌ Failed</option>
-                  <option value="cancelled">🛑 Cancelled / vendor</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Loading */}
-            {loading && shipments.length === 0 ? (
-              <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 py-12">
-                <Loader2 className="size-8 animate-spin text-[var(--accent)] opacity-60" />
-                <p className="text-fs-11 font-medium text-[var(--text-secondary)]">Synchronising ledger…</p>
-              </div>
-            ) : (
-              <>
-                {/* Desktop table */}
-                <div className="hidden overflow-x-auto md:block">
-                  <table className="w-full text-left">
-                    <thead>
-                      <tr className="text-fs-10 font-semibold uppercase tracking-wide text-[var(--text-secondary)] opacity-45 md:text-fs-11">
-                        <th className="pb-3 pr-3">Tracking</th>
-                        <th className="pb-3 pr-3">Vendor</th>
-                        <th className="pb-3 pr-3">Receiver</th>
-                        <th className="pb-3 pr-3">Items</th>
-                        <th className="pb-3 pr-3">Route</th>
-                        <th className="pb-3 pr-3">Date</th>
-                        <th className="pb-3 pr-3">Fee</th>
-                        <th className="pb-3 pr-3">Status</th>
-                        <th className="pb-3 text-right">Open</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--glass-border)]">
-                      {shipments.map((s) => {
-                        const order = s.order_id;
-                        const vendor = s.vendor_id;
-                        const customer = order?.customer_id;
-                        const dest  = destinationLine(s);
-                        const isP2P = s.type === "p2p";
-                        const placed = (order?.createdAt || s.createdAt)
-                          ? new Date(order?.createdAt || s.createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
-                          : "—";
-                        const fee = typeof s.price === "number" ? `${s.price.toLocaleString()} XAF` : "—";
-                        const badgeCls = STATUS_BADGE[s.status] || "bg-[var(--bg-secondary)] text-[var(--text-secondary)]";
-                        const vendorName = isP2P
-                          ? displayName(s.booked_by, ["name"]) || displayName(s.guest_booker, ["name"])
-                          : displayName(vendor, ["store_name", "name"]);
-                        const customerName = displayName(customer, ["name"]);
-                        const receiverName = isP2P
-                          ? displayName(s.other_party, ["name"])
-                          : s.proof_of_delivery?.receiver_name || customerName || "—";
-                        return (
-                          <tr key={s._id} className="group hover:bg-white/[0.02]">
-                            <td className="py-3 pr-3 align-top">
-                              <p className="font-mono text-fs-11 font-semibold tracking-tight">{s.tracking_code || "—"}</p>
-                              <p className="text-fs-10 font-medium opacity-40">#{s._id?.slice(-8).toUpperCase()}</p>
-                            </td>
-                            <td className="py-3 pr-3 align-top">
-                              <p className="truncate text-fs-11 font-semibold text-[var(--text-primary)]">{vendorName}</p>
-                            </td>
-                            <td className="py-3 pr-3 align-top">
-                              <p className="truncate text-fs-11 text-[var(--text-primary)]">{receiverName}</p>
-                            </td>
-                            <td className="max-w-[220px] py-3 pr-3 align-top">
-                              <p className="line-clamp-2 text-fs-11 leading-snug text-[var(--text-primary)]">{summarizeLineItems(order)}</p>
-                              {order?.products?.length ? (
-                                <p className="mt-0.5 text-fs-10 font-medium text-[var(--text-secondary)] opacity-55">
-                                  {order.products.length} line{order.products.length === 1 ? "" : "s"}
-                                </p>
-                              ) : null}
-                            </td>
-                            <td className="py-3 pr-3 align-top">
-                              <div className="flex items-center gap-1.5 text-fs-11 font-semibold">
-                                <span className="truncate max-w-[80px]">{s.pickup_address?.quartier || "Pickup"}</span>
-                                <ArrowRight className="size-3 shrink-0 text-[var(--accent)] opacity-50" />
-                                <span className="truncate max-w-[80px]">{dest.main}</span>
-                              </div>
-                              {dest.sub && <p className="truncate text-fs-10 opacity-50">{dest.sub}</p>}
-                            </td>
-                            <td className="whitespace-nowrap py-3 pr-3 align-top text-fs-11 text-[var(--text-secondary)]">{placed}</td>
-                            <td className="py-3 pr-3 align-top font-mono text-fs-11 font-semibold">{fee}</td>
-                            <td className="py-3 pr-3 align-top">
-                              <span className={`inline-flex rounded-full px-2.5 py-0.5 text-fs-10 font-semibold tracking-tight ${badgeCls}`}>
-                                {s.status === "cancelled" ? "Vendor managed" : s.status?.replace(/_/g, " ")}
-                              </span>
-                            </td>
-                            <td className="py-3 text-right align-top">
-                              <button
-                                type="button"
-                                onClick={() => openShipmentDetail(s)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-[var(--glass-border)] bg-[var(--bg-primary)] px-2 py-1 text-fs-10 font-semibold opacity-80 transition hover:border-[var(--accent)]/40 hover:opacity-100"
-                              >
-                                View <ChevronRight className="size-3.5" />
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Mobile cards */}
-                <div className="space-y-3 md:hidden">
-                  {shipments.map((s) => {
-                    const order = s.order_id;
-                    const vendor = s.vendor_id;
-                    const customer = order?.customer_id;
-                    const dest  = destinationLine(s);
-                    const badgeCls = STATUS_BADGE[s.status] || "bg-[var(--bg-secondary)] text-[var(--text-secondary)]";
-                    const isP2P = s.type === "p2p";
-                    const vendorName = isP2P
-                      ? displayName(s.booked_by, ["name"]) || displayName(s.guest_booker, ["name"])
-                      : displayName(vendor, ["store_name", "name"]);
-                    const customerName = displayName(customer, ["name"]);
-                    const receiverName = isP2P
-                      ? displayName(s.other_party, ["name"])
-                      : s.proof_of_delivery?.receiver_name || customerName || "—";
-                    const isTerminal = ["delivered", "cancelled", "failed"].includes(s.status);
-                    const placedDate = (order?.createdAt || s.createdAt)
-                      ? new Date(order?.createdAt || s.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })
-                      : "—";
-                    return (
-                      <div
-                        key={s._id}
-                        onClick={() => openShipmentDetail(s)}
-                        className="cursor-pointer rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)]/10 p-4 transition active:scale-[0.98] hover:border-[var(--accent)]/20"
-                      >
-                        {/* Top: status badge + date + fee */}
-                        <div className="flex items-center justify-between mb-3">
-                          <span className={`inline-flex items-center rounded-lg px-2.5 py-1 text-fs-10 font-bold capitalize ${badgeCls}`}>
-                            {s.status?.replace(/_/g, " ")}
-                          </span>
-                          <div className="flex items-center gap-3">
-                            <span className="text-fs-10 text-[var(--text-secondary)] opacity-40">{placedDate}</span>
-                            <span className="text-fs-12 font-black text-[var(--text-primary)]">{typeof s.price === "number" ? s.price.toLocaleString() : "—"} <span className="text-fs-9 font-bold opacity-30">XAF</span></span>
-                          </div>
-                        </div>
-
-                        {/* Tracking code row */}
-                        <div className="flex items-center gap-2 mb-3">
-                          <p className="font-mono text-fs-13 font-bold text-[var(--text-primary)] tracking-wide">{s.tracking_code || "—"}</p>
-                          {isP2P && <span className="text-fs-8 font-bold px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-600 uppercase">P2P</span>}
-                        </div>
-
-                        {/* Route: From → To inline */}
-                        <div className="flex items-center gap-2 text-fs-11">
-                          <div className="flex-1 min-w-0">
-                            <p className="font-bold text-[var(--text-primary)] truncate">{vendorName}</p>
-                            <p className="text-fs-10 text-[var(--text-secondary)] opacity-40 truncate">{s.pickup_address?.quartier || s.pickup_address?.city || "Pickup"}</p>
-                          </div>
-                          <ArrowRight className="size-4 shrink-0 text-[var(--accent)] opacity-40" />
-                          <div className="flex-1 min-w-0 text-right">
-                            <p className="font-bold text-[var(--text-primary)] truncate">{receiverName}</p>
-                            <p className="text-fs-10 text-[var(--text-secondary)] opacity-40 truncate">{dest.main}{dest.sub ? `, ${dest.sub}` : ""}</p>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {shipments.length === 0 && !loading ? (
-                  <div className="py-14 text-center">
-                    <Package className="mx-auto mb-3 size-10 opacity-25" />
-                    <p className="text-fs-12 font-medium text-[var(--text-secondary)] opacity-70">
-                      No shipments match this filter.
-                    </p>
-                  </div>
-                ) : null}
-
-                {/* Pagination */}
-                {total > 0 ? (
-                  <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-[var(--glass-border)] pt-6 sm:flex-row">
-                    <p className="text-center text-fs-10 font-medium text-[var(--text-secondary)] opacity-70 sm:text-left">
-                      Showing <span className="font-bold text-[var(--text-primary)]">{(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, total)}</span> of <span className="font-bold text-[var(--text-primary)]">{total}</span> tickets
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={currentPage <= 1 || loading}
-                        onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                        className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-[var(--glass-border)] px-2 py-2 text-fs-10 font-semibold transition enabled:hover:bg-[var(--bg-secondary)] disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
-                      >
-                        <ChevronLeft className="size-4" /> <span className="hidden sm:inline">Previous</span>
-                      </button>
-                      <div className="flex items-center gap-1">
-                        <span className="min-w-[3rem] text-center font-mono text-fs-11 font-semibold opacity-70">
-                          {currentPage} <span className="opacity-50">/</span> {pages}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        disabled={currentPage >= pages || loading}
-                        onClick={() => setCurrentPage((p) => (p < pages ? p + 1 : p))}
-                        className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-[var(--glass-border)] px-2 py-2 text-fs-10 font-semibold transition enabled:hover:bg-[var(--bg-secondary)] disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
-                      >
-                        Next <ChevronRight className="size-4" />
-                      </button>
-                    </div>
-                  </div>
-                ) : null}
-              </>
-            )}
-          </section>
+        <div className="mt-2">
+          <PlainList>
+            {rows.map((r) => {
+              const st = statusInfo(r.status);
+              return (
+                <PlainRow key={r.id} onClick={() => openShipmentDetail(r.raw)} leading={<StatusDot tone={st.tone} />}
+                  title={r.to} sub={`From ${r.from} · ${r.what}`} value={r.fee == null ? "—" : money(r.fee)} chevron>
+                  <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-fs-12">
+                    <span className={`font-medium ${TONE_TEXT[st.tone]}`}>{st.label}</span>
+                    {r.needsRider && <span className="font-medium text-amber-600">Needs a rider</span>}
+                    <span className="text-[var(--text-secondary)]">{r.kind} · <span className="font-mono">{r.code}</span>{r.when ? ` · ${shortDate(r.when)}` : ""}</span>
+                  </span>
+                </PlainRow>
+              );
+            })}
+          </PlainList>
         </div>
       )}
-    </div>
+
+      {pages > 1 && (
+        <div className="flex items-center justify-between gap-3 border-t border-[var(--glass-border)] pt-4 text-fs-12">
+          <QuietButton disabled={currentPage <= 1 || loading} onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}>
+            <ChevronLeft className="size-4" /> Newer
+          </QuietButton>
+          <span className="tabular-nums text-[var(--text-secondary)]">{(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, total)} of {total}</span>
+          <QuietButton disabled={currentPage >= pages || loading} onClick={() => setCurrentPage((p) => (p < pages ? p + 1 : p))}>
+            Older <ChevronRight className="size-4" />
+          </QuietButton>
+        </div>
+      )}
+    </PlainPage>
   );
 }
