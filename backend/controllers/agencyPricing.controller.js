@@ -20,7 +20,7 @@ const myAgency = (user) => LogisticsCompany.findOne({ user_id: user._id });
 const view = (firm) => {
   const p = firm.pricing?.toObject ? firm.pricing.toObject() : (firm.pricing || {});
   return {
-    pricing: { ...p, mode: p.mode || 'district', cross_city: { city_pairs: [], ...(p.cross_city || {}) } },
+    pricing: { ...p, mode: 'distance', cross_city: { city_pairs: [], ...(p.cross_city || {}) } },
     service_regions: firm.service_regions || [],
     quartier_count: (firm.quartier_prices || []).length,
   };
@@ -61,7 +61,7 @@ const setRules = async (req, res, next) => {
     const p = firm.pricing || {};
     if (p.max_fee > 0 && p.max_fee < p.min_fee) return fail(res, 400, 'Within-city maximum must be above the minimum (or 0 for no cap).');
     if (p.cross_city?.max_fee > 0 && p.cross_city.max_fee < p.cross_city.min_fee) return fail(res, 400, 'Cross-city maximum must be above the minimum (or 0 for no cap).');
-    if (p.mode === 'distance' && !(p.base_fee > 0 || p.per_km > 0 || p.min_fee > 0)) return fail(res, 400, 'Set a base fee, a price per km or a minimum before switching to distance pricing.');
+    if (!(p.base_fee > 0 || p.per_km > 0 || p.min_fee > 0)) return fail(res, 400, 'Set a base fee, a price per km or a minimum.');
 
     await firm.save();
     const after = view(firm);

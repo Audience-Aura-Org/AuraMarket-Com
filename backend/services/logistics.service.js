@@ -364,9 +364,19 @@ const createShipmentsForOrder = async (order, quartier, logisticsId, session = n
   const vendorIds = Object.keys(productsByVendor);
   const vendors = await Vendor.find({ _id: { $in: vendorIds } }).session(session);
 
-  const { perShipmentFee, perVendor } = await calculateShipmentFees(vendors, quartier, logisticsId, {
-    dropoff: typeof shipping_address?.toObject === 'function' ? shipping_address.toObject() : shipping_address,
-  });
+  // The order is already paid: if the trip can no longer be priced (e.g. a quartier
+  // with no map position and no pin), split the fee the customer paid instead of
+  // leaving the order without a delivery.
+  let perShipmentFee, perVendor;
+  try {
+    ({ perShipmentFee, perVendor } = await calculateShipmentFees(vendors, quartier, logisticsId, {
+      dropoff: typeof shipping_address?.toObject === 'function' ? shipping_address.toObject() : shipping_address,
+    }));
+  } catch (err) {
+    const paid = Number(order.shipping_fee);
+    if (!(paid > 0) || !vendors.length) throw err;
+    perShipmentFee = Math.round(paid / vendors.length);
+  }
   // A distance-priced single-vendor order keeps the fee the customer was charged, so
   // a re-routed road distance after payment never changes what the agency is owed.
   const chargedFee = perVendor && vendors.length === 1 && Number(order.shipping_fee) > 0 ? Number(order.shipping_fee) : null;

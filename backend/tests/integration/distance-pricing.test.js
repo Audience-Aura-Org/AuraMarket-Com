@@ -96,11 +96,13 @@ describe('priceDelivery', () => {
 })
 
 describe('Agency pricing rules', () => {
-  it('reads, saves and validates the rules; district stays the default', async () => {
+  it('reads, saves and validates the rules; every agency prices by distance', async () => {
     const fresh = await createLogisticsUser()
     await LogisticsCompany.create({ user_id: fresh._id, company_name: 'New', contact_email: faker.internet.email().toLowerCase(), contact_phone: '+237600000098' })
     const def = await request(app).get('/api/v1/logistics/pricing/rules').set(authHeader(signToken(fresh)))
-    expect(def.body.data.pricing.mode).toBe('district')
+    expect(def.body.data.pricing.mode).toBe('distance')
+    const byQuartier = await request(app).patch('/api/v1/logistics/pricing/rules').set(auth()).send({ pricing: { mode: 'district' } })
+    expect(byQuartier.status).toBe(400)
 
     const bad = await request(app).patch('/api/v1/logistics/pricing/rules').set(auth()).send({ pricing: { min_fee: 1000, max_fee: 500 } })
     expect(bad.status).toBe(400)
@@ -161,13 +163,23 @@ describe('Checkout and orders', () => {
     expect(shipment.price).toBe(1234) // what the customer paid, even if the road distance changes later
   })
 
-  it('uses address distance for pinned orders and preserves unpinned district orders', async () => {
+  it('still creates the delivery of a paid order whose drop-off cannot be placed, at the fee paid', async () => {
+    const order = await Order.create({ customer_id: new mongoose.Types.ObjectId(), vendor_id: vendor._id, products: [{ product_id: new mongoose.Types.ObjectId(), vendor_id: vendor._id, name: 'Shoes', price: 5000, regular_price: 5000, quantity: 1 }],
+      subtotal: 5000, shipping_fee: 1800, total_amount: 6800, payment_method: 'wallet', shipping_method: 'logistics_partner', logistics_company_id: firm._id,
+      shipping_address: { city: 'Yaoundé', quartier: 'Nowhere' } })
+    await expect(logistics.calculateShipmentFees([vendor._id], 'Nowhere', firm._id)).rejects.toThrow(/could not place/)
+    const [shipment] = await logistics.createShipmentsForOrder(order, 'Nowhere', firm._id)
+    expect(shipment.price).toBe(1800)
+  })
+
+  it('prices an agency still saved as quartier-priced by distance, pinned or not', async () => {
     firm.pricing.mode = 'district'
     await firm.save()
     const trip = await logistics.calculateShipmentFees([vendor._id], 'Simbock', firm._id, { dropoff: { location: SIMBOCK } })
     expect(trip.totalFee).toBe(up50(Math.max(700,500+150*roadKm(ETOUG_EBE,SIMBOCK))))
     expect(trip.quotes[0].distance_km).toBe(roadKm(ETOUG_EBE,SIMBOCK))
-    expect(await logistics.calculateShipmentFees([vendor._id], 'Simbock', firm._id)).toEqual({perShipmentFee:1000,totalFee:1000})
+    // No pin: the quartier centre, not the old 1,000 XAF quartier price.
+    expect(await logistics.calculateShipmentFees([vendor._id], 'Simbock', firm._id)).toMatchObject({totalFee:up50(Math.max(700,500+150*roadKm(ETOUG_EBE,SIMBOCK)))})
   })
 })
 

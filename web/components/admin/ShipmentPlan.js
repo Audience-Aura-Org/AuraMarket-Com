@@ -4,8 +4,8 @@
  * and for the delivering agency (pass url="/logistics/shipments/:id/plan").
  * Pickup and drop-off are exact spots (place search, map pin, GPS or a saved
  * address) or, without one, the quartier centre. The road route between them gives
- * the km and minutes. Distance-priced agencies charge base + per km on that road
- * distance; others use their quartier price list; agencies may also type a fee.
+ * the km and minutes. Agencies charge base + per km on that road distance (older
+ * packages may show their old quartier price); agencies may also type a fee.
  */
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";

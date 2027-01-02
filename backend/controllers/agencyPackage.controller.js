@@ -16,7 +16,7 @@ const links = require('../services/trackingLink.service');
 const { isEnabled } = require('../utils/featureFlags');
 const { confirmedPoint } = require('../utils/geoPoint');
 const { isShipmentParty, redactShipmentForPublic } = require('../utils/trackingPrivacy');
-const { isDistance, priceDelivery } = require('../services/pricing.service');
+const { priceDelivery } = require('../services/pricing.service');
 const { recordAudit } = require('../utils/auditTrail');
 const { rememberLater } = require('../services/savedAddress.service');
 
@@ -40,15 +40,6 @@ const shareBundle = (shipment, token, agencyName) => {
   return { tracking_link: link, whatsapp_text: message, whatsapp_url: `https://wa.me/${to || ''}?text=${encodeURIComponent(message)}` };
 };
 
-/** The agency's own district price for a destination quartier (or one of its parents). */
-const districtFee = (firm, zone) => {
-  const ids = [zone._id, ...(zone.ancestors || [])].map(String);
-  const byZone = (firm.quartier_prices || []).find((p) => p.zone_id && ids.includes(p.zone_id.toString()));
-  const byName = (firm.quartier_prices || []).find((p) => p.quartier?.toLowerCase() === zone.name.toLowerCase());
-  const hit = byZone || byName;
-  return hit && Number(hit.price) > 0 ? Number(hit.price) : null;
-};
-
 const addressFrom = async (input, label) => {
   if (!input || !mongoose.isValidObjectId(input.zone_id)) return { error: `Choose the ${label} quartier.` };
   const zone = await LogisticZone.findOne({ _id: input.zone_id, type: 'quartier', is_active: { $ne: false } }).select('name ancestors').lean();
@@ -67,7 +58,7 @@ const addressFrom = async (input, label) => {
 const createPackage = async (req, res, next) => {
   try {
     if (!isEnabled(await PlatformSettings.getSettings(), 'agency_packages')) return fail(res, 403, 'Package registration is not enabled yet.');
-    const firm = await LogisticsCompany.findOne({ user_id: req.user._id }).select('company_name quartier_prices pricing service_regions').lean();
+    const firm = await LogisticsCompany.findOne({ user_id: req.user._id }).select('company_name pricing service_regions').lean();
     if (!firm) return fail(res, 404, 'Set up your delivery agency first.');
 
     const b = req.body || {};
@@ -83,21 +74,14 @@ const createPackage = async (req, res, next) => {
     const drop = await addressFrom({ ...b.delivery, phone: b.delivery?.phone || recipient.phone }, 'delivery');
     if (drop.error) return fail(res, 400, drop.error);
 
-    // The agency's own price (district list, or distance from pickup to drop-off);
-    // it may still set its own fee on its own package.
-    let quoted;
-    if (isDistance(firm,drop.address)) {
-      const q = await priceDelivery(firm, { pickup: pickup.address, dropoff: drop.address });
-      quoted = q.error ? null : q.fee;
-    } else {
-      quoted = districtFee(firm, drop.zone);
-    }
+    // The agency's own distance price from pickup to drop-off; it may still set its
+    // own fee on its own package.
+    const q = await priceDelivery(firm, { pickup: pickup.address, dropoff: drop.address });
+    const quoted = q.error ? null : q.fee;
     const entered = b.fee === undefined || b.fee === null || b.fee === '' ? null : Math.round(Number(b.fee));
     if (entered !== null && (!Number.isFinite(entered) || entered < 0)) return fail(res, 400, 'The delivery fee must be a whole XAF amount.');
     const fee = entered ?? quoted;
-    if (fee === null) return fail(res, 400, isDistance(firm,drop.address)
-      ? 'Your distance prices do not cover this trip (e.g. cross-city is off). Enter the delivery fee or update Route Pricing.'
-      : `You have no price for ${drop.zone.name} yet. Enter the delivery fee or add it in Route Pricing.`);
+    if (fee === null) return fail(res, 400, `${q.error} Enter the delivery fee, or check your Prices.`);
 
     const payer = b.payer === 'recipient' ? 'recipient' : 'sender';
     const arrangement = ARRANGEMENTS.includes(b.payment_arrangement) ? b.payment_arrangement : (payer === 'recipient' ? 'pay_on_delivery' : 'paid_to_agency');
@@ -114,7 +98,7 @@ const createPackage = async (req, res, next) => {
       agency_package: {
         reference: text(b.reference, 40) || null, payer, payment_arrangement: arrangement,
         amount_due_on_delivery: arrangement === 'pay_on_delivery' ? fee : 0,
-        fee_source: entered === null || entered === quoted ? (isDistance(firm,drop.address) ? 'distance' : 'district') : 'manual',
+        fee_source: entered === null || entered === quoted ? 'distance' : 'manual',
         photo_url: /^https:\/\//.test(b.photo_url || '') ? b.photo_url : null,
         created_by: req.user._id,
       },
@@ -173,4 +157,4 @@ const trackByLink = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-module.exports = { createPackage, createTrackingLink, trackByLink, waNumber, districtFee };
+module.exports = { createPackage, createTrackingLink, trackByLink, waNumber };

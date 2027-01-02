@@ -64,12 +64,13 @@ const LogisticsCompanySchema = new mongoose.Schema(
     },
     // How many deliveries one rider may hold at once (accepted plus open offers).
     max_active_per_rider: { type: Number, min: 1, max: 10, default: 3 },
-    // How the agency prices deliveries. 'district' (default) uses quartier_prices;
+    // How the agency prices deliveries: always 'distance' now ('district' is a legacy
+    // value that is priced by distance too; quartier_prices is no longer used).
     // 'distance' charges base + per_km on the road distance from pickup to drop-off,
     // within min/max and rounded up to round_to. Cross-city trips use a fixed price
     // for the city pair when one is set, else the cross_city per-km rate.
     pricing: {
-      mode: { type: String, enum: ['district', 'distance'], default: 'district' },
+      mode: { type: String, enum: ['district', 'distance'], default: 'distance' },
       base_fee: { type: Number, min: 0, default: 500 },
       per_km: { type: Number, min: 0, default: 150 },
       min_fee: { type: Number, min: 0, default: 500 },

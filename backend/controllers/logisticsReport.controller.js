@@ -139,7 +139,7 @@ const shipmentPlan = async (req, res, next) => {
       phone: a?.phone || null,
     };
     const firm = s.logistics_id;
-    const feeSource = s.agency_package?.fee_source || (firm?.pricing?.mode === 'distance' ? 'distance' : 'district');
+    const feeSource = s.agency_package?.fee_source || 'distance';
     res.json({
       success: true,
       data: {
@@ -149,8 +149,8 @@ const shipmentPlan = async (req, res, next) => {
         cities: { from: fromCity, to: toCity, cross_city: Boolean(fromCity && toCity && cityKey(fromCity) !== cityKey(toCity)) },
         fee: {
           price: s.price, charged: s.order_id?.shipping_fee ?? null, source: feeSource,
-          agency: firm?.company_name || null, agency_mode: firm?.pricing?.mode || 'district',
-          rates: firm?.pricing?.mode === 'distance' ? { base_fee: firm.pricing.base_fee, per_km: firm.pricing.per_km, min_fee: firm.pricing.min_fee, max_fee: firm.pricing.max_fee } : null,
+          agency: firm?.company_name || null, agency_mode: 'distance',
+          rates: firm?.pricing ? { base_fee: firm.pricing.base_fee, per_km: firm.pricing.per_km, min_fee: firm.pricing.min_fee, max_fee: firm.pricing.max_fee } : null,
         },
         rider: s.rider_id ? { name: s.rider_id.name, phone: s.rider_id.phone, vehicle_type: profile?.vehicle_type || null, vehicle_plate: profile?.vehicle_plate || null } : null,
         offer: assignment ? { status: assignment.status, mode: assignment.mode, rider: assignment.rider_id?.name || null, at: assignment.offered_at } : null,

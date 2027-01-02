@@ -22,12 +22,14 @@ let owner, firm, otherOwner, akwa, bonamoussadi, makepe
 beforeEach(async () => {
   await PlatformSettings.create([{ commission_rate: 0, commission_type: 'percentage', features: { agency_packages: true, tracking_links: true } }])
   const douala = await LogisticZone.create({ name: 'Douala', type: 'city', level: 0 })
-  const q = (name) => LogisticZone.create({ name, type: 'quartier', level: 1, parent_id: douala._id, ancestors: [douala._id] })
-  akwa = await q('Akwa'); bonamoussadi = await q('Bonamoussadi'); makepe = await q('Makèpè')
+  const q = (name, p) => LogisticZone.create({ name, type: 'quartier', level: 1, parent_id: douala._id, ancestors: [douala._id], ...(p && { centroid: { type: 'Point', coordinates: [p.lng, p.lat] } }) })
+  // Makèpè has no map position, so it cannot be priced without a pin.
+  akwa = await q('Akwa', { lat: 4.0483, lng: 9.6966 }); bonamoussadi = await q('Bonamoussadi', { lat: 4.0946, lng: 9.7427 }); makepe = await q('Makèpè')
   owner = await createLogisticsUser()
   firm = await LogisticsCompany.create({ user_id: owner._id, company_name: 'FastShip', contact_email: faker.internet.email().toLowerCase(), contact_phone: '+237600000099',
     service_regions: ['Douala'], vehicle_types: ['motorcycle'], is_verified: true,
-    quartier_prices: [{ quartier: 'Bonamoussadi', price: 1500, zone_id: bonamoussadi._id }] })
+    // A flat 1,500 XAF whatever the distance keeps the amounts below simple.
+    pricing: { mode: 'distance', base_fee: 1500, per_km: 0, min_fee: 1500, max_fee: 0, round_to: 50 } })
   otherOwner = await createLogisticsUser()
   await LogisticsCompany.create({ user_id: otherOwner._id, company_name: 'Other', contact_email: faker.internet.email().toLowerCase(), contact_phone: '+237600000098', service_regions: ['Douala'], vehicle_types: ['motorcycle'] })
 })
@@ -36,19 +38,19 @@ const body = (extra = {}) => ({
   description: 'Two boxes of shoes', category: 'clothing', reference: 'INV-2041',
   sender: { name: 'Mama Ngozi', phone: '677123456' }, recipient: { name: 'Jean Mbarga', phone: '699 98 76 54' },
   pickup: { zone_id: akwa._id, street: 'Rue 1.234', location: { lat: 4.0483, lng: 9.6966, source: 'pin' } },
-  // No pin: priced from the agency's district list. A pinned drop-off is priced by distance (see below).
+  // No pin: priced from the quartier centre. A pinned drop-off uses the exact spot (see below).
   delivery: { zone_id: bonamoussadi._id, landmark: 'Blue gate after the pharmacy' },
   ...extra,
 })
 const create = (who, extra) => request(app).post('/api/v1/logistics/packages').set(authHeader(signToken(who))).send(body(extra))
 
 describe('POST /logistics/packages', () => {
-  it('registers a package at the agency’s district price and returns a shareable link', async () => {
+  it('registers a package at the agency’s distance price and returns a shareable link', async () => {
     const res = await create(owner)
     expect(res.status).toBe(201)
     const { shipment, tracking_link, whatsapp_url, whatsapp_text } = res.body.data
     expect(shipment).toMatchObject({ type: 'agency', status: 'pending', price: 1500, payment_status: 'paid' })
-    expect(shipment.agency_package).toMatchObject({ reference: 'INV-2041', fee_source: 'district', payer: 'sender' })
+    expect(shipment.agency_package).toMatchObject({ reference: 'INV-2041', fee_source: 'distance', payer: 'sender' })
     expect(shipment.delivery_address).toMatchObject({ quartier: 'Bonamoussadi', city: 'Douala', landmark: 'Blue gate after the pharmacy' })
     expect(shipment.tracking_token_hash).toBeUndefined() // never sent to the client
     expect(tracking_link).toMatch(/\/delivery\/track\?t=[A-Za-z0-9_-]{32}$/)
@@ -56,18 +58,18 @@ describe('POST /logistics/packages', () => {
     expect(whatsapp_text).toContain(tracking_link)
   })
 
-  it('prices a pinned drop-off by road distance instead of the district list', async () => {
+  it('prices a pinned drop-off from the exact spot', async () => {
     const res = await create(owner, { delivery: { zone_id: bonamoussadi._id, landmark: 'Blue gate', location: { lat: 4.0946, lng: 9.7427, source: 'search' } } })
     expect(res.status).toBe(201)
     expect(res.body.data.shipment.agency_package.fee_source).toBe('distance')
     expect(res.body.data.shipment.price).toBeGreaterThan(0)
   })
 
-  it('records an agency’s own fee as manual and refuses a destination with no price and no fee', async () => {
+  it('records an agency’s own fee as manual and refuses a destination it cannot place with no fee', async () => {
     expect((await create(owner, { fee: 2000 })).body.data.shipment.agency_package.fee_source).toBe('manual')
     const res = await create(owner, { delivery: { zone_id: makepe._id } })
     expect(res.status).toBe(400)
-    expect(res.body.message).toMatch(/no price for Makèpè/)
+    expect(res.body.message).toMatch(/could not place/)
   })
 
   it('tracks what the recipient owes when they pay on delivery', async () => {

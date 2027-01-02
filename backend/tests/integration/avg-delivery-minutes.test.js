@@ -33,8 +33,8 @@ it('ignores deliveries that took more than three days when averaging', async () 
 
 it('does not quote an implausible usual delivery time already stored', async () => {
   const douala = await LogisticZone.create({ name: 'Douala', type: 'city', level: 0 })
-  const akwa = await LogisticZone.create({ name: 'Akwa', type: 'quartier', level: 1, parent_id: douala._id, ancestors: [douala._id] })
-  await LogisticsCompany.updateOne({ _id: firm._id }, { $set: { avg_delivery_minutes: 27441, quartier_prices: [{ quartier: 'Akwa', price: 1500, zone_id: akwa._id }] } })
+  const akwa = await LogisticZone.create({ name: 'Akwa', type: 'quartier', level: 1, parent_id: douala._id, ancestors: [douala._id], centroid: { type: 'Point', coordinates: [9.6966, 4.0483] } })
+  await LogisticsCompany.updateOne({ _id: firm._id }, { $set: { avg_delivery_minutes: 27441 } })
   await PlatformSettings.create([{ commission_rate: 0, commission_type: 'percentage', p2p_enabled: true, p2p_logistics_provider_ids: [firm._id] }])
   const q = await getQuoteForProvider({ provider_id: firm._id, pickup_zone_id: akwa._id, dropoff_zone_id: akwa._id, weight_tier: 'light' })
   expect(q.coverage).toBe(true)

@@ -1,6 +1,6 @@
 /**
  * services/pricing.service.js
- * Distance-based delivery prices for agencies whose `pricing.mode` is 'distance'.
+ * Delivery prices for agencies: every agency prices by road distance.
  *
  *   within one city:  base_fee + per_km × road km, kept between min_fee and max_fee
  *   between cities:   the agency's fixed price for that city pair (either direction),
@@ -9,15 +9,17 @@
  *
  * Every fee is rounded up to `round_to` XAF. Points are the exact spots customers and
  * vendors pinned, else the quartier centre (the quote is then marked approx).
- * District-priced agencies never come through here.
+ * Quartier price lists are no longer used.
  */
 const LogisticZone = require('../models/LogisticZone.model');
 const { roadDistanceKm } = require('./routing.service');
 
-// A confirmed customer pin opts the trip into distance pricing even for
-// agencies that still keep a district rate card for older orders.
+// A confirmed customer pin: the quote uses the exact spot (and skips city-pair
+// prices); without one the quartier centre is used and the quote is approx.
 const hasPin = address => Number.isFinite(address?.location?.lat) && Number.isFinite(address?.location?.lng);
-const isDistance = (firm, dropoff) => hasPin(dropoff) || firm?.pricing?.mode === 'distance';
+// Every agency prices by distance: quartier price lists are no longer used. Old
+// records still saved with mode 'district' are priced by distance too.
+const isDistance = () => true;
 
 // "Yaoundé" and "yaounde " are the same city.
 const cityKey = (name) => String(name || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
@@ -130,7 +132,7 @@ const cleanPricing = (input = {}) => {
   };
   const out = {};
   if (input.mode !== undefined) {
-    if (!['district', 'distance'].includes(input.mode)) throw bad('Pricing mode must be district or distance.');
+    if (input.mode !== 'distance') throw bad('Agencies price deliveries by distance.');
     out.mode = input.mode;
   }
   Object.assign(out, rates(input, 'Within-city'));

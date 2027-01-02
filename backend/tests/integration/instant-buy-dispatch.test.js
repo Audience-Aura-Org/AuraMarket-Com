@@ -14,6 +14,8 @@ const Order = require('../../models/Order.model')
 const Shipment = require('../../models/Shipment.model')
 const Notification = require('../../models/Notification.model')
 const LogisticsCompany = require('../../models/LogisticsCompany.model')
+const LogisticZone = require('../../models/LogisticZone.model')
+const Vendor = require('../../models/Vendor.model')
 const PlatformSettings = require('../../models/PlatformSettings.model')
 const { settleOrders } = require('../../services/payment/settle.service')
 const { runDelayedRiderDispatch } = require('../../services/delayedRiderDispatch.service')
@@ -27,7 +29,10 @@ beforeEach(async () => {
   buyer = await createUser({ wallet_balance: 0 })
   ;({ user: vendorUser, vendor } = await createVendor())
   firmOwner = await createLogisticsUser()
-  firm = await LogisticsCompany.create({ user_id: firmOwner._id, company_name: 'FastShip', contact_email: faker.internet.email().toLowerCase(), contact_phone: '+237600000099', service_regions: ['Douala'], vehicle_types: ['motorcycle'], quartier_prices: [{ quartier: 'Akwa', price: 1000 }] })
+  firm = await LogisticsCompany.create({ user_id: firmOwner._id, company_name: 'FastShip', contact_email: faker.internet.email().toLowerCase(), contact_phone: '+237600000099', service_regions: ['Douala'], vehicle_types: ['motorcycle'] })
+  // Distance pricing needs map points: the store's pin and the quartier centre.
+  await LogisticZone.create({ name: 'Akwa', type: 'quartier', level: 1, centroid: { type: 'Point', coordinates: [9.6966, 4.0483] } })
+  await Vendor.updateOne({ _id: vendor._id }, { $set: { 'pickup_address.location': { lat: 4.0511, lng: 9.7679, source: 'pin' } } })
 })
 
 const popupOrder = (overrides = {}) => createOrder({ customerId: buyer._id, vendorId: vendor._id }, {

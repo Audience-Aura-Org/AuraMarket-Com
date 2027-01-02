@@ -1,7 +1,7 @@
 "use client";
 /**
  * Agency: how delivery fees are worked out (GET/PATCH /logistics/pricing/rules).
- * By quartier uses the rate list below; by distance charges a base fee plus a price
+ * Every agency charges by distance: a base fee plus a price
  * per road km from pickup to drop-off, between a minimum and an optional maximum.
  * Trips between two cities use a fixed price for the city pair, else the cross-city
  * rate. A preview prices any trip with the numbers on screen before saving.
@@ -25,7 +25,7 @@ const RATE_FIELDS = [
 ];
 
 const toForm = (p = {}) => ({
-  mode: p.mode || "district",
+  mode: "distance",
   base_fee: String(p.base_fee ?? 500), per_km: String(p.per_km ?? 150), min_fee: String(p.min_fee ?? 500), max_fee: String(p.max_fee ?? 0), round_to: String(p.round_to ?? 50),
   cross_city: {
     enabled: Boolean(p.cross_city?.enabled),
@@ -97,7 +97,6 @@ export default function DistancePricing({ zones = [], onModeChange }) {
   const setCross = (k, v) => setForm((f) => ({ ...f, cross_city: { ...f.cross_city, [k]: v } }));
   const setPair = (i, k, v) => setCross("city_pairs", form.cross_city.city_pairs.map((c, j) => (j === i ? { ...c, [k]: v } : c)));
   const changed = JSON.stringify([toPayload(form), cities]) !== saved;
-  const distance = form.mode === "distance";
 
   const addCity = () => {
     const c = newCity.trim();
@@ -117,7 +116,7 @@ export default function DistancePricing({ zones = [], onModeChange }) {
       setCities(d.service_regions || []);
       setSaved(JSON.stringify([toPayload(f), d.service_regions || []]));
       onModeChange?.(f.mode);
-      toast.success(f.mode === "distance" ? "Distance pricing saved. New orders use it right away." : "Saved. Fees come from your quartier list.");
+      toast.success("Pricing saved. New orders use it right away.");
     } catch (err) {
       toast.error(err?.response?.data?.message || "Could not save your pricing.");
     } finally {
@@ -143,21 +142,10 @@ export default function DistancePricing({ zones = [], onModeChange }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-fs-13 font-semibold"><Route className="size-4 text-[var(--accent)]" /> How delivery fees are worked out</p>
-          <p className="mt-0.5 text-fs-11 text-[var(--text-secondary)]">Customers see this fee at checkout. Orders already placed keep the fee they were charged.</p>
-        </div>
-        <div role="radiogroup" aria-label="Pricing mode" className="inline-flex rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-secondary)] p-1">
-          {[["district", "By quartier"], ["distance", "By distance"]].map(([value, label]) => (
-            <button key={value} type="button" role="radio" aria-checked={form.mode === value} onClick={() => set("mode", value)}
-              className={`min-h-9 rounded-xl px-3.5 text-fs-12 font-semibold transition ${form.mode === value ? "bg-[var(--accent)] text-white" : "text-[var(--text-secondary)]"}`}>
-              {label}
-            </button>
-          ))}
+          <p className="mt-0.5 text-fs-11 text-[var(--text-secondary)]">By the road distance from the vendor (or pickup) to the customer. Customers see this fee at checkout; orders already placed keep the fee they were charged.</p>
         </div>
       </div>
 
-      {!distance ? (
-        <p className="rounded-2xl bg-[var(--bg-secondary)] p-3 text-fs-11 text-[var(--text-secondary)]">Each delivery costs the price you set for the customer&apos;s quartier in the list below. Switch to <strong className="text-[var(--text-primary)]">By distance</strong> to charge by the road km from the vendor (or pickup) to the customer.</p>
-      ) : (
         <>
           <fieldset className="space-y-3">
             <legend className="mb-2 text-fs-12 font-semibold">Within a city</legend>
@@ -241,7 +229,6 @@ export default function DistancePricing({ zones = [], onModeChange }) {
             <p className="text-fs-10 text-[var(--text-secondary)]">Quartier centres here; real orders use the exact spots the vendor and customer pinned.</p>
           </div>
         </>
-      )}
 
       <datalist id="dp-cities">{cityNames.map((c) => <option key={c} value={c} />)}</datalist>
       <datalist id="dp-quartiers">{quartierNames.map((q) => <option key={q} value={q} />)}</datalist>
